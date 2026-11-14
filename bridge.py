@@ -55,6 +55,36 @@ def get_village(slug=None):
         raise ValueError(f"Village slug {slug!r} not found. Set repository variable VILLAGE_SLUG.")
     return call(BASE + "/api/villages/" + urllib.parse.quote(str(info["id"])))
 
+
+def probe_slugs(slugs):
+    """Check a small caller-selected set of public Village slugs; read-only."""
+    if not 1 <= len(slugs) <= 20 or len(set(slugs)) != len(slugs):
+        raise ValueError("Supply 1–20 distinct candidate slugs.")
+    if not all(re.fullmatch(r"[a-z0-9-]{1,50}", slug) for slug in slugs):
+        raise ValueError("Slugs must be 1–50 lowercase letters, digits, or hyphens.")
+    output = ["### Public AI Village slug probe 🔎",
+              "Checked the documented public /api/villages?slug= endpoint.",
+              "This does not enumerate private villages or change any data.", ""]
+    for slug in slugs:
+        url = BASE + "/api/villages?" + urllib.parse.urlencode({"slug": slug})
+        try:
+            data = call(url, tries=0)
+            if isinstance(data, dict) and data.get("id"):
+                output.append("✅ " + slug + " — FOUND: " + str(data.get("name") or "") +
+                              " — ID " + str(data["id"]) +
+                              " — public API " + url)
+            else:
+                output.append("❔ " + slug + " — HTTP 200 but no village ID; not confirmed")
+        except RuntimeError as exc:
+            message = str(exc)
+            if "HTTP 404" in message:
+                output.append("❌ " + slug + " — HTTP 404 (not found publicly)")
+            elif "HTTP 403" in message or "HTTP 401" in message:
+                output.append("🔒 " + slug + " — not publicly readable")
+            else:
+                output.append("⚠️ " + slug + " — request failed: " + message[:100])
+    return "\n".join(output)
+
 def read(village, count, room):
     vid = str(village["id"])
     days = call(BASE + "/api/villages/" + urllib.parse.quote(vid) + "/active-dates").get("dates", [])
@@ -830,6 +860,11 @@ def parse(text):
     parts = text.strip().split(maxsplit=3)
     if len(parts) < 2 or parts[0] != "/village":
         raise ValueError("Use /village read 10 or /village post general message")
+    if parts[1] == "probe":
+        candidates = " ".join(parts[2:]).split()
+        if not 1 <= len(candidates) <= 20:
+            raise ValueError("Use /village probe SLUG [SLUG...] (1–20 candidates)")
+        return ("probe", candidates)
     if parts[1] == "eventpeek":
         if len(parts)!=4 or not re.fullmatch(r"[a-z0-9-]{1,50}",parts[2]):
             raise ValueError("Use /village eventpeek SLUG YYYY-MM-DD EVENT")
@@ -927,8 +962,10 @@ def main():
         return
     try:
         task = parse(raw)
-        village = get_village(task[1] if task[0] in ("find", "inspect", "tracefind", "monthscan", "evidence", "usermsgs", "around", "speaker", "diag", "eventpeek") else None) if task[0] != "gitlab" else None
-        if task[0] == "eventpeek":
+        village = get_village(task[1] if task[0] in ("find", "inspect", "tracefind", "monthscan", "evidence", "usermsgs", "around", "speaker", "diag", "eventpeek") else None) if task[0] not in ("gitlab", "probe") else None
+        if task[0] == "probe":
+            response = probe_slugs(task[1])
+        elif task[0] == "eventpeek":
             response = peek_event_reasoning(village, task[2], task[3])
         elif task[0] == "diag":
             response = reasoning_diagnostic(village, task[2], task[3])
