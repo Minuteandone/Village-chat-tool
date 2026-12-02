@@ -54,6 +54,18 @@ RECALL = re.compile(r"^(?:what did i (?:say|tell you) about|what do you remember
 SUMMARY = re.compile(r"^(?:please )?(?:summari[sz]e (?:it|that|the (?:story|passage|bio|text))|what is (?:it|the passage) about)[?.! ]*$")
 NARRATIVE = re.compile(r"\b(?:long ago|once upon a time|legend has it|in the monster world|"
                        r"rare (?:boskus|barrb|phangler|stogg)|hand-like fins|umbrasynthesis|tiny robot)\b")
+RELEASE_SUBJECT = re.compile(r"\b(?:next|upcoming|future)\b.{0,100}\b(?:release|update|episode|version|patch|season|game|expansion|film|album|launch)\b")
+RELEASE_TIMING = re.compile(r"\b(?:when|release date|launch date|out yet|released yet|come out|coming out|release schedule)\b")
+STORY_START = re.compile(
+    r"^(?:today|yesterday|last (?:night|week|summer|winter|year)|one (?:day|morning|night))"
+    r"[, ]+\b(?:i|we|he|she|they)\s+(?:found|saw|watched|visited|went|walked|heard|made|"
+    r"met|spotted|took|collected|drew|opened)\b"
+)
+PROBLEM = re.compile(
+    r"\b(?:broke|broken|cracked|dropped|leak(?:s|ing)?|smells? burnt|smoking|"
+    r"not working|stopped working|won't (?:start|turn on|open)|can't (?:open|start|find))\b"
+)
+
 BARE_MATH = re.compile(r"[\d\s.+*/()%^-]{1,100}")
 MATH_PREFIX = re.compile(r"^(?:calculate|compute|solve|what(?:'s| is))\s+")
 FOLLOW = {
@@ -164,16 +176,21 @@ class Bot:
                 if normalized(expression) != text or re.search(r"[+*/%^]", expression):
                     return Reply("I couldn’t parse that as arithmetic. Try something like (7 + 5) * 3.", "clarify")
 
+        chunks = sentences(text)
+        direct = bool(text.endswith("?") or any(REQUEST.match(part) for part in chunks))
+        if direct and RELEASE_SUBJECT.search(text) and RELEASE_TIMING.search(text):
+            return Reply("I don’t know the release timing. My knowledge is offline and doesn’t track current announcements.", "unknown")
+
+        short_story = len(chunks) >= 2 and bool(STORY_START.match(text)) and not PROBLEM.search(text)
         if text.startswith("bio:") or (
-            not REQUEST.match(text) and not text.endswith("?") and
-            ((len(text.split()) >= 9 and NARRATIVE.search(text)) or len(text.split()) >= 28)
+            not direct and (short_story or (len(text.split()) >= 9 and NARRATIVE.search(text))
+                            or (len(text.split()) >= 28 and not PROBLEM.search(text)))
         ):
             self.passage = raw.split(":", 1)[1].strip() if text.startswith("bio:") else raw
             return Reply("That reads like a passage, not a request for advice. Say “summarise that” to pull out its main points.",
                          "passage")
 
         bare = text.rstrip("?! .")
-        direct = bool(REQUEST.match(text) or text.endswith("?"))
         comparison = bool(COMPARE.search(text))
         valid = []
         for entry in self.library:

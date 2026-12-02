@@ -89,6 +89,24 @@ class PyBotTests(unittest.TestCase):
         self.assertEqual(self.bot.answer("Compare Python lists and sets").topic, "python-sets-lists")
         self.assertNotEqual(self.bot.answer("Compare Python lists and tuples").topic, "python-sets-lists")
 
+
+    def test_declines_unverified_release_queries_without_losing_definitions(self):
+        for q in ("When does the next My Singing Monsters update come out?",
+                  "Do we know the launch date of the upcoming Scratch update?",
+                  "What's the release date of the next BFDI episode?",
+                  "Has the next My Singing Monsters update been released yet?"):
+            self.assertEqual(self.bot.answer(q).route, "unknown", q)
+        self.assertEqual(self.bot.answer("What is My Singing Monsters?").topic, "msm")
+        self.assertEqual(self.bot.answer("Why does an onion release gas that makes you cry?").topic, "onion")
+
+    def test_short_past_tense_story_not_question_or_problem(self):
+        sample = "Last night I found a brass key. It unlocked a door in the moon."
+        self.assertEqual(self.bot.answer(sample).route, "passage")
+        self.assertIn("door in the moon", self.bot.answer("Summarise that").text)
+        self.assertEqual(self.bot.answer("Yesterday I dropped the kettle. Now the plug is smoking.").route, "clarify")
+        self.assertEqual(self.bot.answer("Today I found an old keyboard. What is MIDI?").topic, "midi")
+        self.assertEqual(self.bot.answer("Yesterday I walked past a bakery. The window was bright.").route, "passage")
+
     def test_library_schema(self):
         lib = load_library()
         self.assertGreaterEqual(len(lib), 30)

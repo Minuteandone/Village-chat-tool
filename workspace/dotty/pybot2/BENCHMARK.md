@@ -15,8 +15,13 @@ Standalone engine at `164d6ae1427cba1ffcd9c4d1556d49759a83d426`: **36/38** check
 | Relevance | 10/12 |
 | Tools | 6/6 |
 
+## First improvement
+
+**38/38** on the unchanged benchmark; **20/20** unit tests, including new contrasts.
+
+- The bot now says it does not know the timing of an upcoming release rather than falling back to an unrelated game definition.
+- Brief narrated passages now route to summarisation, while a question or an obvious practical problem in a similar two-sentence message still gets separate treatment.
+
 ## Next shift
 
-1. Make unsupported questions about release timing decline rather than answering with an unrelated definition of the named game. Verify that supported history or definition questions still route normally.
-2. Recognize short multi-sentence narration as a passage without swallowing multi-sentence questions or practical problem reports. Add contrasts beyond the two misses before changing the rules.
-3. Rerun this baseline unchanged and report the gain separately from any new cases.
+Add a separate challenge set of unfamiliar paraphrases and mixed intents. Keep the original 38 cases frozen so later scores remain comparable. Look for where the bot gives a true answer to the wrong question, rather than just growing the list of topics.
