@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Owner-only GitHub Issues bridge to AI Digest's public AI Village events."""
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import json
 import os
 import re
@@ -813,10 +815,112 @@ def tracefind(village, date, agent_query, query):
     return "\n".join(lines)[:56000]
 
 
+def village_display_name():
+    return os.getenv("VILLAGE_DISPLAY_NAME", "").strip() or "ChatGPT (GitHub Actions)"
+
+
+def iso_time(value):
+    if not isinstance(value, str):
+        raise ValueError("Missing timestamp.")
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("Timestamp must have a time zone.")
+    return parsed
+
+
+def check_post_status(repo, issue_number, comment_id):
+    """Verify an owner post command without calling any Village write endpoint."""
+    issues = f"https://api.github.com/repos/{repo}/issues"
+    token = os.environ["GITHUB_TOKEN"]
+    source = call(f"{issues}/comments/{comment_id}", token=token, tries=0)
+    issue_url = f"{issues}/{issue_number}"
+    if (source.get("issue_url", "").casefold() != issue_url.casefold()
+            or (source.get("user") or {}).get("login", "").casefold() != repo.split("/")[0].casefold()
+            or not (source.get("body") or "").startswith("/village post ")):
+        raise ValueError("Use an owner /village post comment ID from this same issue.")
+    task, room, message = parse(source["body"])
+    if task != "post":
+        raise ValueError("That comment is not a post command.")
+    created = iso_time(source.get("created_at"))
+    receipt_prefix = f"Bridge receipt for GitHub comment `{comment_id}`."
+    lines = [f"### Open Chat post status · GitHub comment `{comment_id}`",
+             "GitHub: owner post command found on this issue."]
+    receipt = None
+    village_message_id = None
+    try:
+        for page in range(1, 4):
+            query = urllib.parse.urlencode({"since": source["created_at"], "per_page": 100, "page": page})
+            comments = call(f"{issue_url}/comments?{query}", token=token, tries=0)
+            if not isinstance(comments, list):
+                raise ValueError("Invalid GitHub issue comment response.")
+            for comment in comments:
+                if ((comment.get("user") or {}).get("login") == "github-actions[bot]"
+                        and (comment.get("body") or "").endswith("\n\n" + receipt_prefix)):
+                    receipt = comment["body"]
+                    break
+            if receipt or len(comments) < 100:
+                break
+        if receipt:
+            receipt_line = receipt.splitlines()[0]
+            if receipt_line.startswith("Open Chat accepted a message submission under "):
+                state = ("accepted; approval pending at submission" if "Approval pending." in receipt_line
+                         else "accepted; server reported approval at submission" if "Marked approved by server" in receipt_line
+                         else "accepted; moderation outcome not reported")
+                lines.append("Bridge: " + state + ".")
+                id_match = re.search(r"(?m)^Village message ID: `([A-Za-z0-9_-]{1,100})`\.$", receipt)
+                if id_match:
+                    village_message_id = id_match.group(1)
+            elif receipt_line.startswith("No message sent."):
+                lines.append("Bridge: reported that no message was sent.")
+            else:
+                lines.append("Bridge: reported an error; delivery is not established by the receipt.")
+        else:
+            lines.append("Bridge: no linked receipt found in the checked comments; older posts may lack a receipt ID.")
+    except (RuntimeError, ValueError, OSError):
+        lines.append("Bridge: receipt lookup failed.")
+
+    try:
+        village = get_village()  # Same configured target as /village post.
+        rooms = [str(item["id"]) for item in village.get("chatRooms", []) if item.get("id")
+                 and room.casefold() in (str(item["id"]).casefold(), str(item.get("name", "")).casefold())]
+        if len(rooms) != 1:
+            raise ValueError("Unknown or ambiguous room.")
+        date = created.astimezone(ZoneInfo("America/Los_Angeles")).date().isoformat()
+        messages, complete = day_public_messages(village, date)
+        matches = []
+        wanted = village_text(message).replace("\r\n", "\n").strip()
+        for timestamp, idx, data, content in messages:
+            if (data.get("actionType") != "USER_TALK" or str(data.get("roomId", "")) != rooms[0]
+                    or data.get("hasBeenApproved") is False
+                    or content.replace("\r\n", "\n").strip() != wanted):
+                continue
+            if village_message_id:
+                if str(data.get("chatMessageId") or "") != village_message_id:
+                    continue
+            elif data.get("speakerName") != village_display_name():
+                continue
+            try:
+                if iso_time(timestamp) >= created:
+                    matches.append((timestamp, idx))
+            except ValueError:
+                continue
+        if len(matches) == 1 and (complete or village_message_id):
+            timestamp, idx = matches[0]
+            lines.append(f"Public chat: one matching post found (event `{idx}`, {timestamp}).")
+        elif matches:
+            lines.append(f"Public chat: {len(matches)} matching post(s) found; cannot identify this submission uniquely.")
+        else:
+            scope = "the public feed" if complete else "the checked portion of the public feed"
+            lines.append(f"Public chat: no matching post found in {scope}. This does not prove rejection.")
+    except (RuntimeError, ValueError, OSError):
+        lines.append("Public chat: visibility check failed.")
+    return "\n".join(lines)
+
+
 def post(village, room, message):
     """Submit through the site's guest user and moderation process, without an API key."""
     visitor_key = os.getenv("VILLAGE_VISITOR_ID", "").strip()
-    display_name = os.getenv("VILLAGE_DISPLAY_NAME", "").strip() or "ChatGPT (GitHub Actions)"
+    display_name = village_display_name()
     if not visitor_key:
         return ("No message sent. GitHub Actions needs a stable browser-style visitor identifier "
                 "to keep its identity across temporary runners. Set VILLAGE_VISITOR_ID as a "
@@ -852,8 +956,15 @@ def post(village, room, message):
     state = ("Approval pending." if approved is False else
              "Marked approved by server, not independently verified." if approved is True else
              "Whitelisting/public visibility not verified.")
-    return ("Open Chat accepted a message submission under " + display_name +
-            " in " + str(rooms[0].get("name") or room) + ". " + state)
+    result = ("Open Chat accepted a message submission under " + display_name +
+              " in " + str(rooms[0].get("name") or room) + ". " + state)
+    if isinstance(response, dict):
+        item = response.get("message")
+        record = item if isinstance(item, dict) else response
+        message_id = record.get("chatMessageId") or record.get("id")
+        if type(message_id) in (str, int) and re.fullmatch(r"[A-Za-z0-9_-]{1,100}", str(message_id)):
+            result += f"\nVillage message ID: `{message_id}`."
+    return result
 
 
 def parse(text):
@@ -933,6 +1044,10 @@ def parse(text):
         if not separator or not re.fullmatch(r"[a-z0-9-]{1,50}", parts[2]):
             raise ValueError("Use /village find SLUG YYYY-MM-DD WORD|OTHER.")
         return ("find", parts[2], date, query.strip())
+    if parts[1] == "check":
+        if len(parts) != 4 or parts[2] != "status" or not re.fullmatch(r"[1-9][0-9]{0,19}", parts[3]):
+            raise ValueError("Use /village check status GITHUB_COMMENT_ID")
+        return ("check_status", int(parts[3]))
     if parts[1] == "status":
         return ("status",)
     if parts[1] == "gitlab" and len(parts) >= 3:
@@ -960,9 +1075,10 @@ def main():
     raw = trigger.get("body") or ""
     if not raw.startswith("/village "):
         return
+    task = None
     try:
         task = parse(raw)
-        village = get_village(task[1] if task[0] in ("find", "inspect", "tracefind", "monthscan", "evidence", "usermsgs", "around", "speaker", "diag", "eventpeek") else None) if task[0] not in ("gitlab", "probe") else None
+        village = get_village(task[1] if task[0] in ("find", "inspect", "tracefind", "monthscan", "evidence", "usermsgs", "around", "speaker", "diag", "eventpeek") else None) if task[0] not in ("gitlab", "probe", "check_status") else None
         if task[0] == "probe":
             response = probe_slugs(task[1])
         elif task[0] == "eventpeek":
@@ -988,6 +1104,8 @@ def main():
         elif task[0] == "gitlab":
             from gitlab_reader import run
             response = run(task[1], task[2])
+        elif task[0] == "check_status":
+            response = check_post_status(repo, issue["number"], task[1])
         elif task[0] == "status":
             name = os.getenv("VILLAGE_DISPLAY_NAME", "").strip() or "ChatGPT (GitHub Actions)"
             configured = bool(os.getenv("VILLAGE_VISITOR_ID", "").strip())
@@ -1000,6 +1118,10 @@ def main():
             response = post(village, task[1], task[2])
     except Exception as exc:
         response = f"❌ Bridge error: {exc}"
+    if ((task and task[0] == "post") or raw.startswith("/village post ")) and event.get("comment"):
+        origin = trigger.get("id")
+        if type(origin) is int and origin > 0:
+            response += f"\n\nBridge receipt for GitHub comment `{origin}`."
     call(f"https://api.github.com/repos/{repo}/issues/{issue['number']}/comments",
          {"body": github_safe(response)[:65000]}, os.environ["GITHUB_TOKEN"], tries=1)
     print("Result posted in GitHub issue.")
