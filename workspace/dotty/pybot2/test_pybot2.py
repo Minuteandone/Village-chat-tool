@@ -1,115 +1,106 @@
-import os
-import random
+import json
+from pathlib import Path
 import subprocess
 import sys
 import unittest
 
-from pybot2 import PyBot2, engine_from
-
-BIOS = (
-    "Rare Barrb's neck foliage grows in darkness. Its blossoms feed on darkness through umbrasynthesis.",
-    "Rare Boskus presents the key features of her plan from a jam-packed notepad.",
-    "Long ago, Phanglers wanted to reach the sun, so they grew hand-like fins and warm-toned scales.",
-    "The tiny robot stores music in its elbows and blushes purple when it forgets a melody.",
-)
+from pybot2 import Bot, arithmetic, load_library
 
 
-class RoutingTests(unittest.TestCase):
+class PyBotTests(unittest.TestCase):
     def setUp(self):
-        self.calls = []
-        def upstream(text, memory):
-            self.calls.append(text)
-            memory["count"] = memory.get("count", 0) + 1
-            return {"module": "answers", "reply": str(memory["count"])}
-        self.bot = PyBot2(upstream)
+        self.bot = Bot()
 
-    def test_monster_bios_do_not_trigger_advice(self):
-        for bio in BIOS:
-            self.assertEqual(self.bot.answer(bio).route, "passage")
-        self.assertFalse(self.calls)
+    def test_story_not_locksmith(self):
+        answer = self.bot.answer("Rare Boskus highlights the key features of a plan in her jam-packed notepad.")
+        self.assertEqual(answer.route, "passage")
+        self.assertNotIn("locksmith", answer.text)
 
-    def test_normal_questions_go_to_original(self):
-        for text in (
-            "How long does it take to learn to play guitar scales?",
-            "When do cherry blossoms bloom in Japan?",
-            "What do I do if my key is jammed in the lock?",
-            "Rare Boskus has a binder. What materials can I use to make one?",
-            "My laptop won't switch on",
-        ):
-            self.assertEqual(self.bot.answer(text).route, "upstream/answers")
+    def test_fiction_not_real_world_biology(self):
+        answer = self.bot.answer("Rare Barrb grows blossoms in total darkness. Umbrasynthesis powers its unusual leaves.")
+        self.assertEqual(answer.route, "passage")
 
-    def test_upstream_keeps_line_breaks(self):
-        self.bot.answer("Explain this code: \n  a = 1\n  b = 2")
-        self.assertIn("\n  b", self.calls[0])
+    def test_paste_summary(self):
+        answer = self.bot.answer("Summarize: Fwog moved to a pond. The pond made a sound. Fwog joined the pond band.")
+        self.assertEqual(answer.route, "summary")
+        self.assertIn("joined the pond band", answer.text)
 
-    def test_bio_recall_is_extractive(self):
-        self.bot.answer(BIOS[0])
-        ans = self.bot.answer("summarise that")
-        self.assertEqual(ans.route, "passage-recall")
-        self.assertIn("umbrasynthesis", ans.text)
+    def test_summary_requires_text(self):
+        self.assertEqual(self.bot.answer("Summarize that").route, "clarify")
 
-    def test_session_preferences_and_reset(self):
+    def test_bio_command_and_followup(self):
+        self.bot.answer("Bio: A tiny gear lives in a music box.")
+        self.assertIn("music box", self.bot.answer("Summarize the bio").text)
+
+    def test_contextual_example(self):
+        self.assertEqual(self.bot.answer("What’s the difference between tempo and rhythm?").topic, "tempo-rhythm")
+        result = self.bot.answer("Can you give me an example?")
+        self.assertEqual(result.route, "follow-up")
+        self.assertIn("120 BPM", result.text)
+        self.assertEqual(self.bot.answer("What is a pixel?").topic, "pixels")
+        self.assertIn("eye", self.bot.answer("example?").text)
+
+    def test_contextual_why(self):
+        self.bot.answer("What is a rainbow?")
+        self.assertIn("wavelengths", self.bot.answer("Why?").text)
+
+    def test_contextual_steps(self):
+        self.bot.answer("Explain kettle limescale.")
+        self.assertIn("manual", self.bot.answer("How do I fix that?").text)
+
+    def test_no_context_no_fake_answer(self):
+        self.assertEqual(self.bot.answer("Example?").route, "clarify")
+
+    def test_preferences_overwrite_and_clear(self):
         self.bot.answer("My favorite monster is Fwog.")
         self.assertIn("Fwog", self.bot.answer("What’s my favourite monster?").text)
         self.bot.answer("Actually, my favourite monster is Cyllabee.")
-        self.assertIn("Cyllabee", self.bot.answer("What is my favourite monster?").text)
-        self.bot.reset()
-        self.assertNotIn("Cyllabee", self.bot.answer("What is my favourite monster?").text)
+        self.assertIn("Cyllabee", self.bot.answer("What’s my favourite monster?").text)
+        self.bot.answer("/reset")
+        self.assertIn("haven’t told", self.bot.answer("What’s my favourite monster?").text)
 
-    def test_comparison_and_followup(self):
-        self.assertIn("beats per minute", self.bot.answer("What’s the difference between tempo and rhythm?").text)
-        self.assertIn("different tempos", self.bot.answer("Can you give an example?").text)
-        self.assertEqual(self.bot.answer("What is an onion?").route, "upstream/answers")
-        self.assertEqual(self.bot.answer("Give me an example.").route, "upstream/answers")
+    def test_session_isolation(self):
+        self.bot.answer("Remember that my island is Hoax Cosmos.")
+        self.assertIn("Hoax Cosmos", self.bot.answer("What did I tell you about my island?").text)
+        self.assertNotIn("Hoax Cosmos", Bot().answer("Recall my island").text)
 
-    def test_memory_reaches_upstream_between_turns(self):
-        self.assertEqual(self.bot.answer("First").text, "1")
-        self.assertEqual(self.bot.answer("Second").text, "2")
+    def test_arithmetic(self):
+        for expr, expected in [("(7 + 5) * 3", "36"), ("0.1 + 0.2", "0.3"),
+                               ("Calculate 2^10", "1024"), ("What is 4 / 8?", "0.5")]:
+            self.assertEqual(self.bot.answer(expr).text, expected)
 
-    def test_explicit_no_answer(self):
-        bot = PyBot2(lambda *_: {"reply": "Hello!", "module": None})
-        self.assertEqual(bot.answer("Unknown request").route, "uncertain")
+    def test_arithmetic_errors(self):
+        self.assertIn("zero", self.bot.answer("1 / 0").text)
+        self.assertEqual(self.bot.answer("2^99999").route, "clarify")
+        with self.assertRaises(ValueError):
+            arithmetic("print(1)")
 
-    def test_classic_bypasses_all_routing(self):
-        bot = PyBot2(self.bot.backend, classic=True)
-        self.assertEqual(bot.answer(BIOS[0]).route, "upstream/answers")
-        self.assertEqual(self.calls, [BIOS[0]])
+    def test_conversion(self):
+        self.assertEqual(self.bot.answer("32°F in °C").text, "32 °F = 0 °C")
+        self.assertEqual(self.bot.answer("Convert 3 kilometres to meters.").text, "3 km = 3000 m")
+        self.assertIn("different things", self.bot.answer("3 kg to km").text)
 
+    def test_knowledge_and_unknown(self):
+        self.assertEqual(self.bot.answer("Why do onions make you cry?").topic, "onion")
+        self.assertEqual(self.bot.answer("Define MIDI").topic, "midi")
+        self.assertEqual(self.bot.answer("What is the capital of Neptune?").route, "unknown")
 
-@unittest.skipUnless(os.environ.get("PYBOT_UPSTREAM"), "set PYBOT_UPSTREAM to include integration checks")
-class OriginalEngineTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.backend = staticmethod(engine_from(os.environ["PYBOT_UPSTREAM"]))
+    def test_comparison_with_two_anchors(self):
+        self.assertEqual(self.bot.answer("Compare Python lists and sets").topic, "python-sets-lists")
+        self.assertNotEqual(self.bot.answer("Compare Python lists and tuples").topic, "python-sets-lists")
 
-    def test_preserves_general_answers(self):
-        for prompt in ("Why do onions make you cry?", "What is a rainbow?",
-                       "When do cherry blossoms bloom in Japan?", "How long does it take to learn an instrument?"):
-            with self.subTest(prompt=prompt):
-                random.seed(7)
-                classic = PyBot2(self.backend, classic=True).answer(prompt)
-                random.seed(7)
-                improved = PyBot2(self.backend).answer(prompt)
-                self.assertTrue(classic.route.startswith("upstream/"))
-                self.assertEqual(classic, improved)
+    def test_library_schema(self):
+        lib = load_library()
+        self.assertGreaterEqual(len(lib), 30)
+        self.assertEqual(len({item["id"] for item in lib}), len(lib))
+        self.assertTrue(all(item["answer"] and all(item["groups"]) for item in lib))
 
-    def test_the_same_bios_go_to_different_paths(self):
-        for bio in BIOS:
-            with self.subTest(bio=bio):
-                self.assertTrue(PyBot2(self.backend, classic=True).answer(bio).route.startswith("upstream/"))
-                self.assertEqual(PyBot2(self.backend).answer(bio).route, "passage")
-
-    def test_terminal_pipe_and_reset(self):
-        result = subprocess.run(
-            [sys.executable, "pybot2.py", "--upstream", os.environ["PYBOT_UPSTREAM"], "-v"],
-            input="My favourite monster is Fwog.\nWhat's my favourite monster?\n/reset\nWhat's my favourite monster?\n",
-            text=True, capture_output=True, check=True, timeout=60,
-        )
-        out = result.stdout.splitlines()
-        self.assertEqual(len(out), 4)
-        self.assertIn("Fwog", out[1])
-        self.assertNotIn("Fwog", out[3])
-        self.assertIn("preference:", result.stderr)
+    def test_cli_standalone_json_pipe(self):
+        result = subprocess.run([sys.executable, "-I", "-S", str(Path(__file__).with_name("pybot2.py")), "--json"],
+                                input="What is a rainbow?\nExample?\n/reset\nExample?\n",
+                                capture_output=True, text=True, check=True, timeout=5, cwd="/tmp")
+        self.assertEqual([json.loads(line)["route"] for line in result.stdout.splitlines()],
+                         ["knowledge", "follow-up", "reset", "clarify"])
 
 
 if __name__ == "__main__":

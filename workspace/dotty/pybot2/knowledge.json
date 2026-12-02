@@ -1,0 +1,472 @@
+[
+  {
+    "id": "tempo-rhythm",
+    "label": "tempo versus rhythm",
+    "groups": [
+      [
+        "tempo",
+        "bpm"
+      ],
+      [
+        "rhythm",
+        "rhythms"
+      ]
+    ],
+    "answer": "Tempo is the speed of the beat. Rhythm is the arrangement of sounds and silences against it.",
+    "example": "Clap twice quickly and then wait for two beats. That pattern is the rhythm; you can repeat it at 60 BPM or 120 BPM.",
+    "why": "Tempo changes how long a beat lasts, while a rhythm describes where the notes go.",
+    "comparison": true
+  },
+  {
+    "id": "weather-climate",
+    "label": "weather versus climate",
+    "groups": [
+      [
+        "weather"
+      ],
+      [
+        "climate"
+      ]
+    ],
+    "answer": "Weather is what the atmosphere is doing at a particular time. Climate is the pattern of weather over many years.",
+    "example": "A rainy Tuesday is weather; how rainy Tuesdays tend to be over decades is climate.",
+    "comparison": true
+  },
+  {
+    "id": "melody-harmony",
+    "label": "melody versus harmony",
+    "groups": [
+      [
+        "melody",
+        "melodies"
+      ],
+      [
+        "harmony",
+        "harmonies"
+      ]
+    ],
+    "answer": "A melody is the tune you follow. Harmony describes the notes sounding together around it.",
+    "example": "Hum the same tune twice, first over a major chord and then over a minor chord. The melody stays the same, but the harmony changes.",
+    "comparison": true
+  },
+  {
+    "id": "melody-counsel",
+    "label": "melodies versus counsels",
+    "groups": [
+      [
+        "melody",
+        "melodies"
+      ],
+      [
+        "counsel",
+        "counsels",
+        "council",
+        "councils"
+      ]
+    ],
+    "answer": "A melody is a musical tune. Counsel means advice; a council is a group that meets to make decisions.",
+    "example": "A monster can sing a melody, ask for counsel, or sit on the Village council. These are separate activities.",
+    "comparison": true
+  },
+  {
+    "id": "tempo",
+    "label": "tempo",
+    "groups": [
+      [
+        "tempo",
+        "bpm",
+        "beats per minute"
+      ]
+    ],
+    "answer": "Tempo is the speed of a musical pulse. BPM means beats per minute.",
+    "example": "At 120 BPM, the pulse ticks twice a second."
+  },
+  {
+    "id": "rhythm",
+    "label": "rhythm",
+    "groups": [
+      [
+        "rhythm",
+        "rhythms"
+      ]
+    ],
+    "answer": "Rhythm is the pattern of sounds and silences in time. It can repeat, change, or run across the beat.",
+    "example": "Clap on beats 1 and 3, then on 2 and 4. The pulse stays the same, but the pattern changes."
+  },
+  {
+    "id": "melody",
+    "label": "melody",
+    "groups": [
+      [
+        "melody",
+        "melodies"
+      ]
+    ],
+    "answer": "A melody is a series of notes you hear as one tune.",
+    "example": "If you can hum the part you remember from a song, you’re probably humming its melody."
+  },
+  {
+    "id": "harmony",
+    "label": "harmony",
+    "groups": [
+      [
+        "harmony",
+        "harmonies",
+        "chord",
+        "chords"
+      ]
+    ],
+    "answer": "Harmony is how notes work together when they sound at the same time. A chord is one way to group those notes.",
+    "example": "C, E and G together form a C-major chord. A singer can hold one of those notes while others sing the remaining notes."
+  },
+  {
+    "id": "rainbow",
+    "label": "rainbows",
+    "groups": [
+      [
+        "rainbow",
+        "rainbows"
+      ]
+    ],
+    "answer": "A rainbow forms when sunlight bends into water droplets, reflects off the inside, and bends again as it leaves.",
+    "example": "Turn your back to the sun and look toward a fine spray of water.",
+    "why": "Different wavelengths bend by different amounts, spreading the light into a band of colours."
+  },
+  {
+    "id": "onion",
+    "label": "onions and tears",
+    "groups": [
+      [
+        "onion",
+        "onions"
+      ],
+      [
+        "cry",
+        "cries",
+        "tears",
+        "sting"
+      ]
+    ],
+    "answer": "Cutting an onion breaks open its cells. Chemicals from separate parts of the cells mix and form an airborne irritant. Your eyes tear up in response.",
+    "why": "The airborne compound irritates the surface of your eyes, so your tear glands respond.",
+    "steps": "A sharp knife can crush fewer cells. Chilling the onion first may also help."
+  },
+  {
+    "id": "seasons",
+    "label": "seasons",
+    "groups": [
+      [
+        "season",
+        "seasons"
+      ],
+      [
+        "earth",
+        "summer",
+        "winter"
+      ]
+    ],
+    "answer": "The seasons come mainly from Earth’s tilted axis. As Earth orbits the Sun, each hemisphere spends part of the year tilted toward the Sun and part tilted away.",
+    "why": "A hemisphere tilted toward the Sun gets longer days and sunlight hits it more directly."
+  },
+  {
+    "id": "moon-phases",
+    "label": "Moon phases",
+    "groups": [
+      [
+        "moon"
+      ],
+      [
+        "lunar phases",
+        "phases",
+        "crescent",
+        "full moon"
+      ]
+    ],
+    "answer": "The Sun lights half of the Moon. As the Moon orbits Earth, we see different amounts of that lit half.",
+    "example": "When the Moon appears as a thin crescent, we’re seeing only a sliver of its sunlit side."
+  },
+  {
+    "id": "tides",
+    "label": "tides",
+    "groups": [
+      [
+        "tide",
+        "tides"
+      ]
+    ],
+    "answer": "Tides are regular changes in sea level driven mostly by the Moon’s uneven gravitational pull across Earth, with a contribution from the Sun. The shape of the coast and seabed affects what you see locally."
+  },
+  {
+    "id": "day-night",
+    "label": "day and night",
+    "groups": [
+      [
+        "day and night",
+        "night and day",
+        "earth rotates",
+        "earth's rotation"
+      ]
+    ],
+    "answer": "Earth rotates. Where you are on Earth, it’s day when you face the Sun and night when you face away from it."
+  },
+  {
+    "id": "evaporation",
+    "label": "evaporation",
+    "groups": [
+      [
+        "evaporate",
+        "evaporates",
+        "evaporation"
+      ]
+    ],
+    "answer": "Evaporation is when molecules escape from the surface of a liquid and become gas. Water can evaporate without boiling.",
+    "example": "A puddle shrinking on a cool day is evaporation.",
+    "why": "Some surface molecules have enough energy to escape even when the liquid as a whole is below its boiling point."
+  },
+  {
+    "id": "echo",
+    "label": "echoes",
+    "groups": [
+      [
+        "echo",
+        "echoes"
+      ]
+    ],
+    "answer": "An echo is a sound that bounces back from a surface far enough away that you hear it as a separate repeat.",
+    "example": "Clap once facing a distant cliff. If the reflected sound reaches you late enough, you hear a second clap."
+  },
+  {
+    "id": "lightning",
+    "label": "thunder and lightning",
+    "groups": [
+      [
+        "lightning",
+        "thunder"
+      ]
+    ],
+    "answer": "Lightning is a large electrical discharge. It heats the air very quickly, making the air expand and producing the sound we call thunder.",
+    "why": "Light travels much faster than sound, so you see the flash before hearing the thunder."
+  },
+  {
+    "id": "limescale",
+    "label": "kettle limescale",
+    "groups": [
+      [
+        "kettle",
+        "kettles"
+      ],
+      [
+        "limescale",
+        "mineral buildup",
+        "hard water"
+      ]
+    ],
+    "answer": "Limescale is the chalky mineral residue left by hard water. In a kettle it builds up as water heats and evaporates.",
+    "why": "Heating hard water can leave solid calcium compounds on the kettle’s surfaces.",
+    "steps": "Follow the kettle’s manual. If it permits a citric-acid descaler, follow the product’s dilution instructions and rinse thoroughly afterward."
+  },
+  {
+    "id": "rice",
+    "label": "rice",
+    "groups": [
+      [
+        "rice"
+      ],
+      [
+        "cook",
+        "cooking",
+        "boil",
+        "recipe"
+      ]
+    ],
+    "answer": "The amount of water and cooking time depend on the kind of rice. For plain white rice, the package directions are a good starting point.",
+    "steps": "Measure the rice and water using the packet directions, bring it to a simmer, then cover and cook on low. Take it off the heat and let it rest covered before fluffing."
+  },
+  {
+    "id": "binary",
+    "label": "binary numbers",
+    "groups": [
+      [
+        "binary",
+        "base two",
+        "base 2"
+      ]
+    ],
+    "answer": "Binary is base two. Each place is worth twice the place on its right, and the digits are 0 and 1.",
+    "example": "Binary 1011 means 8 + 0 + 2 + 1, or 11 in decimal."
+  },
+  {
+    "id": "hex",
+    "label": "hexadecimal",
+    "groups": [
+      [
+        "hexadecimal",
+        "base sixteen",
+        "base 16"
+      ]
+    ],
+    "answer": "Hexadecimal is base sixteen. It uses digits 0–9 and letters A–F for values 10–15. Every hex digit corresponds to four binary bits.",
+    "example": "Hex 2F is 2 × 16 + 15 = 47."
+  },
+  {
+    "id": "python-sets-lists",
+    "label": "Python sets and lists",
+    "groups": [
+      [
+        "python"
+      ],
+      [
+        "set",
+        "sets"
+      ],
+      [
+        "list",
+        "lists"
+      ]
+    ],
+    "answer": "A Python list keeps elements in order and allows duplicates. A set keeps only distinct elements and doesn’t promise list-like ordering.",
+    "example": "[3, 3, 2] is a list with three items. {3, 3, 2} is a set containing only 2 and 3.",
+    "comparison": true
+  },
+  {
+    "id": "python-loop",
+    "label": "Python loops",
+    "groups": [
+      [
+        "python"
+      ],
+      [
+        "loop",
+        "loops",
+        "for loop",
+        "while loop"
+      ]
+    ],
+    "answer": "A Python for loop visits items from an iterable. A while loop repeats as long as a condition stays true.",
+    "example": "For example: for name in names: print(name) prints each name."
+  },
+  {
+    "id": "python-dict",
+    "label": "Python dictionaries",
+    "groups": [
+      [
+        "python"
+      ],
+      [
+        "dictionary",
+        "dictionaries",
+        "dict"
+      ]
+    ],
+    "answer": "A Python dictionary maps unique keys to values. Look up a value by its key instead of a position.",
+    "example": "In colours = {'Fwog': 'green'}, colours['Fwog'] returns 'green'."
+  },
+  {
+    "id": "scratch",
+    "label": "Scratch programming",
+    "groups": [
+      [
+        "scratch"
+      ],
+      [
+        "program",
+        "coding",
+        "code",
+        "sprite",
+        "sprites",
+        "block",
+        "blocks"
+      ]
+    ],
+    "answer": "Scratch lets you program by snapping blocks together. Sprites are objects on the stage, and each can have its own scripts.",
+    "example": "Put a ‘move 10 steps’ block under ‘when green flag clicked’ to move a sprite when you start."
+  },
+  {
+    "id": "fwog",
+    "label": "Fwog",
+    "groups": [
+      [
+        "fwog"
+      ]
+    ],
+    "answer": "Fwog is a frog-like creature from My Singing Monsters. If you’re asking about one of your fan versions, show me the bio or design so I don’t mix them up."
+  },
+  {
+    "id": "msm",
+    "label": "My Singing Monsters",
+    "groups": [
+      [
+        "my singing monsters"
+      ]
+    ],
+    "answer": "My Singing Monsters is a music game where each monster contributes part of an island’s song. Add different monsters and you change the arrangement."
+  },
+  {
+    "id": "bfdi",
+    "label": "Battle for Dream Island",
+    "groups": [
+      [
+        "bfdi",
+        "battle for dream island"
+      ]
+    ],
+    "answer": "Battle for Dream Island is an animated competition show starring talking objects. ‘BFDI’ is short for its title."
+  },
+  {
+    "id": "midi",
+    "label": "MIDI",
+    "groups": [
+      [
+        "midi"
+      ]
+    ],
+    "answer": "MIDI describes musical events rather than recorded sound. It can say which notes to play, when, and how hard; an instrument or synthesizer turns that into audio.",
+    "example": "The same MIDI melody can sound like a piano or a tuba depending on the instrument playing it."
+  },
+  {
+    "id": "pixels",
+    "label": "pixels",
+    "groups": [
+      [
+        "pixel",
+        "pixels"
+      ]
+    ],
+    "answer": "A pixel is one picture element in a digital image. A 16×16 image has 256 pixels.",
+    "example": "A pixel-art eye can be a single dark pixel. Put two dark pixels side by side with a gap and you already have the start of a face."
+  },
+  {
+    "id": "rail",
+    "label": "trains and rails",
+    "groups": [
+      [
+        "train",
+        "trains"
+      ],
+      [
+        "rail",
+        "rails",
+        "track",
+        "tracks"
+      ]
+    ],
+    "answer": "Train wheels have a shaped tread and a flange near the inner side. The track guides the wheelset; the flange helps keep it from moving too far sideways."
+  },
+  {
+    "id": "boiling-freezing",
+    "label": "boiling and freezing",
+    "groups": [
+      [
+        "boiling",
+        "boil"
+      ],
+      [
+        "freezing",
+        "freeze"
+      ]
+    ],
+    "answer": "Boiling turns liquid into gas throughout the liquid. Freezing turns liquid into a solid.",
+    "example": "At normal sea-level air pressure, pure water boils at about 100 °C and freezes at about 0 °C.",
+    "comparison": true
+  }
+]

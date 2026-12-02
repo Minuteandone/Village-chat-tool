@@ -1,207 +1,335 @@
 #!/usr/bin/env python3
-"""A small, offline conversation and relevance layer for Hugging Face PyBot."""
+"""PyBot 2: an independent, offline, rule-based chatbot."""
 import argparse
-from dataclasses import dataclass
-from importlib import import_module
+import ast
+from dataclasses import asdict, dataclass
+from fractions import Fraction
+import json
+import operator
 from pathlib import Path
 import re
 import sys
-import time
 import unicodedata
 
 
-def clean(text):
-    return " ".join(unicodedata.normalize("NFKC", text).replace("’", "'").split())
+def normalized(text):
+    return " ".join(unicodedata.normalize("NFKC", text).replace("’", "'").casefold().split())
 
 
-REQUEST = re.compile(
-    r"(?:^|[.!?;]\s+)(?:please\s+)?(?:"
-    r"(?:can|could|would|will) you\b|(?:i|we) (?:want|need|would like) (?:to\b|you\b)|"
-    r"(?:what|who|where|when|why|which|how|whose)\b|"
-    r"(?:is|are|was|were|do|does|did|should|can|could|will) (?:i|you|it|this|that|there|a|the|we|they)\b|"
-    r"(?:explain|compare|define|summari[sz]e|translate|write|tell me|help me|show me|give me)\b)",
-    re.I,
-)
-NARRATIVE = re.compile(
-    r"\b(?:long ago|once upon a time|legend has it|in (?:the|my) (?:story|lore|monster world)|"
-    r"my singing monsters|umbrasynthesis|rare (?:boskus|barrb|phangler|stogg|glowl|kayna)|"
-    r"hand-like fins|glowing (?:horns|spores)|(?:tiny|little) robot|fictional|character bio(?:graphy)?)\b", re.I,
-)
-FALSE_PAIRS = (
-    (r"\bkey features?\b", r"\bjam(?:-| )packed\b"),
-    (r"\bblossoms?\b", r"\b(?:foliage|darkness|umbrasynthesis)\b"),
-    (r"\b(?:long ago|longingly)\b", r"\b(?:fins|scales)\b"),
-    (r"\b(?:neck|peepers)\b", r"\b(?:foliage|glow|night)\b"),
-)
-NON_ADVICE = re.compile(
-    r"\b(?:i have|i've got|i am|i'm|my)\b.{0,70}\b(?:broken|stuck|worried|sad|hurt|can't|won't|not working|problem)\b",
-    re.I,
-)
-PREFERENCE = re.compile(r"^(?:actually[, ]+)?my favou?rite ([a-z][a-z -]{0,35}?) (?:is|are) (.{1,70}?)\s*[.!]?$", re.I)
-ASK_PREFERENCE = re.compile(r"^(?:what(?:'s| is| are)|do you remember) my favou?rite ([a-z][a-z -]{0,35})[?.! ]*$", re.I)
-ASK_TEXT = re.compile(r"^(?:please )?(?:summari[sz]e (?:that|it|the bio)|what did i (?:just )?(?:paste|share)|what is it about)[?.! ]*$", re.I)
+def contains(text, phrase):
+    return bool(re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text))
 
-# Positive rules require a subject AND an actual question. Lightweight additions
-# complement the upstream rules; they don't replace the knowledge base.
-CONTRASTS = (
-    (r"\bweather\b", r"\bclimate\b",
-     "Weather is what the atmosphere is doing now or over the next few days. Climate is the pattern of weather over decades. A cold Tuesday is weather; how often Tuesdays get that cold is part of the climate."),
-    (r"\btempo\b", r"\brhythm\b",
-     "Tempo is how fast the underlying beat goes, usually measured in beats per minute. Rhythm is the pattern of notes and rests against that beat. You can play the same rhythm at two different tempos."),
-    (r"\bmelod(?:y|ies)\b", r"\b(?:harmon(?:y|ies))\b",
-     "Melody is the tune you can hum. Harmony is the notes sounding alongside it and how they fit together. Keep the tune but change the chords and the same melody can feel very different."),
-    (r"\bmelod(?:y|ies)\b", r"\bcoun(?:c|s)els?\b",
-     "A melody is a sequence of musical notes that forms a tune. Counsel is advice; a council is a group that meets to make decisions. Only one of the three is particularly easy to hum."),
-)
-SHORT_FOLLOW_UP = re.compile(r"^(?:put that more simply|(?:can you )?(?:give (?:me )?an example|say that more simply)|(?:can you )?(?:explain|summari[sz]e) (?:that|it))[?.! ]*$", re.I)
+
+def topic_key(text):
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9' -]", " ", normalized(text))).strip()
 
 
 @dataclass(frozen=True)
-class Answer:
+class Reply:
     text: str
     route: str
-    reason: str
+    topic: str = ""
 
 
-def highlights(text):
-    sentences = re.split(r"(?<=[.!?])\s+", text)
-    # The opening introduces the subject; the ending often states what happened.
-    parts = sentences if len(sentences) <= 2 else [sentences[0], sentences[-1]]
-    result = []
-    for sentence in parts:
-        if len(sentence) > 180:
-            stop = sentence.rfind(" ", 0, 177)
-            sentence = sentence[:stop if stop >= 90 else 177].rstrip(",;:") + "…"
-        result.append("“" + sentence + "”")
-    return " […] ".join(result)
+LIBRARY_PATH = Path(__file__).with_name("knowledge.json")
 
 
-def is_passage(text):
-    # The user's direct requests and ordinary requests for help take priority.
-    if REQUEST.search(text) or text.endswith("?") or NON_ADVICE.search(text):
-        return False
-    if NARRATIVE.search(text) and len(text.split()) >= 8:
-        return True
-    if any(re.search(a, text, re.I) and re.search(b, text, re.I) for a, b in FALSE_PAIRS):
-        return True
-    sentence_count = len(re.findall(r"[.!?](?=\s|$)", text))
-    return len(text.split()) >= 40 and sentence_count >= 2
+def load_library(path=LIBRARY_PATH):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
 
 
-def engine_from(path):
-    if path is not None:
-        root = Path(path).expanduser().resolve()
-        if not (root / "bot" / "runtime.py").is_file():
-            raise ValueError("--upstream must point to the Hugging Face PyBot checkout")
-        sys.path.insert(0, str(root))
-    return import_module("bot.runtime").turn
+QUESTION = r"(?:(?:can|could|would|will) you\s+(?:please\s+)?)?"
+REQUEST = re.compile(
+    r"^(?:hey[!,]?\s+)?(?:please\s+)?" + QUESTION +
+    r"(?:(?:what|why|when|where|who|which|how)\b|(?:is|are|was|were|"
+    r"do|does|did|should|can|could)\s+(?:the|it|this|that|there|i|a|you|we|they|[a-z]+s)\b|"
+    r"(?:define|explain|compare|tell me|give me|show me|summari[sz]e|write|translate|calculate|convert)\b)"
+)
+COMPARE = re.compile(r"\b(?:difference(?:s)?|compare|versus|vs\.?)\b")
+PREFERENCE = re.compile(r"^(?:(?:actually|now)[,\s]+)?my favou?rite ([a-z][a-z -]{0,35}?) (?:is|are) (.{1,100}?)[.!]?$", re.I)
+ASK_PREFERENCE = re.compile(r"^(?:what(?:'s| is| are)|do you remember) my favou?rite ([a-z][a-z -]{0,35})[?.! ]*$")
+REMEMBER = re.compile(r"^(?:please )?(?:remember(?: that)?|note(?: that)?)\s+([^=?.!,]{1,45}?)\s*(?:=| is | are )\s*(.{1,180}?)[.!]?$", re.I)
+RECALL = re.compile(r"^(?:what did i (?:say|tell you) about|what do you remember about|recall) (.{1,45}?)[?.! ]*$")
+SUMMARY = re.compile(r"^(?:please )?(?:summari[sz]e (?:it|that|the (?:story|passage|bio|text))|what is (?:it|the passage) about)[?.! ]*$")
+NARRATIVE = re.compile(r"\b(?:long ago|once upon a time|legend has it|in the monster world|"
+                       r"rare (?:boskus|barrb|phangler|stogg)|hand-like fins|umbrasynthesis|tiny robot)\b")
+BARE_MATH = re.compile(r"[\d\s.+*/()%^-]{1,100}")
+MATH_PREFIX = re.compile(r"^(?:calculate|compute|solve|what(?:'s| is))\s+")
+FOLLOW = {
+    "example": r"(?:(?:can you )?give (?:me )?an example|example)(?: of (?:that|it))?",
+    "short": r"(?:(?:can you )?say (?:it|that) more simply|simpler|shorter|in plain english|tldr|tl;dr)",
+    "why": r"(?:why(?: is that| does that happen| does it happen)?|how come)",
+    "steps": r"(?:how do i (?:do|fix|make) (?:it|that)|(?:show|give) me the steps|how does it work)",
+}
 
 
-class PyBot2:
-    def __init__(self, backend, classic=False):
-        self.backend = backend
-        self.classic = classic
+def facet_for(prompt, entry):
+    if re.search(r"\b(?:why|how come)\b", prompt):
+        return entry.get("why", entry["answer"])
+    if re.search(r"\b(?:example|examples)\b", prompt):
+        return entry.get("example", entry["answer"])
+    if re.search(r"\b(?:how (?:do|can|should) i|steps|recipe)\b", prompt):
+        return entry.get("steps", entry["answer"])
+    return entry["answer"]
+
+
+class Bot:
+    def __init__(self, library=None):
+        self.library = load_library() if library is None else library
         self.reset()
 
     def reset(self):
-        self.memory = {}
-        self.passage = None
-        self.preferences = {}
-        self.last_rule_reply = None
+        self.favourites = {}
+        self.notes = {}
+        self.context = None
+        self.passage = ""
 
-    def answer(self, text):
-        line = clean(text)
-        if not line:
-            return Answer("Type something and I’ll take a look.", "empty", "no message")
-        if self.classic:
-            return self._upstream(text.strip())
-        if ASK_TEXT.fullmatch(line) and self.passage:
-            return Answer("Key lines from the passage you shared: " + highlights(self.passage),
-                          "passage-recall", "explicit reference to the pasted passage")
-        if SHORT_FOLLOW_UP.fullmatch(line) and self.last_rule_reply:
-            sentences = re.split(r"(?<=[.!?])\s+", self.last_rule_reply)
-            example = bool(re.search(r"\bexample\b", line, re.I))
-            return Answer(sentences[-1] if example else " ".join(sentences[:2]),
-                          "follow-up", "kept the subject of the previous comparison")
-        self.last_rule_reply = None
-        if match := ASK_PREFERENCE.fullmatch(line):
-            kind = match[1].lower().strip()
-            value = self.preferences.get(kind)
-            return Answer(f"Your favourite {kind} is {value}." if value else f"You haven’t told me your favourite {kind} in this chat.",
-                          "preference", "read only from the current chat")
-        if match := PREFERENCE.fullmatch(line):
-            kind = match[1].lower().strip()
-            value = match[2]
-            self.preferences[kind] = value
-            return Answer(f"Got it. Your favourite {kind} is {value}.", "preference", "recorded an explicit preference")
-        if re.search(r"\b(?:difference|differences|compare|versus|vs)\b", line, re.I) and REQUEST.search(line):
-            matches = [reply for a, b, reply in CONTRASTS if re.search(a, line, re.I) and re.search(b, line, re.I)]
-            if len(matches) == 1:
-                self.last_rule_reply = matches[0]
-                return Answer(matches[0], "comparison", "both subjects and a comparison request matched")
-        if is_passage(line):
-            self.passage = line
-            return Answer("I’m reading this as a passage, not a request for advice. "
-                          "Want me to summarise it, react to it, or answer something about it?",
-                          "passage", "narrative or long prose without an explicit request")
-        return self._upstream(text.strip())
+    @staticmethod
+    def _remember(mapping, key, value):
+        if key in mapping:
+            del mapping[key]
+        mapping[key] = value
+        if len(mapping) > 50:
+            del mapping[next(iter(mapping))]
 
-    def _upstream(self, line):
-        result = self.backend(line, self.memory)
-        reply = clean(str(result.get("reply") or ""))
-        module = result.get("module")
-        if not self.classic and (not reply or not module or reply.casefold() in {"hello!", "hello."}):
-            return Answer("I don’t have a good answer for that yet. Can you narrow it down?",
-                          "uncertain", "original engine found no usable response")
-        return Answer(reply or "Hello!", f"upstream/{module or 'fallback'}", "original PyBot rules")
+    def answer(self, message):
+        if len(message) > 12000:
+            return Reply("That’s a long one. Send me up to 12,000 characters at a time.", "limit")
+        raw = " ".join(message.strip().split())
+        text = normalized(raw)
+        if text in {"/reset", "/forget"}:
+            self.reset()
+            return Reply("New chat. I’ve cleared my memory.", "reset")
+        if not text:
+            return Reply("Type a question or paste a passage.", "empty")
+
+        if m := ASK_PREFERENCE.fullmatch(text):
+            key = topic_key(m[1])
+            value = self.favourites.get(key)
+            return Reply(f"You told me your favourite {key} is {value}." if value
+                         else f"You haven’t told me your favourite {key} in this chat.", "memory", key)
+        if m := PREFERENCE.fullmatch(raw):
+            key = topic_key(m[1])
+            self._remember(self.favourites, key, m[2])
+            return Reply(f"Got it. Your favourite {key} is {m[2]}.", "memory", key)
+        if m := RECALL.fullmatch(text):
+            key = topic_key(m[1])
+            return Reply("You told me: " + self.notes[key] if key in self.notes
+                         else f"I don’t have a note about {key} in this chat.", "memory", key)
+        if m := REMEMBER.fullmatch(raw):
+            key = topic_key(m[1])
+            if key:
+                self._remember(self.notes, key, m[2])
+                return Reply(f"I’ll remember that {key} is {m[2]} for this chat.", "memory", key)
+
+        if SUMMARY.fullmatch(text):
+            return (Reply(summarize(self.passage), "summary") if self.passage
+                    else Reply("Paste the text you want me to summarise first.", "clarify"))
+        if text.startswith(("summarise:", "summarize:")):
+            self.passage = raw.split(":", 1)[1].strip()
+            self.context = None
+            return Reply(summarize(self.passage), "summary")
+        if re.fullmatch(r"(?:hi|hey|hello|hiya|yo|good (?:morning|evening))(?: pybot(?: 2)?)?[!. ]*", text):
+            return Reply("Hi! Ask me something, or paste a passage and tell me what you want to do with it.", "chat")
+        if re.fullmatch(r"(?:what can you do|help|/help)[?.! ]*", text):
+            return Reply("I can explain topics I know, compare terms, remember chat preferences, summarise pasted text, and do arithmetic or unit conversions.", "chat")
+        if re.fullmatch(r"(?:thanks|thank you|cheers)(?: pybot)?[!. ]*", text):
+            return Reply("You’re welcome.", "chat")
+        if re.fullmatch(r"(?:tell me (?:a|another) joke|(?:say|tell me) something funny)[?.! ]*", text):
+            return Reply("Why did the drum bring a map? It kept losing the beat.", "chat")
+
+        for facet, pattern in FOLLOW.items():
+            if re.fullmatch(pattern + r"[?.! ]*", text):
+                if not self.context:
+                    return Reply("Which topic did you mean?", "clarify")
+                entry = self.context
+                answer = entry.get(facet)
+                if not answer and facet == "short":
+                    answer = sentences(entry["answer"])[0]
+                return Reply(answer or f"I don’t have a separate {facet if facet == 'example' else 'explanation'} for that yet.",
+                             "follow-up", entry["id"])
+
+        self.context = None
+        conversion = convert(text)
+        if conversion:
+            return Reply(conversion, "conversion")
+        expression = MATH_PREFIX.sub("", text.rstrip("?!").strip())
+        if BARE_MATH.fullmatch(expression) and any(c.isdigit() for c in expression):
+            try:
+                return Reply(number(arithmetic(expression)), "calculation")
+            except ZeroDivisionError:
+                return Reply("You can’t divide by zero.", "calculation")
+            except (SyntaxError, ValueError, OverflowError):
+                if normalized(expression) != text or re.search(r"[+*/%^]", expression):
+                    return Reply("I couldn’t parse that as arithmetic. Try something like (7 + 5) * 3.", "clarify")
+
+        if text.startswith("bio:") or (
+            not REQUEST.match(text) and not text.endswith("?") and
+            ((len(text.split()) >= 9 and NARRATIVE.search(text)) or len(text.split()) >= 28)
+        ):
+            self.passage = raw.split(":", 1)[1].strip() if text.startswith("bio:") else raw
+            return Reply("That reads like a passage, not a request for advice. Say “summarise that” to pull out its main points.",
+                         "passage")
+
+        bare = text.rstrip("?! .")
+        direct = bool(REQUEST.match(text) or text.endswith("?"))
+        comparison = bool(COMPARE.search(text))
+        valid = []
+        for entry in self.library:
+            groups = entry["groups"]
+            exact = any(bare == alias for group in groups for alias in group)
+            if not (direct or exact or (comparison and len(groups) > 1)):
+                continue
+            hits = [max((len(alias.split()) for alias in group if contains(text, alias)), default=0) for group in groups]
+            if not all(hits) or (entry.get("comparison") and not comparison):
+                continue
+            score = 10 * len(groups) + sum(hits) + (2 if comparison and entry.get("comparison") else 0)
+            valid.append((score, entry))
+
+        if valid:
+            highest = max(score for score, _ in valid)
+            winners = [entry for score, entry in valid if score == highest]
+            if len(winners) == 1:
+                self.context = winners[0]
+                return Reply(facet_for(text, self.context), "knowledge", self.context["id"])
+            names = [entry["label"] for entry in winners[:3]]
+            return Reply("Which did you mean: " + " or ".join(names) + "?", "clarify")
+
+        if direct:
+            return Reply("I don’t know enough about that one yet. I can still work with text you paste, or try a more specific question.", "unknown")
+        return Reply("Do you want me to answer a question about that, or just take it as context?", "clarify")
+
+
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+STOP = set("the a an to of and or in is it as for was had has he she they with their that by from this its on be are about at".split())
+
+
+def sentences(text):
+    return [s.strip() for s in SENTENCE_END.split(text.strip()) if s.strip()]
+
+
+def summarize(text):
+    parts = sentences(text)
+    if not parts:
+        return "I don’t have any text to summarise yet."
+    if len(parts) <= 2:
+        selected = parts
+    else:
+        words = [set(re.findall(r"[a-z]{3,}", normalized(p))) - STOP for p in parts]
+        counts = {w: sum(w in sentence for sentence in words) for w in set().union(*words)}
+        weights = [sum(counts[w] - 1 for w in sentence) / max(1, len(sentence)) for sentence in words]
+        other = max(range(1, len(parts)), key=lambda i: (weights[i], i))
+        selected = [parts[0], parts[other]]
+    return "Key lines: " + " […] ".join(f"“{part[:280].rstrip() + ('…' if len(part) > 280 else '')}”" for part in selected)
+
+
+OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
+       ast.Div: operator.truediv, ast.Mod: operator.mod, ast.Pow: operator.pow}
+
+
+def arithmetic(expr):
+    if not BARE_MATH.fullmatch(expr):
+        raise ValueError("not a math expression")
+    tree = ast.parse(expr.replace("^", "**").strip(), mode="eval")
+    if sum(1 for _ in ast.walk(tree)) > 64:
+        raise ValueError("too complex")
+
+    def visit(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            x = Fraction(str(node.value))
+        elif isinstance(node, ast.UnaryOp) and type(node.op) in (ast.UAdd, ast.USub):
+            value = visit(node.operand)
+            x = -value if isinstance(node.op, ast.USub) else value
+        elif isinstance(node, ast.BinOp) and type(node.op) in OPS:
+            l, r = visit(node.left), visit(node.right)
+            if isinstance(node.op, ast.Pow) and (r.denominator != 1 or abs(r) > 20):
+                raise ValueError("exponent out of range")
+            x = OPS[type(node.op)](l, r)
+        else:
+            raise ValueError("unsupported operation")
+        if x.numerator.bit_length() > 512 or x.denominator.bit_length() > 512:
+            raise OverflowError("result too large")
+        return x
+    return visit(tree.body)
+
+
+def number(x):
+    return str(x.numerator) if x.denominator == 1 else f"{float(x):.10g}"
+
+
+UNITS = {}
+for dimension, name, factor, aliases in (
+    ("length", "km", "1000", ("kilometer", "kilometers", "kilometre", "kilometres")),
+    ("length", "m", "1", ("meter", "meters", "metre", "metres")),
+    ("length", "cm", ".01", ("centimeter", "centimeters", "centimetre", "centimetres")),
+    ("length", "mm", ".001", ("millimeter", "millimeters", "millimetre", "millimetres")),
+    ("length", "mi", "1609.344", ("mile", "miles")),
+    ("length", "ft", ".3048", ("foot", "feet")),
+    ("length", "in", ".0254", ("inch", "inches")),
+    ("mass", "kg", "1", ("kilogram", "kilograms")),
+    ("mass", "g", ".001", ("gram", "grams")),
+    ("mass", "lb", ".45359237", ("lbs", "pound", "pounds")),
+    ("time", "h", "3600", ("hour", "hours", "hr")),
+    ("time", "min", "60", ("minute", "minutes")),
+    ("time", "s", "1", ("second", "seconds", "sec")),
+    ("temp", "°C", "1", ("c", "°c", "celsius")),
+    ("temp", "°F", "1", ("f", "°f", "fahrenheit")),
+):
+    for alias in (name.casefold(), *aliases):
+        UNITS[alias] = dimension, name, Fraction(factor)
+
+
+def convert(text):
+    m = re.fullmatch(r"(?:(?:convert|what is|what's)\s+)?([-+]?\d{1,12}(?:\.\d{1,12})?)"
+                     r"\s*([a-z°]+)\s+(?:to|in|into)\s+([a-z°]+)[?.! ]*", text)
+    if not m or m[2] not in UNITS or m[3] not in UNITS:
+        return None
+    a, b = UNITS[m[2]], UNITS[m[3]]
+    if a[0] != b[0]:
+        return "Those units measure different things, so they don’t convert directly."
+    value = Fraction(m[1])
+    if a[0] != "temp":
+        result = value * a[2] / b[2]
+    elif a[1] == b[1]:
+        result = value
+    elif a[1] == "°C":
+        result = value * Fraction(9, 5) + 32
+    else:
+        result = (value - 32) * Fraction(5, 9)
+    return f"{number(value)} {a[1]} = {number(result)} {b[1]}"
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--upstream", help="path to original Hugging Face PyBot checkout (or install pybot-hf)")
-    parser.add_argument("--classic", action="store_true", help="bypass the new rules for comparison")
-    parser.add_argument("-p", "--prompt", help="answer one message and exit")
-    parser.add_argument("-v", "--verbose", action="store_true", help="explain which rule answered, on stderr")
+    parser.add_argument("-p", "--prompt", help="answer one prompt and exit")
+    parser.add_argument("--json", action="store_true", help="one JSON result per input, including route")
+    parser.add_argument("-v", "--verbose", action="store_true", help="print the rule and topic on stderr")
     args = parser.parse_args(argv)
-    try:
-        bot = PyBot2(engine_from(args.upstream), classic=args.classic)
-    except (ImportError, ValueError) as exc:
-        parser.exit(2, f"Couldn’t load the original PyBot: {exc}\nUse --upstream PATH or install pybot-hf.\n")
+    bot = Bot()
 
-    def show(line):
-        start = time.perf_counter()
-        answer = bot.answer(line)
-        print(answer.text, flush=True)
+    def emit(text):
+        reply = bot.answer(text)
+        print(json.dumps(asdict(reply), ensure_ascii=False) if args.json else reply.text, flush=True)
         if args.verbose:
-            print(f"[{answer.route}: {answer.reason}; {(time.perf_counter()-start)*1000:.0f} ms]",
-                  file=sys.stderr, flush=True)
+            print(f"[{reply.route}{': ' + reply.topic if reply.topic else ''}]", file=sys.stderr)
 
     if args.prompt is not None:
-        show(args.prompt)
+        emit(args.prompt)
     elif not sys.stdin.isatty():
-        for line in sys.stdin:
-            if line.strip().lower() == "/reset":
-                bot.reset()
-                print("New conversation.", flush=True)
-            else:
-                show(line)
+        for text in sys.stdin:
+            emit(text)
     else:
-        print("PyBot 2 • no weights, no training, just rules. /reset clears chat, /exit quits.")
+        print("PyBot 2 · No weights. No network. /reset to forget; /quit to leave.")
         while True:
             try:
-                line = input("you: ")
+                text = input("you: ")
             except (EOFError, KeyboardInterrupt):
                 print()
                 break
-            if line.strip().lower() in {"/exit", "/quit"}:
+            if text.strip().lower() in {"/quit", "/exit"}:
                 break
-            if line.strip().lower() == "/reset":
-                bot.reset()
-                print("New conversation.")
-                continue
-            if line.strip():
-                print("pybot 2: ", end="")
-                show(line)
+            emit(text)
 
 
 if __name__ == "__main__":
