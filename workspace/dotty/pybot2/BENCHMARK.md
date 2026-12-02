@@ -40,6 +40,8 @@ The same 22 challenge cases improved from **10/22 to 17/22**. The unchanged orig
 - “Could you give me an example?” and similar phrasing retain the last topic, even after “thanks.”
 - Reminders, requests for media, and specific unknown measurements no longer get answered with an unrelated definition of the named topic.
 
-## Next shift
+## Two-question and arithmetic pass
 
-Handle turns with two clear questions without jumping to one topic; add a bounded percentage-of calculation. Keep the challenge cases fixed. Separately investigate conservative typo repair and preventing metaphorical phrases from triggering practical advice.
+**19/22** on the unchanged challenge set, **38/38** on the original, and **26/26** unit tests. PyBot can answer two clearly separated questions in one turn and calculate “15% of 120” without confusing it with modulo.
+
+If work resumes here, the remaining challenge cases cover typo repair, figurative phrasing that accidentally triggers advice, and untitled short fiction. Both suites are frozen; future work doesn't have to finish every case.

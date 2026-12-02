@@ -79,6 +79,10 @@ PROBLEM = re.compile(
 
 BARE_MATH = re.compile(r"[\d\s.+*/()%^-]{1,100}")
 MATH_PREFIX = re.compile(r"^(?:calculate|compute|solve|what(?:'s| is))\s+")
+DECIMAL = r"[+-]?(?:\d{1,12}(?:\.\d{1,12})?|\.\d{1,12})"
+PERCENT_OF = re.compile(rf"({DECIMAL})\s*(?:%|percent|per cent)\s+of\s+({DECIMAL})")
+MULTI_HEADER = re.compile(r"^(?:(?:i have )?(?:two|2) (?:separate )?questions)\s*:\s*", re.I)
+MULTI_BREAK = re.compile(r"(?:\?\s+|,\s+(?:and\s+)?)((?:what|why|how|when|where|who|which)\s+)", re.I)
 FOLLOW = {
     "example": QUESTION + r"(?:give (?:me )?an example|example)(?: of (?:that|it))?",
     "short": QUESTION + r"(?:say (?:it|that) more simply|simpler|shorter|in plain english|tldr|tl;dr)",
@@ -116,7 +120,7 @@ class Bot:
         if len(mapping) > 50:
             del mapping[next(iter(mapping))]
 
-    def answer(self, message):
+    def answer(self, message, *, _allow_multi=True):
         if len(message) > 12000:
             return Reply("That’s a long one. Send me up to 12,000 characters at a time.", "limit")
         raw = " ".join(message.strip().split())
@@ -126,6 +130,13 @@ class Bot:
             return Reply("New chat. I’ve cleared my memory.", "reset")
         if not text:
             return Reply("Type a question or paste a passage.", "empty")
+
+        if _allow_multi and not text.startswith(("bio:", "summarise:", "summarize:")):
+            questions = separate_questions(raw)
+            if questions:
+                answers = [self.answer(q, _allow_multi=False) for q in questions]
+                self.context = None  # A bare follow-up does not identify which answer it means.
+                return Reply(" ".join(f"{i}. {reply.text}" for i, reply in enumerate(answers, 1)), "multi")
 
         if m := ASK_PREFERENCE.fullmatch(text):
             key = topic_key(m[1])
@@ -178,6 +189,8 @@ class Bot:
         if conversion:
             return Reply(conversion, "conversion")
         expression = MATH_PREFIX.sub("", text.rstrip("?!").strip())
+        if m := PERCENT_OF.fullmatch(expression.rstrip(".")):
+            return Reply(number(Fraction(m[1]) * Fraction(m[2]) / 100), "calculation")
         if BARE_MATH.fullmatch(expression) and any(c.isdigit() for c in expression):
             try:
                 return Reply(number(arithmetic(expression)), "calculation")
@@ -231,6 +244,18 @@ class Bot:
         if direct:
             return Reply("I don’t know enough about that one yet. I can still work with text you paste, or try a more specific question.", "unknown")
         return Reply("Do you want me to answer a question about that, or just take it as context?", "clarify")
+
+
+def separate_questions(text):
+    text = MULTI_HEADER.sub("", text, count=1)
+    candidates = list(MULTI_BREAK.finditer(text))
+    if len(candidates) != 1:
+        return ()
+    split = candidates[0]
+    parts = text[:split.start()].strip(), text[split.start(1):].strip()
+    if not all(REQUEST.match(normalized(part)) for part in parts):
+        return ()
+    return parts
 
 
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")

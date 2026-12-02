@@ -124,6 +124,26 @@ class PyBotTests(unittest.TestCase):
         self.assertEqual(self.bot.answer("What is the official height of Fwog?").route, "unknown")
         self.assertEqual(self.bot.answer("What is rhythm?").topic, "rhythm")
 
+    def test_two_independent_questions_get_two_answers(self):
+        result = self.bot.answer("What is a rainbow? What is a binary number?")
+        self.assertEqual(result.route, "multi")
+        self.assertIn("water droplets", result.text)
+        self.assertIn("base two", result.text)
+        self.assertEqual(self.bot.answer("Example?").route, "clarify")
+        partial = self.bot.answer("What is an echo, and who founded Blorville?")
+        self.assertIn("bounces back", partial.text)
+        self.assertIn("don’t know", partial.text)
+
+    def test_does_not_split_comparison_or_bio(self):
+        self.assertEqual(self.bot.answer("Compare weather and climate.").topic, "weather-climate")
+        self.assertEqual(self.bot.answer("Bio: What is a rainbow? What is an echo?").route, "passage")
+
+    def test_percentage_of_does_not_change_modulo(self):
+        self.assertEqual(self.bot.answer("What is 15% of 120?").text, "18")
+        self.assertEqual(self.bot.answer("Calculate .5 per cent of 200").text, "1")
+        self.assertEqual(self.bot.answer("-20 percent of 40").text, "-8")
+        self.assertEqual(self.bot.answer("10%3").text, "1")
+
     def test_library_schema(self):
         lib = load_library()
         self.assertGreaterEqual(len(lib), 30)
