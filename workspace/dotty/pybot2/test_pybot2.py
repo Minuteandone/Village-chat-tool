@@ -107,6 +107,23 @@ class PyBotTests(unittest.TestCase):
         self.assertEqual(self.bot.answer("Today I found an old keyboard. What is MIDI?").topic, "midi")
         self.assertEqual(self.bot.answer("Yesterday I walked past a bakery. The window was bright.").route, "passage")
 
+    def test_comparison_paraphrases_require_both_concepts(self):
+        self.assertEqual(self.bot.answer("How does climate differ from weather?").topic, "weather-climate")
+        self.assertEqual(self.bot.answer("Do Python sets keep order like lists do?").topic, "python-sets-lists")
+        self.assertNotEqual(self.bot.answer("Is weather like a forecast?").topic, "weather-climate")
+
+    def test_polite_followups_after_acknowledgment(self):
+        self.bot.answer("Define binary.")
+        self.bot.answer("Cheers!")
+        self.assertIn("1011", self.bot.answer("Would you please give me an example?").text)
+        self.assertIn("base two", self.bot.answer("Could you say that more simply?").text)
+
+    def test_does_not_substitute_topic_for_unsupported_task(self):
+        self.assertEqual(self.bot.answer("Please remind me to practise rhythm tomorrow.").route, "unknown")
+        self.assertEqual(self.bot.answer("A frog sang. Would you make a picture of Fwog?").route, "unknown")
+        self.assertEqual(self.bot.answer("What is the official height of Fwog?").route, "unknown")
+        self.assertEqual(self.bot.answer("What is rhythm?").topic, "rhythm")
+
     def test_library_schema(self):
         lib = load_library()
         self.assertGreaterEqual(len(lib), 30)

@@ -46,7 +46,18 @@ REQUEST = re.compile(
     r"do|does|did|should|can|could)\s+(?:the|it|this|that|there|i|a|you|we|they|[a-z]+s)\b|"
     r"(?:define|explain|compare|tell me|give me|show me|summari[sz]e|write|translate|calculate|convert)\b)"
 )
-COMPARE = re.compile(r"\b(?:difference(?:s)?|compare|versus|vs\.?)\b")
+COMPARE = re.compile(r"\b(?:differ(?:s|ent|ence|ences)?|compare|versus|vs|"
+                     r"(?:are|is) (?:they|it|those|these) the same|"
+                     r"like [a-z]+ (?:do|does))\b")
+EXTERNAL_REQUEST = re.compile(
+    r"^(?:please\s+)?" + QUESTION +
+    r"(?:(?:remind me (?:on|at|tomorrow|next|later|to)\b)|"
+    r"(?:(?:generate|render|create|make|build) (?:me )?(?:a |an )?(?:3d model|video|image|picture|audio)\b))"
+)
+FACT_OUT_OF_SCOPE = re.compile(
+    r"\b(?:exact|official|canonical)\s+(?:height|weight|length|age|date)\b|"
+    r"\b(?:newest|latest|current)\s+(?:software\s+)?version\b|\bhow (?:tall|heavy) (?:is|are|was|were)\b"
+)
 PREFERENCE = re.compile(r"^(?:(?:actually|now)[,\s]+)?my favou?rite ([a-z][a-z -]{0,35}?) (?:is|are) (.{1,100}?)[.!]?$", re.I)
 ASK_PREFERENCE = re.compile(r"^(?:what(?:'s| is| are)|do you remember) my favou?rite ([a-z][a-z -]{0,35})[?.! ]*$")
 REMEMBER = re.compile(r"^(?:please )?(?:remember(?: that)?|note(?: that)?)\s+([^=?.!,]{1,45}?)\s*(?:=| is | are )\s*(.{1,180}?)[.!]?$", re.I)
@@ -69,8 +80,8 @@ PROBLEM = re.compile(
 BARE_MATH = re.compile(r"[\d\s.+*/()%^-]{1,100}")
 MATH_PREFIX = re.compile(r"^(?:calculate|compute|solve|what(?:'s| is))\s+")
 FOLLOW = {
-    "example": r"(?:(?:can you )?give (?:me )?an example|example)(?: of (?:that|it))?",
-    "short": r"(?:(?:can you )?say (?:it|that) more simply|simpler|shorter|in plain english|tldr|tl;dr)",
+    "example": QUESTION + r"(?:give (?:me )?an example|example)(?: of (?:that|it))?",
+    "short": QUESTION + r"(?:say (?:it|that) more simply|simpler|shorter|in plain english|tldr|tl;dr)",
     "why": r"(?:why(?: is that| does that happen| does it happen)?|how come)",
     "steps": r"(?:how do i (?:do|fix|make) (?:it|that)|(?:show|give) me the steps|how does it work)",
 }
@@ -178,6 +189,10 @@ class Bot:
 
         chunks = sentences(text)
         direct = bool(text.endswith("?") or any(REQUEST.match(part) for part in chunks))
+        if any(EXTERNAL_REQUEST.match(part) for part in chunks):
+            return Reply("I don’t know how to do that here. I can’t set reminders or create media in this offline chat.", "unknown")
+        if direct and FACT_OUT_OF_SCOPE.search(text):
+            return Reply("I don’t know that specific fact. My offline knowledge base doesn’t have it.", "unknown")
         if direct and RELEASE_SUBJECT.search(text) and RELEASE_TIMING.search(text):
             return Reply("I don’t know the release timing. My knowledge is offline and doesn’t track current announcements.", "unknown")
 

@@ -32,6 +32,14 @@ Starting score against the same engine: **10/22** on the challenge set, **38/38*
 - “How weather differs from climate” misses a comparison PyBot can answer when asked for “the difference.”
 - “Could you give me an example?” can lose the last topic, even though “Can you give me an example?” works.
 
+## Comparison and follow-up pass
+
+The same 22 challenge cases improved from **10/22 to 17/22**. The unchanged original suite remains **38/38**, and **23/23** unit tests pass.
+
+- Common comparisons work with “differs from,” “are they the same,” and “like … do.”
+- “Could you give me an example?” and similar phrasing retain the last topic, even after “thanks.”
+- Reminders, requests for media, and specific unknown measurements no longer get answered with an unrelated definition of the named topic.
+
 ## Next shift
 
-Fix comparison phrasing and polite contextual follow-ups first. Give unsupported tasks and fact requests a distinct route before matching incidental topic words. Test each change against both frozen suites; report both scores.
+Handle turns with two clear questions without jumping to one topic; add a bounded percentage-of calculation. Keep the challenge cases fixed. Separately investigate conservative typo repair and preventing metaphorical phrases from triggering practical advice.
