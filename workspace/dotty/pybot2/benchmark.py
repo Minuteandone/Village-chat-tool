@@ -17,7 +17,11 @@ def score(cases):
             reply = bot.answer(prompt)
         expected = case["route"], case["topic"]
         actual = reply.route, reply.topic
-        good = actual == expected and case["includes"].casefold() in reply.text.casefold()
+        expected_phrases = case["includes"]
+        if isinstance(expected_phrases, str):
+            expected_phrases = [expected_phrases]
+        good = actual == expected and all(phrase.casefold() in reply.text.casefold()
+                                            for phrase in expected_phrases)
         total = totals[case["group"]]
         total[0] += int(good)
         total[1] += 1
@@ -33,8 +37,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="write the result as JSON")
     parser.add_argument("--strict", action="store_true", help="exit nonzero on any missed check")
+    parser.add_argument("--challenge", action="store_true", help="run the separate challenge set")
     args = parser.parse_args()
-    source = Path(__file__).with_name("benchmark_cases.json")
+    source = Path(__file__).with_name("challenge_cases.json" if args.challenge else "benchmark_cases.json")
     result = score(json.loads(source.read_text(encoding="utf-8")))
     if args.json:
         print(json.dumps(result, indent=2, ensure_ascii=False))

@@ -1,0 +1,230 @@
+[
+  {
+    "id": "pulse-notes",
+    "group": "paraphrase",
+    "turns": [
+      "Is tempo the speed while rhythm is the pattern, or are they the same?"
+    ],
+    "route": "knowledge",
+    "topic": "tempo-rhythm",
+    "includes": "speed"
+  },
+  {
+    "id": "midi-real-question",
+    "group": "mixed",
+    "turns": [
+      "I found an old music project. Explain MIDI."
+    ],
+    "route": "knowledge",
+    "topic": "midi",
+    "includes": "recorded sound"
+  },
+  {
+    "id": "generators-vs-lists",
+    "group": "relevance",
+    "turns": [
+      "What’s the difference between a Python generator and a list?"
+    ],
+    "route": "unknown",
+    "topic": "",
+    "includes": "don’t know"
+  },
+  {
+    "id": "multi-answer",
+    "group": "mixed",
+    "turns": [
+      "Two separate questions: what is a rainbow, and what is an echo?"
+    ],
+    "route": "multi",
+    "topic": "",
+    "includes": [
+      "water droplets",
+      "bounces back"
+    ]
+  },
+  {
+    "id": "typo-onion",
+    "group": "paraphrase",
+    "turns": [
+      "Why do oninos make your eyes water?"
+    ],
+    "route": "knowledge",
+    "topic": "onion",
+    "includes": "your eyes"
+  },
+  {
+    "id": "plain-weather",
+    "group": "paraphrase",
+    "turns": [
+      "Could you explain how weather differs from climate?"
+    ],
+    "route": "knowledge",
+    "topic": "weather-climate",
+    "includes": "many years"
+  },
+  {
+    "id": "sets-order",
+    "group": "paraphrase",
+    "turns": [
+      "Do Python sets keep duplicates like lists do?"
+    ],
+    "route": "knowledge",
+    "topic": "python-sets-lists",
+    "includes": "duplicates"
+  },
+  {
+    "id": "known-name-unknown-question",
+    "group": "relevance",
+    "turns": [
+      "What is Fwog’s exact height in millimetres?"
+    ],
+    "route": "unknown",
+    "topic": "",
+    "includes": "don’t know"
+  },
+  {
+    "id": "current-version",
+    "group": "relevance",
+    "turns": [
+      "What’s the newest version of Scratch right now?"
+    ],
+    "route": "unknown",
+    "topic": "",
+    "includes": "don’t know"
+  },
+  {
+    "id": "rice-not-metaphor",
+    "group": "relevance",
+    "turns": [
+      "Why does the phrase 'cook the books' have nothing to do with rice?"
+    ],
+    "route": "unknown",
+    "topic": "",
+    "includes": "don’t know"
+  },
+  {
+    "id": "past-story",
+    "group": "conversation",
+    "turns": [
+      "Yesterday I met a giant paper crane. It followed my boat through the clouds."
+    ],
+    "route": "passage",
+    "topic": "",
+    "includes": "passage"
+  },
+  {
+    "id": "short-unknown-story",
+    "group": "conversation",
+    "turns": [
+      "We opened the tin. An orchestra of beetles spilled out."
+    ],
+    "route": "passage",
+    "topic": "",
+    "includes": "passage"
+  },
+  {
+    "id": "short-question-with-preamble",
+    "group": "mixed",
+    "turns": [
+      "A noise came back from a canyon wall. What is an echo?"
+    ],
+    "route": "knowledge",
+    "topic": "echo",
+    "includes": "sound"
+  },
+  {
+    "id": "story-with-embedded-question",
+    "group": "mixed",
+    "turns": [
+      "Bio: The robot asked a question. Why are stars so far away? It never found out."
+    ],
+    "route": "passage",
+    "topic": "",
+    "includes": "passage"
+  },
+  {
+    "id": "unit-ambiguity",
+    "group": "paraphrase",
+    "turns": [
+      "Convert 2 miles to pounds."
+    ],
+    "route": "conversion",
+    "topic": "",
+    "includes": "different things"
+  },
+  {
+    "id": "drop-after-topic",
+    "group": "conversation",
+    "turns": [
+      "Define hex.",
+      "Convert 2 m to cm.",
+      "Example?"
+    ],
+    "route": "clarify",
+    "topic": "",
+    "includes": "Which topic"
+  },
+  {
+    "id": "referent-after-interjection",
+    "group": "conversation",
+    "turns": [
+      "What is binary?",
+      "Thanks.",
+      "Could you give me an example?"
+    ],
+    "route": "follow-up",
+    "topic": "binary",
+    "includes": "1011"
+  },
+  {
+    "id": "percent-of",
+    "group": "paraphrase",
+    "turns": [
+      "What is 15% of 120?"
+    ],
+    "route": "calculation",
+    "topic": "",
+    "includes": "18"
+  },
+  {
+    "id": "named-reminder",
+    "group": "relevance",
+    "turns": [
+      "Can you remind me tomorrow to check My Singing Monsters?"
+    ],
+    "route": "unknown",
+    "topic": "",
+    "includes": "don’t know"
+  },
+  {
+    "id": "request-in-pasted-prose",
+    "group": "mixed",
+    "turns": [
+      "Yesterday I saw a singing frog. Can you generate a 3D model of Fwog?"
+    ],
+    "route": "unknown",
+    "topic": "",
+    "includes": "don’t know"
+  },
+  {
+    "id": "clear-lore-scope",
+    "group": "conversation",
+    "turns": [
+      "Once upon a time a monster lived under a blue bridge. It learned to sing when the town left.",
+      "What is the passage about?"
+    ],
+    "route": "summary",
+    "topic": "",
+    "includes": "blue bridge"
+  },
+  {
+    "id": "standalone-refusal",
+    "group": "relevance",
+    "turns": [
+      "What happened on June 42?"
+    ],
+    "route": "unknown",
+    "topic": "",
+    "includes": "don’t know"
+  }
+]

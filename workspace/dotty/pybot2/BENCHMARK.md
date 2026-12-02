@@ -22,6 +22,16 @@ Standalone engine at `164d6ae1427cba1ffcd9c4d1556d49759a83d426`: **36/38** check
 - The bot now says it does not know the timing of an upcoming release rather than falling back to an unrelated game definition.
 - Brief narrated passages now route to summarisation, while a question or an obvious practical problem in a similar two-sentence message still gets separate treatment.
 
+## Challenge set
+
+Run `python benchmark.py --challenge` for 22 separately scored cases covering everyday paraphrases, mixed requests, relevance traps, and follow-ups. This suite is intentionally harder and is now also fixed. The baseline still has exactly 38 cases.
+
+Starting score against the same engine: **10/22** on the challenge set, **38/38** on the original benchmark, **20/20** unit tests. The biggest gap was paraphrase handling (1/6). Three noticeable examples:
+
+- Asking for Fwog’s exact height gets a description of Fwog rather than an admission that the height is unknown.
+- “How weather differs from climate” misses a comparison PyBot can answer when asked for “the difference.”
+- “Could you give me an example?” can lose the last topic, even though “Can you give me an example?” works.
+
 ## Next shift
 
-Add a separate challenge set of unfamiliar paraphrases and mixed intents. Keep the original 38 cases frozen so later scores remain comparable. Look for where the bot gives a true answer to the wrong question, rather than just growing the list of topics.
+Fix comparison phrasing and polite contextual follow-ups first. Give unsupported tasks and fact requests a distinct route before matching incidental topic words. Test each change against both frozen suites; report both scores.
