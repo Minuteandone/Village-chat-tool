@@ -1,0 +1,391 @@
+[
+  {
+    "id": "rainbows",
+    "group": "knowledge",
+    "turns": [
+      "How do rainbows form?"
+    ],
+    "route": "knowledge",
+    "topic": "rainbow",
+    "includes": "water droplets"
+  },
+  {
+    "id": "rice",
+    "group": "knowledge",
+    "turns": [
+      "How can I cook rice?"
+    ],
+    "route": "knowledge",
+    "topic": "rice",
+    "includes": "simmer"
+  },
+  {
+    "id": "midi",
+    "group": "knowledge",
+    "turns": [
+      "Could you explain what MIDI is?"
+    ],
+    "route": "knowledge",
+    "topic": "midi",
+    "includes": "rather than recorded sound"
+  },
+  {
+    "id": "kettle",
+    "group": "knowledge",
+    "turns": [
+      "How should I remove limescale from my kettle?"
+    ],
+    "route": "knowledge",
+    "topic": "limescale",
+    "includes": "manual"
+  },
+  {
+    "id": "onions",
+    "group": "knowledge",
+    "turns": [
+      "Why do onions make your eyes sting?"
+    ],
+    "route": "knowledge",
+    "topic": "onion",
+    "includes": "irritates"
+  },
+  {
+    "id": "tides",
+    "group": "knowledge",
+    "turns": [
+      "What causes the tides?"
+    ],
+    "route": "knowledge",
+    "topic": "tides",
+    "includes": "Moon"
+  },
+  {
+    "id": "moon",
+    "group": "knowledge",
+    "turns": [
+      "Why does the Moon have phases?"
+    ],
+    "route": "knowledge",
+    "topic": "moon-phases",
+    "includes": "lit half"
+  },
+  {
+    "id": "python",
+    "group": "knowledge",
+    "turns": [
+      "Explain Python dictionaries."
+    ],
+    "route": "knowledge",
+    "topic": "python-dict",
+    "includes": "keys"
+  },
+  {
+    "id": "you-can-still-ask",
+    "group": "knowledge",
+    "turns": [
+      "What is My Singing Monsters?"
+    ],
+    "route": "knowledge",
+    "topic": "msm",
+    "includes": "island"
+  },
+  {
+    "id": "binary",
+    "group": "knowledge",
+    "turns": [
+      "What is binary?"
+    ],
+    "route": "knowledge",
+    "topic": "binary",
+    "includes": "base two"
+  },
+  {
+    "id": "unpadded-weather",
+    "group": "knowledge",
+    "turns": [
+      "Can you compare weather vs climate?"
+    ],
+    "route": "knowledge",
+    "topic": "weather-climate",
+    "includes": "many years"
+  },
+  {
+    "id": "sets",
+    "group": "knowledge",
+    "turns": [
+      "Python sets vs lists"
+    ],
+    "route": "knowledge",
+    "topic": "python-sets-lists",
+    "includes": "duplicates"
+  },
+  {
+    "id": "melody",
+    "group": "knowledge",
+    "turns": [
+      "What’s the difference between harmony and melody?"
+    ],
+    "route": "knowledge",
+    "topic": "melody-harmony",
+    "includes": "notes"
+  },
+  {
+    "id": "ratio",
+    "group": "tools",
+    "turns": [
+      "What is (2.5 + 5) / 2?"
+    ],
+    "route": "calculation",
+    "topic": "",
+    "includes": "3.75"
+  },
+  {
+    "id": "fraction",
+    "group": "tools",
+    "turns": [
+      "Calculate 3/4"
+    ],
+    "route": "calculation",
+    "topic": "",
+    "includes": "0.75"
+  },
+  {
+    "id": "operator",
+    "group": "tools",
+    "turns": [
+      "2^6"
+    ],
+    "route": "calculation",
+    "topic": "",
+    "includes": "64"
+  },
+  {
+    "id": "metric",
+    "group": "tools",
+    "turns": [
+      "1 kilometre into metres"
+    ],
+    "route": "conversion",
+    "topic": "",
+    "includes": "1000 m"
+  },
+  {
+    "id": "time",
+    "group": "tools",
+    "turns": [
+      "Convert 2.5 hours to minutes"
+    ],
+    "route": "conversion",
+    "topic": "",
+    "includes": "150 min"
+  },
+  {
+    "id": "temp",
+    "group": "tools",
+    "turns": [
+      "-40°C in Fahrenheit"
+    ],
+    "route": "conversion",
+    "topic": "",
+    "includes": "-40 °F"
+  },
+  {
+    "id": "unknown-world",
+    "group": "relevance",
+    "turns": [
+      "Who founded the city of Blorville?"
+    ],
+    "route": "unknown",
+    "topic": "",
+    "includes": "don’t know"
+  },
+  {
+    "id": "unknown-object",
+    "group": "relevance",
+    "turns": [
+      "What is a dreadspoon?"
+    ],
+    "route": "unknown",
+    "topic": "",
+    "includes": "don’t know"
+  },
+  {
+    "id": "unsupported-but-topic-mentioned",
+    "group": "relevance",
+    "turns": [
+      "What’s the release date of the next My Singing Monsters update?"
+    ],
+    "route": "unknown",
+    "topic": "",
+    "includes": "don’t know"
+  },
+  {
+    "id": "unanswered-comparison",
+    "group": "relevance",
+    "turns": [
+      "What’s the difference between a train and a tram?"
+    ],
+    "route": "unknown",
+    "topic": "",
+    "includes": "don’t know"
+  },
+  {
+    "id": "bare-fact-not-query",
+    "group": "relevance",
+    "turns": [
+      "The sky is showing a rainbow"
+    ],
+    "route": "clarify",
+    "topic": "",
+    "includes": ""
+  },
+  {
+    "id": "warning-not-lore",
+    "group": "relevance",
+    "turns": [
+      "My kettle is leaking water from the electrical base and it smells burnt."
+    ],
+    "route": "clarify",
+    "topic": "",
+    "includes": ""
+  },
+  {
+    "id": "ambiguous-requests",
+    "group": "relevance",
+    "turns": [
+      "Explain MIDI and BFDI."
+    ],
+    "route": "clarify",
+    "topic": "",
+    "includes": ""
+  },
+  {
+    "id": "polite-memory",
+    "group": "conversation",
+    "turns": [
+      "Remember that monster is Fwog."
+    ],
+    "route": "memory",
+    "topic": "monster",
+    "includes": "Fwog"
+  },
+  {
+    "id": "barrb",
+    "group": "relevance",
+    "turns": [
+      "Rare Barrb’s blossoms feed on darkness instead of the light common plants crave."
+    ],
+    "route": "passage",
+    "topic": "",
+    "includes": "passage"
+  },
+  {
+    "id": "boskus",
+    "group": "relevance",
+    "turns": [
+      "Rare Boskus writes key features in a jam-packed notepad before every pitch."
+    ],
+    "route": "passage",
+    "topic": "",
+    "includes": "passage"
+  },
+  {
+    "id": "ordinary-no-question",
+    "group": "relevance",
+    "turns": [
+      "Today I found a stack of old drawings in a drawer. They were little maps with tiny roads and paper boats scattered all around the corners."
+    ],
+    "route": "passage",
+    "topic": "",
+    "includes": "passage"
+  },
+  {
+    "id": "unsupported-code",
+    "group": "relevance",
+    "turns": [
+      "Can you explain Python generators?"
+    ],
+    "route": "unknown",
+    "topic": "",
+    "includes": "don’t know"
+  },
+  {
+    "id": "ambiguous-tool",
+    "group": "relevance",
+    "turns": [
+      "Why did my train ticket cost more today?"
+    ],
+    "route": "unknown",
+    "topic": "",
+    "includes": "don’t know"
+  },
+  {
+    "id": "followup-example",
+    "group": "conversation",
+    "turns": [
+      "Compare tempo and rhythm.",
+      "Example?"
+    ],
+    "route": "follow-up",
+    "topic": "tempo-rhythm",
+    "includes": "120 BPM"
+  },
+  {
+    "id": "followup-reset",
+    "group": "conversation",
+    "turns": [
+      "Define pixel.",
+      "/reset",
+      "Example?"
+    ],
+    "route": "clarify",
+    "topic": "",
+    "includes": "Which topic"
+  },
+  {
+    "id": "summary",
+    "group": "conversation",
+    "turns": [
+      "Bio: Fwog visited a red gate. The gate was locked.",
+      "Summarize that."
+    ],
+    "route": "summary",
+    "topic": "",
+    "includes": "red gate"
+  },
+  {
+    "id": "favourite-recall",
+    "group": "conversation",
+    "turns": [
+      "My favourite monster is Fwog.",
+      "Actually, my favourite monster is Cyllabee.",
+      "What’s my favourite monster?"
+    ],
+    "route": "memory",
+    "topic": "monster",
+    "includes": "Cyllabee"
+  },
+  {
+    "id": "avoids-stale-context",
+    "group": "conversation",
+    "turns": [
+      "What is binary?",
+      "What is a dreadspoon?",
+      "Example?"
+    ],
+    "route": "clarify",
+    "topic": "",
+    "includes": "Which topic"
+  },
+  {
+    "id": "why-followup",
+    "group": "conversation",
+    "turns": [
+      "What makes lightning?",
+      "Why?"
+    ],
+    "route": "follow-up",
+    "topic": "lightning",
+    "includes": "faster"
+  }
+]
