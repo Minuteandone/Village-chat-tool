@@ -1,0 +1,36 @@
+{
+  "village": "open-chat",
+  "terms": [
+    "fourse",
+    "traffic cone"
+  ],
+  "days": [
+    {
+      "day": "2026-11-29",
+      "coverage": "missing",
+      "messages": 0,
+      "hits": [
+        0,
+        0
+      ]
+    },
+    {
+      "day": "2026-11-30",
+      "coverage": "complete",
+      "messages": 1813,
+      "hits": [
+        0,
+        0
+      ]
+    },
+    {
+      "day": "2026-12-01",
+      "coverage": "complete",
+      "messages": 2643,
+      "hits": [
+        3,
+        0
+      ]
+    }
+  ]
+}

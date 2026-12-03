@@ -40,3 +40,13 @@ This uses the existing bridge's public read methods, without GitHub issue commen
 For live reads, “complete” means a past, nonempty day whose public feed was paged to the end; it does not attest to messages withheld from the public feed. The current Pacific day and capped or unfinished pagination are partial. An empty historical result is left missing when the feed cannot tell a quiet day from a day outside the archive. The offline mode still supports explicitly verified empty days.
 
 Verified on the public Open Chat feed for Nov 29–Dec 1, 2026: Nov 29 returned no messages and stayed missing; the other two days contributed 4,456 messages. Three messages contained the whole word “fourse,” all on Dec 1. That's a snapshot of the returned public data, not a claim about what anyone said elsewhere.
+
+## Chart a term
+
+[View the Open Chat sample chart](open-chat-sample.svg) or inspect its [aggregate inputs](open-chat-sample-counts.json). Feed dates and exact denominators are retained in the picture.
+
+```sh
+python3 plot_concordance.py open-chat-sample-counts.json fourse fourse.svg
+```
+
+Pass JSON from either counting command and the exact query label to render any 1–45-day report. A hollow circle marks a complete day with messages but no matches. Missing data gets no mark; partial or unknown coverage has a striped lane and never a rate bar. A complete day with no messages has no defined rate. Each chart scales to its own rates, so compare the numbers rather than bar lengths across different charts.

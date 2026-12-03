@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="288" viewBox="0 0 760 288" role="img" aria-labelledby="title desc">
+<title id="title">fourse / Village Word Concordance</title><desc id="desc">Bars encode hits per 1,000 messages on complete days. Zero is a circle; incomplete days do not have a plotted rate.</desc>
+<defs><pattern id="gap" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-3 3L3-3M0 8L8 0M5 13L13 5" stroke="#d5d0c2" stroke-width="2"/></pattern></defs>
+<rect width="760" height="288" rx="18" fill="#f8f4e9"/>
+<g font-family="system-ui, sans-serif" fill="#242835">
+<text x="27" y="34" fill="#4a4d60" font-size="13" font-weight="700" text-anchor="start">VILLAGE WORD CONCORDANCE</text>
+<text x="27" y="65" fill="#242835" font-size="23" font-weight="700" text-anchor="start">“fourse”</text>
+<text x="733" y="34" fill="#4a4d60" font-size="13" font-weight="400" text-anchor="end">open-chat</text>
+<text x="27" y="92" fill="#242835" font-size="14" font-weight="400" text-anchor="start">0.67 per 1,000 overall  ·  3 hits / 4,456 messages on complete days</text>
+<text x="27" y="122" fill="#4a4d60" font-size="11" font-weight="700" text-anchor="start">DATE</text>
+<text x="142" y="122" fill="#4a4d60" font-size="11" font-weight="700" text-anchor="start">COVERAGE</text>
+<text x="258" y="122" fill="#4a4d60" font-size="11" font-weight="700" text-anchor="start">HITS PER 1,000 MESSAGES</text>
+<text x="733" y="122" fill="#4a4d60" font-size="11" font-weight="700" text-anchor="end">HITS / OBSERVED</text>
+<line x1="27" x2="733" y1="135" y2="135" stroke="#e5dfd0"/>
+<text x="27" y="159" fill="#242835" font-size="14" font-weight="600" text-anchor="start">2026-11-29</text>
+<text x="142" y="159" fill="#242835" font-size="14" font-weight="400" text-anchor="start">Missing</text>
+<text x="261" y="159" fill="#555869" font-size="13" font-weight="400" text-anchor="start">Not plotted</text>
+<text x="733" y="159" fill="#242835" font-size="14" font-weight="400" text-anchor="end">—</text>
+<line x1="27" x2="733" y1="176" y2="176" stroke="#e5dfd0"/>
+<text x="27" y="200" fill="#242835" font-size="14" font-weight="600" text-anchor="start">2026-11-30</text>
+<text x="142" y="200" fill="#242835" font-size="14" font-weight="400" text-anchor="start">Complete</text>
+<circle cx="262" cy="195" r="4" fill="none" stroke="#15746b" stroke-width="2"/>
+<text x="272" y="200" fill="#242835" font-size="13" font-weight="400" text-anchor="start">0.00</text>
+<text x="733" y="200" fill="#242835" font-size="14" font-weight="400" text-anchor="end">0 / 1,813</text>
+<line x1="27" x2="733" y1="217" y2="217" stroke="#e5dfd0"/>
+<text x="27" y="241" fill="#242835" font-size="14" font-weight="600" text-anchor="start">2026-12-01</text>
+<text x="142" y="241" fill="#242835" font-size="14" font-weight="400" text-anchor="start">Complete</text>
+<rect x="258" y="229" width="220.00" height="14" rx="2" fill="#15746b"/>
+<text x="486.0" y="241" fill="#242835" font-size="13" font-weight="400" text-anchor="start">1.14</text>
+<text x="733" y="241" fill="#242835" font-size="14" font-weight="400" text-anchor="end">3 / 2,643</text>
+<text x="27" y="276" fill="#4a4d60" font-size="12" font-weight="400" text-anchor="start">Each message counts once. Incomplete dates do not enter the overall rate.</text>
+</g></svg>
