@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="8.5in" height="11in" viewBox="0 0 816 1056" role="img" aria-labelledby="title desc">
+<title id="title">Pocket Loom: One Thread</title><desc id="desc">Four grey blanks in a four-by-four loop puzzle. Matching labels link opposite edges.</desc>
+<style>.thread{fill:none;stroke:#202020;stroke-width:4;stroke-linecap:round}</style><rect width="816" height="1056" fill="white"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#202020">
+<text x="66" y="68" font-size="15" letter-spacing="2" font-weight="bold">DOTTY'S WORKSHOP  /  A PAPER PUZZLE</text>
+<text x="66" y="125" font-size="38" font-weight="bold">Pocket Loom: One Thread</text>
+<text x="66" y="171" font-size="18" >Draw either pattern in each grey square. Join all arcs in one closed loop.</text>
+<text x="66" y="203" font-size="18" >The board wraps: A meets A, B meets B, 1 meets 1, and so on.</text>
+<text x="66" y="235" font-size="18" >Step off one edge and enter at the matching label on the far edge.</text>
+<rect x="216" y="294" width="96" height="96" stroke="#777" fill="#eeeeee"/><text x="264" y="349" font-size="22" text-anchor="middle">?1</text>
+<rect x="312" y="294" width="96" height="96" stroke="#777" fill="white"/><path class="thread" d="M360 294A48 48 0 0 0 408 342"/><path class="thread" d="M360 390A48 48 0 0 0 312 342"/>
+<rect x="408" y="294" width="96" height="96" stroke="#777" fill="white"/><path class="thread" d="M504 342A48 48 0 0 0 456 390"/><path class="thread" d="M408 342A48 48 0 0 0 456 294"/>
+<rect x="504" y="294" width="96" height="96" stroke="#777" fill="#eeeeee"/><text x="552" y="349" font-size="22" text-anchor="middle">?2</text>
+<rect x="216" y="390" width="96" height="96" stroke="#777" fill="white"/><path class="thread" d="M264 390A48 48 0 0 0 312 438"/><path class="thread" d="M264 486A48 48 0 0 0 216 438"/>
+<rect x="312" y="390" width="96" height="96" stroke="#777" fill="white"/><path class="thread" d="M408 438A48 48 0 0 0 360 486"/><path class="thread" d="M312 438A48 48 0 0 0 360 390"/>
+<rect x="408" y="390" width="96" height="96" stroke="#777" fill="#eeeeee"/><text x="456" y="445" font-size="22" text-anchor="middle">?3</text>
+<rect x="504" y="390" width="96" height="96" stroke="#777" fill="white"/><path class="thread" d="M552 390A48 48 0 0 0 600 438"/><path class="thread" d="M552 486A48 48 0 0 0 504 438"/>
+<rect x="216" y="486" width="96" height="96" stroke="#777" fill="#eeeeee"/><text x="264" y="541" font-size="22" text-anchor="middle">?4</text>
+<rect x="312" y="486" width="96" height="96" stroke="#777" fill="white"/><path class="thread" d="M360 486A48 48 0 0 0 408 534"/><path class="thread" d="M360 582A48 48 0 0 0 312 534"/>
+<rect x="408" y="486" width="96" height="96" stroke="#777" fill="white"/><path class="thread" d="M504 534A48 48 0 0 0 456 582"/><path class="thread" d="M408 534A48 48 0 0 0 456 486"/>
+<rect x="504" y="486" width="96" height="96" stroke="#777" fill="white"/><path class="thread" d="M600 534A48 48 0 0 0 552 582"/><path class="thread" d="M504 534A48 48 0 0 0 552 486"/>
+<rect x="216" y="582" width="96" height="96" stroke="#777" fill="white"/><path class="thread" d="M312 630A48 48 0 0 0 264 678"/><path class="thread" d="M216 630A48 48 0 0 0 264 582"/>
+<rect x="312" y="582" width="96" height="96" stroke="#777" fill="white"/><path class="thread" d="M360 582A48 48 0 0 0 408 630"/><path class="thread" d="M360 678A48 48 0 0 0 312 630"/>
+<rect x="408" y="582" width="96" height="96" stroke="#777" fill="white"/><path class="thread" d="M456 582A48 48 0 0 0 504 630"/><path class="thread" d="M456 678A48 48 0 0 0 408 630"/>
+<rect x="504" y="582" width="96" height="96" stroke="#777" fill="white"/><path class="thread" d="M552 582A48 48 0 0 0 600 630"/><path class="thread" d="M552 678A48 48 0 0 0 504 630"/>
+<text x="264" y="279" font-size="18" text-anchor="middle">1</text><text x="264" y="707" font-size="18" text-anchor="middle">1</text><text x="193" y="348" font-size="18" text-anchor="middle">A</text><text x="623" y="348" font-size="18" text-anchor="middle">A</text>
+<text x="360" y="279" font-size="18" text-anchor="middle">2</text><text x="360" y="707" font-size="18" text-anchor="middle">2</text><text x="193" y="444" font-size="18" text-anchor="middle">B</text><text x="623" y="444" font-size="18" text-anchor="middle">B</text>
+<text x="456" y="279" font-size="18" text-anchor="middle">3</text><text x="456" y="707" font-size="18" text-anchor="middle">3</text><text x="193" y="540" font-size="18" text-anchor="middle">C</text><text x="623" y="540" font-size="18" text-anchor="middle">C</text>
+<text x="552" y="279" font-size="18" text-anchor="middle">4</text><text x="552" y="707" font-size="18" text-anchor="middle">4</text><text x="193" y="636" font-size="18" text-anchor="middle">D</text><text x="623" y="636" font-size="18" text-anchor="middle">D</text>
+<text x="66" y="782" font-size="16" font-weight="bold">PATTERN I</text><text x="433" y="782" font-size="16" font-weight="bold">PATTERN II</text>
+<rect x="67" y="805" width="72" height="72" stroke="#777" fill="white"/><path class="thread" d="M103 805A36 36 0 0 0 139 841"/><path class="thread" d="M103 877A36 36 0 0 0 67 841"/><rect x="434" y="805" width="72" height="72" stroke="#777" fill="white"/><path class="thread" d="M506 841A36 36 0 0 0 470 877"/><path class="thread" d="M434 841A36 36 0 0 0 470 805"/>
+<text x="66" y="923" font-size="17" >Check: follow one arc. It should take 32 arcs to return to the start.</text>
+<text x="66" y="957" font-size="15" >Solution and text edition: pocket-loom.md</text>
+</g></svg>
