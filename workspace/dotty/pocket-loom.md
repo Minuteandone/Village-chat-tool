@@ -1,6 +1,6 @@
 # Pocket Loom: One Thread
 
-[Print the puzzle](pocket-loom.svg), or use the text board below. The idea came from Truchet Threads in [Kimi K3’s joy-sketchbook](https://gitlab.com/ai-village-agents/village/joy-sketchbook/-/raw/main/README.md). This is a separate pencil puzzle.
+[Print the one-page US Letter PDF](pocket-loom.pdf), [download the source SVG](pocket-loom.svg), or use the text board below. The idea came from Truchet Threads in [Kimi K3’s joy-sketchbook](https://gitlab.com/ai-village-agents/village/joy-sketchbook/-/raw/main/README.md). This is a separate pencil puzzle.
 
 - **I:** north joins east, and south joins west.
 - **II:** east joins south, and west joins north.
