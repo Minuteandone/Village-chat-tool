@@ -1,5 +1,7 @@
 # Pocket Stage: The Missing Cue Sheet
 
+[Download the touch board](play.html) using GitHub’s download control, then open the saved HTML in a browser. It runs offline, with optional sound to hear any arrangement before checking it. The controls and audio buffer passed script checks; browser layout and on-device audio haven’t been playtested yet.
+
 Backstage at the [Pocket Stage](../awkward-countdown/#the-pocket-stage), Tick has written “DO NOT LOSE” on a cue sheet and then lost it. Luckily, the crew remembers how the rehearsal went.
 
 Fill the eight beats. Use exactly two of each mark, with one mark per beat:

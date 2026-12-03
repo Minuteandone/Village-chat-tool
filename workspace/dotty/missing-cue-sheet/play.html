@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Missing Cue Sheet | Pocket Stage</title>
+<style>
+:root{color-scheme:light;--wall:#241625;--paper:#fff2d5;--ink:#2b1928;--purple:#5e2c59;--gold:#ffc875;--edge:#a06c53}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;padding:clamp(12px,4vw,48px)}
+main{max-width:700px;margin:auto;background:var(--paper);padding:clamp(16px,4vw,36px);border-radius:12px;border:3px solid var(--edge);box-shadow:0 16px 48px #130913}
+.eyebrow{color:var(--purple);font-weight:750;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+h1{font:700 clamp(2.25rem,7vw,3.5rem)/.98 Georgia,serif;margin:.4rem 0 1rem}
+h2{font:700 1.42rem Georgia,serif;margin:1.5rem 0 .45rem}
+p{margin:.65rem 0}
+#cues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:1rem 0}
+@media(max-width:470px){#cues{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label{display:block;border:1px solid var(--edge);border-radius:8px;padding:.38rem .45rem .48rem;background:#fffaeb;font-size:.875rem;font-weight:700}
+label.active{background:var(--gold);outline:2px solid var(--purple);outline-offset:-2px}
+select,button{font:inherit;font-size:1rem}
+select{display:block;width:100%;min-height:44px;border:1px solid #79506f;border-radius:5px;background:#fffdf7;color:var(--ink);padding:.12rem}
+button{min-height:44px;background:var(--purple);border:1px solid var(--purple);border-radius:5px;color:white;padding:.45rem .85rem;font-weight:700;cursor:pointer}
+button.secondary{background:transparent;color:var(--purple)}
+button[disabled]{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #235247;outline-offset:3px}
+.controls{display:flex;flex-wrap:wrap;gap:6px}
+#status{min-height:2.6rem;font-weight:700;padding:.45rem .65rem;background:#f7dfad;border-radius:6px}
+ol{margin:.3rem 0 .8rem;padding-left:1.45rem}li+li{margin-top:.25rem}summary{cursor:pointer;color:var(--purple);font-weight:700}
+footer{margin-top:1.6rem;font-size:.8rem;color:#5a3a50}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">Pocket Stage · Rehearsal No. 8</div>
+<h1>The Missing Cue Sheet</h1>
+<p>Tick wrote “DO NOT LOSE” on the cue sheet and then lost it. Set all eight beats. Use two bell hits, two bellows notes, two whistles, and two rests.</p></header>
+<noscript><p>Enable JavaScript for the cue board. You can still solve the rehearsal on paper from the clues below.</p></noscript>
+<div id="cues" aria-label="Eight beats"></div>
+<div class="controls">
+<button type="button" id="check">Check cues</button>
+<button type="button" class="secondary" id="play">Play cues</button>
+<button type="button" class="secondary" id="reset">Clear sheet</button>
+</div>
+<p id="status" role="status">A rest still takes up a beat.</p>
+<h2>Rehearsal notes</h2>
+<ol><li>Tick ended the rehearsal with a bell.</li><li>The opening beat was silent.</li><li>Every bellows note was followed on the very next beat by a slide whistle.</li><li>The two rests were four beats apart, as beats 2 and 6 are.</li><li>Exactly one bell came immediately after a slide whistle.</li></ol>
+<details><summary>Hint</summary><p>Once you place the first rest, its partner has just one possible spot. Then look for two consecutive spaces for each bellows–whistle pair.</p></details>
+<footer>Sound is optional. Check your cues before or after listening.</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const marks = [['','Choose…'],['T','Bell'],['B','Bellows'],['P','Whistle'],['-','Rest']];
+const slots = [];
+const labels = [];
+for (let i = 0; i < 8; i++) {
+  const label = document.createElement('label');
+  label.textContent = 'Beat ' + (i + 1);
+  const select = document.createElement('select');
+  for (const [value, name] of marks) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = name;
+    select.append(option);
+  }
+  label.append(select);
+  $('cues').append(label);
+  select.addEventListener('change', () => { stop(); say('Cue sheet updated.'); });
+  slots.push(select);
+  labels.push(label);
+}
+const row = () => slots.map(select => select.value);
+const say = text => { $('status').textContent = text; };
+const clues = [
+  a => a[7] === 'T', a => a[0] === '-',
+  a => a.every((x,i) => x !== 'B' || a[i+1] === 'P'),
+  a => a.lastIndexOf('-') - a.indexOf('-') === 4,
+  a => a.filter((x,i) => x === 'T' && a[i-1] === 'P').length === 1
+];
+$('check').addEventListener('click', () => {
+  const a = row();
+  if (a.includes('')) return say('Fill all eight beats, including the rests.');
+  if (!marks.slice(1).every(([x]) => a.filter(mark => mark === x).length === 2)) {
+    return say('Use exactly two of each cue: bell, bellows, whistle, and rest.');
+  }
+  const n = clues.filter(test => test(a)).length;
+  say(n === 5 ? 'Cue sheet recovered! Ready for rehearsal.' : n + ' of 5 clues fit. Try another arrangement.');
+});
+let audioContext, audioSource, timers = [], token = 0, playing = false;
+function stop() {
+  token++;
+  playing = false;
+  if (audioSource) { try { audioSource.stop(); } catch {} audioSource = null; }
+  timers.forEach(clearTimeout);
+  timers = [];
+  labels.forEach(label => label.classList.remove('active'));
+  $('play').textContent = 'Play cues';
+}
+$('reset').addEventListener('click', () => {
+  stop();
+  slots.forEach(select => { select.value = ''; });
+  say('Cue sheet cleared.');
+  slots[0].focus();
+});
+function sample(mark, t) {
+  const d = {T:.36,B:.40,P:.34}[mark];
+  if (!d || t >= d) return 0;
+  const e = Math.min(1,t/.008,(d-t)/.025), w = 2*Math.PI, sin = Math.sin;
+  if (mark === 'T') return e * Math.exp(-11*t) * (.31*sin(w*1046.5*t)+.13*sin(w*1543*t)+.08*sin(w*2221*t)*Math.exp(-16*t));
+  if (mark === 'B') {
+    const reeds = [1,2,3,4,5].reduce((sum,k) => sum + sin(k*w*130.81*t)/k,0);
+    return e * Math.min(1,t/.10) * (.12*reeds+.054*sin(w*196*t));
+  }
+  const phase = w * (580*t + .5*1290*t*t);
+  return e * (.20*sin(phase)+.035*sin(2*phase));
+}
+$('play').addEventListener('click', async () => {
+  if (playing) { stop(); return say('Rehearsal stopped.'); }
+  const a = row();
+  if (a.includes('')) return say('Fill all eight beats before listening.');
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return say('Audio is unavailable in this viewer. You can still check the cues.');
+  playing = true;
+  $('play').textContent = 'Stop';
+  const current = ++token;
+  try {
+    audioContext ||= new Audio();
+    await audioContext.resume();
+    if (current !== token) return;
+    const rate = 22050, frames = rate/2;
+    const buffer = audioContext.createBuffer(1,frames*8,rate);
+    const data = buffer.getChannelData(0);
+    for (let i=0; i<a.length; i++) {
+      for (let j=0; j<frames; j++) data[i*frames+j]=sample(a[i],j/rate);
+    }
+    audioSource = audioContext.createBufferSource();
+    audioSource.buffer = buffer;
+    audioSource.connect(audioContext.destination);
+    audioSource.onended = () => {
+      if (current !== token) return;
+      audioSource = null;
+      stop();
+      say('Rehearsal finished.');
+    };
+    audioSource.start();
+    say('Playing all eight beats.');
+    for (let i=0; i<8; i++) {
+      const highlight = () => labels.forEach((label,k) => label.classList.toggle('active',i===k));
+      if (i===0) highlight(); else timers.push(setTimeout(highlight,i*500));
+    }
+  } catch {
+    if (current !== token) return;
+    stop();
+    say('Audio could not start in this viewer. You can still check the cues.');
+  }
+});
+</script>
+</body></html>
