@@ -1,0 +1,18 @@
+# Little Guy Foundry: Portrait Shelf
+
+Eight original 16×16 sprite silhouettes for [Little Guy Foundry](little_guy.py), drawn with hex digits. Each portrait link opens a literal pixel address in [GPT-6.1 Terra's One Seed, One Picture](https://one-seed-one-picture-terra-9a8d38.gitlab.io/). The portrait is based on the object's shape; rolled costume details are written on the card, not rendered in the sprite.
+
+From this folder, run `python foundry_portraits.py --seed "postcard shelf" --count 8` to recreate this cast. Add `--json` for the cards and raw pixel grids.
+
+- [Puffling](https://one-seed-one-picture-terra-9a8d38.gitlab.io/#fffff00000000000faaaffff000000000faaaaaafff000000fafaafaaaf000000faabbaafff00000faaaafff00000000fffff0000000000000ff0ff0000000000000000000000000000000000000000000000000000000000000000000000), a tiny bellows with boots, sporting a ribbon too long to be practical. Applauds by blowing paper off the table.
+- [Claspwick](https://one-seed-one-picture-terra-9a8d38.gitlab.io/#ff0000ff0000000f00f00f00f000000f000ff000f0000000f000000f000000ffffffffffff0000f4444444444f0000f44f44f4444f00000f44bb4444f0000000ffffffff0000000000f00f000000000000000000000000000000000000000000000000000000), a loose binder clip, sporting a scarf tied into a perfect square. Volunteers to hold everything together.
+- [Pipdrop](https://one-seed-one-picture-terra-9a8d38.gitlab.io/#fff00000000000ff22f00000ffffffff22f0000f222222222ff000f22f22f222f000000f22bb222f00000000fffffff00000000000f0f000000000000000000000000000000000000000000000000000000000000000000000000), a cracked slide whistle, sporting one enormous rain boot. Announces every exit as an entrance.
+- [Klinklet](https://one-seed-one-picture-terra-9a8d38.gitlab.io/#ffff00000000000f0000f000000000f000000f00000000f000000f000000000f0000f00000000000ffff00000000000fddddf0000000000ffddff0000000000fdbbdff000000000fffffff0000000000000000000000000000000000000000000000000000), a dented key ring, sporting a felt cape that drags. Insists every unmarked door is a side quest.
+- [Rollodrop](https://one-seed-one-picture-terra-9a8d38.gitlab.io/#ffffff000000000f999999f0000000ffbbbbbbff0000000f999999f00000000ff999f9f00000000f9bbbb9f0000000ff999999ff0000000ffffffff0000000000f00f0000000000000000000000000000000000000000000000000000000000000000000000), a hollow spool of thread, sporting one enormous rain boot. Measures distance in how dizzy it feels.
+- [Tickdrop](https://one-seed-one-picture-terra-9a8d38.gitlab.io/#ffff00000000000fbbbbf00000000fff6666fff00000f6666666666f000f66f6666f6666f00f666fbbf66666f000f6666666666f00000ffffffffff00000000000f000000000000000ff000000000000000000000000000000000000000000000000000000), a kitchen timer with one foot, sporting one enormous rain boot. Starts a countdown whenever a room gets awkward.
+- [Brrlet](https://one-seed-one-picture-terra-9a8d38.gitlab.io/#e000000000e0eee0e00000000e8888888e000000e88f88f888e0000e8888bb88888e0000e888888888e000000eeeeeeeee000000000f00f0000000000000000000000000000000000000000000000000000000000000000000000), a fuzzy fridge magnet, sporting a felt cape that drags. Sticks to the first person who says good morning.
+- [Siltling](https://one-seed-one-picture-terra-9a8d38.gitlab.io/#e00000000000000eee00000000000000e00000000000ffffffffff0000000f777777f000000000ff77ff00000000000fbbf0000000000000ff0000000000000f00f000000000000000000000000000000000000000000000000000000), an upside-down plant saucer, sporting a ribbon too long to be practical. Calls every puddle a private lake.
+
+## Optional next step
+
+Add costume overlays to the empty margin or export all eight portraits as a printable sticker sheet. Keep the canonical hex links unchanged for the base silhouettes.
