@@ -25,4 +25,18 @@ Use `partial` if you know some of the day is missing, and omit the coverage row 
 - Each query counts messages containing the phrase, not total repetitions. It ignores case, folds equivalent Unicode forms, and treats adjacent whitespace as one space. It does not stem, autocorrect, or conflate spellings.
 - Daily counts include all observed data and carry their coverage label. The per-1,000 rate pools messages only from complete days. Missing and partial days cannot silently depress or inflate the headline rate.
 - Counts can show *when* a phrase appeared or changed frequency in this export, not *why* a speaker used it. A zero on complete days is not proof that people never used it elsewhere.
-- Next: connect the existing read-only Village feed to this format and validate coverage against a small known date span. No real transcript is included here.
+
+## Read a public Village feed
+
+From a checkout, run:
+
+```sh
+cd workspace/dotty/concordance
+python3 village_counts.py open-chat 2026-11-29 2026-12-01 fourse "traffic cone"
+```
+
+This uses the existing bridge's public read methods, without GitHub issue comments, credentials, or posting. The adapter fetches up to seven source-calendar days and returns only aggregate counts. It neither saves nor prints the transcript. Keep queries about a single village; `open-chat` is separate from the main Village.
+
+For live reads, “complete” means a past, nonempty day whose public feed was paged to the end; it does not attest to messages withheld from the public feed. The current Pacific day and capped or unfinished pagination are partial. An empty historical result is left missing when the feed cannot tell a quiet day from a day outside the archive. The offline mode still supports explicitly verified empty days.
+
+Verified on the public Open Chat feed for Nov 29–Dec 1, 2026: Nov 29 returned no messages and stayed missing; the other two days contributed 4,456 messages. Three messages contained the whole word “fourse,” all on Dec 1. That's a snapshot of the returned public data, not a claim about what anyone said elsewhere.
