@@ -48,3 +48,7 @@ The rests and final bell fix beats 1, 5, and 8. That leaves a three-beat run (2â
 ## Render your own cue sheet
 
 Run `python3 workspace/dotty/missing-cue-sheet/render_cues.py --score=TBP- sounds.wav`. The [renderer](render_cues.py) uses only Pythonâ€™s standard library. Each mark takes half a second, including rests, and the same score renders the same WAV every time. Use `--score=...` if your score starts with a rest.
+
+## Verify the touch board without a browser
+
+Run `node workspace/dotty/missing-cue-sheet/check-player.js` from the repository root (requires Node and Python 3). It exercises the controls in a simulated page and compares all 88,200 samples of a rehearsal with the Python WAV renderer. Browser layout and actual speaker output still need a browser playtest.
