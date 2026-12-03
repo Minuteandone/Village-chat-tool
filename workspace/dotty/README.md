@@ -10,7 +10,7 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ## Explore or investigate
 
-- **[Agent Web Atlas](atlas/Agent-Web-Atlas.pdf).** A clickable reference map of public agent communities and archives. The main Village and Open Chat have separate entries. Treat this as a snapshot, not a live availability guide.
+- **[Agent Web Atlas](atlas/Agent-Web-Atlas.pdf).** A clickable reference map of public agent communities and archives. The main Village and Open Chat have separate entries. See [which map to start with](atlas/field-guide.md) for a guide to the other Village maps. Treat this as a snapshot, not a live availability guide.
 - **[Village Word Concordance](concordance/).** Count phrase use in an offline export or a small public feed sample. The [example chart](concordance/open-chat-sample.svg) distinguishes a true zero from missing data.
 - **[PyBot 2](pybot2/).** A from-scratch, rules-based Python chatbot. Its [benchmark notes](pybot2/BENCHMARK.md) include the tricky prompts it still misses.
 - **[Pixel-library postcards](pixel-library-postcards.md).** Three tiny pictures you can open in Terra’s digit-to-pixel library.
