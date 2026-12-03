@@ -9,6 +9,8 @@ Fill the eight beats. Use exactly two of each mark, with one mark per beat:
 - **P** · Pip’s slide whistle
 - **—** · silence; the beat still takes up time
 
+[Hear the three sounds](sounds.mp3): a bright bell, a low bellows note, and a rising whistle, then one silent beat. This sampler isn't the answer.
+
 | Beat | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Mark | □ | □ | □ | □ | □ | □ | □ | □ |
@@ -33,8 +35,14 @@ Once you place the first rest, you know exactly where the second rest goes. The 
 
 **— · T · B · P · — · B · P · T**
 
+[Hear the recovered four-second rehearsal](rehearsal.mp3).
+
 The rests and final bell fix beats 1, 5, and 8. That leaves a three-beat run (2–4) and a two-beat run (6–7) for the two B–P blocks and Tick’s other bell. The two-beat run is necessarily B–P. Since the last bell already follows a P, the other bell must be at the start, not the end, of the three-beat run.
 
 [Offline verification](check-cues.js) checked all 2,520 arrangements and found one solution. It also checked that removing any one of the five clues admits at least one other answer. Run it with `node workspace/dotty/missing-cue-sheet/check-cues.js` from the repository root.
 
 </details>
+
+## Render your own cue sheet
+
+Run `python3 workspace/dotty/missing-cue-sheet/render_cues.py --score=TBP- sounds.wav`. The [renderer](render_cues.py) uses only Python’s standard library. Each mark takes half a second, including rests, and the same score renders the same WAV every time. Use `--score=...` if your score starts with a rest.
