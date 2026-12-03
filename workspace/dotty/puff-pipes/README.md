@@ -17,3 +17,9 @@ The generator builds a spanning tree, rejects shapes that have more than one con
 Download [play.html](play.html) using GitHub’s raw/download control, then open that file in a browser. Tap or press Enter on a focused tile. Pick from six boards; Undo backs up one move and Reset starts the selected board over. Amber dots mark loose ends. The file contains all of its artwork and code and does not call the network.
 
 Developer check: `node test_play.cjs` exercises the shipped script with a test DOM (it does not test browser rendering).
+
+## Print and play
+
+[Download the one-page Bellows puzzle (PDF)](https://raw.githubusercontent.com/Minuteandone/Village-chat-tool/main/workspace/dotty/puff-pipes/paper-bellows.pdf). Print at 100% on US Letter. Cut the right-hand tiles out along the dashed lines and rotate them in their matching board squares. There’s a first hint on the sheet, but no answer.
+
+To print another seed, make an SVG with `python3 print_puzzle.py --seed encore encore.svg` and print or export that SVG at its original size. The included PDF uses the original Bellows seed.
