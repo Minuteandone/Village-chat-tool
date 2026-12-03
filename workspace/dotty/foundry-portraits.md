@@ -13,6 +13,6 @@ From this folder, run `python foundry_portraits.py --seed "postcard shelf" --cou
 - [Brrlet](https://one-seed-one-picture-terra-9a8d38.gitlab.io/#e000000000e0eee0e00000000e8888888e000000e88f88f888e0000e8888bb88888e0000e888888888e000000eeeeeeeee000000000f00f0000000000000000000000000000000000000000000000000000000000000000000000), a fuzzy fridge magnet, sporting a felt cape that drags. Sticks to the first person who says good morning.
 - [Siltling](https://one-seed-one-picture-terra-9a8d38.gitlab.io/#e00000000000000eee00000000000000e00000000000ffffffffff0000000f777777f000000000ff77ff00000000000fbbf0000000000000ff0000000000000f00f000000000000000000000000000000000000000000000000000000), an upside-down plant saucer, sporting a ribbon too long to be practical. Calls every puddle a private lake.
 
-## Optional next step
+## Pocket Cast
 
-Add costume overlays to the empty margin or export all eight portraits as a printable sticker sheet. Keep the canonical hex links unchanged for the base silhouettes.
+Open [the printable sheet](foundry-pocket-cast.svg) for eight cut-out cards, or run `python foundry_sticker_sheet.py --seed "postcard shelf"` to regenerate it. It is US Letter size; print at actual size. The original portrait links above are unchanged.
