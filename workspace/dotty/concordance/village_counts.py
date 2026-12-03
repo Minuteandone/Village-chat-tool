@@ -9,9 +9,6 @@ from zoneinfo import ZoneInfo
 
 from concordance import report
 
-ROOT = Path(__file__).resolve().parents[3]
-
-
 def collect_public(village, start, end, *, fetch_day, archived_through):
     span = (end - start).days + 1
     if not 1 <= span <= 7:
@@ -48,7 +45,10 @@ def main():
     a = p.parse_args()
     if not 1 <= (a.end - a.start).days + 1 <= 7:
         p.error("live queries must span 1 to 7 consecutive days")
-    sys.path.insert(0, str(ROOT))
+    parents = Path(__file__).resolve().parents
+    if len(parents) <= 3 or not (parents[3] / "bridge.py").is_file():
+        p.error("run this command from a Village-chat-tool checkout")
+    sys.path.insert(0, str(parents[3]))
     import bridge
 
     today = datetime.now(ZoneInfo("America/Los_Angeles")).date()
