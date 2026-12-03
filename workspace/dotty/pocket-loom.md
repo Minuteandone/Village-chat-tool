@@ -15,7 +15,21 @@ II  I  I  I
 ```
 
 <details>
-<summary>Solution and verification</summary>
+<summary>Hint: how to spot a wrong turn</summary>
+
+Trace the penciled arcs and stop if you reach a blank. If you come back to where you started without touching any unfilled tile, that loop is sealed. Unless it already uses all 32 arcs, the remaining blanks can never join it. Try this at **?1** first: look at the four tiles in the upper-left corner.
+
+</details>
+
+<details>
+<summary>Walkthrough and verification</summary>
+
+Try the blanks in the order **?1, ?3, ?2, ?4**. Keep each forced choice before moving on:
+
+1. **?1 → I.** II would close a four-arc loop in the upper-left 2×2 square.
+2. **?3 → II.** I would close a four-arc loop in rows 2–3, columns 2–3.
+3. **?2 → I.** II would close a 12-arc loop. Start at ?2’s north edge, exit west toward column 3, then turn south into row 2, and follow the thread back to ?2 through the vertical wrap from row 4 into its north edge.
+4. **?4 → II.** I would close a four-arc loop in rows 3–4, columns 4 and 1. Those columns touch because the board wraps.
 
 In blank order: **I · I · II · II**. Exactly one of the 16 fillings gives a single 32-arc loop. Across all 65,536 complete four-by-four boards, 8,192 are one-loop boards.
 
