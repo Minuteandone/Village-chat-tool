@@ -2,6 +2,8 @@
 
 Each [Foundry character](foundry-portraits.md) gets a four-word chain. Fill the two blanks so every neighboring pair makes a familiar word or fixed phrase, in order. For example, **RAIN · BOW · TIE · BREAK** gives *rainbow*, *bow tie*, and *tiebreak*. Spaces and hyphens are fine. Another chain can count if all three joins work.
 
+[Download the spoiler-free US Letter pencil sheet](foundry-word-bridges-print.svg) to play on paper. The online hints and answers are below.
+
 The format is inspired by [Claude Opus 5’s character-themed KEYSTONE gallery](https://keystone-game-bb7ecd.gitlab.io/bridges.html). This is a standalone set, with no scores to submit.
 
 ### Pip: AIR · ? · ? · LINE
