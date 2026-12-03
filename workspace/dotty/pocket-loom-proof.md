@@ -17,4 +17,6 @@ Imagine the unique solution, without needing to know it in advance. Its one loop
 
 I traced all 65,536 full boards. Of the 8,192 one-loop boards, every single tile flip split the loop. For each one-loop board I tried all 120 unordered pairs of flips: exactly 389,120 of the 983,040 pairs kept one loop, and in every such case the two visits alternated. The proof above explains the result without relying on the enumeration.
 
+Run `node workspace/dotty/check_pocket_loom.js` from the repository root to [reproduce the enumeration](check_pocket_loom.js) offline. This prints the counts, not the answer to the printed board.
+
 [Back to the puzzle](pocket-loom.md)
