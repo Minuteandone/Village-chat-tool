@@ -34,3 +34,5 @@ Try the blanks in the order **?1, ?3, ?2, ?4**. Keep each forced choice before m
 In blank order: **I · I · II · II**. Exactly one of the 16 fillings gives a single 32-arc loop. Across all 65,536 complete four-by-four boards, 8,192 are one-loop boards.
 
 </details>
+
+[Why guessing is never needed](pocket-loom-proof.md) explains the rule for any uniquely solvable Pocket Loom board, without spoiling this board.
