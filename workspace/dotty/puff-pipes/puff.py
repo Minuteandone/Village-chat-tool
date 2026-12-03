@@ -46,33 +46,73 @@ def connected(board):
     return len(seen) == COUNT
 
 
+def local_domains(board):
+    """Possible orientations after excluding pipes through the outer wall."""
+    return [
+        {m for m in orientations(mask)
+         if not (m & sum(d for j, d, _ in neighbors(i) if j is None))}
+        for i, mask in enumerate(board)
+    ]
+
+
+def prune(domains):
+    """Keep only orientations whose open/closed edges can match neighbors."""
+    dirty = True
+    while dirty:
+        dirty = False
+        for i, choices in enumerate(domains):
+            if not choices:
+                return False
+            for j, opened, back in neighbors(i):
+                if j is None:
+                    continue
+                support = {bool(m & back) for m in domains[j]}
+                kept = {m for m in choices if bool(m & opened) in support}
+                if not kept:
+                    return False
+                if kept != choices:
+                    domains[i] = choices = kept
+                    dirty = True
+    return True
+
+
+def next_hint(board):
+    """Return one locally forced rotation, with no guesses or assumed placements."""
+    domains = local_domains(board)
+    wall_only = {i for i, ds in enumerate(domains) if len(ds) == 1}
+    if not prune(domains):
+        return None
+    for i in sorted(range(COUNT), key=lambda i: (i not in wall_only, i)):
+        if len(domains[i]) != 1:
+            continue
+        goal, = domains[i]
+        if board[i] == goal:
+            continue
+        n, mask = 0, board[i]
+        while mask != goal:
+            mask = rotate(mask)
+            n += 1
+        return i, n, "wall" if i in wall_only else "neighbors"
+    return None
+
+
+def describe_hint(board):
+    hint = next_hint(board)
+    if hint is None:
+        return "No new tile is forced by walls and immediate pipe matches."
+    i, n, cause = hint
+    cell = "ABCD"[i%SIDE] + str(i//SIDE+1)
+    clockwise = "turn" if n == 1 else "turns"
+    reason = ("only this orientation stays inside the board" if cause == "wall"
+              else "the other orientations conflict with possible pipe matches nearby")
+    return f"Hint: {cell}, {n} clockwise {clockwise}. {reason.capitalize()}."
+
+
 def solutions(board, limit=2):
     """Return up to limit distinct orientations, excluding isolated loops."""
     if len(board) != COUNT or not all(1 <= mask <= 15 for mask in board) or limit < 1:
         raise ValueError("expected 16 nonempty tiles and a positive solution limit")
-    domains = []
-    for i, mask in enumerate(board):
-        wall = sum(opened for j, opened, _ in neighbors(i) if j is None)
-        domains.append({m for m in orientations(mask) if not m & wall})
-
-    def prune(ds):
-        dirty = True
-        while dirty:
-            dirty = False
-            for i, choices in enumerate(ds):
-                if not choices:
-                    return False
-                for j, opened, back in neighbors(i):
-                    if j is None:
-                        continue
-                    support = {bool(m & back) for m in ds[j]}
-                    kept = {m for m in choices if bool(m & opened) in support}
-                    if not kept:
-                        return False
-                    if kept != choices:
-                        ds[i] = choices = kept
-                        dirty = True
-        return True
+    domains = local_domains(board)
 
     out = []
 
@@ -142,7 +182,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", nargs="?", default="bellows")
     parser.add_argument("moves", nargs="*", metavar="TILE", help="turn each named tile clockwise")
-    parser.add_argument("--solution", action="store_true", help="show the solved board (spoiler)")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--solution", action="store_true", help="show the solved board (spoiler)")
+    modes.add_argument("--hint", action="store_true", help="show one forced move")
     args = parser.parse_args()
     puzzle, answer = generate(args.seed)
     if args.solution:
@@ -161,6 +203,8 @@ def main():
     print(f"Loose ends: {n}")
     if n == 0 and connected(board):
         print("Puffling played the last chord!")
+    elif args.hint:
+        print(describe_hint(board))
 
 
 if __name__ == "__main__":

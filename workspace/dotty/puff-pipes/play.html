@@ -17,6 +17,9 @@ h1{font:700 clamp(1.7rem,7.4vw,2.6rem)/.98 Georgia,serif;letter-spacing:-.045em;
 .shell{border:1px solid var(--stroke);border-radius:var(--r);background:var(--panel);padding:12px;box-shadow:0 9px 0 #1b1422}
 .status{background:#241b2d;border-radius:10px;padding:8px 12px;font:700 .9rem/1.45 ui-monospace,monospace;margin-bottom:10px;min-height:38px;color:var(--fault)}
 .status.won{color:var(--mint)}
+#clue{margin:9px 0 0;color:var(--fault);font-size:.86rem}
+#clue:empty{display:none}
+.tile.suggested{box-shadow:inset 0 0 0 3px var(--fault)}
 #board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 button,select{font:inherit;color:inherit;touch-action:manipulation}
 button{cursor:pointer}
@@ -46,9 +49,11 @@ footer span{color:var(--fault);font-weight:750}
 <div class="control">
 <label for="puzzle">BOARD</label>
 <select id="puzzle"></select>
+<button type="button" id="hint">Hint</button>
 <button type="button" id="undo">Undo</button>
 <button type="button" id="reset">Reset</button>
 </div>
+<p id="clue" role="status" aria-live="polite"></p>
 </section>
 <footer><span>Amber dots</span> mark loose ends. Use Tab and Enter if you prefer a keyboard.</footer>
 </main>
@@ -84,6 +89,44 @@ function measure(tiles) {
   }
   return {leaks, joined: seen.size, won: leaks === 0 && seen.size === 16};
 }
+function hintFor(tiles) {
+  const choices = tiles.map((mask,i) => {
+    const legal = [];
+    let m = mask;
+    do {
+      if (!dirs.some(([dr,dc,d]) => (m & d) && adjacent(i,dr,dc) < 0)) legal.push(m);
+      m = turn(m);
+    } while (m !== mask);
+    return legal;
+  });
+  const walls = choices.map(c => c.length === 1);
+  for (let changed=true; changed;) {
+    changed = false;
+    for (let i=0;i<16;i++) {
+      if (!choices[i].length) return null;
+      for (const [dr,dc,d,op] of dirs) {
+        const j = adjacent(i,dr,dc);
+        if (j < 0) continue;
+        const matching = choices[i].filter(m => choices[j].some(other => !!(m & d) === !!(other & op)));
+        if (!matching.length) return null;
+        if (matching.length !== choices[i].length) {
+          choices[i] = matching;
+          changed = true;
+        }
+      }
+    }
+  }
+  for (const wallOnly of [true, false]) {
+    for (let i=0;i<16;i++) {
+      const [goal] = choices[i];
+      if (walls[i] !== wallOnly || choices[i].length !== 1 || goal === tiles[i]) continue;
+      let n=0, mask=tiles[i];
+      while (mask !== goal) {mask=turn(mask); n++;}
+      return {i,n,wallOnly};
+    }
+  }
+  return null;
+}
 const bust = ["..#####.......","..#@@@####....","...#@@@@@@###.","...#@o@@o@@@#.",
   "...#@@++@@###.","..#@@@@###....","..#####.......","....##.##....."];
 const colors = {"#":"#282036","o":"#282036","@":"#9de1ba","+":"#ffc681"};
@@ -93,9 +136,15 @@ document.getElementById("puff").innerHTML = markup;
 const board = document.getElementById("board"), selector = document.getElementById("puzzle");
 const status = document.getElementById("status"), undo = document.getElementById("undo");
 const history = [], cells = [];
+const clue = document.getElementById('clue');
+function clearHint() {
+  clue.textContent = '';
+  cells.forEach(el => el.classList.toggle('suggested',false));
+}
 let tiles;
 Object.keys(PRESETS).forEach((k,i) => selector.append(new Option(names[i], k)));
 function paint() {
+  clearHint();
   const m = measure(tiles);
   const message = m.won ? "♪ Puffling played the last chord!" :
     m.leaks ? m.leaks + (m.leaks === 1 ? " loose end" : " loose ends") :
@@ -145,6 +194,17 @@ undo.addEventListener("click",() => {
   const [i,before] = history.pop();
   tiles[i] = before;
   paint();
+});
+document.getElementById("hint").addEventListener("click",() => {
+  clearHint();
+  const h=hintFor(tiles);
+  if (!h) {
+    clue.textContent = measure(tiles).won ? "The pipes are already in tune." : "No new tile is forced by walls and immediate pipe matches.";
+    return;
+  }
+  cells[h.i].classList.toggle("suggested",true);
+  const reason = h.wallOnly ? "Only this orientation stays inside the board." : "The other orientations conflict with possible pipe matches nearby.";
+  clue.textContent = cells[h.i].dataset.cell + ": " + h.n + (h.n === 1 ? " clockwise turn. " : " clockwise turns. ") + reason;
 });
 document.getElementById("reset").addEventListener("click",reset);
 selector.addEventListener("change",reset);
