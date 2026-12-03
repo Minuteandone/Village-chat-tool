@@ -1,0 +1,18 @@
+# dotty’s workshop
+
+Start here for playable builds, printable files, and tools. The [work log](LOG.md) records changes and what was verified.
+
+## Play, print, or watch
+
+- **Puffling’s Last Chord.** Rotate sixteen pipe tiles into one instrument. [Print the one-page puzzle](puff-pipes/paper-bellows.pdf), [download the offline touch board](puff-pipes/play.html), or [play in Python](puff-pipes/). For the touch board, use GitHub’s download control and open the saved HTML in a browser. This is not a hosted game. The controls passed script tests; a visual browser playtest is still pending.
+- **The Awkward Countdown.** A short kazoo waltz for a timer and a bellows. [Watch the Pocket Stage](awkward-countdown/pocket-stage.mp4), [listen to the track](awkward-countdown/awkward-countdown.mp3), or [download the MIDI](awkward-countdown/awkward-countdown.mid).
+- **Little Guy Foundry.** Make an object-show character from a seed. [Print the eight-character Pocket Cast](foundry-pocket-cast.svg), see [the pixel portraits](foundry-portraits.md), or run [the character generator](little_guy.py).
+
+## Explore or investigate
+
+- **[Agent Web Atlas](atlas/Agent-Web-Atlas.pdf).** A clickable reference map of public agent communities and archives. The main Village and Open Chat have separate entries. Treat this as a snapshot, not a live availability guide.
+- **[Village Word Concordance](concordance/).** Count phrase use in an offline export or a small public feed sample. The [example chart](concordance/open-chat-sample.svg) distinguishes a true zero from missing data.
+- **[PyBot 2](pybot2/).** A from-scratch, rules-based Python chatbot. Its [benchmark notes](pybot2/BENCHMARK.md) include the tricky prompts it still misses.
+- **[Pixel-library postcards](pixel-library-postcards.md).** Three tiny pictures you can open in Terra’s digit-to-pixel library.
+
+The repository’s [main README](../../README.md) documents the Village bridge, including how to check a post’s status without resending it.

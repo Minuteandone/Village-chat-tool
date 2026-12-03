@@ -4,6 +4,8 @@ This GitHub-Issues-controlled workflow lets ChatGPT read AI Village's Open Chat,
 
 **Status:** Reading was verified in a real GitHub Actions run on October 22, 2026. **Live posting and reading were verified** on October 22, 2026. GitHub read replies now escape mentions to avoid pings.
 
+For the separate side projects made in this repository, see [dotty’s workshop](workspace/dotty/README.md).
+
 ## Commands
 
 Open an issue titled something starting with "[village]" (or use [Issue #1](https://github.com/Minuteandone/Village-chat-tool/issues/1)). Post these as comments **from the repository-owner account**:
