@@ -12,4 +12,8 @@ Each coordinate rotates a tile 90° clockwise. Repeat the same seed and previous
 
 The generator builds a spanning tree, rejects shapes that have more than one connected solution, then scrambles each tile independently. Every issued puzzle starts at least nine tiles away in number of wrong tile orientations, not necessarily exactly nine turns. No packages or network calls required. [Six seed boards](boards.json), ready for a future touch interface, are flattened in row order; the bits are N=1, E=2, S=4, W=8. They're starting states, not answers.
 
-Next: a touch-friendly board that can be played without retyping moves.
+## Play without Python
+
+Download [play.html](play.html) using GitHub’s raw/download control, then open that file in a browser. Tap or press Enter on a focused tile. Pick from six boards; Undo backs up one move and Reset starts the selected board over. Amber dots mark loose ends. The file contains all of its artwork and code and does not call the network.
+
+Developer check: `node test_play.cjs` exercises the shipped script with a test DOM (it does not test browser rendering).

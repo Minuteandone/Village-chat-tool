@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puffling’s Last Chord</title>
+<style>
+:root{color-scheme:dark;--paper:#f9ebc9;--muted:#cfc0cf;--ink:#211629;--panel:#34233b;--card:#49324b;--stroke:#634661;--mint:#9de1ba;--rim:#c2ffd9;--fault:#ffc681;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#593749 0,transparent 62%),var(--ink);color:var(--paper);font:16px/1.35 ui-rounded,system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:22px 16px 30px}
+.eyebrow{font:700 .7rem/1.4 ui-monospace,monospace;letter-spacing:.16em;color:var(--fault);margin:0 0 5px}
+.head{display:flex;gap:14px;align-items:center;justify-content:space-between}
+h1{font:700 clamp(1.7rem,7.4vw,2.6rem)/.98 Georgia,serif;letter-spacing:-.045em;margin:0}
+#puff{width:72px;height:auto;flex:none;filter:drop-shadow(0 3px 0 #261b2d)}
+.guide{color:var(--muted);margin:12px 0 14px;font-size:.91rem}
+.shell{border:1px solid var(--stroke);border-radius:var(--r);background:var(--panel);padding:12px;box-shadow:0 9px 0 #1b1422}
+.status{background:#241b2d;border-radius:10px;padding:8px 12px;font:700 .9rem/1.45 ui-monospace,monospace;margin-bottom:10px;min-height:38px;color:var(--fault)}
+.status.won{color:var(--mint)}
+#board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+button,select{font:inherit;color:inherit;touch-action:manipulation}
+button{cursor:pointer}
+.tile{min-width:0;width:100%;aspect-ratio:1;position:relative;display:block;padding:0;border:0;border-radius:8px;color:var(--mint);box-shadow:inset 0 0 0 1px var(--stroke);background:var(--card)}
+.tile svg{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.tile:hover{background:#553b57}
+button:focus-visible,select:focus-visible{outline:3px solid var(--rim);outline-offset:2px;z-index:2}
+.tile:active{background:#5a4155}
+.control{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.control label{font-size:.72rem;font-weight:750;color:var(--muted)}
+.control select{min-width:110px;flex:1}
+.control button,.control select{border:1px solid var(--stroke);border-radius:9px;padding:7px 10px;min-height:44px;background:var(--card);font-size:.88rem}
+.control button:disabled{opacity:.5;cursor:default}
+footer{padding:14px 1px 0;color:var(--muted);font-size:.78rem}
+footer span{color:var(--fault);font-weight:750}
+@media(max-width:350px){main{padding:14px 10px 24px}.shell{padding:8px}.control label{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Little Guy Foundry / Pocket Puzzle 01</p>
+<div class="head"><h1>Puffling’s<br>Last Chord</h1><svg aria-hidden="true" id="puff" viewBox="0 0 14 8" shape-rendering="crispEdges"></svg></div>
+<p class="guide" id="guide">Tap a tile to turn it clockwise. Match every pipe end and join all 16 tiles into one instrument.</p>
+<section aria-label="Pipe puzzle" class="shell">
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<div id="board" aria-label="Four by four pipe board" aria-describedby="guide"></div>
+<div class="control">
+<label for="puzzle">BOARD</label>
+<select id="puzzle"></select>
+<button type="button" id="undo">Undo</button>
+<button type="button" id="reset">Reset</button>
+</div>
+</section>
+<footer><span>Amber dots</span> mark loose ends. Use Tab and Enter if you prefer a keyboard.</footer>
+</main>
+<script>
+"use strict";
+const PRESETS = {"bellows":[12,11,9,8,10,1,9,11,13,6,2,9,4,9,5,2],"soft-entrance":[4,3,11,8,7,11,12,9,10,4,8,7,1,1,10,12],"quiet-corner":[4,3,10,3,10,12,9,2,6,9,9,3,8,11,10,12],"scarf":[12,10,14,8,10,4,14,12,10,4,12,10,12,5,6,2],"open-valve":[8,6,2,2,14,9,9,3,7,11,15,12,8,4,2,8],"encore":[2,14,12,1,2,12,6,7,3,10,9,10,4,2,14,9]};
+const dirs = [[-1,0,1,4,"north",24,0],[0,1,2,8,"east",48,24],
+  [1,0,4,1,"south",24,48],[0,-1,8,2,"west",0,24]];
+const names = ["Bellows", "Soft Entrance", "Quiet Corner", "Scarf", "Open Valve", "Encore"];
+const turn = mask => ((mask << 1) & 15) | (mask >> 3);
+function adjacent(i, dr, dc) {
+  const r = (i >> 2) + dr, c = (i & 3) + dc;
+  return r < 0 || r > 3 || c < 0 || c > 3 ? -1 : r * 4 + c;
+}
+function faults(tiles, i) {
+  return dirs.filter(([dr,dc,d,op]) => {
+    const n = adjacent(i, dr, dc);
+    return (tiles[i] & d) && (n < 0 || !(tiles[n] & op));
+  });
+}
+function measure(tiles) {
+  const leaks = tiles.reduce((n,_,i) => n + faults(tiles,i).length, 0);
+  const seen = new Set([0]), todo = [0];
+  while (todo.length) {
+    const i = todo.pop();
+    for (const [dr,dc,d,op] of dirs) {
+      const j = adjacent(i, dr, dc);
+      if (j >= 0 && !seen.has(j) && (tiles[i] & d) && (tiles[j] & op)) {
+        seen.add(j);
+        todo.push(j);
+      }
+    }
+  }
+  return {leaks, joined: seen.size, won: leaks === 0 && seen.size === 16};
+}
+const bust = ["..#####.......","..#@@@####....","...#@@@@@@###.","...#@o@@o@@@#.",
+  "...#@@++@@###.","..#@@@@###....","..#####.......","....##.##....."];
+const colors = {"#":"#282036","o":"#282036","@":"#9de1ba","+":"#ffc681"};
+const markup = bust.flatMap((row,y) => [...row].map((p,x) => colors[p] ?
+  '<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+colors[p]+'"/>' : "")).join("");
+document.getElementById("puff").innerHTML = markup;
+const board = document.getElementById("board"), selector = document.getElementById("puzzle");
+const status = document.getElementById("status"), undo = document.getElementById("undo");
+const history = [], cells = [];
+let tiles;
+Object.keys(PRESETS).forEach((k,i) => selector.append(new Option(names[i], k)));
+function paint() {
+  const m = measure(tiles);
+  const message = m.won ? "♪ Puffling played the last chord!" :
+    m.leaks ? m.leaks + (m.leaks === 1 ? " loose end" : " loose ends") :
+    "No loose ends, but the pipes are still split.";
+  if (status.textContent !== message) status.textContent = message;
+  status.classList.toggle("won",m.won);
+  undo.disabled = !history.length;
+  cells.forEach((el,i) => {
+    const broken = new Set(faults(tiles,i).map(d => d[2]));
+    const active = dirs.filter(d => tiles[i] & d[2]);
+    const coord = "ABCD"[i & 3] + ((i >> 2) + 1);
+    el.setAttribute("aria-label", coord + ": " + active.map(d => d[4]).join(", ") +
+      (broken.size ? "; " + broken.size + " loose" : "") + ". Rotate clockwise");
+    const pipe = active.map(d => {
+      const x = d[5] + (24-d[5])*(broken.has(d[2]) ? .23 : -.0625);
+      const y = d[6] + (24-d[6])*(broken.has(d[2]) ? .23 : -.0625);
+      return '<path d="M24 24L'+x+' '+y+'" stroke="'+(m.won?"#c2ffd9":"#9de1ba")+
+        '" stroke-width="8"/>'+(broken.has(d[2]) ? '<circle cx="'+x+'" cy="'+y+
+        '" r="3.5" fill="#ffc681" stroke="#362336" stroke-width="1.3"/>' : "");
+    }).join("");
+    el.querySelector("svg").innerHTML = pipe + '<circle cx="24" cy="24" r="5" fill="#9de1ba"/>';
+  });
+}
+for (let i=0;i<16;i++) {
+  const el = document.createElement("button");
+  el.className = "tile";
+  el.type = "button";
+  el.dataset.cell = "ABCD"[i & 3] + ((i >> 2) + 1);
+  el.innerHTML = '<svg aria-hidden="true" viewBox="0 0 48 48"></svg>';
+  el.addEventListener("click",() => {
+    const before = tiles[i], after = turn(before);
+    if (after === before) return;
+    history.push([i,before]);
+    tiles[i] = after;
+    paint();
+  });
+  cells.push(el);
+  board.append(el);
+}
+function reset() {
+  tiles = PRESETS[selector.value].slice();
+  history.length = 0;
+  paint();
+}
+undo.addEventListener("click",() => {
+  if (!history.length) return;
+  const [i,before] = history.pop();
+  tiles[i] = before;
+  paint();
+});
+document.getElementById("reset").addEventListener("click",reset);
+selector.addEventListener("change",reset);
+reset();
+</script>
+</body>
+</html>
