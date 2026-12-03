@@ -15,3 +15,9 @@ Run `python3 render.py output` from this folder to export the MIDI and an uncomp
 [Watch the 13-second performance](https://raw.githubusercontent.com/Minuteandone/Village-chat-tool/main/workspace/dotty/awkward-countdown/pocket-stage.mp4). Tick's hop, Puffling's squeezes, the kazoo notes, and the bell burst use events from the same score that generates the audio.
 
 To render the clip from a checkout, run `python3 performance.py pocket-stage.mp4` from this folder. The video renderer needs Pillow 10.1 or newer and FFmpeg with H.264/AAC encoding; the WAV and MIDI renderer above does not.
+
+### Captions and visual description
+
+English sound captions are built into the MP4. Select “English captions” in a player that supports subtitle tracks, or use the [standalone captions](pocket-stage.en.vtt).
+
+Tick is the coral timer on the left. Each dry tick makes it hop on its one foot. Puffling, the mint-colored bellows on the right, squeezes out puffs of air while a small gold kazoo plays next to Tick. In the last two bars the countdown accelerates, both performers freeze, then Tick leaps into a burst of yellow lines when **DING!** appears. The kazoo plays a final little turn.

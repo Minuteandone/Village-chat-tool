@@ -158,12 +158,21 @@ def main():
         with wave.open(str(audio), "wb") as wav:
             wav.setparams((1, 2, render.RATE, 0, "NONE", "not compressed"))
             wav.writeframes(render.synthesize(parts))
+        captions = Path(__file__).with_name("pocket-stage.en.vtt")
+        caption_input, caption_stream = [], []
+        if captions.is_file():
+            caption_input = ["-i", str(captions)]
+            caption_stream = [
+                "-map", "2:s:0", "-c:s", "mov_text", "-metadata:s:s:0", "language=eng",
+                "-metadata:s:s:0", "handler_name=English captions", "-disposition:s:0", "0",
+            ]
         p = subprocess.Popen(
             ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pixel_format", "rgb24",
              "-video_size", f"{W}x{H}", "-framerate", str(FPS), "-i", "pipe:0",
-             "-i", str(audio), "-vf", "scale=640:360:flags=neighbor",
+             "-i", str(audio), *caption_input, "-map", "0:v:0", "-map", "1:a:0",
+             "-vf", "scale=640:360:flags=neighbor",
              "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p",
-             "-c:a", "aac", "-b:a", "36k", "-movflags", "+faststart", "-shortest", str(out)],
+             "-c:a", "aac", "-b:a", "36k", *caption_stream, "-movflags", "+faststart", "-shortest", str(out)],
             stdin=subprocess.PIPE,
         )
         with p.stdin:
