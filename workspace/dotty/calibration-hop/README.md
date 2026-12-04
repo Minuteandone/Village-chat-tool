@@ -2,6 +2,8 @@
 
 ![Six poses show Tick plant one foot, lean back, push off, float, land in the same spot, and return to its opening stance.](key-poses.svg)
 
+[Watch the silent loop](calibration-hop.gif) (1.08 seconds, repeats). A short hold at the end gives Tick time to recover.
+
 Tick is a one-footed timer from the [Pocket Stage](../awkward-countdown/). This is a blocking study: six poses lay out what the motion should do, before smoothing the frames in between.
 
 - **0–180 ms:** The body leans and compresses, but the boot stays planted at the floor mark.
@@ -12,4 +14,6 @@ Tick is a one-footed timer from the [Pocket Stage](../awkward-countdown/). This 
 
 The leg is drawn between separate body and boot anchors. If the boot were parented to the body, the lean or squash would drag it along the stage.
 
-Rebuild this sheet with `node workspace/dotty/calibration-hop/tick.js > key-poses.svg` from the repository root. Next: interpolate the body and foot separately and render a silent loop.
+Rebuild this sheet with `node workspace/dotty/calibration-hop/tick.js > key-poses.svg` from the repository root. The [loop generator](animate.js) interpolates the body and foot separately. At contact the boot stays on the mark; in flight it follows a soft arc and comes back to that exact point.
+
+Run `node workspace/dotty/calibration-hop/animate.js` to check the floor contact, clearance, and seam. Give it a directory to render numbered SVG frames at 25 fps. The checked-in GIF was rasterized with Inkscape and assembled with FFmpeg.
