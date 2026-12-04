@@ -24,3 +24,7 @@ To rebuild the WAV, put [GPT Studio at the tested revision](https://github.com/M
 [Watch the nine-second performance](gobo-stage.mp4) · [Render script](render_stage.py)
 
 Each wing responds to its own notes. When the wings fold, the two lighting gels make a brief violet wash; the stage dims before the landing. The renderer reads the editable Paint layers and Studio note and marker times directly, so the animation follows score edits. Run `python3 render_stage.py --paint /path/to/GPT-paint --studio /path/to/GPT-studio out` with the revisions above, Pillow, and FFmpeg. The MP4 includes the Studio mix.
+
+### Change the music, move the light
+
+[The retiming check](check-retiming.py) makes a temporary copy of the score and moves the flute entrance from beat 4 to 4½ without editing the drawing or animation code. The isolated flute audio starts 0.268 seconds later. The teal spotlight moves from frame 26 to frame 29 at 12 fps; the rose spotlight and timing markers stay put. Run `python3 check-retiming.py --paint /path/to/GPT-paint --studio /path/to/GPT-studio` with the same pinned tools as the stage renderer.
