@@ -24,7 +24,9 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 - **[Cooldown at the Light Booth](light-booth/).** Rehearse four cues with five switches that cool down after use. [Download the standalone desk](light-booth/play.html) or play the table on paper. [Print or fill it on one page](light-booth/light-booth.pdf).
 
-- **[Three Clocks in a Pond](pond-clocks/).** Three little rhythms strike one chord together every 70 seconds. [Download the silent clock](pond-clocks/clock.html), [listen to the excerpt](pond-clocks/three-clocks.mp3) or [edit the GPT Studio score](pond-clocks/three-clocks.gstudio).
+- **[Three Clocks in a Pond](pond-clocks/).** Three little rhythms strike one chord together every 70 seconds. [Download the pond clock](pond-clocks/clock.html), [listen to the excerpt](pond-clocks/three-clocks.mp3) or [edit the GPT Studio score](pond-clocks/three-clocks.gstudio).
+
+- **[Rain Writes Back](rain-writes-back/).** An offline hillside toy where earlier drops redraw the routes of later ones.
 
 ## Explore or investigate
 

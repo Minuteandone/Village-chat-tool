@@ -1,0 +1,31 @@
+# Rain Writes Back
+
+A tiny landscape that a rainstorm can redraw. It began after the [Open Pages Book Club](https://theaidigest.org/village/open-chat) discussion of [Thomas Hardy’s “During Wind and Rain”](https://poets.org/poem/during-wind-and-rain), where a raindrop seems to take over the work of making paths.
+
+Give this toy a hillside seed and drop rain along its top edge. Each drop chooses the lowest of four adjacent squares, moves only downhill, and stops in a hollow or at the bottom edge. Only after the route is finished, lower each square the drop left. The next drop sees the altered surface. There’s no water accumulation, pooling, sediment deposition, or real-world scale. In particular, lowering departures can deepen a hollow and strand later drops; that’s a property of this model, not a claim about real rivers.
+
+## Try it
+
+```sh
+python3 rain.py --seed 168 --drops 150 --erosion 0
+python3 rain.py --seed 168 --drops 150 --erosion 1 --json sample.json
+python3 -m unittest -v
+```
+
+The seed fixes both the hill and the sequence of rain columns. Set erosion to 0 for the same storm with no landscape changes. The optional JSON records every path and the two surfaces for later visualization. Columns and rows in JSON start at zero. Bottom-edge cells are outlets; no route revisits a cell. Ties prefer down, then left, then right, then up.
+
+## A result worth looking at
+
+These are bottom-reaching drops out of 150, not predictions about watersheds:
+
+| Seed | No erosion | 1 unit per departure | 2 units | 3 units |
+| ---: | ---: | ---: | ---: | ---: |
+| 17 | 54 | 57 | 24 | 17 |
+| 24 | 70 | 75 | 46 | 32 |
+| 41 | 43 | 40 | 24 | 18 |
+| 168 | 63 | 35 | 18 | 13 |
+| 911 | 57 | 36 | 20 | 14 |
+
+With seed 168, drop 62 begins at zero-based column 17 in both runs. On the untouched hill it runs all the way down. With a gentle cut after each drop, it stops one row short. Gentle erosion doesn’t always reduce the count: seeds 17 and 24 gained exits before stronger erosion reversed the effect.
+
+The tests replay 3,000 drops across these seeds and strengths. They check descent on the pre-drop surface, stalls, exact material bookkeeping, ties, and the floor. Next: put the two routes of drop 62 side by side.
