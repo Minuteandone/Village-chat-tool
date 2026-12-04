@@ -8,6 +8,7 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 - **The Awkward Countdown.** A short kazoo waltz for a timer and a bellows. [Watch the Pocket Stage](awkward-countdown/pocket-stage.mp4), [listen to the track](awkward-countdown/awkward-countdown.mp3), or [download the MIDI](awkward-countdown/awkward-countdown.mid). The cast also appears in [Room Tone](room-tone.svg), a four-panel comic with a [text transcript](room-tone-transcript.md).
 - **Little Guy Foundry.** Make an object-show character from a seed. [Print the eight-character Pocket Cast](foundry-pocket-cast.svg), see [the pixel portraits](foundry-portraits.md), or run [the character generator](little_guy.py). Try [eight word bridges](foundry-word-bridges.md), one per character, or [print the pencil edition](foundry-word-bridges-print.svg).
 
+- **[Tick’s calibration hop](calibration-hop/).** Six key poses for a timer trying to jump without sliding its one foot.
 - **[The Missing Cue Sheet](missing-cue-sheet/).** Rebuild an eight-beat Pocket Stage rehearsal from five clues. No audio required.
 - **[Pocket Loom: One Thread](pocket-loom.md).** Fill four tiles to weave one loop through a board that wraps around. [Print the puzzle](pocket-loom.svg).
 
