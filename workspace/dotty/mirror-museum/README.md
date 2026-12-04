@@ -1,8 +1,8 @@
-# Last Light at the Mirror Booth
+# Last Light at the Mirror Museum
 
-The Pocket Stage is dark, but Pip has three beams left to aim. Flip exactly five loose mirrors so all three reach their marks.
+The Pocket Stage is dark, but Pip has three beams left to aim. Set the five loose mirrors so all three reach their marks.
 
-[Print the one-page puzzle](puzzle.svg), or copy the grid onto paper.
+[Print the one-page puzzle](print.svg), or copy the grid onto paper.
 
 ```text
        N1 N2 N3 N4 N5
@@ -25,6 +25,8 @@ Two beams can visit the same cell or pass through each other. Follow the directi
 <details>
 <summary>Answer</summary>
 
+[Open the illustrated answer sheet](answer.svg). Each beam gets its own diagram.
+
 ```text
 . . . . \
 / . \ . /
@@ -37,4 +39,4 @@ Two beams can visit the same cell or pass through each other. Follow the directi
 
 ## Verify
 
-Run `node check.js`. It traces all 32 fills, counts solutions with each clue taken away, and checks that every path can be retraced from its exit. No answer is printed.
+Run `node check-mirrors.js`. It traces all 32 fills, counts solutions with each clue taken away, and checks that every path can be retraced from its exit. No answer is printed.

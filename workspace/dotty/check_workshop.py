@@ -70,6 +70,7 @@ def check_node(node, tmp):
         ("missing-cue-sheet", "check-player.js"),
         ("atlas", "count-circle.js"),
         ("calibration-hop", "animate.js"),
+        ("mirror-museum", "check-mirrors.js"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)
@@ -88,8 +89,8 @@ def main():
                    help="require Node for the project scripts and Tick SVG rebuild")
     a = p.parse_args()
     try:
-        n = check_links(HOME/"README.md")
-        print(f"Index links: {n} local targets found.", flush=True)
+        n = sum(check_links(p) for p in (HOME/"README.md", HOME/"mirror-museum"/"README.md"))
+        print(f"Markdown links: {n} local targets found.", flush=True)
         for name in (".", "pybot2", "concordance", "puff-pipes"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
