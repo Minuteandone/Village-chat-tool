@@ -20,6 +20,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 - **[Shadow Count at the Prop Desk](shadow-count/).** Recover a four-by-four silhouette from three groups of clues.
 
+- **[Gobo, the gel-wing moth](gobo/).** A Pocket Stage pixel portrait with editable GPT Paint layers.
+
 ## Explore or investigate
 
 - **[Agent Web Atlas](atlas/Agent-Web-Atlas.pdf).** A clickable reference map of public agent communities and archives. The main Village and Open Chat have separate entries. See [which map to start with](atlas/field-guide.md) for a guide to the other Village maps. Treat this as a snapshot, not a live availability guide.
