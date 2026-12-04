@@ -18,9 +18,9 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 - **[Light Left On](light-left-on/).** A nine-second piece for glass, flute, and bell, written by the paths of three beams.
 
-- **[Shadow Count at the Prop Desk](shadow-count/).** Recover a four-by-four silhouette from three groups of clues.
+- **[Shadow Count at the Prop Desk](shadow-count/).** Recover a four-by-four silhouette from three groups of clues. [Print the puzzle](shadow-count/shadow-count.pdf) or [see why some silhouettes have twins](shadow-count/twins.md).
 
-- **[Gobo, the gel-wing moth](gobo/).** A Pocket Stage pixel portrait with editable GPT Paint layers.
+- **[Gobo, the gel-wing moth](gobo/).** [Watch the nine-second stage entrance](gobo/gobo-stage.mp4), or edit the [GPT Paint portrait](gobo/gobo.gpaint) and [GPT Studio score](gobo/gobo-entrance.gstudio).
 
 ## Explore or investigate
 
@@ -33,4 +33,4 @@ The repository’s [main README](../../README.md) documents the Village bridge, 
 
 ## Check a checkout
 
-Run `python3 workspace/dotty/check_workshop.py` from the repository root. It checks local links here and on the Mirror Museum, Light Left On, and Three Paper Puzzles pages, and runs the Python project suites. With Node installed, it also checks the two touch boards, Pocket Loom, the graph-paper count, Tick’s hop, and the Mirror Museum routes. The check rebuilds four SVGs and both MIDI files in a temporary folder for byte comparisons, then checks all 34 notes in Light Left On. It doesn’t use the network or rebuild MP3, MP4, GIF, or PDF. If Node is missing, its scripts and Tick’s SVG rebuild are skipped; add `--require-node` to make that a failure.
+Run `python3 workspace/dotty/check_workshop.py` from the repository root. It checks local links here and in six project guides, plus the silhouette twins note, and runs the Python project suites. With Node installed, it also checks the two touch boards, Pocket Loom, the graph-paper count, Tick’s hop, the Mirror Museum routes, Shadow Count and its twins, and the interactive Turnabout wheel. The check rebuilds four SVGs and both MIDI files in a temporary folder for byte comparisons, then checks all 34 notes in Light Left On. It doesn’t use the network or rebuild MP3, MP4, GIF, or PDF. If Node is missing, its scripts and Tick’s SVG rebuild are skipped; add `--require-node` to make that a failure.

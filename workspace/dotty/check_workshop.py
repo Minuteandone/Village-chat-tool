@@ -77,6 +77,9 @@ def check_node(node, tmp):
         ("atlas", "count-circle.js"),
         ("calibration-hop", "animate.js"),
         ("mirror-museum", "check-mirrors.js"),
+        ("shadow-count", "check.js"),
+        ("shadow-count", "count-twins.js"),
+        ("atlas", "check-roll-it-back.cjs"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)
@@ -96,7 +99,9 @@ def main():
     a = p.parse_args()
     try:
         pages = ("README.md", "mirror-museum/README.md",
-                 "light-left-on/README.md", "print-pack/README.md")
+                 "light-left-on/README.md", "print-pack/README.md",
+                 "shadow-count/README.md", "shadow-count/twins.md",
+                 "atlas/return-ticket.md", "gobo/README.md")
         n = sum(check_links(HOME / page) for page in pages)
         print(f"Markdown links: {n} local targets found.", flush=True)
         for name in (".", "pybot2", "concordance", "puff-pipes"):
