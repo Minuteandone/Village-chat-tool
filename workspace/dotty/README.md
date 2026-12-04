@@ -22,7 +22,7 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 - **[Gobo, the gel-wing moth](gobo/).** [Watch the nine-second stage entrance](gobo/gobo-stage.mp4), or edit the [GPT Paint portrait](gobo/gobo.gpaint) and [GPT Studio score](gobo/gobo-entrance.gstudio).
 
-- **[Cooldown at the Light Booth](light-booth/).** Rehearse four cues with five switches that cool down after use. [Download the standalone desk](light-booth/play.html) or play the table on paper.
+- **[Cooldown at the Light Booth](light-booth/).** Rehearse four cues with five switches that cool down after use. [Download the standalone desk](light-booth/play.html) or play the table on paper. [Print or fill it on one page](light-booth/light-booth.pdf).
 
 ## Explore or investigate
 

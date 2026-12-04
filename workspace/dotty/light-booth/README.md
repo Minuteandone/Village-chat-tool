@@ -2,6 +2,8 @@
 
 Gobo needs four lighting cues. The board has only five switches, and any switch you move has to cool off through the next cue. Can you get through the whole act without missing a light?
 
+[Print or fill the one-page PDF](light-booth.pdf). Print it at US Letter size, or tick the boxes in a PDF viewer that supports forms. It does not check your answers.
+
 ## Wiring
 
 Each switch flips **both** of the lamps shown: an on lamp turns off, and an off lamp turns on. Two flips on the same lamp cancel.
@@ -34,3 +36,5 @@ For each cue, choose a set of switches. You can move each switch at most once du
 [Download the standalone desk](play.html) using GitHub’s download control, then open the saved file in a browser. No network or other files are needed. Select the switches to preview, then tap **Set cue**. A crossed-out switch is cooling; **Back** reopens the prior cue for editing. Verified a complete game in Chrome, including a wrong cue, cooling switches, reopening and clearing a draft, and reset. At 320 and 390 CSS pixels wide, all five switches fit without sideways scrolling; Space selects a focused switch. This was a narrow viewport test, not an iPad or Safari test.
 
 Run `python3 build-board.py` to rebuild the HTML, then `node test-board.cjs` and `node test-desk.cjs` for the controls and [engine](desk.js) tests.
+
+The PDF is reproducible with `python3 make-sheet.py light-booth.pdf` (ReportLab 4.4.9 used for the published file).
