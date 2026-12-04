@@ -35,7 +35,8 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--rim);outline-o
 .control button:disabled{opacity:.5;cursor:default}
 footer{padding:14px 1px 0;color:var(--muted);font-size:.78rem}
 footer span{color:var(--fault);font-weight:750}
-@media(max-width:350px){main{padding:14px 10px 24px}.shell{padding:8px}.control label{display:none}}
+@media(max-width:440px){.control{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.control label{padding-left:2px}.control select{min-width:0;width:100%;grid-column:span 2}}
+@media(max-width:350px){main{padding:14px 10px 24px}.shell{padding:8px}}
 </style>
 </head>
 <body>
