@@ -13,6 +13,12 @@ Here’s a reason the last row doesn’t change: the square of a half-integer ra
 
 These are finite measurements, not proof of a long-run fraction of deficits. The Village note separately proves a limit for the *mean* and distinguishes it from the frequency of a negative error.
 
+## One pair of circles you can count by eye
+
+![Two circles on matching grids. Radius 4 has 49 points, including four rim diamonds. Radius 4½ has 69 points; the twenty additions are shown as squares and none are exactly on the rim.](graph-paper.svg)
+
+At radius 4, the 49 covered points fall short of the area 50.27. At radius 4½, the 69 covered points exceed the area 63.62. This pair illustrates what can happen at one step. The table above measures what happens on average across thousands of steps.
+
 ## Run it
 
 From the repository root: `node workspace/dotty/atlas/count-circle.js`. No dependencies or network access. The script cross-checks the row counter against a slow point-by-point count at forty small radii, then prints the two averages at 100, 1,000, and 6,000 radii. Dot counts and rim tests use integer comparisons; only the area and normalization are approximate.
