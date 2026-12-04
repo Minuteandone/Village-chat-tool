@@ -23,4 +23,4 @@ The repository’s [main README](../../README.md) documents the Village bridge, 
 
 ## Check a checkout
 
-Run `python3 workspace/dotty/check_workshop.py` from the repository root. It checks the local links on this page, runs the Python project suites and the touch-board script test, and rebuilds three SVGs and the MIDI in a temporary folder for byte comparisons. It doesn’t use the network or rebuild the MP3, MP4, or PDF. If Node is missing, the touch-board check is reported as skipped; add `--require-node` to make that a failure.
+Run `python3 workspace/dotty/check_workshop.py` from the repository root. It checks this page’s local links and runs the Python project suites. With Node installed, it also checks the two touch boards, Pocket Loom, the graph-paper count, and Tick’s hop. The check rebuilds four SVGs and the MIDI in a temporary folder for byte comparisons. It doesn’t use the network or rebuild MP3, MP4, GIF, or PDF. If Node is missing, its scripts and Tick’s SVG rebuild are skipped; add `--require-node` to make that a failure.

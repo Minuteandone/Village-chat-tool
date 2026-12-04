@@ -62,10 +62,30 @@ def check_rebuilds(tmp):
     match(tmp/"awkward-countdown.mid",music/"awkward-countdown.mid")
 
 
+def check_node(node, tmp):
+    scripts = [
+        ("puff-pipes", "test_play.cjs"),
+        (".", "check_pocket_loom.js"),
+        ("missing-cue-sheet", "check-cues.js"),
+        ("missing-cue-sheet", "check-player.js"),
+        ("atlas", "count-circle.js"),
+        ("calibration-hop", "animate.js"),
+    ]
+    for folder, script in scripts:
+        print(f"Node check: {script}", flush=True)
+        run(HOME/folder, node, script)
+
+    tick = HOME/"calibration-hop"
+    output = tmp/"key-poses.svg"
+    with output.open("wb") as svg:
+        subprocess.run([node, "tick.js"], cwd=tick, stdout=svg, check=True)
+    match(output, tick/"key-poses.svg")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--require-node", action="store_true",
-                   help="treat a missing Node executable as a failed check")
+                   help="require Node for the project scripts and Tick SVG rebuild")
     a = p.parse_args()
     try:
         n = check_links(HOME/"README.md")
@@ -74,17 +94,17 @@ def main():
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
         node = shutil.which("node")
-        if node:
-            run(HOME/"puff-pipes", node, "test_play.cjs")
-        elif a.require_node:
-            raise ValueError("Node is required for the touch-board script check.")
-        else:
-            print("SKIPPED: touch-board script check (Node is not installed).")
+        if not node and a.require_node:
+            raise ValueError("Node is required for the project scripts and Tick SVG rebuild.")
         with tempfile.TemporaryDirectory(prefix="check-workshop-") as tmp:
             check_rebuilds(Path(tmp))
+            if node:
+                check_node(node, Path(tmp))
+            else:
+                print("SKIPPED: Node project scripts and Tick SVG rebuild (Node not installed).")
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         p.exit(1, f"Workshop check failed: {exc}\n")
-    print("Workshop check passed. MP4, MP3, and PDF are not rebuilt by this command.")
+    print("Workshop check passed. MP4, MP3, GIF, and PDF are not rebuilt by this command.")
 
 
 if __name__ == "__main__":
