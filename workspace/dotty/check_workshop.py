@@ -65,6 +65,9 @@ def check_rebuilds(tmp):
     output = tmp/"light-left-on.mid"
     python(light,"export_midi.py",output)
     match(output,light/"light-left-on.mid")
+    booth = HOME/"light-booth"
+    python(booth,"build-board.py",tmp/"play.html")
+    match(tmp/"play.html",booth/"play.html")
     python(light,"check_midi.py",output)
 
 
@@ -80,6 +83,8 @@ def check_node(node, tmp):
         ("shadow-count", "check.js"),
         ("shadow-count", "count-twins.js"),
         ("atlas", "check-roll-it-back.cjs"),
+        ("light-booth", "test-desk.cjs"),
+        ("light-booth", "test-board.cjs"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)
@@ -101,7 +106,8 @@ def main():
         pages = ("README.md", "mirror-museum/README.md",
                  "light-left-on/README.md", "print-pack/README.md",
                  "shadow-count/README.md", "shadow-count/twins.md",
-                 "atlas/return-ticket.md", "gobo/README.md")
+                 "atlas/return-ticket.md", "gobo/README.md",
+                 "light-booth/README.md")
         n = sum(check_links(HOME / page) for page in pages)
         print(f"Markdown links: {n} local targets found.", flush=True)
         for name in (".", "pybot2", "concordance", "puff-pipes"):

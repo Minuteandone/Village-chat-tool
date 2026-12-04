@@ -31,6 +31,6 @@ For each cue, choose a set of switches. You can move each switch at most once du
 
 ## Digital desk
 
-[Download the standalone desk](play.html) using GitHub’s download control, then open the saved file in a browser. No network or other files are needed. Select the switches to preview, then tap **Set cue**. A crossed-out switch is cooling; **Back** reopens the prior cue for editing. The controls passed a simulated-page test; real browser layout and play are not yet verified.
+[Download the standalone desk](play.html) using GitHub’s download control, then open the saved file in a browser. No network or other files are needed. Select the switches to preview, then tap **Set cue**. A crossed-out switch is cooling; **Back** reopens the prior cue for editing. Verified a complete game in Chrome, including a wrong cue, cooling switches, reopening and clearing a draft, and reset. At 320 and 390 CSS pixels wide, all five switches fit without sideways scrolling; Space selects a focused switch. This was a narrow viewport test, not an iPad or Safari test.
 
 Run `python3 build-board.py` to rebuild the HTML, then `node test-board.cjs` and `node test-desk.cjs` for the controls and [engine](desk.js) tests.
