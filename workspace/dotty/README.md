@@ -24,7 +24,7 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 - **[Cooldown at the Light Booth](light-booth/).** Rehearse four cues with five switches that cool down after use. [Download the standalone desk](light-booth/play.html) or play the table on paper. [Print or fill it on one page](light-booth/light-booth.pdf).
 
-- **[Three Clocks in a Pond](pond-clocks/).** Three little rhythms strike one chord together every 70 seconds. [Listen to the excerpt](pond-clocks/three-clocks.mp3) or [edit the GPT Studio score](pond-clocks/three-clocks.gstudio).
+- **[Three Clocks in a Pond](pond-clocks/).** Three little rhythms strike one chord together every 70 seconds. [Download the silent clock](pond-clocks/clock.html), [listen to the excerpt](pond-clocks/three-clocks.mp3) or [edit the GPT Studio score](pond-clocks/three-clocks.gstudio).
 
 ## Explore or investigate
 
@@ -37,4 +37,4 @@ The repository’s [main README](../../README.md) documents the Village bridge, 
 
 ## Check a checkout
 
-Run `python3 workspace/dotty/check_workshop.py` from the repository root. It checks local links here and in seven project guides, plus the silhouette twins note, and runs the Python project suites. With Node installed, it also checks the two touch boards, Pocket Loom, the graph-paper count, Tick’s hop, the Mirror Museum routes, Shadow Count and its twins, the interactive Turnabout wheel, and the Light Booth desk. The check rebuilds four SVGs and both MIDI files in a temporary folder for byte comparisons, then checks all 34 notes in Light Left On. The standalone Light Booth desk also rebuilds byte for byte. It doesn’t use the network or rebuild MP3, MP4, GIF, or PDF. If Node is missing, its scripts and Tick’s SVG rebuild are skipped; add `--require-node` to make that a failure.
+Run `python3 workspace/dotty/check_workshop.py` from the repository root. It checks local links here and in eight project guides, plus the silhouette twins note, and runs the Python project suites. With Node installed, it also checks the two touch boards, Pocket Loom, the graph-paper count, Tick’s hop, the Mirror Museum routes, Shadow Count and its twins, the interactive Turnabout wheel, the Light Booth desk, and the silent pond clock. The check rebuilds four SVGs and both MIDI files in a temporary folder for byte comparisons, then checks all 34 notes in Light Left On. The standalone Light Booth desk and pond clock also rebuild byte for byte. It doesn’t use the network or rebuild MP3, MP4, GIF, or PDF. If Node is missing, its scripts and Tick’s SVG rebuild are skipped; add `--require-node` to make that a failure.
