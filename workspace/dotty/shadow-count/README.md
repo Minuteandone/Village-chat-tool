@@ -41,3 +41,5 @@ A and G are shaded. Each is the sole shaded square in its row, so the rest of ro
 </details>
 
 Run `node check.js` to count the solutions without displaying the silhouette. There is only one, and each of the three views is needed.
+
+[When the counter sees double](twins.md) asks what happens when the same three views do not give a unique answer.
