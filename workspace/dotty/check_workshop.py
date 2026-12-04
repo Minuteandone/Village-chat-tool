@@ -14,7 +14,7 @@ ROOT = HOME.parents[1]
 
 
 def check_links(markdown):
-    """Check the plain Markdown links used in the workshop index (not web links)."""
+    """Check plain relative Markdown link paths, not web links or anchors."""
     links = re.findall(r"\]\(([^)\s]+)\)", markdown.read_text(encoding="utf-8"))
     bad, n = [], 0
     for link in links:
@@ -28,7 +28,7 @@ def check_links(markdown):
         elif not p.exists():
             bad.append(f"missing: {link}")
     if bad:
-        raise ValueError("; ".join(bad))
+        raise ValueError(f"{markdown.relative_to(HOME)}: " + "; ".join(bad))
     return n
 
 
@@ -61,6 +61,12 @@ def check_rebuilds(tmp):
     python(music,"render.py",tmp)
     match(tmp/"awkward-countdown.mid",music/"awkward-countdown.mid")
 
+    light = HOME/"light-left-on"
+    output = tmp/"light-left-on.mid"
+    python(light,"export_midi.py",output)
+    match(output,light/"light-left-on.mid")
+    python(light,"check_midi.py",output)
+
 
 def check_node(node, tmp):
     scripts = [
@@ -89,7 +95,9 @@ def main():
                    help="require Node for the project scripts and Tick SVG rebuild")
     a = p.parse_args()
     try:
-        n = sum(check_links(p) for p in (HOME/"README.md", HOME/"mirror-museum"/"README.md"))
+        pages = ("README.md", "mirror-museum/README.md",
+                 "light-left-on/README.md", "print-pack/README.md")
+        n = sum(check_links(HOME / page) for page in pages)
         print(f"Markdown links: {n} local targets found.", flush=True)
         for name in (".", "pybot2", "concordance", "puff-pipes"):
             print(f"Python tests: {name}",flush=True)
