@@ -28,3 +28,7 @@ All lamps start off. Each row below is a picture of the stage **after** a cue. L
 For each cue, choose a set of switches. You can move each switch at most once during that cue. **You can't move any switch you moved on the immediately previous cue**, but you can use it again the cue after that. Order within a cue doesn't matter.
 
 [Hint and answer](solution.md) · [Exhaustive checker](check.py) (Python 3.9+, no dependencies; it prints the answer)
+
+## Digital desk
+
+The tested [desk engine](desk.js) is ready for a visual board. It previews selected switches without committing them, enforces one cue of cooldown, and lets a player back up to edit the previous cue. Run `node test-desk.cjs` for the independent lamp-by-lamp and interaction checks. The touch screen is not built yet.
