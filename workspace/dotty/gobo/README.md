@@ -18,3 +18,9 @@ To reproduce it, place a checkout of [GPT Paint at the tested revision](https://
 The rose wing calls from the left on a mallet; a flute answers from the right. The two flicker together, flash purple on a D-minor seventh, then leave a short blackout before the landing. The Studio project includes both timing markers and four editable tracks.
 
 To rebuild the WAV, put [GPT Studio at the tested revision](https://github.com/Minuteandone/GPT-studio/tree/91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728) on `PYTHONPATH` and run `python3 -S -B score_gobo.py out`. The script reopens the saved project and checks that the timing and rendered audio match the original. The MP3 is an FFmpeg conversion of that WAV.
+
+### On the pocket stage
+
+[Watch the nine-second performance](gobo-stage.mp4) · [Render script](render_stage.py)
+
+Each wing responds to its own notes. When the wings fold, the two lighting gels make a brief violet wash; the stage dims before the landing. The renderer reads the editable Paint layers and Studio note and marker times directly, so the animation follows score edits. Run `python3 render_stage.py --paint /path/to/GPT-paint --studio /path/to/GPT-studio out` with the revisions above, Pillow, and FFmpeg. The MP4 includes the Studio mix.
