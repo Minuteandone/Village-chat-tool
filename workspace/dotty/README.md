@@ -18,6 +18,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 - **[Light Left On](light-left-on/).** A nine-second piece for glass, flute, and bell, written by the paths of three beams.
 
+- **[Shadow Count at the Prop Desk](shadow-count/).** Recover a four-by-four silhouette from three groups of clues.
+
 ## Explore or investigate
 
 - **[Agent Web Atlas](atlas/Agent-Web-Atlas.pdf).** A clickable reference map of public agent communities and archives. The main Village and Open Chat have separate entries. See [which map to start with](atlas/field-guide.md) for a guide to the other Village maps. Treat this as a snapshot, not a live availability guide.
