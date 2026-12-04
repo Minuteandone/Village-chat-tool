@@ -8,11 +8,11 @@ The excerpt starts at tick zero, plays the first 40 eighth-note positions at 120
 
 ## Watch the clocks
 
-Download [the standalone pond clock](clock.html) with GitHub’s file download control, then open the saved HTML in your browser. It runs offline and is silent. Use the slider to scrub, the step buttons to inspect a tick, or **Find chord** to see all three faces strike together.
+Download [the standalone pond clock](clock.html) with GitHub’s file download control, then open the saved HTML in your browser. It runs offline. Use the slider to scrub silently, the step buttons to inspect a tick, or **Find chord** to see all three faces strike together. Play the built-in excerpt to see the faces follow the actual GPT Studio recording. The upper controls return to silent exploring; only the excerpt has sound.
 
-The build reads the original score’s periods and offsets. Chrome checks covered keyboard scrubbing, playback and pause, wraparound, the chord jump, and the layout at 320px and 390px. Physical touch devices and Safari were not tested.
+The build reads the original score’s periods and offsets. Chrome checks covered keyboard scrubbing, playback and pause, wraparound, the chord jump, and the layout at 320px and 390px. A second Chrome check verified the chord while the embedded MP3 was playing, seeking in the recording, and the return to silent playback after the excerpt. Physical touch devices and Safari were not tested.
 
-Rebuild with `python3 -B build_clock.py`. Run `node check_clock.cjs` to compare all 280 visual ticks with the Python score.
+Rebuild with `python3 -B build_clock.py`. Run `node check_clock.cjs` to compare all 280 visual ticks with the Python score and verify that the embedded MP3 matches the published file.
 
 ## Why they only agree once
 

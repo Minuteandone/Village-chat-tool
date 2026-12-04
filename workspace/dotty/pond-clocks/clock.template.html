@@ -39,6 +39,9 @@ button{font:700 .86rem/1.2 system-ui,sans-serif;color:var(--ivory);min-height:44
 button:hover{background:#285665}
 #play{background:#afdcca;color:#0c3233}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.listen{border-top:1px solid #31585b;margin:16px 0 0;padding:12px 0 0}
+.listen h2{font:700 .9rem/1.3 system-ui,sans-serif;margin:0;color:var(--gold)}
+.listen audio{width:100%;min-width:0;height:44px;margin-top:5px}
 .foot{margin:13px 0 0;font-size:.81rem;color:var(--dim)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:365px){.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.count{line-height:1.2}}
@@ -53,8 +56,15 @@ button:hover{background:#285665}
 <svg class="rail" id="rail" aria-hidden="true" preserveAspectRatio="none"></svg>
 <label class="sr" for="tick">Tick in cycle</label>
 <input id="tick" type="range" min="0" value="0">
-<div class="toolbar"><button id="play" type="button">Play</button><button id="back" type="button">Back 1</button><button id="next" type="button">Next 1</button><button id="jump" type="button">Find chord</button></div>
-<p class="foot">Silent by design. The gold line marks the only chord in a 70-second cycle. The light cursor shows where you are.</p>
+<div class="toolbar"><button id="play" type="button">Play silently</button><button id="back" type="button">Back 1</button><button id="next" type="button">Next 1</button><button id="jump" type="button">Find chord</button></div>
+<p class="foot">The gold line marks the only chord in the full 70-second cycle.</p>
+<section class="listen" aria-labelledby="listening">
+<h2 id="listening">Listen to the first 10½ seconds</h2>
+<p class="foot" id="listen-info">The clocks follow the recording. Use the clock controls above to return to silent exploring.</p>
+<audio id="sound" controls preload="metadata" aria-label="Three Clocks in a Pond, audio excerpt" aria-describedby="listen-info">
+<source src="data:audio/mpeg;base64,__CLOCK_AUDIO__" type="audio/mpeg">
+</audio>
+</section>
 <span class="sr" id="announce" role="status"></span>
 </section>
 <noscript>This clock needs JavaScript. The three voices strike together at tick 26.</noscript>
@@ -66,8 +76,9 @@ const phaseAt = (tick, lane) => (tick - lane.offset + lane.period) % lane.period
 const lanesAt = tick => spec.lanes.map(lane => phaseAt(tick, lane) === 0);
 const wrap = tick => ((tick % spec.cycle) + spec.cycle) % spec.cycle;
 const atTime = (startTick, elapsedMs) => wrap(startTick + Math.floor(Math.max(0, elapsedMs) / spec.tickMs));
+const audioTick = seconds => Math.min(spec.excerptTicks - 1, Math.max(0, Math.floor(seconds * 1000 / spec.tickMs)));
 const chord = Array.from({length:spec.cycle}, (_, t) => t).find(t => lanesAt(t).every(Boolean));
-if (typeof module === "object" && module.exports) module.exports = {spec, phaseAt, lanesAt, wrap, atTime, chord};
+if (typeof module === "object" && module.exports) module.exports = {spec, phaseAt, lanesAt, wrap, atTime, audioTick, chord};
 if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
   const ns = "http://www.w3.org/2000/svg";
@@ -114,6 +125,38 @@ if (typeof document !== "undefined") {
   rail.append(cursor);
   $("tick").max = spec.cycle-1;
   let tick = 0, start = 0, anchor = 0, playing = false, frame = 0;
+  const sound = $("sound");
+  let audioFollow = false, audioFrame = 0;
+  function stopFollowing() {
+    audioFollow = false;
+    cancelAnimationFrame(audioFrame);
+    sound.pause();
+  }
+  function showAudioTime() {
+    const next = audioTick(sound.currentTime);
+    if (audioFollow && next !== tick) draw(next);
+  }
+  function followFrame() {
+    showAudioTime();
+    if (audioFollow && !sound.paused && !sound.ended) audioFrame = requestAnimationFrame(followFrame);
+  }
+  sound.addEventListener("play", () => {
+    if (sound.paused) return;
+    pause(); audioFollow = true;
+    cancelAnimationFrame(audioFrame);
+    followFrame();
+  });
+  sound.addEventListener("seeking", () => {
+    pause(); audioFollow = true; showAudioTime();
+  });
+  sound.addEventListener("seeked", showAudioTime);
+  sound.addEventListener("pause", () => {
+    if (sound.paused) {
+      cancelAnimationFrame(audioFrame);
+      showAudioTime();
+    }
+  });
+  sound.addEventListener("ended", showAudioTime);
   function draw(t, announce=false) {
     tick=t;
     const strikes = [];
@@ -138,7 +181,7 @@ if (typeof document !== "undefined") {
   function pause(){
     playing=false;
     cancelAnimationFrame(frame);
-    $("play").textContent="Play";
+    $("play").textContent="Play silently";
   }
   function loop(now){
     if(!playing) return;
@@ -147,12 +190,12 @@ if (typeof document !== "undefined") {
     frame=requestAnimationFrame(loop);
   }
   function seek(t){
-    pause();
+    stopFollowing();pause();
     draw(wrap(t),true);
   }
   $("play").addEventListener("click",()=>{
     if(playing){pause();$("announce").textContent="Paused at tick "+tick;return;}
-    start=tick; anchor=performance.now(); playing=true;
+    stopFollowing(); start=tick; anchor=performance.now(); playing=true;
     $("play").textContent="Pause";$("announce").textContent="Playing from tick "+tick;
     frame=requestAnimationFrame(loop);
   });
@@ -160,7 +203,7 @@ if (typeof document !== "undefined") {
   $("next").addEventListener("click",()=>seek(tick+1));
   $("jump").addEventListener("click",()=>seek(chord));
   $("tick").addEventListener("input",()=>{
-    pause();draw(Number($("tick").value));
+    stopFollowing();pause();draw(Number($("tick").value));
   });
   draw(0);
 }
