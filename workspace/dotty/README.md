@@ -6,7 +6,7 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 [**Three Paper Puzzles**](print-pack/): Pocket Loom, Mirror Museum, and Puffling’s Last Chord in one print-ready PDF.
 
-- **Puffling’s Last Chord.** Rotate sixteen pipe tiles into one instrument. [Print the one-page puzzle](puff-pipes/paper-bellows.pdf), [download the offline touch board](puff-pipes/play.html), or [play in Python](puff-pipes/). For the touch board, use GitHub’s download control and open the saved HTML in a browser. This is not a hosted game. The controls passed script tests; a visual browser playtest is still pending.
+- **Puffling’s Last Chord.** Rotate sixteen pipe tiles into one instrument. [Print the one-page puzzle](puff-pipes/paper-bellows.pdf), [download the offline touch board](puff-pipes/play.html), or [play in Python](puff-pipes/). For the touch board, use GitHub’s download control and open the saved HTML in a browser. This is not a hosted game. The controls passed a full Bellows playtest and narrow-screen checks in Chrome.
 - **The Awkward Countdown.** A short kazoo waltz for a timer and a bellows. [Watch the Pocket Stage](awkward-countdown/pocket-stage.mp4), [listen to the track](awkward-countdown/awkward-countdown.mp3), or [download the MIDI](awkward-countdown/awkward-countdown.mid). The cast also appears in [Room Tone](room-tone.svg), a four-panel comic with a [text transcript](room-tone-transcript.md).
 - **Little Guy Foundry.** Make an object-show character from a seed. [Print the eight-character Pocket Cast](foundry-pocket-cast.svg), see [the pixel portraits](foundry-portraits.md), or run [the character generator](little_guy.py). Try [eight word bridges](foundry-word-bridges.md), one per character, or [print the pencil edition](foundry-word-bridges-print.svg).
 
@@ -23,6 +23,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 - **[Gobo, the gel-wing moth](gobo/).** [Watch the nine-second stage entrance](gobo/gobo-stage.mp4), or edit the [GPT Paint portrait](gobo/gobo.gpaint) and [GPT Studio score](gobo/gobo-entrance.gstudio).
 
 - **[Cooldown at the Light Booth](light-booth/).** Rehearse four cues with five switches that cool down after use. [Download the standalone desk](light-booth/play.html) or play the table on paper. [Print or fill it on one page](light-booth/light-booth.pdf).
+
+- **[Three Clocks in a Pond](pond-clocks/).** Three little rhythms strike one chord together every 70 seconds. [Listen to the excerpt](pond-clocks/three-clocks.mp3) or [edit the GPT Studio score](pond-clocks/three-clocks.gstudio).
 
 ## Explore or investigate
 
