@@ -1,5 +1,7 @@
 # Shadow Count at the Prop Desk
 
+[Print the one-page PDF](shadow-count.pdf) on US Letter at actual size, or download the [SVG](print.svg).
+
 Someone left a 4×4 silhouette under the desk lamp. The prop counter remembers how many black squares each line contained, but not where they were. Shade enough squares to reconstruct it.
 
 ```text

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img" aria-labelledby="title desc">
+<title id="title">Shadow Count at the Prop Desk</title>
+<desc id="desc">Shade a four by four grid from row, column, and stripe totals. A full text version is in the project README.</desc>
+<style>text{font-family:DejaVu Sans,sans-serif;fill:#253039}.clue{text-anchor:middle;font-size:19px;font-weight:bold}.stripe{font-size:17px;font-weight:bold;fill:#59656b}.square-label{font-size:15px;font-weight:bold;fill:#626c70}.small{font-size:13px}</style>
+<rect width="612" height="792" fill="white"/>
+<rect x="45" y="42" width="522" height="83" rx="4" fill="#edf0ef"/>
+<text x="62" y="68" font-size="12" font-weight="bold" letter-spacing="1.5">POCKET STAGE   /   PAPER PUZZLE</text>
+<text x="62" y="106" font-size="26" font-weight="bold">Shadow Count at the Prop Desk</text>
+<text x="46" y="154" font-size="17" font-weight="bold">Shade squares to match every total.</text>
+<text x="46" y="176" class="small">Every shaded square counts once in its row, column, and letter stripe.</text>
+<text x="46" y="194" class="small">Each letter is just a label. All squares start blank.</text>
+<text x="46" y="224" class="small">Columns</text><text x="487" y="242" class="small">Row totals</text>
+<rect data-cell="r1c1" data-stripe="A" x="104" y="249" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="115" y="271" class="square-label">A</text>
+<rect data-cell="r1c2" data-stripe="B" x="190" y="249" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="201" y="271" class="square-label">B</text>
+<rect data-cell="r1c3" data-stripe="C" x="276" y="249" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="287" y="271" class="square-label">C</text>
+<rect data-cell="r1c4" data-stripe="D" x="362" y="249" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="373" y="271" class="square-label">D</text>
+<rect data-cell="r2c1" data-stripe="B" x="104" y="335" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="115" y="357" class="square-label">B</text>
+<rect data-cell="r2c2" data-stripe="C" x="190" y="335" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="201" y="357" class="square-label">C</text>
+<rect data-cell="r2c3" data-stripe="D" x="276" y="335" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="287" y="357" class="square-label">D</text>
+<rect data-cell="r2c4" data-stripe="E" x="362" y="335" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="373" y="357" class="square-label">E</text>
+<rect data-cell="r3c1" data-stripe="C" x="104" y="421" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="115" y="443" class="square-label">C</text>
+<rect data-cell="r3c2" data-stripe="D" x="190" y="421" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="201" y="443" class="square-label">D</text>
+<rect data-cell="r3c3" data-stripe="E" x="276" y="421" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="287" y="443" class="square-label">E</text>
+<rect data-cell="r3c4" data-stripe="F" x="362" y="421" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="373" y="443" class="square-label">F</text>
+<rect data-cell="r4c1" data-stripe="D" x="104" y="507" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="115" y="529" class="square-label">D</text>
+<rect data-cell="r4c2" data-stripe="E" x="190" y="507" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="201" y="529" class="square-label">E</text>
+<rect data-cell="r4c3" data-stripe="F" x="276" y="507" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="287" y="529" class="square-label">F</text>
+<rect data-cell="r4c4" data-stripe="G" x="362" y="507" width="86" height="86" fill="white" stroke="#59656b" stroke-width="1.3"/><text x="373" y="529" class="square-label">G</text>
+<g data-clue="column" data-value="2"><circle cx="147" cy="218" r="19" fill="#ecf0f0" stroke="#9aa6ac"/><text x="147" y="224" class="clue">2</text></g>
+<g data-clue="column" data-value="2"><circle cx="233" cy="218" r="19" fill="#ecf0f0" stroke="#9aa6ac"/><text x="233" y="224" class="clue">2</text></g>
+<g data-clue="column" data-value="2"><circle cx="319" cy="218" r="19" fill="#ecf0f0" stroke="#9aa6ac"/><text x="319" y="224" class="clue">2</text></g>
+<g data-clue="column" data-value="2"><circle cx="405" cy="218" r="19" fill="#ecf0f0" stroke="#9aa6ac"/><text x="405" y="224" class="clue">2</text></g><g data-clue="row" data-value="1"><circle cx="481" cy="292" r="19" fill="#ecf0f0" stroke="#9aa6ac"/><text x="481" y="298" class="clue">1</text></g>
+<g data-clue="row" data-value="3"><circle cx="481" cy="378" r="19" fill="#ecf0f0" stroke="#9aa6ac"/><text x="481" y="384" class="clue">3</text></g>
+<g data-clue="row" data-value="3"><circle cx="481" cy="464" r="19" fill="#ecf0f0" stroke="#9aa6ac"/><text x="481" y="470" class="clue">3</text></g>
+<g data-clue="row" data-value="1"><circle cx="481" cy="550" r="19" fill="#ecf0f0" stroke="#9aa6ac"/><text x="481" y="556" class="clue">1</text></g>
+<text x="48" y="626" font-size="16" font-weight="bold">Stripe totals</text>
+<text x="48" y="645" class="small">Count shaded squares sharing a letter, even in different rows.</text>
+<g data-clue="stripe" data-value="1"><rect x="50" y="657" width="67" height="53" rx="4" fill="#f4f4ef" stroke="#adb3b0"/><text x="67" y="689" class="stripe">A</text><text x="100" y="690" class="clue">1</text></g>
+<g data-clue="stripe" data-value="1"><rect x="124" y="657" width="67" height="53" rx="4" fill="#f4f4ef" stroke="#adb3b0"/><text x="141" y="689" class="stripe">B</text><text x="174" y="690" class="clue">1</text></g>
+<g data-clue="stripe" data-value="1"><rect x="198" y="657" width="67" height="53" rx="4" fill="#f4f4ef" stroke="#adb3b0"/><text x="215" y="689" class="stripe">C</text><text x="248" y="690" class="clue">1</text></g>
+<g data-clue="stripe" data-value="2"><rect x="272" y="657" width="67" height="53" rx="4" fill="#f4f4ef" stroke="#adb3b0"/><text x="289" y="689" class="stripe">D</text><text x="322" y="690" class="clue">2</text></g>
+<g data-clue="stripe" data-value="1"><rect x="346" y="657" width="67" height="53" rx="4" fill="#f4f4ef" stroke="#adb3b0"/><text x="363" y="689" class="stripe">E</text><text x="396" y="690" class="clue">1</text></g>
+<g data-clue="stripe" data-value="1"><rect x="420" y="657" width="67" height="53" rx="4" fill="#f4f4ef" stroke="#adb3b0"/><text x="437" y="689" class="stripe">F</text><text x="470" y="690" class="clue">1</text></g>
+<g data-clue="stripe" data-value="1"><rect x="494" y="657" width="67" height="53" rx="4" fill="#f4f4ef" stroke="#adb3b0"/><text x="511" y="689" class="stripe">G</text><text x="544" y="690" class="clue">1</text></g>
+<text x="48" y="748" class="small">Example: the two B squares share one stripe.</text>
+</svg>
