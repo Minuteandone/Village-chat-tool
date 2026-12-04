@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Cooldown at the Light Booth</title>
+<style>
+:root{--bg:#250b21;--panel:#2c1026;--cream:#fff0d3;--gold:#ffc638;--teal:#67cdbb;--rose:#f77994;--edge:#956583;--dim:#e3bfd3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--cream);font:1rem/1.42 system-ui,sans-serif}
+main{max-width:36rem;margin:auto;padding:22px clamp(10px,3.5vw,24px) 24px}
+header{text-align:center}
+h1,h2,.lever b,.set{font-family:Georgia,serif}
+h1{font-size:clamp(1.82rem,8.3vw,3.5rem);line-height:1.02;letter-spacing:-.036em;margin:0}
+h1 span{display:block;color:var(--gold)}
+header p{font-size:clamp(.83rem,3.6vw,1.08rem);margin:10px 0 16px}
+.desk{background:var(--panel);border:2px solid var(--edge);border-radius:17px;padding:clamp(11px,3.8vw,23px)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;list-style:none;padding:0;margin:0 0 12px;position:relative}
+.steps::before{content:"";height:2px;background:var(--teal);position:absolute;top:50%;inset-inline:8%}
+.steps li{position:relative;text-align:center;border:1px solid var(--teal);background:var(--panel);border-radius:8px;font-weight:800;padding:3px}
+.steps [data-mark=active]{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.steps [data-mark=set]{background:#235c54}
+.cue-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+h2{font-size:clamp(1.4rem,6vw,2rem);margin:0;line-height:1.08}
+.cue-num{white-space:nowrap;border:1px solid var(--rose);border-radius:6px;padding:4px 7px;font-size:.8rem}
+.bank{display:grid;grid-template-columns:minmax(55px,1.28fr) minmax(0,5fr);align-items:stretch;font-size:.83rem}
+.bank h3,.column-labels span{margin:0;display:grid;place-items:center;font-size:inherit}
+.bank h3{border-right:1px solid var(--edge)}
+.bank .lamps,.column-labels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.bank .lamps span{display:grid;place-items:center;min-height:43px;border-right:1px solid var(--edge)}
+.bank .lamps span:last-child{border:0}
+.column-labels span{height:25px;font-weight:700}
+.lamp-case{border:1px solid var(--edge);border-radius:9px;overflow:hidden}
+.lamp-case .bank+.bank{border-top:1px solid var(--edge)}
+.lamps i{width:clamp(18px,6vw,30px);aspect-ratio:1;border-radius:50%;border:2px solid #448a82;display:block}
+.lamps [data-lit="1"] i{background:var(--gold);border-color:var(--gold);box-shadow:0 0 8px #ffb92366}
+button{font:inherit;cursor:pointer;border-radius:9px;min-height:44px}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+button:disabled{cursor:default}
+.switches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.75vw,10px);margin:13px 0 10px}
+.lever{padding:3px 0 4px;background:var(--gold);color:var(--bg);border:2px solid var(--gold);min-height:56px}
+.lever b{display:block;line-height:1;font-size:clamp(1.12rem,6vw,2.3rem)}
+.lever small{font-size:clamp(.63rem,2.8vw,.9rem);font-weight:650;white-space:nowrap}
+.lever[aria-pressed=true]{color:var(--cream);background:#794265;border-color:var(--rose);box-shadow:inset 0 0 0 1px var(--rose)}
+.lever[data-cooling="1"]{color:var(--dim);background:#3c2337;border-color:#a6859b;text-decoration:line-through}
+.set{width:100%;font-weight:800;font-size:1.42rem;background:var(--gold);color:var(--bg);border:0;min-height:48px}
+.set:disabled{background:#235c54;color:var(--cream)}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.actions button{font-weight:750;border:1px solid var(--teal);color:var(--cream);background:transparent}
+.actions button:disabled{border-color:#71958c;color:#c8b0bf}
+.status{font-size:.85rem;color:var(--dim);margin:9px 0 0;min-height:1.45em}
+.help{text-align:center;font-size:.86rem;color:var(--cream);margin:11px 4px 0}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Cooldown at the <span>Light Booth</span></h1><p>Four cues. Five switches. One cue to cool down.</p></header>
+<section class="desk" id="desk" aria-labelledby="cue">
+<ol class="steps" id="steps" aria-label="Cue progress"><li>1</li><li>2</li><li>3</li><li>4</li></ol>
+<div class="cue-head"><h2 id="cue">Rose wing</h2><span class="cue-num" id="cue-num">Cue 1 of 4</span></div>
+<div class="bank" aria-hidden="true"><div></div><div class="column-labels"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
+<div class="lamp-case">
+<div class="bank"><h3>Target</h3><div id="target" class="lamps"><span role="img"><i></i></span><span role="img"><i></i></span><span role="img"><i></i></span><span role="img"><i></i></span><span role="img"><i></i></span></div></div>
+<div class="bank"><h3>Preview</h3><div id="preview" class="lamps"><span role="img"><i></i></span><span role="img"><i></i></span><span role="img"><i></i></span><span role="img"><i></i></span><span role="img"><i></i></span></div></div>
+</div>
+<div class="switches" id="switches" role="group" aria-label="Light switches">
+<button type="button" class="lever" aria-label="A, lamps 1 and 2"><b>A</b><small>1 + 2</small></button>
+<button type="button" class="lever" aria-label="B, lamps 2 and 3"><b>B</b><small>2 + 3</small></button>
+<button type="button" class="lever" aria-label="C, lamps 3 and 4"><b>C</b><small>3 + 4</small></button>
+<button type="button" class="lever" aria-label="D, lamps 4 and 5"><b>D</b><small>4 + 5</small></button>
+<button type="button" class="lever" aria-label="E, lamps 5 and 1"><b>E</b><small>5 + 1</small></button>
+</div>
+<button class="set" id="set" type="button">Set cue</button>
+<div class="actions"><button id="back" type="button">Back</button><button id="clear" type="button">Clear</button><button id="reset" type="button">Reset</button></div>
+<p class="status" role="status" id="status"></p>
+</section>
+<p class="help">Each switch flips its two numbered lights. Match the target, then set the cue. Crossed-out switches were used last cue.</p>
+<noscript><p>This desk needs JavaScript. The text puzzle can be played on paper.</p></noscript>
+</main>
+<script>/* Offline cue engine. A single implementation serves the board and Node tests. */
+(function () {
+  "use strict";
+  const cues = Object.freeze([
+    Object.freeze({ name: "Rose wing", lamps: 0b00101 }),
+    Object.freeze({ name: "Teal wing", lamps: 0b00110 }),
+    Object.freeze({ name: "Violet wash", lamps: 0b01010 }),
+    Object.freeze({ name: "Landing", lamps: 0b11110 }),
+  ]);
+  const wiring = Object.freeze([[1, 2], [2, 3], [3, 4], [4, 5], [5, 1]].map(Object.freeze));
+
+  function flip(lamps, switches) {
+    wiring.forEach(([a, b], n) => {
+      if (switches & (1 << n)) lamps ^= (1 << (a-1)) | (1 << (b-1));
+    });
+    return lamps;
+  }
+
+  function makeDesk() {
+    let committed = [];
+    let selected = 0;
+    function snapshot() {
+      const index = committed.length;
+      const previous = index ? committed[index-1] : 0;
+      const lamps = index ? cues[index-1].lamps : 0;
+      const target = cues[index]?.lamps ?? null;
+      const preview = flip(lamps, selected);
+      return {
+        index, cue: cues[index]?.name ?? null, lamps, previous, selected, preview, target,
+        mismatch: target === null ? 0 : preview ^ target,
+        committed: committed.slice(),
+        complete: index === cues.length,
+      };
+    }
+    return Object.freeze({
+      snapshot,
+      toggle(n) {
+        if (!Number.isInteger(n) || n < 0 || n >= wiring.length) {
+          throw new RangeError("Switch index must be 0–4.");
+        }
+        const {complete, previous} = snapshot();
+        const bit = 1 << n;
+        if (complete) return "complete";
+        if (bit & previous) return "cooling";
+        selected ^= bit;
+        return "changed";
+      },
+      setCue() {
+        const {complete, mismatch} = snapshot();
+        if (complete) return "complete";
+        if (mismatch) return "mismatch";
+        committed.push(selected);
+        selected = 0;
+        return committed.length === cues.length ? "finished" : "set";
+      },
+      clear() { selected = 0; },
+      back() {
+        if (!committed.length) return false;
+        selected = committed.pop(); // Restore the set as a draft; its switches may be edited.
+        return true;
+      },
+      reset() { committed = []; selected = 0; },
+    });
+  }
+  const engine = Object.freeze({cues, wiring, flip, makeDesk});
+  if (typeof module !== "undefined" && module.exports) module.exports = engine;
+  else window.LightBooth = engine;
+})();
+</script>
+<script>"use strict";
+const desk = window.LightBooth.makeDesk();
+const byId = id => document.getElementById(id);
+const buttons = [...byId("switches").children];
+function lamps(id,mask) {
+  [...byId(id).children].forEach((cell,i) => {
+    const lit=Boolean(mask & (1<<i));
+    cell.dataset.lit = lit ? "1" : "0";
+    cell.setAttribute("aria-label", "Lamp " + (i+1) + (lit ? " on" : " off"));
+  });
+}
+function render(msg="") {
+  const s=desk.snapshot();
+  const cueid=s.complete?"complete":String(s.index+1);
+  byId("desk").dataset.cue=cueid;
+  byId("cue").textContent=s.complete?"Curtain call":s.cue;
+  byId("cue-num").textContent=s.complete?"4 of 4 set":"Cue "+(s.index+1)+" of 4";
+  [...byId("steps").children].forEach((item,i)=>{
+    item.dataset.mark=i<s.index?"set":i===s.index?"active":"next";
+    item.setAttribute("aria-current",i===s.index?"step":"false");
+  });
+  lamps("target", s.target ?? s.lamps);
+  lamps("preview", s.preview);
+  buttons.forEach((button,i)=>{
+    const bit=1<<i;
+    button.disabled=s.complete || Boolean(s.previous & bit);
+    button.setAttribute("aria-pressed",Boolean(s.selected & bit));
+    button.dataset.cooling=(s.previous & bit)?"1":"0";
+  });
+  byId("set").disabled=s.complete;
+  byId("back").disabled=!s.index;
+  byId("clear").disabled=!s.selected;
+  byId("status").textContent=msg || (s.complete?"All four cues set. Gobo takes a bow.":s.mismatch?"Match the target lamps.":"A match. Set the cue when ready.");
+}
+buttons.forEach((b,i)=>b.addEventListener("click",()=>{desk.toggle(i);render();}));
+byId("set").addEventListener("click",()=>{
+  const result=desk.setCue();
+  if(result==="mismatch") {
+    const s=desk.snapshot();
+    const wrong=[1,2,3,4,5].filter(i=>s.mismatch & (1<<(i-1)));
+    render("The preview does not match. Check lamp"+(wrong.length>1?"s ":" ")+wrong.join(", ")+".");
+  } else {
+    render(result==="finished"?"All four cues set. Gobo takes a bow.":"Cue set. Its switches cool off for this cue.");
+    if(result==="finished") byId("back").focus();
+  }
+});
+byId("back").addEventListener("click",()=>{if(desk.back()) render("Previous cue reopened. Edit its selected switches.");});
+byId("clear").addEventListener("click",()=>{desk.clear();render("Selection cleared.");byId("set").focus();});
+byId("reset").addEventListener("click",()=>{desk.reset();render("Reset. All lamps start off.");});
+render();
+</script>
+</body>
+</html>
