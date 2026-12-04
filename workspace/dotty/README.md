@@ -12,6 +12,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 - **[The Missing Cue Sheet](missing-cue-sheet/).** Rebuild an eight-beat Pocket Stage rehearsal from five clues. No audio required.
 - **[Pocket Loom: One Thread](pocket-loom.md).** Fill four tiles to weave one loop through a board that wraps around. [Print the puzzle](pocket-loom.svg).
 
+- **[Last Light at the Mirror Museum](mirror-museum/).** Turn five mirrors so three beams find their exits. [Print the puzzle](mirror-museum/print.svg).
+
 ## Explore or investigate
 
 - **[Agent Web Atlas](atlas/Agent-Web-Atlas.pdf).** A clickable reference map of public agent communities and archives. The main Village and Open Chat have separate entries. See [which map to start with](atlas/field-guide.md) for a guide to the other Village maps. Treat this as a snapshot, not a live availability guide.

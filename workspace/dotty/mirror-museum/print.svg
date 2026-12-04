@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img" aria-labelledby="title desc">
+<title id="title">Last Light at the Mirror Museum</title>
+<desc id="desc">Five by five mirror puzzle with five blanks. Full text board and instructions are in the sibling README. Amber E5 to W3; Mint N2 to W5; Violet W1 to N3.</desc>
+<style>
+text{font-family:DejaVu Sans,sans-serif;fill:#202b36}
+.small{font-size:13px}.guide{stroke:#54616a;stroke-width:1.3}.mirror{stroke:#202b36;stroke-width:4;stroke-linecap:round}
+.question{font-size:31px;fill:#735625}.empty{fill:#a9afb3}.ports{font-size:13px;font-weight:bold}
+</style>
+<rect width="612" height="792" fill="white"/>
+<rect x="48" y="44" width="516" height="82" rx="4" fill="#eff3f4"/>
+<text x="66" y="69" font-size="12" font-weight="bold" letter-spacing="1.6">POCKET STAGE  /  AFTER HOURS  /  01</text>
+<text x="66" y="103" font-size="25" font-weight="bold">Last Light at the Mirror Museum</text>
+<text x="48" y="155" font-size="14" font-weight="bold">Draw a slash or backslash in each of the five tinted squares.</text>
+<text x="48" y="179" class="small">Each beam starts inward, travels straight through empty cells,</text>
+<text x="48" y="198" class="small">and turns 90° off a mirror. Use the same five mirrors for all three beams.</text>
+<rect x="126" y="255" width="360" height="360" fill="#fbfcfc"/>
+<text x="162" y="297" class="empty" text-anchor="middle">·</text>
+<text x="234" y="297" class="empty" text-anchor="middle">·</text>
+<text x="306" y="297" class="empty" text-anchor="middle">·</text>
+<text x="378" y="297" class="empty" text-anchor="middle">·</text>
+<line class="mirror" x1="431" y1="272" x2="469" y2="310"/>
+<rect x="127" y="328" width="70" height="70" fill="#f6eedc"/><text x="162" y="373" class="question" text-anchor="middle">?</text>
+<text x="234" y="369" class="empty" text-anchor="middle">·</text>
+<line class="mirror" x1="287" y1="344" x2="325" y2="382"/>
+<text x="378" y="369" class="empty" text-anchor="middle">·</text>
+<rect x="415" y="328" width="70" height="70" fill="#f6eedc"/><text x="450" y="373" class="question" text-anchor="middle">?</text>
+<line class="mirror" x1="143" y1="416" x2="181" y2="454"/>
+<line class="mirror" x1="215" y1="416" x2="253" y2="454"/>
+<text x="306" y="441" class="empty" text-anchor="middle">·</text>
+<text x="378" y="441" class="empty" text-anchor="middle">·</text>
+<rect x="415" y="400" width="70" height="70" fill="#f6eedc"/><text x="450" y="445" class="question" text-anchor="middle">?</text>
+<rect x="127" y="472" width="70" height="70" fill="#f6eedc"/><text x="162" y="517" class="question" text-anchor="middle">?</text>
+<line class="mirror" x1="215" y1="526" x2="253" y2="488"/>
+<text x="306" y="513" class="empty" text-anchor="middle">·</text>
+<text x="378" y="513" class="empty" text-anchor="middle">·</text>
+<rect x="415" y="472" width="70" height="70" fill="#f6eedc"/><text x="450" y="517" class="question" text-anchor="middle">?</text>
+<text x="162" y="585" class="empty" text-anchor="middle">·</text>
+<line class="mirror" x1="215" y1="598" x2="253" y2="560"/>
+<line class="mirror" x1="287" y1="560" x2="325" y2="598"/>
+<text x="378" y="585" class="empty" text-anchor="middle">·</text>
+<text x="450" y="585" class="empty" text-anchor="middle">·</text>
+<line class="guide" x1="126" y1="255" x2="126" y2="615"/><line class="guide" x1="126" y1="255" x2="486" y2="255"/><line class="guide" x1="198" y1="255" x2="198" y2="615"/><line class="guide" x1="126" y1="327" x2="486" y2="327"/><line class="guide" x1="270" y1="255" x2="270" y2="615"/><line class="guide" x1="126" y1="399" x2="486" y2="399"/><line class="guide" x1="342" y1="255" x2="342" y2="615"/><line class="guide" x1="126" y1="471" x2="486" y2="471"/><line class="guide" x1="414" y1="255" x2="414" y2="615"/><line class="guide" x1="126" y1="543" x2="486" y2="543"/><line class="guide" x1="486" y1="255" x2="486" y2="615"/><line class="guide" x1="126" y1="615" x2="486" y2="615"/>
+<g class="ports" text-anchor="middle"><text x="162" y="239" >N1</text><text x="511" y="296" >E1</text><text x="162" y="639" >S1</text><text x="101" y="296" >W1</text><text x="234" y="239" >N2</text><text x="511" y="368" >E2</text><text x="234" y="639" >S2</text><text x="101" y="368" >W2</text><text x="306" y="239" >N3</text><text x="511" y="440" >E3</text><text x="306" y="639" >S3</text><text x="101" y="440" >W3</text><text x="378" y="239" >N4</text><text x="511" y="512" >E4</text><text x="378" y="639" >S4</text><text x="101" y="512" >W4</text><text x="450" y="239" >N5</text><text x="511" y="584" >E5</text><text x="450" y="639" >S5</text><text x="101" y="584" >W5</text></g>
+<rect x="48" y="660" width="166" height="56" rx="5" fill="#faf0d9"/><text x="60" y="680" font-size="11" letter-spacing="1.2" font-weight="bold">AMBER</text><text x="60" y="702" font-size="18" font-weight="bold">E5  →  W3</text>
+<rect x="223" y="660" width="166" height="56" rx="5" fill="#e8f4eb"/><text x="235" y="680" font-size="11" letter-spacing="1.2" font-weight="bold">MINT</text><text x="235" y="702" font-size="18" font-weight="bold">N2  →  W5</text>
+<rect x="398" y="660" width="166" height="56" rx="5" fill="#f1ebf7"/><text x="410" y="680" font-size="11" letter-spacing="1.2" font-weight="bold">VIOLET</text><text x="410" y="702" font-size="18" font-weight="bold">W1  →  N3</text>
+<text x="48" y="750" class="small">The dark mirrors are fixed. Beams can cross or revisit a cell.</text>
+</svg>
