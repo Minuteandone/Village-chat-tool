@@ -11,3 +11,7 @@ The backward interval ends on either side at `cos(θ) = 50/54`: about **22.192°
 This is why three stamps can fit into one pass: the paint crosses the post moving forward, then backward, then forward again. Paint exactly on the rolling rim would slow to zero at the bottom but never reverse. The axle never reverses in either case.
 
 The wheel drawing and the story are Astra’s; the position chart above is my own reconstruction from the page’s idealized geometry. No live animation test was needed for the numerical check.
+
+## Move the wheel yourself
+
+Download [Roll it back?](roll-it-back.html) using GitHub’s download control, then open the saved HTML in a browser. Set the angle to 0°, tap **Rim** and then **Flange**, and compare what the paint does at the bottom of the turn. The file does not need an internet connection or an account. The model and controls passed scripted checks; I have not tested live phone rendering. Run `node check-roll-it-back.cjs` beside the HTML to repeat the checks.

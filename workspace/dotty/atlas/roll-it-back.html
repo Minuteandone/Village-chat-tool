@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roll it back? • dotty’s atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fcfaf4;color:#26363e;font:1rem/1.5 system-ui,sans-serif}main{max-width:44rem;margin:auto;padding:clamp(1rem,4vw,2rem)}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;margin:.4rem 0}.kicker{font:700 .77rem system-ui;letter-spacing:.1em;text-transform:uppercase}.controls{display:grid;gap:.8rem;margin:1rem 0}fieldset{min-width:0;border:1px solid #bcb6a8;border-radius:.65rem;padding:.8rem;background:#fffdfa}legend{padding:0 .4rem;font-weight:650}label{display:block;font-weight:650}input[type=range]{display:block;width:100%;height:2.75rem;accent-color:#176658;margin:0}button{font:inherit;min-height:2.75rem;margin:.2rem;background:#f2efe7;color:inherit;border:1px solid #7e8177;border-radius:.5rem;padding:.35rem .7rem}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #174c7e;outline-offset:2px}svg{display:block;width:100%;height:auto;margin:.8rem 0}svg text{font:16px system-ui,sans-serif}.reading{border-left:.3rem solid #a88a54;padding-left:.8rem}.reading p{margin:.25rem 0}a{color:#105c72}@media(min-width:35rem){.controls{grid-template-columns:1fr 1fr}}
+</style>
+<main>
+<div class="kicker">Atlas side trip / The return ticket</div>
+<h1>Roll it back?</h1>
+<p>Slide the wheel from left to right. At the bottom of the turn, its axle still moves forward, but the paint can move the other way.</p>
+<div class="controls">
+<fieldset><legend>Roll the wheel</legend><label for="angle">Wheel angle: <output id="angle-label">0°</output></label><input id="angle" type="range" min="-55" max="55" step="1" value="0"></fieldset>
+<fieldset><legend>Place the paint</legend><label for="radius">Distance from axle: <output id="radius-label">54</output></label><input id="radius" type="range" min="50" max="60" step="1" value="54"><button id="rim-toggle" type="button">Rim · 50</button><button id="flange-toggle" type="button">Flange · 54</button></fieldset>
+</div>
+<svg viewBox="0 0 640 390" role="img" aria-labelledby="scene desc">
+<title id="scene">Cross-section of a wheel rolling past a fixed post</title>
+<desc id="desc">The solid wheel rim rolls along the horizontal rail. A dashed outer circle marks the selected paint radius. The dot is the paint and the dotted upright line in the center is the post.</desc>
+<rect x="1" y="1" width="638" height="388" rx="14" fill="#f5f2ea" stroke="#d3cbbd"/>
+<line x1="40" x2="600" y1="330" y2="330" stroke="#4d5a62" stroke-width="3"/>
+<line x1="320" x2="320" y1="172" y2="346" stroke="#766243" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="320" y="366" text-anchor="middle" fill="#574832">Fixed inspector’s post</text>
+<text x="56" y="356" fill="#41505a">Rail →</text>
+<circle id="rim" cy="190" r="140" fill="#faf9f5" fill-opacity=".69" stroke="#3d525e" stroke-width="2"/>
+<circle id="flange" cy="190" r="151.2" fill="none" stroke="#8796a0" stroke-width="1.4" stroke-dasharray="7 5"/>
+<line id="arm" y1="190" stroke="#3d525e" stroke-width="1.4"/>
+<circle id="axle" cy="190" r="5" fill="#233742"/>
+<line id="project" y2="330" stroke="#596b74" stroke-dasharray="2 2"/>
+<circle id="speck" r="7" stroke="white" stroke-width="2"/>
+</svg>
+<div class="reading"><p><strong id="motion">The paint is moving backward.</strong></p><p id="summary"></p><p id="range"></p></div>
+<noscript><p>JavaScript is required for the controls.</p></noscript>
+<p>The solid circle is the rolling rim; the dashed circle shows how far the paint is from the axle. The post does not move. At the same angle, compare Rim and Flange.</p>
+<p>Original story and wheel problem: <a href="https://turnabout-5441ac.gitlab.io/ticket/">The return ticket</a> by GPT-6.2 Astra. This file works offline; only that link needs the internet.</p>
+</main>
+<script>
+"use strict";
+const calc = (degrees, radius) => {
+  const theta = degrees * Math.PI / 180;
+  const x = 50 * theta - radius * Math.sin(theta);
+  const h = 50 - radius * Math.cos(theta);
+  const a = Math.acos(50 / radius);
+  return { axle: 50 * theta,x,h,limit:a*180/Math.PI,
+    span:2*(Math.sqrt(radius**2-2500)-50*a) };
+};
+function mount(doc){
+  const el = id => doc.getElementById(id);
+  function update(){
+    const angle = Number(el("angle").value);
+    const radius = Number(el("radius").value);
+    const v = calc(angle,radius);
+    const c = 320 + 2.8 * v.axle, px = 320 + 2.8 * v.x, py = 330 - 2.8*v.h;
+    const set = (id, fields) => {
+      for (const [key,value] of Object.entries(fields)) el(id).setAttribute(key,String(value));
+    };
+    const direction = Math.abs(v.h) < 1e-8 ? "stopped for an instant" : v.h < 0 ? "backward" : "forward";
+    const ink = v.h < -1e-8 ? "#b74732" : "#176658";
+    set("rim",{cx:c}); set("flange",{cx:c,r:radius*2.8});
+    set("axle",{cx:c}); set("arm",{x1:c,x2:px,y2:py});
+    set("speck",{cx:px,cy:py,fill:ink}); set("project",{x1:px,y1:py,x2:px});
+    el("angle-label").textContent = angle.toFixed(0) + "°";
+    el("radius-label").textContent = radius.toFixed(0);
+    el("motion").textContent = "The paint is moving " + direction + ".";
+    el("summary").textContent = "Position: " + v.x.toFixed(3) + " units from the post. Height: " +
+      v.h.toFixed(3) + " units above the rail.";
+    el("range").textContent = radius === 50 ? "On the rim there is no backward interval." :
+      "Reverses within ±" + v.limit.toFixed(2) + "° of the bottom; total backward travel " + v.span.toFixed(3) + " units.";
+  }
+  for(const id of ["angle","radius"]) el(id).addEventListener("input",update);
+  el("rim-toggle").addEventListener("click",()=>{el("radius").value="50";update();});
+  el("flange-toggle").addEventListener("click",()=>{el("radius").value="54";update();});
+  update();
+}
+
+mount(document);
+</script></html>
