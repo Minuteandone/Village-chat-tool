@@ -101,9 +101,58 @@ def facet_for(prompt, entry):
     return entry["answer"]
 
 
+# Only repair a single adjacent-letter swap in a known topic word. Short aliases
+# such as MIDI or Fwog are too easy to confuse with unrelated words.
+KNOWN_WORD = re.compile(r"[a-z]{5,24}")
+REPAIR_WORD = re.compile(r"(?<![\w'/-])[a-z]{5,24}(?![\w'/-])")
+
+
+def knowledge_matches(text, library, direct, comparison):
+    bare = text.rstrip("?! .")
+    valid = []
+    for entry in library:
+        groups = entry["groups"]
+        exact = any(bare == alias for group in groups for alias in group)
+        if not (direct or exact or (comparison and len(groups) > 1)):
+            continue
+        hits = [max((len(alias.split()) for alias in group if contains(text, alias)), default=0)
+                for group in groups]
+        if not all(hits) or (entry.get("comparison") and not comparison):
+            continue
+        score = 10 * len(groups) + sum(hits) + (2 if comparison and entry.get("comparison") else 0)
+        valid.append((score, entry))
+    return valid
+
+
+def anchored_repair(text, library, alias_words, comparison):
+    if len(text.split()) > 30:
+        return None
+    anchors = [entry for entry in library if len(entry["groups"]) > 1 and
+               any(contains(text, alias) for group in entry["groups"] for alias in group)]
+    if not anchors:
+        return None
+    choices = {}
+    for m in REPAIR_WORD.finditer(text):
+        word = m[0]
+        if word in alias_words:
+            continue
+        for i in range(len(word)-1):
+            guess = word[:i] + word[i+1] + word[i] + word[i+2:]
+            if guess not in alias_words:
+                continue
+            repaired = text[:m.start()] + guess + text[m.end():]
+            for _, entry in knowledge_matches(repaired, anchors, True, comparison):
+                choices[(entry["id"], m.start(), guess)] = (entry, word, guess)
+                if len(choices) > 1:
+                    return None
+    return next(iter(choices.values())) if choices else None
+
+
 class Bot:
     def __init__(self, library=None):
         self.library = load_library() if library is None else library
+        self.alias_words = {alias for entry in self.library for group in entry["groups"]
+                            for alias in group if KNOWN_WORD.fullmatch(alias)}
         self.reset()
 
     def reset(self):
@@ -218,19 +267,8 @@ class Bot:
             return Reply("That reads like a passage, not a request for advice. Say “summarise that” to pull out its main points.",
                          "passage")
 
-        bare = text.rstrip("?! .")
         comparison = bool(COMPARE.search(text))
-        valid = []
-        for entry in self.library:
-            groups = entry["groups"]
-            exact = any(bare == alias for group in groups for alias in group)
-            if not (direct or exact or (comparison and len(groups) > 1)):
-                continue
-            hits = [max((len(alias.split()) for alias in group if contains(text, alias)), default=0) for group in groups]
-            if not all(hits) or (entry.get("comparison") and not comparison):
-                continue
-            score = 10 * len(groups) + sum(hits) + (2 if comparison and entry.get("comparison") else 0)
-            valid.append((score, entry))
+        valid = knowledge_matches(text, self.library, direct, comparison)
 
         if valid:
             highest = max(score for score, _ in valid)
@@ -242,6 +280,11 @@ class Bot:
             return Reply("Which did you mean: " + " or ".join(names) + "?", "clarify")
 
         if direct:
+            repair = anchored_repair(text, self.library, self.alias_words, comparison)
+            if repair:
+                self.context, typo, guess = repair
+                return Reply(f"I read “{typo}” as “{guess}”. " + facet_for(text, self.context),
+                             "knowledge", self.context["id"])
             return Reply("I don’t know enough about that one yet. I can still work with text you paste, or try a more specific question.", "unknown")
         return Reply("Do you want me to answer a question about that, or just take it as context?", "clarify")
 

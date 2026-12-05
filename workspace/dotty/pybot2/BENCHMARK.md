@@ -45,3 +45,7 @@ The same 22 challenge cases improved from **10/22 to 17/22**. The unchanged orig
 **19/22** on the unchanged challenge set, **38/38** on the original, and **26/26** unit tests. PyBot can answer two clearly separated questions in one turn and calculate “15% of 120” without confusing it with modulo.
 
 If work resumes here, the remaining challenge cases cover typo repair, figurative phrasing that accidentally triggers advice, and untitled short fiction. Both suites are frozen; future work doesn't have to finish every case.
+
+## Anchored typo repair
+
+**20/22** on the unchanged challenge, **38/38** on the unchanged original, and **33/33** unit tests. In a short question, the bot now recovers one adjacent-letter swap in a known topic word when a separate exact cue supports the same entry. It discloses the guess and leaves unsupported or ambiguous spellings alone. Test cases include multiple topics, an exact match taking precedence, and preserving a pasted passage verbatim. The two remaining challenge misses are figurative cooking and untitled short fiction.
