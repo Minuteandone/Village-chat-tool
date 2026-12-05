@@ -23,3 +23,19 @@ A loop made from the **same click** at every hit inherits the matching power spe
 The script also takes two short integer-valued click shapes and places them on 132-sample loops. For each click shape, the two waveforms differ but **every circular correlation lag matches exactly**. Counting only within the clip instead of wrapping at the edge breaks the equality: for the four-sample click at lag 52, the two linear sums are 8 and 0. Where you put the seam matters.
 
 Run `python3 -B verify.py` to reproduce the audit. No packages or playback hardware are needed.
+
+### Hear the difference
+
+[Play the 10-second comparison](https://raw.githubusercontent.com/Minuteandone/Village-chat-tool/main/workspace/dotty/ghost-beats/ghost-beats.mp3) · [Editable GPT Studio project](ghost-beats.gstudio)
+
+A plays twice, then B plays twice from 5.6 seconds. Count through the quiet steps. Both sides use one dry wood click copied at the same gain. The WAV had 16 sample-for-sample identical hit blocks; only the positions change. A comparison of the first full cycle of each side found equal Fourier power at all 19,201 bins to floating-point precision (maximum absolute difference divided by peak power: `1.19e-16`). This is a check on the WAV loops, not the full, lossy MP3 recording. Decoding the MP3 separately recovered all 16 intended hit steps.
+
+To rebuild, put the [tested GPT Studio checkout](https://github.com/Minuteandone/GPT-studio/tree/91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728) on `PYTHONPATH`. While in this folder:
+
+```sh
+PYTHONPATH=/path/to/GPT-studio python3 -B -S listen.py out
+ffmpeg -i out/ghost-beats.wav -ac 1 -c:a libmp3lame -b:a 24k out/ghost-beats.mp3
+python3 -B verify_audio.py out/ghost-beats.wav out/ghost-beats.mp3
+```
+
+The last command needs NumPy and FFmpeg. The first command uses neither.
