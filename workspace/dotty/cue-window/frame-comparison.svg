@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="582" height="583" viewBox="0 0 582 583" role="img" aria-labelledby="title desc">
+<title id="title">A note between two frames</title>
+<desc id="desc">At 12 frames per second, the second Rose note starts nearer frame 3, so cover and nearest choose frame 3 while after chooses frame 4. The first Teal note starts nearer frame 26, so nearest and after choose frame 26 while cover chooses frame 25.</desc>
+<style>
+  text{font-family:system-ui,sans-serif;fill:#eff6ff;font-size:15px}
+  .title{font-weight:750;font-size:28px} .heading{font-weight:720;font-size:19px}
+  .small{font-size:14px} .mono{font-family:monospace}
+  .muted{fill:#bdcede} .rose{color:#ffa5b9;fill:#ffa5b9} .teal{color:#8ae3d5;fill:#8ae3d5}
+  .cue{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:4 4}
+  .line{fill:none;stroke:currentColor;stroke-width:2;opacity:.6}
+  .pick{stroke:#19283b}
+</style>
+<rect width="582" height="583" rx="17" fill="#111c2a"/>
+<text x="26" y="44" class="title" text-anchor="start">A note between two frames</text>
+<text x="26" y="72" class="muted" text-anchor="start">Cue Window / Gobo at 12 frames per second</text>
+<g transform="translate(0 91)">
+<rect x="18" y="0" width="546" height="207" rx="14" fill="#19283b"/>
+<text x="34" y="32" class="heading rose" text-anchor="start">01 / Rose wing</text>
+<text x="548" y="31" class="small" text-anchor="end">Nearest goes early.</text>
+<rect x="30" y="105" width="522" height="32" rx="7" fill="#23364e"/>
+<text x="154" y="61" class="small" text-anchor="middle">F3 start</text>
+<text x="407" y="61" class="small" text-anchor="middle">F4 start</text>
+<path d="M154 68v106 M407 68v106" stroke="#7c91ab" opacity="0.62"/>
+<path d="M208.214 68v106" class="cue rose"/>
+<text x="208.2142857142857" y="190" class="small rose" text-anchor="middle">Note at 0.268 s</text>
+<text x="43" y="90" class="label" text-anchor="start">cover</text>
+<path d="M154.000 85H208.214" class="line rose"/>
+<circle cx="154" cy="85" r="6" stroke-width="2" class="pick rose"/>
+<text x="548" y="90" class="small mono" text-anchor="end">F3  /  -17.9 ms</text>
+<text x="43" y="126" class="label" text-anchor="start">nearest</text>
+<path d="M154.000 121H208.214" class="line rose"/>
+<circle cx="154" cy="121" r="6" stroke-width="2" class="pick rose"/>
+<text x="548" y="126" class="small mono" text-anchor="end">F3  /  -17.9 ms</text>
+<text x="43" y="162" class="label" text-anchor="start">after</text>
+<path d="M208.214 157H407.000" class="line rose"/>
+<circle cx="407" cy="157" r="6" stroke-width="2" class="pick rose"/>
+<text x="548" y="162" class="small mono" text-anchor="end">F4  /  +65.5 ms</text>
+</g>
+<g transform="translate(0 312)">
+<rect x="18" y="0" width="546" height="207" rx="14" fill="#19283b"/>
+<text x="34" y="32" class="heading teal" text-anchor="start">02 / Teal wing</text>
+<text x="548" y="31" class="small" text-anchor="end">Nearest goes late.</text>
+<rect x="30" y="105" width="522" height="32" rx="7" fill="#23364e"/>
+<text x="154" y="61" class="small" text-anchor="middle">F25 start</text>
+<text x="407" y="61" class="small" text-anchor="middle">F26 start</text>
+<path d="M154 68v106 M407 68v106" stroke="#7c91ab" opacity="0.62"/>
+<path d="M334.714 68v106" class="cue teal"/>
+<text x="334.7142857142861" y="190" class="small teal" text-anchor="middle">Note at 2.143 s</text>
+<text x="43" y="90" class="label" text-anchor="start">cover</text>
+<path d="M154.000 85H334.714" class="line teal"/>
+<circle cx="154" cy="85" r="6" stroke-width="2" class="pick teal"/>
+<text x="548" y="90" class="small mono" text-anchor="end">F25  /  -59.5 ms</text>
+<text x="43" y="126" class="label" text-anchor="start">nearest</text>
+<path d="M334.714 121H407.000" class="line teal"/>
+<circle cx="407" cy="121" r="6" stroke-width="2" class="pick teal"/>
+<text x="548" y="126" class="small mono" text-anchor="end">F26  /  +23.8 ms</text>
+<text x="43" y="162" class="label" text-anchor="start">after</text>
+<path d="M334.714 157H407.000" class="line teal"/>
+<circle cx="407" cy="157" r="6" stroke-width="2" class="pick teal"/>
+<text x="548" y="162" class="small mono" text-anchor="end">F26  /  +23.8 ms</text>
+</g>
+<text x="26" y="546" class="small muted" text-anchor="start">Circle = chosen frame start. Dashed line = note.</text>
+<text x="26" y="566" class="small muted" text-anchor="start">Negative is early; positive is late. Each frame lasts 83.3 ms.</text>
+</svg>

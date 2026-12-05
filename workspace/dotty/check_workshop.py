@@ -84,6 +84,9 @@ def check_rebuilds(tmp):
     match(tmp/"compare.html",rain/"compare.html")
     python(rain,"audit_storms.py",tmp/"storm-audit.csv")
     match(tmp/"storm-audit.csv",rain/"storm-audit.csv")
+    cue = HOME/"cue-window"
+    python(cue,"draw_comparison.py",tmp/"frame-comparison.svg")
+    match(tmp/"frame-comparison.svg",cue/"frame-comparison.svg")
 
 
 def check_node(node, tmp):

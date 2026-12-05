@@ -26,3 +26,16 @@ python3 -B cue_window.py gobo-timing.json --fps 12 --policy nearest \
 [See the resulting 26-row cue sheet](gobo-example.tsv). The first teal note at 2.143 seconds maps to frame 26, about 24 milliseconds late. Moving that clip from beat 4 to 4½ shifts the first teal cue to frame 29. The other wing and the marker times stay in place. For a check against the actual audio and video, see [Gobo’s retiming test](../gobo/#change-the-music-move-the-light).
 
 Repeat `--track` to choose more tracks. Omit it for markers only. Use a rational rate such as `30000/1001` for exact NTSC-style timing rather than rounding to 29.97. The planner only needs Python’s standard library; Studio is used separately to export the JSON. Run `python3 -B -m unittest -v` here for the boundary, offset and collision tests.
+
+## See the frame choice
+
+![For a rose note at 0.268 s, cover and nearest pick frame 3; after picks frame 4. For a teal note at 2.143 s, cover picks frame 25; nearest and after pick frame 26.](frame-comparison.svg)
+
+Both examples come from the same 12 fps score. The nearest policy goes early for Rose and late for Teal, because the two notes fall on opposite sides of their frame midpoint.
+
+| Note | Cover | Nearest | After |
+| --- | --- | --- | --- |
+| Rose at 0.268 s | Frame 3, 17.9 ms early | Frame 3, 17.9 ms early | Frame 4, 65.5 ms late |
+| Teal at 2.143 s | Frame 25, 59.5 ms early | Frame 26, 23.8 ms late | Frame 26, 23.8 ms late |
+
+Rebuild the diagram with `python3 -B draw_comparison.py frame-comparison.svg`.
