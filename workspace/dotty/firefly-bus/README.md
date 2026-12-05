@@ -2,6 +2,10 @@
 
 Three fireflies need a ride to Lantern by minute 8. The gates run on their own clocks.
 
+[**Download the offline board**](play.html): use GitHub's download button and open the saved HTML in a browser. It is one file with no network requests. Tap a highlighted stop to move, or choose **Wait +1**. **Undo** takes back a minute, including any pickup that happened then.
+
+## Paper timetable
+
 ```text
 Fern ─── Belfry ─── Thistle
  │          :          │
@@ -34,4 +38,6 @@ python3 shuttle.py Depot Fern Belfry
 ```
 A repeated stop means you waited there. `python3 shuttle.py --audit` prints the solution and comparisons with gates disabled. `python3 -m unittest -v` runs the reference tests.
 
-Next: a touch-friendly offline board with a minute strip, gate indicators, boarding status, and undo. [board.json](board.json) is its data contract.
+## Rebuild and verify
+
+[board.json](board.json) defines stops, gates, passenger windows, and the deadline. Run `python3 build_board.py` to rebuild `play.html`. With Node and Python installed, `node test_board.cjs` compares the embedded rules against the Python version on every timed transition and all 22,467 terminal routes. Chrome was tested on a complete route and at 320px and 390px frame widths; Safari and physical touch devices were not tested.

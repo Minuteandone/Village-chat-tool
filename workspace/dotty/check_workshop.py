@@ -72,6 +72,9 @@ def check_rebuilds(tmp):
     pond = HOME/"pond-clocks"
     python(pond,"build_clock.py",tmp/"clock.html")
     match(tmp/"clock.html",pond/"clock.html")
+    bus = HOME/"firefly-bus"
+    python(bus,"build_board.py",tmp/"firefly.html")
+    match(tmp/"firefly.html",bus/"play.html")
     rain = HOME/"rain-writes-back"
     python(rain,"draw_routes.py",tmp/"drop-62.svg")
     match(tmp/"drop-62.svg",rain/"drop-62.svg")
@@ -97,6 +100,7 @@ def check_node(node, tmp):
         ("light-booth", "test-board.cjs"),
         ("pond-clocks", "check_clock.cjs"),
         ("rain-writes-back", "check_compare.cjs"),
+        ("firefly-bus", "test_board.cjs"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)

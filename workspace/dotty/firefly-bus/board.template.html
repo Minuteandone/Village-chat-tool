@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Bus for Fireflies</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0e1f25;--panel:#162f36;--ink:#f9f0ce;--soft:#c2d5cc;--line:#526e6b;--light:#f1cf72;--mint:#a2ddc2}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#244742 0,var(--bg) 62%);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{width:min(100%,58rem);margin:auto;padding:22px clamp(10px,3vw,28px) 30px}
+header{margin-bottom:15px}p{margin:.38em 0}h1,h2{margin:0;line-height:1.12}
+h1{font-family:Georgia,serif;font-size:clamp(2rem,7vw,3.6rem)}
+.eyebrow{font-size:.75rem;letter-spacing:.19em;text-transform:uppercase;color:var(--mint);font-weight:700}
+.intro,.note{color:var(--soft)}
+.desk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(8px,2vw,16px);min-width:0}
+.clock{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.clock strong{font-size:1.32rem;color:var(--light)}.clock span{font-size:.86rem;color:var(--soft)}
+.ticks{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;list-style:none;padding:0;margin:0 0 12px;text-align:center;font-variant-numeric:tabular-nums;font-size:.75rem}
+.ticks li{border:1px solid var(--line);border-radius:5px;color:var(--soft)}
+.ticks li.past{background:#27453e}
+.ticks li[aria-current]{font-weight:800;background:var(--light);color:#211b0d;border-color:var(--light)}
+.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr) 32px) minmax(0,1fr);grid-template-rows:56px 29px 56px 29px 56px;align-items:stretch}
+button{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--line);background:#203b42;border-radius:8px;min-height:44px}
+button:focus-visible,summary:focus-visible{outline:3px solid #fff6cf;outline-offset:2px;z-index:1}
+.stop{font-size:clamp(.75rem,2.4vw,.97rem);padding:0 2px;line-height:1.15}
+.stop small{display:block;font-size:.65rem;margin-top:4px;font-weight:600}
+.stop.near{border:2px solid var(--mint);color:var(--ink);background:#244d45}
+.stop.here{background:var(--light);color:#241d12;border-color:var(--light);font-weight:800}
+.stop[aria-disabled=true]:not(.here){color:var(--soft);cursor:default}
+.link{position:relative;display:grid;place-items:center;pointer-events:none}
+.link::before{content:"";position:absolute;background:var(--line);width:100%;height:2px}
+.link.vert::before{width:2px;height:100%}
+.link b{position:relative;display:block;font-size:.61rem;line-height:1.2;padding:2px 1px;border-radius:3px;background:#2c4547;color:#e8d6c0}
+.link.open b{background:var(--mint);color:#152923}
+.link.closed b{border:1px dashed #e8b0a3;background:#483633;color:#ffe0d5}
+.actions{display:grid;grid-template-columns:1.15fr .9fr 1fr;gap:5px;margin-top:11px}
+.actions button{font-size:.88rem;font-weight:700;padding:0 3px}.actions button:disabled{opacity:.58;cursor:default}
+#status{margin:9px 0 0;min-height:3em;color:var(--light);font-size:.93rem}
+aside h2{font:700 1.35rem Georgia,serif}
+#riders{padding:0;list-style:none;margin:8px 0 12px}
+#riders li{padding:7px 8px;border-bottom:1px solid var(--line);font-size:.86rem}
+#riders strong{display:block}
+#riders .aboard strong{color:var(--mint)}#riders .missed strong{color:#ffd0bb}
+#route{display:flex;flex-wrap:wrap;gap:5px;list-style:none;margin:8px 0 0;padding:0}
+#route li{font-size:.72rem;padding:2px 5px;background:#243f46;border-radius:4px;color:var(--soft)}
+details{margin-top:13px;font-size:.86rem;color:var(--soft)}
+summary{cursor:pointer;font-weight:700;color:var(--ink);padding:8px 2px}
+@media(max-width:610px){.desk{grid-template-columns:1fr}.clock{margin-top:2px}}
+</style>
+</head>
+<body>
+<main>
+<header><p class="eyebrow">Night route · dispatch 001</p><h1>Last Bus for Fireflies</h1>
+<p class="intro">Pick up all three fireflies and get to Lantern by minute 8.</p></header>
+<div class="desk">
+<section class="panel" aria-label="Shuttle control">
+<div class="clock"><strong id="minute">Minute 0</strong><span id="phase">Even departure</span></div>
+<ol class="ticks" id="ticks" aria-label="Minute strip"></ol>
+<div class="map" id="map" aria-label="Stop map"></div>
+<div class="actions"><button type="button" id="wait">Wait +1</button><button type="button" id="undo">Undo</button><button type="button" id="reset">Start over</button></div>
+<p id="status" role="status">Choose a neighboring stop, or wait one minute.</p>
+</section>
+<aside class="panel" aria-label="Riders and route">
+<h2>Passenger list</h2><ul id="riders"></ul>
+<h2>Trip so far</h2><ol id="route"></ol>
+<details><summary>How to play</summary>
+<p>Tap a neighboring stop to move. Waiting and moving each take one minute. The gate labels show which <strong>departure</strong> minutes they allow in either direction. An outlined gate label means it is closed now.</p>
+<p>A rider boards automatically if you are at their stop during their listed minutes. Open gates and reachable stops are highlighted. Arriving at Lantern ends the trip.</p>
+<ul id="gate-list"></ul>
+</details>
+</aside>
+</div>
+<noscript><p>This offline board needs JavaScript. The same puzzle can be played on paper from the README.</p></noscript>
+</main>
+<script>
+/*__ENGINE__*/
+const board = /*__BOARD__*/;
+const rules = fireflyRules(board), by = id => document.getElementById(id);
+let route = [board.start];
+const stops = new Map(), links = [], ticks = [];
+function make(tag, text) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+function place(el,r,c) {
+  el.style.gridRow = r+1;
+  el.style.gridColumn = c+1;
+  by("map").append(el);
+}
+function connect(a,b,r,c,vert) {
+  const el=make("span");
+  el.className=vert?"link vert":"link";
+  el.setAttribute("aria-hidden","true");
+  const g=rules.gate(a,b,0);
+  if (g) el.append(make("b",g.phase?"Odd":"Even"));
+  links.push({el,a,b});
+  place(el,r,c);
+}
+board.stops.forEach((row,r)=>row.forEach((stop,c)=>{
+  const b=make("button",stop), label=make("small");
+  b.type="button";b.append(label);
+  b.addEventListener("click",()=>move(stop));
+  stops.set(stop,{b,label});
+  place(b,r*2,c*2);
+  if(c<row.length-1) connect(stop,row[c+1],r*2,c*2+1,false);
+  if(r<board.stops.length-1) connect(stop,board.stops[r+1][c],r*2+1,c*2,true);
+}));
+for(const g of board.gates)by("gate-list").append(make("li",g.link.join(" ↔ ")+" · "+(g.phase?"odd":"even")+" departures"));
+for(let t=0;t<=board.deadline;t++){const li=make("li",t);ticks.push(li);by("ticks").append(li);}
+function render(message) {
+  const state=rules.snapshot(route), {stop,minute,aboard,terminal,won}=state;
+  by("minute").textContent="Minute "+minute;
+  by("phase").textContent=terminal?"Trip ended":minute%2?"Odd departure":"Even departure";
+  ticks.forEach((el,t)=>{
+    el.classList.toggle("past",t<minute);
+    if(t===minute)el.setAttribute("aria-current","step");else el.removeAttribute("aria-current");
+  });
+  links.forEach(({el,a,b})=>{
+    const gate=rules.gate(a,b,minute);
+    el.classList.toggle("open",Boolean(gate?.open&&!terminal));
+    el.classList.toggle("closed",Boolean(gate&&!gate.open&&!terminal));
+  });
+  for(const [name,{b,label}] of stops){
+    const here=name===stop, near=!here&&!rules.advance(route,name).error;
+    const g=here?null:rules.gate(stop,name,minute);
+    const detail=here?"You are here":near?"Move here":g&&!terminal?"Gate closed":name===board.end?"Finish":"";
+    b.setAttribute("aria-disabled",String(!near));
+    b.className="stop"+(here?" here":near?" near":"");
+    label.textContent=detail;
+    b.setAttribute("aria-label",detail?name+", "+detail:name);
+  }
+  const riderRows=board.passengers.map(p=>{
+    const list=make("li"), riding=aboard.includes(p), missed=!riding&&(minute>p.last||terminal);
+    list.className=riding?"aboard":missed?"missed":"";
+    list.append(make("strong",p.name+(riding?" · Aboard":missed?" · Missed":" · Waiting")),
+      make("span",p.stop+" · minutes "+p.first+"–"+p.last));
+    return list;
+  });
+  by("riders").replaceChildren(...riderRows);
+  by("route").replaceChildren(...route.map((name,i)=>make("li",i+" "+name+(i&&name===route[i-1]?" (wait)":""))));
+  by("wait").disabled=terminal;
+  by("undo").disabled=route.length===1;
+  let output=message;
+  if (won) output="All aboard at Lantern! You made it at minute "+minute+".";
+  else if (terminal) output=(stop===board.end?"Reached Lantern without everyone.":"The last minute has passed.")+" Undo to try another route.";
+  by("status").textContent=output||"Choose a neighboring stop, or wait one minute.";
+}
+function move(dest,waiting=false) {
+  if(!waiting&&dest===route.at(-1))return;
+  const result=rules.advance(route,dest);
+  if(result.error){render(result.error);return;}
+  const before=rules.snapshot(route).aboard;
+  route=result.route;
+  const state=rules.snapshot(route), added=state.aboard.filter(p=>!before.includes(p));
+  const action=waiting?"Waited at ":"Arrived at ";
+  render(action+dest+" at minute "+state.minute+"."+added.map(p=>" "+p.name+" boarded.").join(""));
+}
+by("wait").addEventListener("click",()=>move(route.at(-1),true));
+by("undo").addEventListener("click",()=>{if(route.length>1){route=route.slice(0,-1);render("Undid the last minute.");if(route.length===1)by("wait").focus();}});
+by("reset").addEventListener("click",()=>{route=[board.start];render("Back at Depot, minute 0.");});
+render();
+</script>
+</body>
+</html>
