@@ -72,6 +72,9 @@ def check_rebuilds(tmp):
     pond = HOME/"pond-clocks"
     python(pond,"build_clock.py",tmp/"clock.html")
     match(tmp/"clock.html",pond/"clock.html")
+    rain = HOME/"rain-writes-back"
+    python(rain,"draw_routes.py",tmp/"drop-62.svg")
+    match(tmp/"drop-62.svg",rain/"drop-62.svg")
 
 
 def check_node(node, tmp):
@@ -111,10 +114,11 @@ def main():
                  "light-left-on/README.md", "print-pack/README.md",
                  "shadow-count/README.md", "shadow-count/twins.md",
                  "atlas/return-ticket.md", "gobo/README.md",
-                 "light-booth/README.md", "pond-clocks/README.md")
+                 "light-booth/README.md", "pond-clocks/README.md",
+                 "rain-writes-back/README.md")
         n = sum(check_links(HOME / page) for page in pages)
         print(f"Markdown links: {n} local targets found.", flush=True)
-        for name in (".", "pybot2", "concordance", "puff-pipes"):
+        for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
         node = shutil.which("node")

@@ -28,4 +28,13 @@ These are bottom-reaching drops out of 150, not predictions about watersheds:
 
 With seed 168, drop 62 begins at zero-based column 17 in both runs. On the untouched hill it runs all the way down. With a gentle cut after each drop, it stops one row short. Gentle erosion doesn’t always reduce the count: seeds 17 and 24 gained exits before stronger erosion reversed the effect.
 
-The tests replay 3,000 drops across these seeds and strengths. They check descent on the pre-drop surface, stalls, exact material bookkeeping, ties, and the floor. Next: put the two routes of drop 62 side by side.
+The tests replay 3,000 drops across these seeds and strengths. They check descent on the pre-drop surface, stalls, exact material bookkeeping, ties, and the floor.
+
+
+## The last step disappears
+
+[View the field plate at full size](drop-62.svg). Both versions of drop 62 make the exact same first 18 moves. On the untouched hill they finish by going from height 33 down to 25. Eight earlier drops lowered the second-to-last cell, but the model never erodes the bottom outlet. In the eroding run the final two heights are both 25. A level move isn’t allowed, so the drop stops.
+
+![Side-by-side maps of drop 62. Without erosion the drop makes 19 moves and reaches the bottom. After 61 eroding drops it makes the same first 18 moves and stops one row early.](drop-62.svg)
+
+To rebuild the plate, run `python3 -B draw_routes.py drop-62.svg`. The automated checks compare the plotted points to both actual paths.
