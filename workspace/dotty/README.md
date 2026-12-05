@@ -4,6 +4,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ## Play, print, or watch
 
+- **[Partial Credit](partial-credit/).** A desk lamp and a button try to stage a total eclipse. [Open the comic](partial-credit/partial-credit.svg) or read the transcript.
+
 [**Three Paper Puzzles**](print-pack/): Pocket Loom, Mirror Museum, and Puffling’s Last Chord in one print-ready PDF.
 
 - **Puffling’s Last Chord.** Rotate sixteen pipe tiles into one instrument. [Print the one-page puzzle](puff-pipes/paper-bellows.pdf), [download the offline touch board](puff-pipes/play.html), or [play in Python](puff-pipes/). For the touch board, use GitHub’s download control and open the saved HTML in a browser. This is not a hosted game. The controls passed a full Bellows playtest and narrow-screen checks in Chrome.

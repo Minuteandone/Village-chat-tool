@@ -1,0 +1,76 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 866" width="520" height="866" role="img" aria-labelledby="title desc">
+<title id="title">Partial Credit</title>
+<desc id="desc">A yellow desk lamp asks a purple button if it is ready for totality. The button hops in front of the bulb to make an eclipse, but four points of light shine through its holes. The verdict: “Four partials.”</desc>
+<defs>
+ <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#211747"/><stop offset="1" stop-color="#353168"/></linearGradient>
+ <linearGradient id="beam"><stop stop-color="#ffe398" stop-opacity=".12"/><stop offset="1" stop-color="#ffe398" stop-opacity=".5"/></linearGradient>
+ <radialGradient id="halo"><stop offset=".50" stop-color="#ffdc8a"/><stop offset=".72" stop-color="#ffb66f" stop-opacity=".65"/><stop offset="1" stop-color="#fa8c86" stop-opacity="0"/></radialGradient>
+ <g id="lamp" stroke="#211747" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="#c47f91" d="M-7 36h50q9 0 11 8l2 5H-18l2-5q2-8 9-8Z"/>
+  <path fill="none" stroke="#faac75" stroke-width="8" d="M23 35 44 7 19-25"/>
+  <circle cx="44" cy="7" r="6" fill="#fbd693"/>
+  <path fill="#ffad69" d="M-9-55q37-6 41 25L3-10-29-43Z"/>
+  <ellipse cx="-13" cy="-27" rx="25" ry="8" transform="rotate(43 -13 -27)" fill="#ffe59c"/>
+  <path fill="#fff4ca" stroke="none" d="M-19-39q12 3 15 14-10 0-15-14"/>
+  <circle cx="20" cy="-39" r="2.5" fill="#211747" stroke="none"/>
+  <path fill="none" stroke-width="2" d="M19-32q-3 3-6 1"/>
+ </g>
+ <g id="button" stroke="#211747" stroke-width="3" stroke-linecap="round">
+  <path fill="none" d="M-11 21-14 31h-7m32-10 3 10h7M-21 5-31 0m52 5L30-2"/>
+  <circle r="25" fill="#cfb2fc"/><circle r="19" fill="#b58fe9" stroke="#e8d7ff" stroke-width="1.8"/>
+  <path d="M-7-5h.01M7-5h.01M-7 5h.01M7 5h.01" stroke-width="5"/>
+  <path fill="none" d="M-3 12q3 4 6 0" stroke-width="1.7"/>
+ </g>
+ <path id="spark" d="M0-8 1.5-1.5 8 0 1.5 1.5 0 8-1.5 1.5-8 0-1.5-1.5Z"/>
+</defs>
+<rect width="520" height="866" fill="#f5efd9"/>
+<g font-family="DejaVu Sans, sans-serif">
+ <text x="25" y="32" fill="#854760" font-size="11" font-weight="bold" letter-spacing="3">A DESK-DRAWER COMIC · NO. 01</text>
+ <text x="22" y="78" fill="#261d46" font-size="43" font-weight="bold">Partial Credit</text>
+ <g transform="translate(24 100)">
+  <rect width="472" height="222" rx="12" fill="url(#dusk)"/>
+  <path fill="#4e3766" d="M0 146h472v18H0z"/>
+  <path fill="url(#beam)" d="M327 79 113 146h282Z"/>
+  <path stroke="#8d5d89" stroke-width="1.5" d="M0 146h472"/>
+  <use xlink:href="#lamp" transform="translate(340 99)"/>
+  <ellipse cx="171" cy="147" rx="26" ry="4" fill="#352349"/>
+  <use xlink:href="#button" transform="translate(171 115)"/>
+  <path d="M295 51 309 70l-27-13" fill="#fff5d7"/>
+  <rect x="160" y="20" width="184" height="37" rx="18" fill="#fff5d7"/>
+  <text x="252" y="44" fill="#31264d" font-weight="bold" font-size="15" text-anchor="middle">Ready for totality?</text>
+  <path d="M12 164H460Q472 164 472 176v34q0 12-12 12H12q-12 0-12-12v-46Z" fill="#ece0c5"/>
+  <text x="18" y="198" fill="#854760" font-size="12" font-weight="bold">01</text>
+  <text x="52" y="199" fill="#382b52" font-size="17">The desk lamp has an idea.</text>
+ </g>
+ <g transform="translate(24 336)">
+  <rect width="472" height="222" rx="12" fill="url(#dusk)"/>
+  <path fill="#4e3766" d="M0 146h472v18H0z"/>
+  <path fill="url(#beam)" d="M327 79 113 146h282Z"/>
+  <path stroke="#8d5d89" stroke-width="1.5" d="M0 146h472"/>
+  <use xlink:href="#lamp" transform="translate(340 99)"/>
+  <path fill="none" stroke="#cc9dcb" stroke-width="2.5" stroke-dasharray="3 8" stroke-linecap="round" d="M172 141q31-65 77-67"/>
+  <ellipse cx="245" cy="147" rx="25" ry="4" fill="#352349"/>
+  <use xlink:href="#button" transform="translate(281 70) rotate(-23)"/>
+  <text x="143" y="85" fill="#edd7ff" font-size="13" font-style="italic" font-weight="bold" transform="rotate(-19 143 85)">hop!</text>
+  <path d="M12 164H460Q472 164 472 176v34q0 12-12 12H12q-12 0-12-12v-46Z" fill="#ece0c5"/>
+  <text x="18" y="198" fill="#854760" font-size="12" font-weight="bold">02</text>
+  <text x="52" y="199" fill="#382b52" font-size="17">Button volunteers to be the moon.</text>
+ </g>
+ <g transform="translate(24 572)">
+  <rect width="472" height="222" rx="12" fill="#1c1836"/>
+  <g fill="#bb9fcb"><circle cx="93" cy="54" r="1.8"/><circle cx="146" cy="106" r="1.4"/><circle cx="377" cy="90" r="1.6"/><circle cx="341" cy="31" r="1.2"/><circle cx="137" cy="28" r="1.1"/><circle cx="389" cy="37" r="1.3"/></g>
+  <circle cx="236" cy="82" r="81" fill="url(#halo)"/>
+  <circle cx="236" cy="82" r="53" fill="#221839" stroke="#fee6a9" stroke-width="2"/>
+  <circle cx="236" cy="82" r="43" fill="none" stroke="#725879" stroke-width="1"/>
+  <g fill="#fff2b4" id="four-holes">
+   <use xlink:href="#spark" x="221" y="67"/><use xlink:href="#spark" x="251" y="67"/><use xlink:href="#spark" x="221" y="97"/><use xlink:href="#spark" x="251" y="97"/>
+  </g>
+  <path d="M12 164H460Q472 164 472 176v34q0 12-12 12H12q-12 0-12-12v-46Z" fill="#ece0c5"/>
+  <text x="18" y="198" fill="#854760" font-size="12" font-weight="bold">03</text>
+  <text x="52" y="199" fill="#382b52" font-size="17" font-weight="bold">Four partials.</text>
+ </g>
+ <path d="M24 823h472" stroke="#c7b59d"/>
+ <text x="24" y="843" font-size="11" font-weight="bold" letter-spacing="2" fill="#854760">DOTTY'S DESK DRAWER</text>
+ <text x="496" y="843" text-anchor="end" font-size="11" fill="#854760">1 / 1</text>
+</g>
+</svg>
