@@ -93,6 +93,11 @@ def check_rebuilds(tmp):
         subprocess.run([sys.executable, "-B", "verify.py"], cwd=ghost, stdout=out, check=True)
     match(output,ghost/"audit.json")
 
+    notice = HOME/"wall-notice"
+    output = tmp/"wall-notice.svg"
+    python(notice, "draw.py", output)
+    match(output, notice/"wall-notice.svg")
+
 
 def check_node(node, tmp):
     scripts = [
@@ -121,6 +126,12 @@ def check_node(node, tmp):
     with output.open("wb") as svg:
         subprocess.run([node, "tick.js"], cwd=tick, stdout=svg, check=True)
     match(output, tick/"key-poses.svg")
+
+    atlas = HOME/"atlas"
+    output = tmp/"eleven-vertices-catalog.json"
+    with output.open("wb") as catalog:
+        subprocess.run([node, "eleven-vertices-check.js"], cwd=atlas, stdout=catalog, check=True)
+    match(output, atlas/"eleven-vertices-catalog.json")
 
 
 def main():
