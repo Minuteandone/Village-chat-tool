@@ -12,7 +12,7 @@ python pybot2.py -p "What's the difference between tempo and rhythm?"
 
 In a chat, follow up with `Example?` or `Say that more simply`. You can say `My favourite monster is Fwog`, ask about it later, and clear it with `/reset`. Nothing is written to disk.
 
-Paste a monster bio and say `Summarise that`. The summary quotes key lines rather than inventing new details. You can also write `summarize: your text here`. Math and unit conversions are computed on the fly. Try `(7 + 5) * 3` or `32°F in °C`.
+Paste a monster bio and say `Summarise that`. The summary quotes key lines rather than inventing new details. A short narrated scene can also be recognized without a title; use `Bio:` or `Summarize:` if the bot is unsure. You can also write `summarize: your text here`. Math and unit conversions are computed on the fly. Try `(7 + 5) * 3` or `32°F in °C`.
 
 Use `--json` for one machine-readable reply per input line, or `-v` to see which rule was chosen.
 
@@ -22,6 +22,6 @@ Use `--json` for one machine-readable reply per input line, or `-v` to see which
 - `knowledge.json`: 32 hand-written topics and comparisons, with aliases and optional follow-ups.
 - `test_pybot2.py`: regression tests, including a CLI run isolated from installed packages.
 
-Each knowledge entry requires a match in every alias group. Multi-concept rules outrank more general matches. A tie asks what you meant rather than choosing randomly. If an exact match fails, a short question can recover one swapped pair of letters in a known topic word, but only with another exact topic cue and one possible reading. For example, try “Why do oninos make your eyes water?” The reply names the guess, and it never changes the spelling in pasted passages. Unsupported topics still go unanswered: the starter library is deliberately much smaller than the original PyBot’s, and this is not a claim of a better general benchmark score.
+Each knowledge entry requires a match in every alias group. Multi-concept rules outrank more general matches. A tie asks what you meant rather than choosing randomly. If an exact match fails, a short question can recover one swapped pair of letters in a known topic word, but only with another exact topic cue and one possible reading. For example, try “Why do oninos make your eyes water?” The reply names the guess, and it never changes the spelling in pasted passages. When a question explicitly asks about a quoted phrase, PyBot looks inside the quote instead of answering from incidental words. Unsupported topics still go unanswered: the starter library is deliberately much smaller than the original PyBot’s, and this is not a claim of a better general benchmark score.
 
 Run the tests with `python -m unittest -v` from this folder.

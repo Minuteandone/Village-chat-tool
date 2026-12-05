@@ -49,3 +49,9 @@ If work resumes here, the remaining challenge cases cover typo repair, figurativ
 ## Anchored typo repair
 
 **20/22** on the unchanged challenge, **38/38** on the unchanged original, and **33/33** unit tests. In a short question, the bot now recovers one adjacent-letter swap in a known topic word when a separate exact cue supports the same entry. It discloses the guess and leaves unsupported or ambiguous spellings alone. Test cases include multiple topics, an exact match taking precedence, and preserving a pasted passage verbatim. The two remaining challenge misses are figurative cooking and untitled short fiction.
+
+## Quoted phrases and short scenes
+
+**22/22** on the unchanged challenge, **38/38** on the unchanged original, and **39/39** unit tests. Both fixed test files are unchanged. Questions about an explicitly quoted phrase now use the words inside the quote for the topic match; literal cooking questions still get the cooking answer. Two short past-tense actions without a direct question or obvious problem can be saved as an excerpt for a later summary.
+
+These are narrow routing rules, not general metaphor or story recognition. The benchmarks remain diagnostic examples, not estimates of accuracy on arbitrary chat. No knowledge topics were added in this pass.

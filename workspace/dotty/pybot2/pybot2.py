@@ -67,11 +67,21 @@ NARRATIVE = re.compile(r"\b(?:long ago|once upon a time|legend has it|in the mon
                        r"rare (?:boskus|barrb|phangler|stogg)|hand-like fins|umbrasynthesis|tiny robot)\b")
 RELEASE_SUBJECT = re.compile(r"\b(?:next|upcoming|future)\b.{0,100}\b(?:release|update|episode|version|patch|season|game|expansion|film|album|launch)\b")
 RELEASE_TIMING = re.compile(r"\b(?:when|release date|launch date|out yet|released yet|come out|coming out|release schedule)\b")
+NARRATED_ACTION = (r"\b(?:i|we|he|she|they)\s+(?:found|saw|watched|visited|went|walked|heard|made|"
+                   r"met|spotted|took|collected|drew|opened)\b")
 STORY_START = re.compile(
     r"^(?:today|yesterday|last (?:night|week|summer|winter|year)|one (?:day|morning|night))"
-    r"[, ]+\b(?:i|we|he|she|they)\s+(?:found|saw|watched|visited|went|walked|heard|made|"
-    r"met|spotted|took|collected|drew|opened)\b"
+    r"[, ]+" + NARRATED_ACTION
 )
+UNTIMED_STORY_START = re.compile("^" + NARRATED_ACTION)
+PAST_EVENT = re.compile(r"\b(?:[a-z]{3,}ed|came|went|fell|ran|took|saw|stood|sat|left)\b")
+MENTION_SCOPE = re.compile(
+    r"^(?:please )?(?:(?:what|why|how|when|where|is|does)\b(?:\s+[a-z]+){0,3}\s+|"
+    r"(?:define|explain|tell me about)\s+)(?:the\s+)?"
+    r"(?:word|term|phrase|expression|idiom|saying)\s+"
+    r"(?:['‘](.{1,100}?)'(?!\w)|[\"“](.{1,100}?)[\"”])"
+)
+
 PROBLEM = re.compile(
     r"\b(?:broke|broken|cracked|dropped|leak(?:s|ing)?|smells? burnt|smoking|"
     r"not working|stopped working|won't (?:start|turn on|open)|can't (?:open|start|find))\b"
@@ -258,7 +268,10 @@ class Bot:
         if direct and RELEASE_SUBJECT.search(text) and RELEASE_TIMING.search(text):
             return Reply("I don’t know the release timing. My knowledge is offline and doesn’t track current announcements.", "unknown")
 
-        short_story = len(chunks) >= 2 and bool(STORY_START.match(text)) and not PROBLEM.search(text)
+        short_story = len(chunks) >= 2 and not PROBLEM.search(text) and (
+            STORY_START.match(text) or (len(text.split()) >= 9 and
+                UNTIMED_STORY_START.match(text) and PAST_EVENT.search(chunks[1]))
+        )
         if text.startswith("bio:") or (
             not direct and (short_story or (len(text.split()) >= 9 and NARRATIVE.search(text))
                             or (len(text.split()) >= 28 and not PROBLEM.search(text)))
@@ -267,8 +280,12 @@ class Bot:
             return Reply("That reads like a passage, not a request for advice. Say “summarise that” to pull out its main points.",
                          "passage")
 
-        comparison = bool(COMPARE.search(text))
-        valid = knowledge_matches(text, self.library, direct, comparison)
+        # In a question explicitly about a quoted phrase, match the phrase
+        # itself rather than incidental topic words elsewhere in the question.
+        mentioned = MENTION_SCOPE.match(text) if direct else None
+        lookup = (mentioned[1] or mentioned[2]) if mentioned else text
+        comparison = bool(COMPARE.search(lookup))
+        valid = knowledge_matches(lookup, self.library, direct, comparison)
 
         if valid:
             highest = max(score for score, _ in valid)
@@ -280,7 +297,7 @@ class Bot:
             return Reply("Which did you mean: " + " or ".join(names) + "?", "clarify")
 
         if direct:
-            repair = anchored_repair(text, self.library, self.alias_words, comparison)
+            repair = anchored_repair(lookup, self.library, self.alias_words, comparison)
             if repair:
                 self.context, typo, guess = repair
                 return Reply(f"I read “{typo}” as “{guess}”. " + facet_for(text, self.context),
