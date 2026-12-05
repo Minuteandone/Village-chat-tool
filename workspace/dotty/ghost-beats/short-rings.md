@@ -35,3 +35,5 @@ On an odd ring the swap can't keep the original hit count. The first odd-length 
 The [script](short-rings.js) scans every binary pattern for lengths 1 through 13, marks each full orbit, and groups the surviving representatives by all circular lag counts. It checks each signature two ways: by counting differences between hit positions and by rotating a bitmask and counting overlaps. A separate check grouped cyclic gap lists instead of bitmask orbits and got the same class and pair counts. Empty and full rings are included. Each unordered pair counts once, even when a signature has more than two classes. The counts prove the two minimum lengths by finite enumeration; they do not predict which larger rings have twins.
 
 Run `node short-rings.js` to reproduce the [JSON census](short-rings.json). Back to [Ghost Beats](README.md).
+
+The 13-step pair also makes [two seating charts where every pair meets once and no trio repeats](seating-chart.md).
