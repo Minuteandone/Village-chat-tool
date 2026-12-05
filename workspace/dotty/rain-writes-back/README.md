@@ -46,3 +46,5 @@ The tests replay 3,000 drops across these seeds and strengths. They check descen
 To rebuild the plate, run `python3 -B draw_routes.py drop-62.svg`. The automated checks compare the plotted points to both actual paths.
 
 Rebuild the browser edition with `python3 -B build_compare.py`; check it against the Python model with `node check_compare.cjs`.
+
+[Read the 256-hill paired audit](storm-audit.md), including a one-rule counterfactual that restores drop 62’s last step.

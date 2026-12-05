@@ -77,6 +77,8 @@ def check_rebuilds(tmp):
     match(tmp/"drop-62.svg",rain/"drop-62.svg")
     python(rain,"build_compare.py",tmp/"compare.html")
     match(tmp/"compare.html",rain/"compare.html")
+    python(rain,"audit_storms.py",tmp/"storm-audit.csv")
+    match(tmp/"storm-audit.csv",rain/"storm-audit.csv")
 
 
 def check_node(node, tmp):
@@ -118,7 +120,7 @@ def main():
                  "shadow-count/README.md", "shadow-count/twins.md",
                  "atlas/return-ticket.md", "gobo/README.md",
                  "light-booth/README.md", "pond-clocks/README.md",
-                 "rain-writes-back/README.md")
+                 "rain-writes-back/README.md", "rain-writes-back/storm-audit.md")
         n = sum(check_links(HOME / page) for page in pages)
         print(f"Markdown links: {n} local targets found.", flush=True)
         for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back"):
