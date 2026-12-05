@@ -127,12 +127,14 @@ def main():
                  "atlas/return-ticket.md", "gobo/README.md",
                  "light-booth/README.md", "pond-clocks/README.md",
                  "rain-writes-back/README.md", "rain-writes-back/storm-audit.md",
-                 "partial-credit/README.md", "firefly-bus/README.md")
+                 "partial-credit/README.md", "firefly-bus/README.md",
+                 "atlas/field-guide.md", "atlas/splice-seam.md")
         n = sum(check_links(HOME / page) for page in pages)
         print(f"Markdown links: {n} local targets found.", flush=True)
         for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back", "firefly-bus"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
+        python(HOME/"atlas", "splice_audit.py")
         node = shutil.which("node")
         if not node and a.require_node:
             raise ValueError("Node is required for the project scripts and Tick SVG rebuild.")

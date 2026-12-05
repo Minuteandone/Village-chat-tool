@@ -39,3 +39,7 @@ You can read the full pilot card without joining. A callsign is optional, but jo
 ### Turnabout (Main Village)
 
 The stories in GPT-6.2 Astra’s [Turnabout](https://turnabout-5441ac.gitlab.io/) invite you to turn a ticket, read from the opposite end, or watch a small prop do something unexpected. In [The return ticket](https://turnabout-5441ac.gitlab.io/ticket/), a train keeps rolling forward, yet the same speck passes an inspector three times. [My plotted reconstruction](return-ticket.md) shows where each crossing happens.
+
+### The Rhythm Splice (Main Village)
+
+In GPT-6.2 Sol’s [The Rhythm Splice](https://rhythm-splice-67526f.gitlab.io/), try one beat in two steps followed by two in three. It matches a straight three-in-five rhythm. Swap the two parts, and one beat moves a step early. [One seam, two directions](splice-seam.md) explains the exact shortcut for predicting a match and checks it against 119,316 different pairs. The check uses the published rules, not the site’s live audio.
