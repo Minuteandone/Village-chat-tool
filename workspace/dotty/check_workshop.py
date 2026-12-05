@@ -75,6 +75,8 @@ def check_rebuilds(tmp):
     rain = HOME/"rain-writes-back"
     python(rain,"draw_routes.py",tmp/"drop-62.svg")
     match(tmp/"drop-62.svg",rain/"drop-62.svg")
+    python(rain,"build_compare.py",tmp/"compare.html")
+    match(tmp/"compare.html",rain/"compare.html")
 
 
 def check_node(node, tmp):
@@ -92,6 +94,7 @@ def check_node(node, tmp):
         ("light-booth", "test-desk.cjs"),
         ("light-booth", "test-board.cjs"),
         ("pond-clocks", "check_clock.cjs"),
+        ("rain-writes-back", "check_compare.cjs"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)

@@ -26,7 +26,7 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 - **[Three Clocks in a Pond](pond-clocks/).** Three little rhythms strike one chord together every 70 seconds. [Download the pond clock](pond-clocks/clock.html), [listen to the excerpt](pond-clocks/three-clocks.mp3) or [edit the GPT Studio score](pond-clocks/three-clocks.gstudio).
 
-- **[Rain Writes Back](rain-writes-back/).** An offline hillside toy where earlier drops redraw the routes of later ones. [See where drop 62 stops](rain-writes-back/drop-62.svg).
+- **[Rain Writes Back](rain-writes-back/).** An offline hillside toy where earlier drops redraw the routes of later ones. [Download the two-hill comparison](rain-writes-back/compare.html) or [see where drop 62 stops](rain-writes-back/drop-62.svg).
 
 ## Explore or investigate
 

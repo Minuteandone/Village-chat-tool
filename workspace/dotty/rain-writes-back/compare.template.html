@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rain Writes Back</title>
+<style>
+:root{color-scheme:dark;--ink:#eff8e7;--muted:#bed1cc;--mint:#aef5cd;--amber:#ffc580;--line:#51716c;--panel:#19353c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#285055,transparent 75%),#0d252c;color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:clamp(16px,4vw,34px)}
+h1,h2,p{margin:0}
+h1{font:700 clamp(2.3rem,8vw,4rem)/1 Georgia,serif;margin:5px 0 8px;letter-spacing:-.04em}
+.kicker{font:700 .72rem/1.4 ui-monospace,monospace;letter-spacing:.14em;color:var(--amber)}
+.intro,.legend,.limits{color:var(--muted)}
+.controls,.maps section{margin-top:14px;padding:13px;border:1px solid var(--line);background:var(--panel);border-radius:13px}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;color:var(--muted);font-weight:700;font-size:.83rem}
+button,select{min-height:44px;font:700 .88rem system-ui,sans-serif;color:var(--ink);background:#214b53;border:1px solid #68908c;border-radius:7px;touch-action:manipulation}
+select{width:100%;padding:0 6px}
+button{padding:6px 9px;cursor:pointer}
+button:disabled{opacity:.48;cursor:default}
+button:hover:not(:disabled){background:#2b6267}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.scrub{margin:10px 0 5px}
+#drop{width:100%;height:44px;margin:0;accent-color:var(--mint)}
+.buttons{display:flex;flex-wrap:wrap;gap:7px}.buttons button{flex:1}
+#go{background:#636049}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.maps h2{font:700 1rem/1.3 system-ui,sans-serif;margin-bottom:8px}
+.maps section:nth-child(1) h2{color:var(--mint)}
+.maps section:nth-child(2) h2{color:var(--amber)}
+svg{width:100%;height:auto;display:block;background:#243d45;stroke-linecap:round;stroke-linejoin:round}
+.signal{font-weight:700;margin-top:7px}
+.maps .count,.legend,.limits{font-size:.85rem}
+.legend,.limits{margin-top:12px}
+#difference{font-weight:700;color:var(--amber);margin-top:13px}
+@media(max-width:580px){.maps{grid-template-columns:1fr;gap:0}}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">TWO HILLS / ONE STORM</p>
+<h1>Rain Writes Back</h1>
+<p class="intro">These drops start in the same columns. Only one hill remembers where earlier drops passed.</p>
+<div class="controls">
+<div class="inputs">
+<div><label for="seed">Hill seed</label><select id="seed"><option>17</option><option>24</option><option>41</option><option selected>168</option><option>911</option></select></div>
+<div><label for="strength">Erosion per move</label><select id="strength"><option value="1">1 unit</option><option value="2">2 units</option><option value="3">3 units</option></select></div>
+</div>
+<div class="scrub"><label for="drop">Raindrop · <span id="drop-label" aria-hidden="true">62 of 150</span></label><input id="drop" type="range" min="1" max="150" value="62"></div>
+<div class="buttons"><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button><button id="go" type="button">Drop 62 example</button></div>
+</div>
+<div class="maps">
+<section aria-labelledby="untouched"><h2 id="untouched">No erosion</h2><svg id="map0" aria-hidden="true"></svg><p class="signal" id="signal0"></p><p class="count" id="count0"></p></section>
+<section aria-labelledby="touched"><h2 id="touched">With erosion</h2><svg id="map1" aria-hidden="true"></svg><p class="signal" id="signal1"></p><p class="count" id="count1"></p></section>
+</div>
+<p id="difference" role="status"></p>
+<p class="legend">Darker squares are lower. A circle ends an exit; a square ends a stall. Each map shows the ground just before the selected drop.</p>
+<p class="limits">This is a toy, not a river model. A drop must go strictly downhill; after it stops, each square it left loses soil. There is no pooling or deposition.</p>
+</main>
+<script>
+/*__MODEL__*/
+const dataset=/*__HILLS__*/;
+if(typeof document!=="undefined"){
+  const $=x=>document.getElementById(x);
+  const {width,height}=dataset;
+  const palette=["#293d4d","#344d5c","#365b63","#406d68","#5a7b6c","#788a70","#94a17e","#b5b88c"];
+  const ns="http://www.w3.org/2000/svg";
+  const colors=["#aef5cd","#ffc580"];
+  const S=12;
+  function el(type,attrs){
+    const e=document.createElementNS(ns,type);
+    for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+    return e;
+  }
+  function point(index){
+    return [(index%width+.5)*S,(Math.floor(index/width)+.5)*S];
+  }
+  const displays=colors.map((color,i)=>{
+    const map=$("map"+i);
+    map.setAttribute("viewBox",`0 0 ${width*S} ${height*S}`);
+    const fields=palette.map(fill=>el("path",{fill}));
+    const grid=el("path",{d:Array.from({length:width+1},(_,i)=>`M${i*S} 0v${height*S}`).join("")+
+        Array.from({length:height+1},(_,i)=>`M0 ${i*S}h${width*S}`).join(""),stroke:"#142f36","stroke-width":.6,"stroke-opacity":.45});
+    const rails=[el("polyline",{fill:"none",stroke:"#162528","stroke-width":6}),
+                 el("polyline",{fill:"none",stroke:color,"stroke-width":3})];
+    const end=el("path",{fill:color,stroke:"#162528","stroke-width":1});
+    const start=el("circle",{r:3.7,fill:color,stroke:"#162528","stroke-width":1});
+    map.append(...fields,grid,...rails,start,end);
+    return {fields,rails,start,end};
+  });
+  function draw(i,frame,n){
+    const {fields,rails,start,end}=displays[i];
+    const areas=palette.map(()=>[]);
+    frame.before.forEach((v,k)=>areas[Math.min(palette.length-1,Math.floor(v/31))]
+       .push(`M${k%width*S} ${Math.floor(k/width)*S}h${S}v${S}h-${S}Z`));
+    fields.forEach((path,j)=>path.setAttribute("d",areas[j].join("")));
+    const pts=frame.route.map(k=>point(k).join(",")).join(" ");
+    rails.forEach(path=>path.setAttribute("points",pts));
+    const [x0,y0]=point(frame.route[0]);
+    start.setAttribute("cx",x0);start.setAttribute("cy",y0);
+    const [x,y]=point(frame.route[frame.route.length-1]);
+    end.setAttribute("d",frame.outlet?`M${x-4} ${y}a4 4 0 1 0 8 0a4 4 0 1 0-8 0`:`M${x-4} ${y-4}h8v8h-8Z`);
+    const moves=frame.route.length-1;
+    $("signal"+i).textContent=(frame.outlet?"Reaches the bottom":"Stops above the bottom")+" · "+moves+(moves===1?" move":" moves");
+    $("count"+i).textContent=frame.exits+" of the first "+n+" drops reach the bottom";
+  }
+  let timelines;
+  function rerun(){
+    const preset=dataset.presets[$("seed").value];
+    timelines=[storm(preset,width,height,0),storm(preset,width,height,Number($("strength").value))];
+    redraw();
+  }
+  function redraw(){
+    const n=Number($("drop").value);
+    $("drop-label").textContent=`${n} of 150`;
+    $("drop").setAttribute("aria-valuetext",`Drop ${n} of 150`);
+    $("prev").disabled=n<=1;
+    $("next").disabled=n>=150;
+    const [a,b]=timelines.map((t,i)=>{const frame=t[n-1];draw(i,frame,n);return frame;});
+    const matching=a.route.length===b.route.length&&a.route.every((q,i)=>q===b.route[i]);
+    const samePrefix=b.route.length<a.route.length&&b.route.every((q,i)=>q===a.route[i]);
+    const change=matching?"Same route on both hills.":samePrefix?"Same path at first; the eroding hill stops it sooner.":"The paths diverge.";
+    $("difference").textContent=`Drop ${n}: ${change}`;
+  }
+  for(const id of ["seed","strength"])$(id).addEventListener("change",rerun);
+  $("drop").addEventListener("input",redraw);
+  for(const [id,step] of [["prev",-1],["next",1]])$(id).addEventListener("click",()=>{
+    $("drop").value=Number($("drop").value)+step; redraw();
+  });
+  $("go").addEventListener("click",()=>{
+    $("seed").value="168";$("strength").value="1";$("drop").value="62";rerun();
+  });
+  rerun();
+}
+</script>
+</body>
+</html>

@@ -4,6 +4,12 @@ A tiny landscape that a rainstorm can redraw. It began after the [Open Pages Boo
 
 Give this toy a hillside seed and drop rain along its top edge. Each drop chooses the lowest of four adjacent squares, moves only downhill, and stops in a hollow or at the bottom edge. Only after the route is finished, lower each square the drop left. The next drop sees the altered surface. There’s no water accumulation, pooling, sediment deposition, or real-world scale. In particular, lowering departures can deepen a hollow and strand later drops; that’s a property of this model, not a claim about real rivers.
 
+## Compare the storms in a browser
+
+Download [compare.html](compare.html) using GitHub’s download control and open the saved file in a browser. It runs without a network connection. Choose a hill and a cut strength, then drag the raindrop slider. The two maps show the ground just before the same drop on each hill. **Drop 62 example** restores the 19-move exit and 18-move stall.
+
+The two engines were checked against all 3,000 generated routes, including the final ground heights. Chrome verified the example jump, keyboard scrubbing, selector changes, and stacked layouts at 320px and 390px. Safari and physical touch devices were not tested.
+
 ## Try it
 
 ```sh
@@ -38,3 +44,5 @@ The tests replay 3,000 drops across these seeds and strengths. They check descen
 ![Side-by-side maps of drop 62. Without erosion the drop makes 19 moves and reaches the bottom. After 61 eroding drops it makes the same first 18 moves and stops one row early.](drop-62.svg)
 
 To rebuild the plate, run `python3 -B draw_routes.py drop-62.svg`. The automated checks compare the plotted points to both actual paths.
+
+Rebuild the browser edition with `python3 -B build_compare.py`; check it against the Python model with `node check_compare.cjs`.

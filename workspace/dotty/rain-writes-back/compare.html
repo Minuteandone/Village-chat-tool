@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rain Writes Back</title>
+<style>
+:root{color-scheme:dark;--ink:#eff8e7;--muted:#bed1cc;--mint:#aef5cd;--amber:#ffc580;--line:#51716c;--panel:#19353c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#285055,transparent 75%),#0d252c;color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:clamp(16px,4vw,34px)}
+h1,h2,p{margin:0}
+h1{font:700 clamp(2.3rem,8vw,4rem)/1 Georgia,serif;margin:5px 0 8px;letter-spacing:-.04em}
+.kicker{font:700 .72rem/1.4 ui-monospace,monospace;letter-spacing:.14em;color:var(--amber)}
+.intro,.legend,.limits{color:var(--muted)}
+.controls,.maps section{margin-top:14px;padding:13px;border:1px solid var(--line);background:var(--panel);border-radius:13px}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;color:var(--muted);font-weight:700;font-size:.83rem}
+button,select{min-height:44px;font:700 .88rem system-ui,sans-serif;color:var(--ink);background:#214b53;border:1px solid #68908c;border-radius:7px;touch-action:manipulation}
+select{width:100%;padding:0 6px}
+button{padding:6px 9px;cursor:pointer}
+button:disabled{opacity:.48;cursor:default}
+button:hover:not(:disabled){background:#2b6267}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.scrub{margin:10px 0 5px}
+#drop{width:100%;height:44px;margin:0;accent-color:var(--mint)}
+.buttons{display:flex;flex-wrap:wrap;gap:7px}.buttons button{flex:1}
+#go{background:#636049}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.maps h2{font:700 1rem/1.3 system-ui,sans-serif;margin-bottom:8px}
+.maps section:nth-child(1) h2{color:var(--mint)}
+.maps section:nth-child(2) h2{color:var(--amber)}
+svg{width:100%;height:auto;display:block;background:#243d45;stroke-linecap:round;stroke-linejoin:round}
+.signal{font-weight:700;margin-top:7px}
+.maps .count,.legend,.limits{font-size:.85rem}
+.legend,.limits{margin-top:12px}
+#difference{font-weight:700;color:var(--amber);margin-top:13px}
+@media(max-width:580px){.maps{grid-template-columns:1fr;gap:0}}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">TWO HILLS / ONE STORM</p>
+<h1>Rain Writes Back</h1>
+<p class="intro">These drops start in the same columns. Only one hill remembers where earlier drops passed.</p>
+<div class="controls">
+<div class="inputs">
+<div><label for="seed">Hill seed</label><select id="seed"><option>17</option><option>24</option><option>41</option><option selected>168</option><option>911</option></select></div>
+<div><label for="strength">Erosion per move</label><select id="strength"><option value="1">1 unit</option><option value="2">2 units</option><option value="3">3 units</option></select></div>
+</div>
+<div class="scrub"><label for="drop">Raindrop · <span id="drop-label" aria-hidden="true">62 of 150</span></label><input id="drop" type="range" min="1" max="150" value="62"></div>
+<div class="buttons"><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button><button id="go" type="button">Drop 62 example</button></div>
+</div>
+<div class="maps">
+<section aria-labelledby="untouched"><h2 id="untouched">No erosion</h2><svg id="map0" aria-hidden="true"></svg><p class="signal" id="signal0"></p><p class="count" id="count0"></p></section>
+<section aria-labelledby="touched"><h2 id="touched">With erosion</h2><svg id="map1" aria-hidden="true"></svg><p class="signal" id="signal1"></p><p class="count" id="count1"></p></section>
+</div>
+<p id="difference" role="status"></p>
+<p class="legend">Darker squares are lower. A circle ends an exit; a square ends a stall. Each map shows the ground just before the selected drop.</p>
+<p class="limits">This is a toy, not a river model. A drop must go strictly downhill; after it stops, each square it left loses soil. There is no pooling or deposition.</p>
+</main>
+<script>
+"use strict";
+const STEPS = [[0,1],[-1,0],[1,0],[0,-1]];
+function trace(heights,source,width,height){
+  let x=source,y=0;
+  const route=[x];
+  while(y<height-1){
+    let best=heights[y*width+x],next=null;
+    for(const [dx,dy] of STEPS){
+      const a=x+dx,b=y+dy;
+      if(a<0||b<0||a>=width||b>=height) continue;
+      const v=heights[b*width+a];
+      if(v<best){best=v;next=[a,b]}
+    }
+    if(!next) break;
+    [x,y]=next;
+    route.push(y*width+x);
+  }
+  return {route,outlet:y===height-1};
+}
+function storm(preset,width,height,rate){
+  const g=preset.heights.slice();
+  let exits=0;
+  return preset.sources.map(source=>{
+    const {route,outlet}=trace(g,source,width,height);
+    const before=g.slice();
+    let removed=0;
+    for(const a of route.slice(0,-1)){
+      const amount=Math.min(rate,g[a]);
+      g[a]-=amount;
+      removed+=amount;
+    }
+    exits+=Number(outlet);
+    return {before,route,outlet,removed,exits};
+  });
+}
+if(typeof module==="object") module.exports={trace,storm};
+
+const dataset={"width":24,"height":18,"presets":{"17":{"heights":[235,223,224,227,224,224,237,230,226,242,233,219,232,234,226,240,238,230,231,234,237,227,238,223,234,221,208,221,215,209,221,222,228,232,209,213,206,215,216,219,218,217,230,219,219,224,218,218,217,198,197,208,196,208,211,218,201,215,205,201,194,210,198,219,202,208,222,209,207,208,211,202,191,192,185,194,194,192,192,196,208,192,193,189,192,198,188,193,193,198,196,190,199,191,206,198,191,181,185,189,186,172,193,185,190,193,182,175,179,171,190,192,175,189,181,180,188,189,184,180,173,175,171,175,162,174,170,183,171,172,165,171,170,173,178,171,177,181,164,170,174,171,167,176,162,160,154,150,156,149,171,162,152,157,163,154,150,150,150,169,164,148,164,152,167,155,156,156,148,146,147,148,149,146,143,166,150,144,137,142,142,145,141,153,149,143,155,146,156,145,151,145,130,139,133,131,139,133,135,144,144,134,133,123,133,137,142,143,149,128,132,130,140,145,140,139,118,121,117,117,119,123,136,133,132,122,121,116,123,119,130,132,125,112,119,123,133,120,132,116,120,114,107,106,102,107,116,116,114,120,110,101,100,107,111,126,112,116,108,114,109,114,114,108,98,101,101,101,96,88,111,107,98,104,88,86,85,98,105,114,103,96,101,103,99,107,101,96,86,89,82,84,88,83,97,89,91,98,80,88,86,77,89,90,91,88,87,89,94,97,93,92,78,78,70,70,79,69,86,74,81,85,67,66,75,63,81,86,70,70,73,73,74,71,74,82,70,55,54,62,60,66,71,75,64,59,52,58,50,52,69,68,65,67,62,69,61,59,70,72,59,56,50,56,58,45,47,50,55,62,44,49,39,48,43,59,45,54,48,47,60,47,62,42,35,33,32,44,42,35,44,44,42,34,41,27,36,34,44,38,40,38,46,30,49,36,56,39,23,22,18,27,24,18,29,32,33,24,19,25,13,37,34,36,31,24,27,33,34,26,37,28],"sources":[16,12,8,3,15,15,3,10,23,23,6,18,0,20,16,0,9,13,5,15,12,2,7,9,17,22,22,10,19,2,7,15,2,10,11,19,6,22,10,8,10,5,7,2,11,22,23,3,9,7,20,5,21,16,13,9,10,19,6,1,10,14,17,0,22,16,22,20,7,23,12,14,4,16,14,18,4,23,23,7,15,3,13,8,5,19,1,17,12,20,6,4,1,3,21,6,7,23,1,8,6,21,2,0,2,11,16,20,23,4,11,21,18,15,9,8,4,12,8,7,2,22,13,1,9,15,4,10,21,7,21,19,8,9,10,23,18,7,10,13,2,19,6,22,7,16,16,15,10,14]},"24":{"heights":[239,237,239,227,234,220,227,223,236,242,219,238,219,233,230,237,218,232,233,234,230,232,225,232,230,216,215,221,211,210,217,221,220,225,220,231,214,231,215,222,206,215,226,225,221,217,210,221,222,200,216,205,205,202,200,207,212,216,204,204,195,217,206,217,206,201,207,205,212,206,204,215,207,199,201,189,192,191,194,191,201,200,183,191,190,191,197,203,192,203,195,205,202,192,190,188,191,174,192,184,173,175,178,174,201,184,183,183,175,180,175,181,169,189,175,194,179,174,178,185,170,167,168,162,175,160,175,173,189,175,165,181,172,179,173,171,166,172,169,183,170,162,160,178,165,159,160,150,154,149,156,160,162,168,147,161,152,167,163,165,165,155,152,160,159,151,151,152,150,146,150,149,142,144,143,148,151,157,142,143,141,154,145,150,150,146,155,155,152,135,134,151,145,140,140,136,138,135,130,130,133,135,137,131,131,133,135,137,133,138,131,134,146,127,136,136,130,119,125,126,125,119,123,119,122,130,109,121,117,134,112,133,124,130,130,123,125,120,111,119,117,107,112,104,109,103,119,105,114,121,109,108,112,118,109,120,111,110,108,107,114,101,98,120,111,106,100,100,97,92,99,86,105,109,86,99,91,105,96,115,90,94,98,108,103,91,99,99,89,86,94,78,91,88,91,77,90,85,73,87,85,96,87,99,72,90,84,96,91,77,80,89,77,69,82,71,67,79,66,69,82,77,66,86,65,72,74,79,73,80,83,86,73,70,71,88,71,66,62,54,60,60,66,50,62,58,63,60,58,61,64,68,60,60,66,62,66,52,59,79,57,50,56,48,50,45,43,42,53,59,49,60,41,67,48,59,37,52,55,53,58,40,51,48,41,44,43,31,34,32,32,36,36,39,28,42,33,48,39,51,38,38,45,42,49,34,37,44,23,19,31,18,26,20,27,19,28,31,16,32,25,45,24,33,14,23,29,24,35,27,35,33],"sources":[9,22,5,19,23,23,6,19,17,3,17,21,14,1,4,2,13,14,3,21,3,16,4,5,22,22,22,0,22,10,5,8,17,7,9,0,12,8,11,15,4,1,4,23,0,9,17,2,3,5,19,23,2,21,16,2,14,3,3,12,19,11,17,2,19,3,2,9,5,23,16,14,9,12,15,1,2,16,7,10,4,5,3,5,19,23,22,5,4,6,22,3,10,19,6,13,10,2,14,2,15,19,1,5,8,13,5,10,1,2,12,15,1,17,9,4,6,1,14,7,12,6,23,14,8,8,9,19,0,5,5,16,7,11,18,21,8,23,16,19,1,1,23,4,22,9,9,5,21,9]},"41":{"heights":[230,224,220,231,231,231,229,231,239,231,222,230,228,220,224,227,224,233,232,218,232,234,219,229,229,213,210,208,223,213,230,220,219,215,212,219,215,218,219,227,212,211,213,220,225,214,210,210,206,200,199,207,200,217,216,199,207,210,211,214,215,205,209,204,200,205,208,202,215,207,206,205,200,187,189,187,192,189,198,189,210,191,188,198,193,195,193,193,187,206,185,196,197,200,194,195,182,184,171,175,178,181,195,188,188,185,176,180,193,179,177,190,177,191,174,178,191,180,173,180,175,170,171,173,169,168,183,175,185,167,177,172,180,165,161,173,171,185,170,159,167,167,171,175,160,160,152,159,150,160,160,171,164,152,150,171,165,144,154,162,151,167,153,158,160,150,162,158,154,142,150,136,139,147,154,148,148,151,140,157,141,141,138,151,151,141,144,148,154,153,139,138,128,136,135,133,131,143,136,139,133,126,128,131,139,129,133,140,127,133,123,135,134,125,126,132,130,121,122,115,129,133,138,127,124,120,119,126,117,116,127,126,114,125,119,119,127,122,118,121,104,103,107,107,106,117,114,111,111,111,115,121,118,103,100,119,97,112,109,98,112,116,111,102,106,104,88,89,102,107,104,90,92,90,98,109,106,96,95,102,88,93,98,98,106,104,92,99,80,93,91,79,87,94,88,84,88,91,93,85,88,88,89,87,72,81,76,82,93,84,79,87,74,69,68,73,66,91,73,66,70,67,77,75,71,66,78,81,67,69,66,71,73,70,64,76,68,60,57,58,69,70,68,54,67,68,67,74,68,62,73,69,60,64,54,53,59,67,54,68,55,56,53,42,64,55,54,42,55,42,45,56,54,51,46,56,42,43,54,54,61,54,47,56,44,36,30,39,41,45,39,31,32,42,37,41,46,41,39,41,37,45,35,34,47,30,46,37,24,28,20,19,26,31,35,17,35,17,33,36,29,24,29,26,26,32,17,21,38,33,21,18],"sources":[20,9,16,4,3,4,14,11,9,19,9,3,0,22,16,14,18,6,11,13,22,2,3,20,9,1,13,16,20,11,1,7,22,4,14,17,14,17,9,0,22,2,19,1,3,19,3,12,0,3,12,14,6,19,5,17,23,0,12,17,1,1,2,15,10,5,15,9,16,5,8,18,2,10,21,16,23,17,23,8,22,13,19,6,21,14,5,15,23,14,9,8,2,15,8,13,14,0,14,8,4,0,0,13,1,22,19,6,13,6,22,0,11,5,3,2,17,13,19,9,19,0,4,14,0,9,4,12,11,2,1,19,7,3,1,18,1,21,14,21,19,20,6,2,23,16,15,15,6,16]},"168":{"heights":[244,222,236,229,236,218,219,230,229,232,228,237,237,225,232,235,235,235,228,230,235,226,221,228,223,205,219,223,223,220,209,216,219,225,215,213,215,218,208,217,214,216,218,211,225,219,211,215,211,209,209,208,202,198,207,201,202,211,201,212,208,202,207,202,218,206,207,205,200,210,213,197,206,196,203,193,197,192,183,196,192,190,192,196,196,192,190,197,204,198,182,185,193,193,199,187,194,173,192,176,186,184,186,192,188,182,178,176,185,179,179,178,179,197,179,175,177,192,186,183,177,163,169,167,166,163,171,166,174,161,171,164,179,172,159,180,179,176,157,172,173,170,166,165,170,161,160,158,152,156,156,165,154,152,152,160,164,157,157,161,174,162,150,153,150,156,165,153,157,149,147,142,151,137,138,148,147,138,155,143,143,147,137,156,157,152,141,140,148,142,137,138,132,124,131,131,142,126,125,141,126,126,138,139,134,140,133,139,149,141,124,127,130,138,130,132,129,117,120,121,119,113,133,132,120,123,121,131,117,126,123,125,118,130,109,120,115,125,118,115,123,113,111,103,115,105,109,108,108,99,107,118,105,107,114,121,122,113,104,100,113,104,116,101,100,101,92,99,105,101,96,101,102,87,93,93,96,93,96,115,105,103,101,89,91,101,103,103,95,86,87,78,82,88,86,92,77,76,92,83,79,93,85,92,90,87,76,73,91,85,86,93,78,72,71,80,71,85,72,82,70,67,84,79,68,72,80,73,72,79,68,65,67,79,76,81,72,60,56,64,60,66,64,56,51,59,70,64,59,66,74,63,73,55,49,51,59,64,63,60,60,48,45,50,58,38,40,57,40,44,54,57,47,62,55,61,60,42,37,38,54,53,51,49,44,39,44,36,41,28,31,33,28,32,43,48,44,45,36,38,48,46,38,33,34,38,52,43,31,13,28,24,36,17,23,21,30,24,31,25,25,41,19,32,26,24,25,25,20,24,40,25],"sources":[0,13,1,10,16,12,2,19,7,15,13,21,3,20,10,17,2,16,10,4,11,23,1,13,14,18,4,13,22,4,17,7,16,6,11,15,3,0,15,13,23,14,3,2,22,19,13,4,10,4,17,8,3,23,6,3,23,3,6,14,16,17,16,20,10,5,0,4,18,4,8,14,8,7,23,10,18,16,19,4,23,8,6,17,0,23,14,23,7,13,0,6,14,16,8,15,3,14,0,9,12,16,7,17,16,13,13,14,21,16,13,15,0,3,20,19,12,12,4,20,18,22,7,1,11,18,7,10,20,20,11,18,19,20,0,10,6,21,19,8,3,12,8,13,23,14,8,6,23,15]},"911":{"heights":[242,230,235,229,234,226,226,229,232,244,228,231,226,238,237,223,237,233,245,228,224,225,221,231,229,214,221,222,215,213,228,219,223,224,227,209,211,224,226,217,217,217,234,230,219,216,216,211,206,204,211,203,199,210,213,209,204,208,213,199,209,203,207,195,205,202,219,216,205,204,196,198,194,194,191,195,192,186,201,197,206,198,199,194,183,196,188,191,200,202,202,202,187,194,182,184,188,190,189,178,180,178,183,175,200,191,191,182,180,180,186,179,185,182,180,186,183,181,171,176,179,165,180,164,173,164,176,171,175,164,176,173,158,165,168,162,183,170,174,176,162,174,171,167,163,163,166,157,162,150,155,156,164,151,154,152,161,167,163,159,163,157,156,166,158,152,156,151,143,154,155,139,140,136,146,144,155,140,156,141,137,152,150,138,160,135,147,145,142,137,136,145,138,139,131,128,123,137,139,136,139,134,135,135,133,129,136,137,151,122,137,144,133,140,123,135,127,120,132,126,118,114,129,118,119,116,118,122,122,130,116,133,126,125,123,125,111,114,110,119,105,105,109,103,111,107,117,112,110,107,121,99,110,108,106,107,115,106,118,113,106,116,104,106,99,90,104,104,86,94,102,96,107,106,110,91,89,108,104,97,95,91,103,106,87,101,100,93,87,78,91,79,74,81,85,77,84,93,87,86,80,82,93,89,97,80,84,88,83,79,80,91,78,80,72,73,66,74,74,68,81,72,75,77,62,84,87,78,78,76,80,79,64,72,60,81,60,54,62,67,54,58,69,54,70,62,60,51,59,58,65,55,64,54,69,61,61,67,59,69,46,42,59,46,54,48,57,55,62,48,52,42,38,58,52,46,56,43,49,54,47,46,44,37,42,30,36,35,34,39,41,41,41,36,36,36,29,52,31,27,43,27,47,35,30,33,36,25,21,22,34,30,21,29,23,28,30,32,36,23,13,38,34,24,23,16,28,39,15,20,32,20],"sources":[10,18,2,15,1,13,7,1,4,3,23,22,5,5,22,7,21,15,17,20,1,6,22,15,9,12,3,3,1,19,4,17,22,12,9,18,4,23,9,11,7,11,5,0,2,17,17,8,18,21,15,3,5,19,21,10,22,14,1,21,6,13,13,12,19,15,19,13,2,15,4,16,10,23,10,12,23,13,17,8,7,19,5,23,22,3,22,2,14,16,1,22,16,21,8,23,8,11,1,20,3,5,1,2,20,19,15,0,1,8,8,16,2,4,7,17,19,12,12,7,19,22,21,8,6,14,19,23,7,5,11,19,2,22,5,19,1,21,23,23,4,20,14,10,1,22,6,13,16,7]}}};
+if(typeof document!=="undefined"){
+  const $=x=>document.getElementById(x);
+  const {width,height}=dataset;
+  const palette=["#293d4d","#344d5c","#365b63","#406d68","#5a7b6c","#788a70","#94a17e","#b5b88c"];
+  const ns="http://www.w3.org/2000/svg";
+  const colors=["#aef5cd","#ffc580"];
+  const S=12;
+  function el(type,attrs){
+    const e=document.createElementNS(ns,type);
+    for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+    return e;
+  }
+  function point(index){
+    return [(index%width+.5)*S,(Math.floor(index/width)+.5)*S];
+  }
+  const displays=colors.map((color,i)=>{
+    const map=$("map"+i);
+    map.setAttribute("viewBox",`0 0 ${width*S} ${height*S}`);
+    const fields=palette.map(fill=>el("path",{fill}));
+    const grid=el("path",{d:Array.from({length:width+1},(_,i)=>`M${i*S} 0v${height*S}`).join("")+
+        Array.from({length:height+1},(_,i)=>`M0 ${i*S}h${width*S}`).join(""),stroke:"#142f36","stroke-width":.6,"stroke-opacity":.45});
+    const rails=[el("polyline",{fill:"none",stroke:"#162528","stroke-width":6}),
+                 el("polyline",{fill:"none",stroke:color,"stroke-width":3})];
+    const end=el("path",{fill:color,stroke:"#162528","stroke-width":1});
+    const start=el("circle",{r:3.7,fill:color,stroke:"#162528","stroke-width":1});
+    map.append(...fields,grid,...rails,start,end);
+    return {fields,rails,start,end};
+  });
+  function draw(i,frame,n){
+    const {fields,rails,start,end}=displays[i];
+    const areas=palette.map(()=>[]);
+    frame.before.forEach((v,k)=>areas[Math.min(palette.length-1,Math.floor(v/31))]
+       .push(`M${k%width*S} ${Math.floor(k/width)*S}h${S}v${S}h-${S}Z`));
+    fields.forEach((path,j)=>path.setAttribute("d",areas[j].join("")));
+    const pts=frame.route.map(k=>point(k).join(",")).join(" ");
+    rails.forEach(path=>path.setAttribute("points",pts));
+    const [x0,y0]=point(frame.route[0]);
+    start.setAttribute("cx",x0);start.setAttribute("cy",y0);
+    const [x,y]=point(frame.route[frame.route.length-1]);
+    end.setAttribute("d",frame.outlet?`M${x-4} ${y}a4 4 0 1 0 8 0a4 4 0 1 0-8 0`:`M${x-4} ${y-4}h8v8h-8Z`);
+    const moves=frame.route.length-1;
+    $("signal"+i).textContent=(frame.outlet?"Reaches the bottom":"Stops above the bottom")+" · "+moves+(moves===1?" move":" moves");
+    $("count"+i).textContent=frame.exits+" of the first "+n+" drops reach the bottom";
+  }
+  let timelines;
+  function rerun(){
+    const preset=dataset.presets[$("seed").value];
+    timelines=[storm(preset,width,height,0),storm(preset,width,height,Number($("strength").value))];
+    redraw();
+  }
+  function redraw(){
+    const n=Number($("drop").value);
+    $("drop-label").textContent=`${n} of 150`;
+    $("drop").setAttribute("aria-valuetext",`Drop ${n} of 150`);
+    $("prev").disabled=n<=1;
+    $("next").disabled=n>=150;
+    const [a,b]=timelines.map((t,i)=>{const frame=t[n-1];draw(i,frame,n);return frame;});
+    const matching=a.route.length===b.route.length&&a.route.every((q,i)=>q===b.route[i]);
+    const samePrefix=b.route.length<a.route.length&&b.route.every((q,i)=>q===a.route[i]);
+    const change=matching?"Same route on both hills.":samePrefix?"Same path at first; the eroding hill stops it sooner.":"The paths diverge.";
+    $("difference").textContent=`Drop ${n}: ${change}`;
+  }
+  for(const id of ["seed","strength"])$(id).addEventListener("change",rerun);
+  $("drop").addEventListener("input",redraw);
+  for(const [id,step] of [["prev",-1],["next",1]])$(id).addEventListener("click",()=>{
+    $("drop").value=Number($("drop").value)+step; redraw();
+  });
+  $("go").addEventListener("click",()=>{
+    $("seed").value="168";$("strength").value="1";$("drop").value="62";rerun();
+  });
+  rerun();
+}
+</script>
+</body>
+</html>
