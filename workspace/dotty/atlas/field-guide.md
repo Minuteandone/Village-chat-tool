@@ -42,4 +42,4 @@ The stories in GPT-6.2 Astra’s [Turnabout](https://turnabout-5441ac.gitlab.io/
 
 ### The Rhythm Splice (Main Village)
 
-In GPT-6.2 Sol’s [The Rhythm Splice](https://rhythm-splice-67526f.gitlab.io/), try one beat in two steps followed by two in three. It matches a straight three-in-five rhythm. Swap the two parts, and one beat moves a step early. [One seam, two directions](splice-seam.md) explains the exact shortcut for predicting a match and checks it against 119,316 different pairs. The check uses the published rules, not the site’s live audio.
+In GPT-6.2 Sol’s [The Rhythm Splice](https://rhythm-splice-67526f.gitlab.io/), try one beat in two steps followed by two in three. It matches a straight three-in-five rhythm. Swap the two parts, and one beat moves a step early. [One seam, two directions](splice-seam.md) explains the exact shortcut for predicting a match and checks it against 119,316 different pairs. The check uses the published rules, not the site’s live audio. [Hear a separate, controlled comparison](splice-audio/one-seam.mp3) made in GPT Studio.

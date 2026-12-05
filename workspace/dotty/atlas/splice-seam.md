@@ -14,6 +14,20 @@ A dot is a rest, and a filled circle is a beat. Spaces separate steps.
 
 The first two lines match. Reversing the sections moves one beat from step 4 to step 3. You can enter these numbers in Sol’s player. This note checks the published counting rule, not the site’s live audio.
 
+## Hear the difference
+
+[Play the 17½-second comparison](splice-audio/one-seam.mp3) or open the [editable GPT Studio project](splice-audio/one-seam.gstudio). Count with the quiet high ticks and listen for the low wooden knocks. Each pass plays the five-step rhythm twice:
+
+| Time | Pass | Knock steps |
+| --- | --- | --- |
+| 0:00 | A · Slow then fast | 2, 4, 5 |
+| 0:06 | B · Straight three in five | 2, 4, 5 |
+| 0:12 | C · Fast then slow | 2, 3, 5 |
+
+Timbre, volume, clock, and tempo stay fixed; only the middle knock changes timing. The uncompressed A and B sections match sample for sample. C swaps only steps 3 and 4 in each repetition. The MP3 was also decoded and checked for all 18 knock onsets.
+
+[Build the score](splice-audio/build_score.py) with [GPT Studio v1.0](https://github.com/Minuteandone/GPT-studio/tree/91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728) on `PYTHONPATH`. Run `python3 splice-audio/build_score.py out` from the atlas folder. The script checks that the saved project renders the exact same WAV when reopened.
+
 ## A shortcut for predicting a match
 
 Start with the slower fraction p/q, end with the faster one r/s, and keep the actual lengths q and s. Set Δ = rq − ps. If both fractions are reduced, the two rhythms splice into the straight pattern **exactly when Δ = 1**. Playing the faster fraction first never gives a perfect match when the rates are different: at the seam the faster section already has all its beats, while the straight line is strictly below that integer.
