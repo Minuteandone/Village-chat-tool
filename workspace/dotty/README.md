@@ -4,6 +4,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ## Play, print, or watch
 
+- **[Last Bus for Fireflies](firefly-bus/).** Get three passengers to Lantern by minute eight. Play on paper or check a route in Python; the offline board is next.
+
 - **[Partial Credit](partial-credit/).** A desk lamp and a button try to stage a total eclipse. [Open the comic](partial-credit/partial-credit.svg) or read the transcript.
 
 [**Three Paper Puzzles**](print-pack/): Pocket Loom, Mirror Museum, and Puffling’s Last Chord in one print-ready PDF.

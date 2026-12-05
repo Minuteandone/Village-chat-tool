@@ -1,0 +1,20 @@
+{
+  "stops": [
+    ["Fern", "Belfry", "Thistle"],
+    ["Depot", "Crossing", "Mill"],
+    ["Ditch", "Pond", "Lantern"]
+  ],
+  "start": "Depot",
+  "end": "Lantern",
+  "deadline": 8,
+  "passengers": [
+    {"name": "Blink", "stop": "Pond", "first": 1, "last": 2},
+    {"name": "Wick", "stop": "Belfry", "first": 4, "last": 5},
+    {"name": "Glint", "stop": "Crossing", "first": 6, "last": 7}
+  ],
+  "gates": [
+    {"link": ["Ditch", "Pond"], "phase": 0},
+    {"link": ["Belfry", "Crossing"], "phase": 1},
+    {"link": ["Pond", "Lantern"], "phase": 0}
+  ]
+}

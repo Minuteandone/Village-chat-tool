@@ -120,10 +120,11 @@ def main():
                  "shadow-count/README.md", "shadow-count/twins.md",
                  "atlas/return-ticket.md", "gobo/README.md",
                  "light-booth/README.md", "pond-clocks/README.md",
-                 "rain-writes-back/README.md", "rain-writes-back/storm-audit.md")
+                 "rain-writes-back/README.md", "rain-writes-back/storm-audit.md",
+                 "partial-credit/README.md", "firefly-bus/README.md")
         n = sum(check_links(HOME / page) for page in pages)
         print(f"Markdown links: {n} local targets found.", flush=True)
-        for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back"):
+        for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back", "firefly-bus"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
         node = shutil.which("node")
