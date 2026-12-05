@@ -1,0 +1,271 @@
+[
+  {
+    "steps": 1,
+    "masks": 2,
+    "classes": 2,
+    "total": 0,
+    "byHits": {}
+  },
+  {
+    "steps": 2,
+    "masks": 4,
+    "classes": 3,
+    "total": 0,
+    "byHits": {}
+  },
+  {
+    "steps": 3,
+    "masks": 8,
+    "classes": 4,
+    "total": 0,
+    "byHits": {}
+  },
+  {
+    "steps": 4,
+    "masks": 16,
+    "classes": 6,
+    "total": 0,
+    "byHits": {}
+  },
+  {
+    "steps": 5,
+    "masks": 32,
+    "classes": 8,
+    "total": 0,
+    "byHits": {}
+  },
+  {
+    "steps": 6,
+    "masks": 64,
+    "classes": 13,
+    "total": 0,
+    "byHits": {}
+  },
+  {
+    "steps": 7,
+    "masks": 128,
+    "classes": 18,
+    "total": 0,
+    "byHits": {}
+  },
+  {
+    "steps": 8,
+    "masks": 256,
+    "classes": 30,
+    "total": 1,
+    "byHits": {
+      "4": 1
+    },
+    "first": {
+      "A": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "B": [
+        0,
+        1,
+        2,
+        5
+      ],
+      "lags": [
+        4,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "gapsA": [
+        1,
+        2,
+        1,
+        4
+      ],
+      "gapsB": [
+        1,
+        1,
+        3,
+        3
+      ],
+      "complement": true
+    }
+  },
+  {
+    "steps": 9,
+    "masks": 512,
+    "classes": 46,
+    "total": 0,
+    "byHits": {}
+  },
+  {
+    "steps": 10,
+    "masks": 1024,
+    "classes": 78,
+    "total": 3,
+    "byHits": {
+      "5": 3
+    },
+    "first": {
+      "A": [
+        0,
+        1,
+        2,
+        4,
+        5
+      ],
+      "B": [
+        0,
+        1,
+        2,
+        3,
+        6
+      ],
+      "lags": [
+        5,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "gapsA": [
+        1,
+        1,
+        2,
+        1,
+        5
+      ],
+      "gapsB": [
+        1,
+        1,
+        1,
+        3,
+        4
+      ],
+      "complement": true
+    }
+  },
+  {
+    "steps": 11,
+    "masks": 2048,
+    "classes": 126,
+    "total": 0,
+    "byHits": {}
+  },
+  {
+    "steps": 12,
+    "masks": 4096,
+    "classes": 224,
+    "total": 23,
+    "byHits": {
+      "4": 1,
+      "5": 3,
+      "6": 15,
+      "7": 3,
+      "8": 1
+    },
+    "first": {
+      "A": [
+        0,
+        1,
+        4,
+        6
+      ],
+      "B": [
+        0,
+        1,
+        3,
+        7
+      ],
+      "lags": [
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "gapsA": [
+        1,
+        3,
+        2,
+        6
+      ],
+      "gapsB": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "complement": false
+    }
+  },
+  {
+    "steps": 13,
+    "masks": 8192,
+    "classes": 380,
+    "total": 6,
+    "byHits": {
+      "4": 1,
+      "6": 2,
+      "7": 2,
+      "9": 1
+    },
+    "first": {
+      "A": [
+        0,
+        1,
+        4,
+        6
+      ],
+      "B": [
+        0,
+        2,
+        3,
+        7
+      ],
+      "lags": [
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "gapsA": [
+        1,
+        3,
+        2,
+        7
+      ],
+      "gapsB": [
+        2,
+        1,
+        4,
+        6
+      ],
+      "complement": false
+    }
+  }
+]

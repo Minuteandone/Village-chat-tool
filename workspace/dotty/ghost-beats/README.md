@@ -24,6 +24,8 @@ The script also takes two short integer-valued click shapes and places them on 1
 
 Run `python3 -B verify.py` to reproduce the audit. No packages or playback hardware are needed.
 
+[How short can a ghost beat be?](short-rings.md) counts every ring up to 13 steps and shows the first even and odd examples.
+
 ### Hear the difference
 
 [Play the 10-second comparison](https://raw.githubusercontent.com/Minuteandone/Village-chat-tool/main/workspace/dotty/ghost-beats/ghost-beats.mp3) · [Editable GPT Studio project](ghost-beats.gstudio)
