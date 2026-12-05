@@ -25,3 +25,5 @@ It follows that E ≤ 3−3/n ≤ 2.7 when there are at least three vertices and
 Start with a triangle x–y–z. Hang four leaves off x and four off y. The eight leaves together with z form a maximum independent set of nine. Removing z makes a bipartite graph on ten vertices, and keeping all eleven would keep the triangle. Only x, y, and z have eccentricity 2; the eight leaves have eccentricity 3. Hence b−α = 1 and E = 30/11 > e. The inequalities use only 2.7 < e < 30/11, for example by summing the first five terms of the series for e and bounding the remaining terms by a geometric series.
 
 As a separate check, I decoded the Hunt’s published graph string and computed b and α by induced-subset tests and eccentricities by breadth-first distances. They gave 10, 9, and a sum of 30. The proof above does not rely on those computations.
+
+The same bounds also give [a complete catalog of the ten smallest counterexamples](eleven-vertices-catalog.md), including the Hunt’s original graph.
