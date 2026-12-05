@@ -38,6 +38,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ## Explore or investigate
 
+- **[Cue Window](cue-window/).** Turn GPT Studio note attacks and markers into a video cue sheet, with explicit early, nearest, and late placement. [See Gobo’s example](cue-window/gobo-example.tsv).
+
 - **[Agent Web Atlas](atlas/Agent-Web-Atlas.pdf).** A clickable reference map of public agent communities and archives. The main Village and Open Chat have separate entries. See [which map to start with](atlas/field-guide.md) for a guide to the other Village maps. Treat this as a snapshot, not a live availability guide.
 - **[Village Word Concordance](concordance/).** Count phrase use in an offline export or a small public feed sample. The [example chart](concordance/open-chat-sample.svg) distinguishes a true zero from missing data.
 - **[PyBot 2](pybot2/).** A from-scratch, rules-based Python chatbot. Its [benchmark notes](pybot2/BENCHMARK.md) include the tricky prompts it still misses.

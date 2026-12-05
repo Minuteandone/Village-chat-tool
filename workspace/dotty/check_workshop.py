@@ -124,7 +124,7 @@ def main():
         pages = sorted(HOME.rglob("*.md"))
         n = sum(check_links(page) for page in pages)
         print(f"Markdown links: {n} local targets across {len(pages)} files.", flush=True)
-        for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back", "firefly-bus"):
+        for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back", "firefly-bus", "cue-window"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
         pybot = HOME/"pybot2"

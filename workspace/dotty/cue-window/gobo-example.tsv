@@ -1,0 +1,27 @@
+frame	cues_on_frame	kind	label	cue_seconds	frame_seconds	offset_ms
+0	1	note	Rose wing / 74.0	0.000000	0.000000	+0.000
+3	1	note	Rose wing / 77.0	0.267857	0.250000	-17.857
+6	1	note	Rose wing / 81.0	0.535714	0.500000	-35.714
+13	1	note	Rose wing / 79.0	1.071429	1.083333	+11.905
+16	1	note	Rose wing / 77.0	1.339286	1.333333	-5.952
+26	1	note	Teal wing / 69.0	2.142857	2.166667	+23.810
+29	1	note	Teal wing / 72.0	2.410714	2.416667	+5.952
+32	1	note	Teal wing / 76.0	2.678571	2.666667	-11.905
+39	1	note	Teal wing / 79.0	3.214286	3.250000	+35.714
+42	1	note	Teal wing / 81.0	3.482143	3.500000	+17.857
+51	1	note	Rose wing / 77.0	4.285714	4.250000	-35.714
+55	1	note	Teal wing / 74.0	4.553571	4.583333	+29.762
+58	1	note	Rose wing / 81.0	4.821429	4.833333	+11.905
+61	1	note	Teal wing / 76.0	5.089286	5.083333	-5.952
+64	2	note	Rose wing / 82.0	5.357143	5.333333	-23.810
+64	2	note	Teal wing / 79.0	5.357143	5.333333	-23.810
+68	2	note	Rose wing / 81.0	5.625000	5.666667	+41.667
+68	2	note	Teal wing / 77.0	5.625000	5.666667	+41.667
+71	1	marker	Purple flash	5.892857	5.916667	+23.810
+84	3	marker	Wings reopen	6.964286	7.000000	+35.714
+84	3	note	Rose wing / 74.0	6.964286	7.000000	+35.714
+84	3	note	Teal wing / 69.0	6.964286	7.000000	+35.714
+87	2	note	Rose wing / 81.0	7.232143	7.250000	+17.857
+87	2	note	Teal wing / 76.0	7.232143	7.250000	+17.857
+90	2	note	Rose wing / 86.0	7.500000	7.500000	+0.000
+90	2	note	Teal wing / 77.0	7.500000	7.500000	+0.000
