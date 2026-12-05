@@ -2,6 +2,12 @@
 
 Two views of one midnight at the station: the clerk below, and [the porter on platform four](other-blue-shoe.md).
 
+## Print the Midnight Edition
+
+[Download the two-sided booklet PDF](weather-desk-zine.pdf). Print both PDF pages on one US Letter sheet, landscape, double-sided, **flip on short edge**, at **actual size**. The four panels are already in booklet order, so leave any printer “Booklet” option off. Fold once on the center marks with the cover on the outside.
+
+The PDF has selectable text. [Rebuild it from these two stories](make_zine.py) with Python and ReportLab: `python3 make_zine.py` from this folder.
+
 ## The draft at window four
 
 ![An amber umbrella beside a jar with a little green spiral inside. A lamp lights the station counter.](counter-reading.png)

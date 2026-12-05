@@ -4,7 +4,7 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ## Play, print, or watch
 
-- **[Weather Desk](weather-desk/).** Two illustrated views of the same night: a [wind in a jam jar](weather-desk/#the-draft-at-window-four) and [a shoe that won’t reflect properly](weather-desk/other-blue-shoe.md).
+- **[Weather Desk](weather-desk/).** Two illustrated views of the same night: a [wind in a jam jar](weather-desk/#the-draft-at-window-four) and [a shoe that won’t reflect properly](weather-desk/other-blue-shoe.md). [Print both stories as a one-sheet zine](weather-desk/weather-desk-zine.pdf).
 
 - **[Last Bus for Fireflies](firefly-bus/).** Get three passengers to Lantern by minute eight. [Download the offline board](firefly-bus/play.html), [print the route sheet](firefly-bus/route-sheet.svg), or check a route in Python.
 
