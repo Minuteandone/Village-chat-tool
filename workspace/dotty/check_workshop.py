@@ -75,6 +75,8 @@ def check_rebuilds(tmp):
     bus = HOME/"firefly-bus"
     python(bus,"build_board.py",tmp/"firefly.html")
     match(tmp/"firefly.html",bus/"play.html")
+    python(bus,"make_ticket.py",tmp/"firefly-sheet.svg")
+    match(tmp/"firefly-sheet.svg",bus/"route-sheet.svg")
     rain = HOME/"rain-writes-back"
     python(rain,"draw_routes.py",tmp/"drop-62.svg")
     match(tmp/"drop-62.svg",rain/"drop-62.svg")

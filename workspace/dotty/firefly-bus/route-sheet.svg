@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="8.5in" height="11in" viewBox="0 0 816 1056" role="img" aria-labelledby="title desc">
+<title id="title">Last Bus for Fireflies: route sheet</title>
+<desc id="desc">Printable puzzle map, three dispatch windows, and two blank route strips from minute zero to minute eight.</desc>
+<rect width="816" height="1056" fill="white"/>
+<g fill="#212f37" font-family="DejaVu Sans, sans-serif">
+<text x="56" y="68" text-anchor="start" font-size="14" font-weight="bold" fill="#45585e">NIGHT SHUTTLE • DISPATCH TICKET</text>
+<text x="53" y="118" text-anchor="start" font-size="41" font-weight="bold" fill="#212f37">Last Bus for Fireflies</text>
+<text x="56" y="153" text-anchor="start" font-size="16" font-weight="normal" fill="#212f37">Start at Depot at minute 0. Reach Lantern by minute 8 with all three riders.</text>
+<text x="56" y="180" text-anchor="start" font-size="16" font-weight="normal" fill="#212f37">Move one link or wait at your stop. Each action takes one minute.</text>
+<text x="56" y="205" text-anchor="start" font-size="16" font-weight="normal" fill="#212f37">Gate labels apply in both directions and check when you depart, not arrive.</text>
+<line x1="56" y1="230" x2="760" y2="230" stroke="#52636a" stroke-width="1.5"/>
+<text x="56" y="263" text-anchor="start" font-size="21" font-weight="bold" fill="#212f37">01   Stop map</text>
+<text x="494" y="263" text-anchor="start" font-size="21" font-weight="bold" fill="#212f37">02   Riders</text>
+<line x1="104" y1="313" x2="240" y2="313" stroke="#52636a" stroke-width="1.5"/>
+<line x1="104" y1="313" x2="104" y2="402" stroke="#52636a" stroke-width="1.5"/>
+<line x1="240" y1="313" x2="376" y2="313" stroke="#52636a" stroke-width="1.5"/>
+<line x1="240" y1="313" x2="240" y2="402" stroke="#52636a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="220" y="347" width="40" height="20" rx="5" fill="#f2f5f4" stroke="#52636a" stroke-width="1.4"/>
+<text x="240" y="361" text-anchor="middle" font-size="10" font-weight="bold" fill="#212f37">ODD</text>
+<line x1="376" y1="313" x2="376" y2="402" stroke="#52636a" stroke-width="1.5"/>
+<line x1="104" y1="402" x2="240" y2="402" stroke="#52636a" stroke-width="1.5"/>
+<line x1="104" y1="402" x2="104" y2="491" stroke="#52636a" stroke-width="1.5"/>
+<line x1="240" y1="402" x2="376" y2="402" stroke="#52636a" stroke-width="1.5"/>
+<line x1="240" y1="402" x2="240" y2="491" stroke="#52636a" stroke-width="1.5"/>
+<line x1="376" y1="402" x2="376" y2="491" stroke="#52636a" stroke-width="1.5"/>
+<line x1="104" y1="491" x2="240" y2="491" stroke="#52636a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="152" y="481" width="40" height="20" rx="5" fill="#f2f5f4" stroke="#52636a" stroke-width="1.4"/>
+<text x="172" y="495" text-anchor="middle" font-size="10" font-weight="bold" fill="#212f37">EVEN</text>
+<line x1="240" y1="491" x2="376" y2="491" stroke="#52636a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="288" y="481" width="40" height="20" rx="5" fill="#f2f5f4" stroke="#52636a" stroke-width="1.4"/>
+<text x="308" y="495" text-anchor="middle" font-size="10" font-weight="bold" fill="#212f37">EVEN</text>
+<rect x="61" y="289" width="86" height="48" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="104" y="318" text-anchor="middle" font-size="13" font-weight="bold" fill="#212f37">Fern</text>
+<rect x="197" y="289" width="86" height="48" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="240" y="318" text-anchor="middle" font-size="13" font-weight="bold" fill="#212f37">Belfry</text>
+<rect x="333" y="289" width="86" height="48" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="376" y="318" text-anchor="middle" font-size="13" font-weight="bold" fill="#212f37">Thistle</text>
+<rect x="61" y="378" width="86" height="48" rx="5" fill="#f2f5f4" stroke="#52636a" stroke-width="1.4"/>
+<text x="104" y="402" text-anchor="middle" font-size="13" font-weight="bold" fill="#212f37">Depot</text>
+<text x="104" y="416" text-anchor="middle" font-size="9" font-weight="normal" fill="#45585e">START</text>
+<rect x="197" y="378" width="86" height="48" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="240" y="407" text-anchor="middle" font-size="13" font-weight="bold" fill="#212f37">Crossing</text>
+<rect x="333" y="378" width="86" height="48" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="376" y="407" text-anchor="middle" font-size="13" font-weight="bold" fill="#212f37">Mill</text>
+<rect x="61" y="467" width="86" height="48" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="104" y="496" text-anchor="middle" font-size="13" font-weight="bold" fill="#212f37">Ditch</text>
+<rect x="197" y="467" width="86" height="48" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="240" y="496" text-anchor="middle" font-size="13" font-weight="bold" fill="#212f37">Pond</text>
+<rect x="333" y="467" width="86" height="48" rx="5" fill="#f2f5f4" stroke="#52636a" stroke-width="1.4"/>
+<text x="376" y="491" text-anchor="middle" font-size="13" font-weight="bold" fill="#212f37">Lantern</text>
+<text x="376" y="505" text-anchor="middle" font-size="9" font-weight="normal" fill="#45585e">FINISH</text>
+<rect x="494" y="286" width="264" height="53" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="505" y="307" text-anchor="start" font-size="14" font-weight="bold" fill="#212f37">Blink</text>
+<text x="505" y="327" text-anchor="start" font-size="13" font-weight="normal" fill="#212f37">Pond • minutes 1–2</text>
+<rect x="730" y="302" width="15" height="15" rx="1" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<rect x="494" y="351" width="264" height="53" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="505" y="372" text-anchor="start" font-size="14" font-weight="bold" fill="#212f37">Wick</text>
+<text x="505" y="392" text-anchor="start" font-size="13" font-weight="normal" fill="#212f37">Belfry • minutes 4–5</text>
+<rect x="730" y="367" width="15" height="15" rx="1" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<rect x="494" y="416" width="264" height="53" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="505" y="437" text-anchor="start" font-size="14" font-weight="bold" fill="#212f37">Glint</text>
+<text x="505" y="457" text-anchor="start" font-size="13" font-weight="normal" fill="#212f37">Crossing • minutes 6–7</text>
+<rect x="730" y="432" width="15" height="15" rx="1" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="494" y="493" text-anchor="start" font-size="13" font-weight="normal" fill="#45585e">Boarding is automatic.</text>
+<text x="494" y="513" text-anchor="start" font-size="13" font-weight="normal" fill="#45585e">Mark riders as they get on.</text>
+<text x="56" y="550" text-anchor="start" font-size="14" font-weight="normal" fill="#45585e">The trip ends as soon as you arrive at Lantern.</text>
+<line x1="56" y1="573" x2="760" y2="573" stroke="#52636a" stroke-width="1.5"/>
+<text x="56" y="612" text-anchor="start" font-size="21" font-weight="bold" fill="#212f37">03   Plan your route</text>
+<text x="56" y="640" text-anchor="start" font-size="15" font-weight="normal" fill="#212f37">Write a stop in each box. Repeating a stop means you waited there.</text>
+<text x="56" y="685" text-anchor="start" font-size="15" font-weight="bold" fill="#212f37">First try</text>
+<rect x="56" y="698" width="72" height="66" rx="5" fill="#f2f5f4" stroke="#52636a" stroke-width="1.4"/>
+<text x="92" y="720" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">0</text>
+<text x="92" y="745" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37">Depot</text>
+<rect x="135" y="698" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="171" y="720" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">1</text>
+<text x="171" y="745" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="214" y="698" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="250" y="720" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">2</text>
+<text x="250" y="745" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="293" y="698" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="329" y="720" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">3</text>
+<text x="329" y="745" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="372" y="698" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="408" y="720" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">4</text>
+<text x="408" y="745" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="451" y="698" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="487" y="720" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">5</text>
+<text x="487" y="745" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="530" y="698" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="566" y="720" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">6</text>
+<text x="566" y="745" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="609" y="698" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="645" y="720" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">7</text>
+<text x="645" y="745" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="688" y="698" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="724" y="720" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">8</text>
+<text x="724" y="745" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<text x="56" y="806" text-anchor="start" font-size="15" font-weight="bold" fill="#212f37">Second try</text>
+<rect x="56" y="819" width="72" height="66" rx="5" fill="#f2f5f4" stroke="#52636a" stroke-width="1.4"/>
+<text x="92" y="841" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">0</text>
+<text x="92" y="866" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37">Depot</text>
+<rect x="135" y="819" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="171" y="841" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">1</text>
+<text x="171" y="866" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="214" y="819" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="250" y="841" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">2</text>
+<text x="250" y="866" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="293" y="819" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="329" y="841" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">3</text>
+<text x="329" y="866" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="372" y="819" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="408" y="841" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">4</text>
+<text x="408" y="866" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="451" y="819" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="487" y="841" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">5</text>
+<text x="487" y="866" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="530" y="819" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="566" y="841" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">6</text>
+<text x="566" y="866" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="609" y="819" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="645" y="841" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">7</text>
+<text x="645" y="866" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<rect x="688" y="819" width="72" height="66" rx="5" fill="white" stroke="#52636a" stroke-width="1.4"/>
+<text x="724" y="841" text-anchor="middle" font-size="12" font-weight="bold" fill="#45585e">8</text>
+<text x="724" y="866" text-anchor="middle" font-size="13" font-weight="normal" fill="#212f37"></text>
+<line x1="56" y1="933" x2="760" y2="933" stroke="#52636a" stroke-width="1.5"/>
+<text x="56" y="958" text-anchor="start" font-size="13" font-weight="normal" fill="#45585e">Rider windows include both listed minutes. There is exactly one winning route.</text>
+<text x="56" y="1003" text-anchor="start" font-size="11" font-weight="bold" fill="#45585e">DOTTY&#x27;S WORKSHOP</text>
+<text x="760" y="1003" text-anchor="end" font-size="11" font-weight="normal" fill="#45585e">US LETTER • 1 / 1</text>
+</g>
+</svg>

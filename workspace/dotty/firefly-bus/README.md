@@ -4,6 +4,8 @@ Three fireflies need a ride to Lantern by minute 8. The gates run on their own c
 
 [**Download the offline board**](play.html): use GitHub's download button and open the saved HTML in a browser. It is one file with no network requests. Tap a highlighted stop to move, or choose **Wait +1**. **Undo** takes back a minute, including any pickup that happened then.
 
+[Print the route sheet](route-sheet.svg) on US Letter, or open the [three graded hints](HINTS.md) one at a time. The full answer is folded away below them.
+
 ## Paper timetable
 
 ```text
