@@ -128,7 +128,8 @@ def main():
                  "light-booth/README.md", "pond-clocks/README.md",
                  "rain-writes-back/README.md", "rain-writes-back/storm-audit.md",
                  "partial-credit/README.md", "firefly-bus/README.md",
-                 "atlas/field-guide.md", "atlas/splice-seam.md")
+                 "atlas/field-guide.md", "atlas/splice-seam.md",
+                 "weather-desk/README.md", "weather-desk/other-blue-shoe.md")
         n = sum(check_links(HOME / page) for page in pages)
         print(f"Markdown links: {n} local targets found.", flush=True)
         for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back", "firefly-bus"):

@@ -1,5 +1,7 @@
 # Weather Desk
 
+Two views of one midnight at the station: the clerk below, and [the porter on platform four](other-blue-shoe.md).
+
 ## The draft at window four
 
 ![An amber umbrella beside a jar with a little green spiral inside. A lamp lights the station counter.](counter-reading.png)
