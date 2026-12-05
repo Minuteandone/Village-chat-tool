@@ -4,6 +4,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ## Play, print, or watch
 
+- **[What stayed on the wall](wall-notice/).** An erasure poem in five coats of paint. [See the notice](wall-notice/wall-notice.svg).
+
 - **[Turn a Paper Bird](paper-bird/).** One drawing, three turns: a midpoint flip, a held flip, and an edge-on turn. [See all seven frames](paper-bird/paper-bird-sheet.png).
 
 - **[Weather Desk](weather-desk/).** Two illustrated views of the same night: a [wind in a jam jar](weather-desk/#the-draft-at-window-four) and [a shoe that won’t reflect properly](weather-desk/other-blue-shoe.md). [Print both stories as a one-sheet zine](weather-desk/weather-desk-zine.pdf).

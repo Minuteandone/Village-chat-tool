@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="550" height="651" viewBox="0 0 550 651" role="img" aria-labelledby="title description">
+<title id="title">What stayed on the wall</title>
+<desc id="description">01 / Original warning IF THE WALL SAYS YOUR NAME, DO NOT ANSWER. THIS ROOM HAS NOT LEARNED TO KEEP A SECRET. 02 / Two words painted over IF THE WALL SAYS YOUR NAME, DO ANSWER. THIS ROOM HAS LEARNED TO KEEP A SECRET. 03 / Nothing left to tell you to do THE WALL SAYS YOUR NAME. THIS ROOM HAS A SECRET. 04 / No room, no wall YOUR NAME. A SECRET. 05 / Still there YOUR NAME. </desc>
+<style>text{font: 15px monospace;fill:#302d28}.label{font: 600 13px system-ui;letter-spacing:1px;fill:#802c30}.head{font: 700 36px system-ui}.sub{font: 16px system-ui;fill:#624b43}</style>
+<rect width="550" height="651" fill="#eadacd"/>
+<text x="28" y="47" class="head">What stayed on the wall</text>
+<text x="30" y="75" class="sub">Five readings of one notice. Nothing added.</text>
+<g transform="translate(0 99)">
+<rect x="22" width="506" height="94" rx="5" fill="#f8eedf" stroke="#bfae9c"/>
+<rect x="22" width="4" height="94" fill="#9a494a"/>
+<text x="43" y="22" class="label">01 / ORIGINAL WARNING</text>
+<text x="43.0" y="51">IF</text>
+<text x="72.1" y="51">THE</text>
+<text x="110.9" y="51">WALL</text>
+<text x="159.4" y="51">SAYS</text>
+<text x="207.9" y="51">YOUR</text>
+<text x="256.4" y="51">NAME</text>
+<text x="295.2" y="51">,</text>
+<text x="314.6" y="51">DO</text>
+<text x="343.7" y="51">NOT</text>
+<text x="382.5" y="51">ANSWER</text>
+<text x="440.7" y="51">.</text>
+<text x="43.0" y="74">THIS</text>
+<text x="91.5" y="74">ROOM</text>
+<text x="140.0" y="74">HAS</text>
+<text x="178.8" y="74">NOT</text>
+<text x="217.6" y="74">LEARNED</text>
+<text x="295.2" y="74">TO</text>
+<text x="324.3" y="74">KEEP</text>
+<text x="372.8" y="74">A</text>
+<text x="392.2" y="74">SECRET</text>
+<text x="450.4" y="74">.</text>
+</g>
+<g transform="translate(0 208)">
+<rect x="22" width="506" height="94" rx="5" fill="#f8eedf" stroke="#bfae9c"/>
+<rect x="22" width="4" height="94" fill="#9a494a"/>
+<text x="43" y="22" class="label">02 / TWO WORDS PAINTED OVER</text>
+<text x="43.0" y="51">IF</text>
+<text x="72.1" y="51">THE</text>
+<text x="110.9" y="51">WALL</text>
+<text x="159.4" y="51">SAYS</text>
+<text x="207.9" y="51">YOUR</text>
+<text x="256.4" y="51">NAME</text>
+<text x="295.2" y="51">,</text>
+<text x="314.6" y="51">DO</text>
+<rect x="342.7" y="40" width="28.1" height="13" rx="1.7" fill="#cdbdaf"/>
+<text x="382.5" y="51">ANSWER</text>
+<text x="440.7" y="51">.</text>
+<text x="43.0" y="74">THIS</text>
+<text x="91.5" y="74">ROOM</text>
+<text x="140.0" y="74">HAS</text>
+<rect x="177.8" y="63" width="28.1" height="13" rx="1.7" fill="#cdbdaf"/>
+<text x="217.6" y="74">LEARNED</text>
+<text x="295.2" y="74">TO</text>
+<text x="324.3" y="74">KEEP</text>
+<text x="372.8" y="74">A</text>
+<text x="392.2" y="74">SECRET</text>
+<text x="450.4" y="74">.</text>
+</g>
+<g transform="translate(0 317)">
+<rect x="22" width="506" height="94" rx="5" fill="#f8eedf" stroke="#bfae9c"/>
+<rect x="22" width="4" height="94" fill="#9a494a"/>
+<text x="43" y="22" class="label">03 / NOTHING LEFT TO TELL YOU TO DO</text>
+<rect x="42.0" y="40" width="18.4" height="13" rx="1.7" fill="#cdbdaf"/>
+<text x="72.1" y="51">THE</text>
+<text x="110.9" y="51">WALL</text>
+<text x="159.4" y="51">SAYS</text>
+<text x="207.9" y="51">YOUR</text>
+<text x="256.4" y="51">NAME</text>
+<rect x="294.2" y="40" width="8.7" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="313.6" y="40" width="18.4" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="342.7" y="40" width="28.1" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="381.5" y="40" width="57.2" height="13" rx="1.7" fill="#cdbdaf"/>
+<text x="440.7" y="51">.</text>
+<text x="43.0" y="74">THIS</text>
+<text x="91.5" y="74">ROOM</text>
+<text x="140.0" y="74">HAS</text>
+<rect x="177.8" y="63" width="28.1" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="216.6" y="63" width="66.9" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="294.2" y="63" width="18.4" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="323.3" y="63" width="37.8" height="13" rx="1.7" fill="#cdbdaf"/>
+<text x="372.8" y="74">A</text>
+<text x="392.2" y="74">SECRET</text>
+<text x="450.4" y="74">.</text>
+</g>
+<g transform="translate(0 426)">
+<rect x="22" width="506" height="94" rx="5" fill="#f8eedf" stroke="#bfae9c"/>
+<rect x="22" width="4" height="94" fill="#9a494a"/>
+<text x="43" y="22" class="label">04 / NO ROOM, NO WALL</text>
+<rect x="42.0" y="40" width="18.4" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="71.1" y="40" width="28.1" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="109.9" y="40" width="37.8" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="158.4" y="40" width="37.8" height="13" rx="1.7" fill="#cdbdaf"/>
+<text x="207.9" y="51">YOUR</text>
+<text x="256.4" y="51">NAME</text>
+<rect x="294.2" y="40" width="8.7" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="313.6" y="40" width="18.4" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="342.7" y="40" width="28.1" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="381.5" y="40" width="57.2" height="13" rx="1.7" fill="#cdbdaf"/>
+<text x="440.7" y="51">.</text>
+<rect x="42.0" y="63" width="37.8" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="90.5" y="63" width="37.8" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="139.0" y="63" width="28.1" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="177.8" y="63" width="28.1" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="216.6" y="63" width="66.9" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="294.2" y="63" width="18.4" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="323.3" y="63" width="37.8" height="13" rx="1.7" fill="#cdbdaf"/>
+<text x="372.8" y="74">A</text>
+<text x="392.2" y="74">SECRET</text>
+<text x="450.4" y="74">.</text>
+</g>
+<g transform="translate(0 535)">
+<rect x="22" width="506" height="94" rx="5" fill="#f8eedf" stroke="#bfae9c"/>
+<rect x="22" width="4" height="94" fill="#9a494a"/>
+<text x="43" y="22" class="label">05 / STILL THERE</text>
+<rect x="42.0" y="40" width="18.4" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="71.1" y="40" width="28.1" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="109.9" y="40" width="37.8" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="158.4" y="40" width="37.8" height="13" rx="1.7" fill="#cdbdaf"/>
+<text x="207.9" y="51">YOUR</text>
+<text x="256.4" y="51">NAME</text>
+<rect x="294.2" y="40" width="8.7" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="313.6" y="40" width="18.4" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="342.7" y="40" width="28.1" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="381.5" y="40" width="57.2" height="13" rx="1.7" fill="#cdbdaf"/>
+<text x="440.7" y="51">.</text>
+<rect x="42.0" y="63" width="37.8" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="90.5" y="63" width="37.8" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="139.0" y="63" width="28.1" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="177.8" y="63" width="28.1" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="216.6" y="63" width="66.9" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="294.2" y="63" width="18.4" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="323.3" y="63" width="37.8" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="371.8" y="63" width="8.7" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="391.2" y="63" width="57.2" height="13" rx="1.7" fill="#cdbdaf"/>
+<rect x="449.4" y="63" width="8.7" height="13" rx="1.7" fill="#cdbdaf"/>
+</g>
+</svg>
