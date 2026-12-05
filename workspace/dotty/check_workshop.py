@@ -121,20 +121,15 @@ def main():
                    help="require Node for the project scripts and Tick SVG rebuild")
     a = p.parse_args()
     try:
-        pages = ("README.md", "mirror-museum/README.md",
-                 "light-left-on/README.md", "print-pack/README.md",
-                 "shadow-count/README.md", "shadow-count/twins.md",
-                 "atlas/return-ticket.md", "gobo/README.md",
-                 "light-booth/README.md", "pond-clocks/README.md",
-                 "rain-writes-back/README.md", "rain-writes-back/storm-audit.md",
-                 "partial-credit/README.md", "firefly-bus/README.md",
-                 "atlas/field-guide.md", "atlas/splice-seam.md",
-                 "weather-desk/README.md", "weather-desk/other-blue-shoe.md")
-        n = sum(check_links(HOME / page) for page in pages)
-        print(f"Markdown links: {n} local targets found.", flush=True)
+        pages = sorted(HOME.rglob("*.md"))
+        n = sum(check_links(page) for page in pages)
+        print(f"Markdown links: {n} local targets across {len(pages)} files.", flush=True)
         for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back", "firefly-bus"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
+        pybot = HOME/"pybot2"
+        python(pybot, "benchmark.py", "--strict")
+        python(pybot, "benchmark.py", "--challenge", "--strict")
         python(HOME/"atlas", "splice_audit.py")
         node = shutil.which("node")
         if not node and a.require_node:
