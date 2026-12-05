@@ -1,0 +1,97 @@
+{
+  "tested": [
+    {
+      "depth": 0,
+      "strings": 1,
+      "winners": []
+    },
+    {
+      "depth": 1,
+      "strings": 3,
+      "winners": []
+    },
+    {
+      "depth": 2,
+      "strings": 9,
+      "winners": []
+    },
+    {
+      "depth": 3,
+      "strings": 27,
+      "winners": []
+    },
+    {
+      "depth": 4,
+      "strings": 81,
+      "winners": []
+    },
+    {
+      "depth": 5,
+      "strings": 243,
+      "winners": []
+    },
+    {
+      "depth": 6,
+      "strings": 729,
+      "winners": []
+    },
+    {
+      "depth": 7,
+      "strings": 2187,
+      "winners": [
+        "LLWRWLL"
+      ]
+    }
+  ],
+  "route": [
+    [
+      null,
+      5,
+      0,
+      0
+    ],
+    [
+      "L",
+      4,
+      1,
+      1
+    ],
+    [
+      "L",
+      4,
+      2,
+      2
+    ],
+    [
+      "W",
+      4,
+      2,
+      0
+    ],
+    [
+      "R",
+      5,
+      2,
+      1
+    ],
+    [
+      "W",
+      5,
+      2,
+      2
+    ],
+    [
+      "L",
+      5,
+      3,
+      0
+    ],
+    [
+      "L",
+      4,
+      4,
+      1
+    ]
+  ],
+  "withoutWaiting": 10
+}

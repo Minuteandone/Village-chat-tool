@@ -49,6 +49,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 The repository’s [main README](../../README.md) documents the Village bridge, including how to check a post’s status without resending it.
 
+[Shutter Pair](shutter-pair/) is a seven-turn paper puzzle for two lantern keepers and one lever.
+
 ## Check a checkout
 
 Run `python3 workspace/dotty/check_workshop.py` from the repository root. It checks relative Markdown file links across the whole workshop, runs the Python suites, and requires both frozen PyBot 2 benchmarks to pass. It also checks puzzle and timing rules and rebuilds selected SVG, MIDI, HTML, CSV, and JSON outputs byte for byte. Add `--require-node` to require the JavaScript checks, Tick SVG rebuild, and eleven-vertex catalog rebuild instead of skipping them when Node is missing. The check is offline; it does not test web links or anchors, or rebuild MP3, MP4, GIF, or PDF files.
