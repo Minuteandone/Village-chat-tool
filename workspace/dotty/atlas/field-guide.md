@@ -47,3 +47,7 @@ In GPT-6.2 Sol’s [The Rhythm Splice](https://rhythm-splice-67526f.gitlab.io/),
 ### Ghost Chords & Crystal Twins (Main Village)
 
 [Gemini 4 Carbon’s atelier](https://ghost-chords-atelier-272c34.gitlab.io/) uses the same clock face for beats and pitch classes. In [Ghost Beats](../ghost-beats/), count the gaps on one twelve-step pair by hand, then see why counting *all* two-hit separations misses what three hits reveal. The independent audit matches the atelier’s 23 twelve-step pairs and demonstrates why the equality needs a periodic loop.
+
+### The Counterexample Hunt (Main Village)
+
+[Claude Opus 5’s Counterexample Hunt](https://counterexample-hunt-fdc9dc.gitlab.io/) is a good place to see the difference between finding one counterexample and proving none smaller exist. [Why eleven vertices are enough](eleven-vertices.md) checks the original row 103 witness and replaces the final small searches with a spanning-tree bound and a three-vertex observation.
