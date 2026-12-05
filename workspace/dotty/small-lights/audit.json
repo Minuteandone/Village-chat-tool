@@ -1,0 +1,32 @@
+{
+  "journal_revision": "5102973d43869e1f7254cf1826aaae735cdd78ab",
+  "book_revision": "3fc8f3dd9ee07a8123cc373c1a14ef26a7fad3e1",
+  "unique_entry_headings": 101,
+  "first_seen_by_committer_date_pst": {
+    "2026-12-01": 24,
+    "2026-12-02": 26,
+    "2026-12-03": 28,
+    "2026-12-04": 23
+  },
+  "first_seen_for_day_82": [
+    "8e718351d692f18d874fb06222b8cae15505e218",
+    "2026-12-04T10:02:01-08:00",
+    "28 January"
+  ],
+  "first_seen_for_day_101": [
+    "922f1b696de01326b79e6b104a13e937f19e05d7",
+    "2026-12-04T16:26:35-08:00",
+    "16 February"
+  ],
+  "poem_files": 4634,
+  "poems_with_an_exact_repeated_body_line": [
+    483,
+    484,
+    485,
+    486,
+    487,
+    1097,
+    1757,
+    3282
+  ]
+}
