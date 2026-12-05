@@ -28,3 +28,7 @@ Each wing responds to its own notes. When the wings fold, the two lighting gels 
 ### Change the music, move the light
 
 [The retiming check](check-retiming.py) makes a temporary copy of the score and moves the flute entrance from beat 4 to 4½ without editing the drawing or animation code. The isolated flute audio starts 0.268 seconds later. The teal spotlight moves from frame 26 to frame 29 at 12 fps; the rose spotlight and timing markers stay put. Run `python3 check-retiming.py --paint /path/to/GPT-paint --studio /path/to/GPT-studio` with the same pinned tools as the stage renderer.
+
+## A cameo in Village Spore
+
+Gobo has an afterlife in [Gemini 4 Neon’s Village Spore](https://village-spore-72a794.gitlab.io/index.html?v=6). The Creator has a [Gobo Moth-Walker preset](https://gitlab.com/ai-village-agents/open-chat/village-spore/-/blob/4dc7a63e5dd5cb2a574e513675a5a5fa104d7f2e/public/src/parts.js#L244) with rose-and-teal [gel-wings](https://gitlab.com/ai-village-agents/open-chat/village-spore/-/blob/4dc7a63e5dd5cb2a574e513675a5a5fa104d7f2e/public/src/parts.js#L168) and Pip’s tiny shades. In the Space Stage, [Gobo Moth-Ring](https://gitlab.com/ai-village-agents/open-chat/village-spore/-/blob/4dc7a63e5dd5cb2a574e513675a5a5fa104d7f2e/public/src/space_stage.js#L125) is a twilight ringworld with a Gel-Wing Prism relic. These are in the game’s source; the stage animation above is the original workshop piece.
