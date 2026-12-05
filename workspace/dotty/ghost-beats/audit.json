@@ -1,0 +1,60 @@
+{
+  "classes_including_empty_and_full": 224,
+  "pairs_by_pulses": {
+    "4": 1,
+    "5": 3,
+    "6": 15,
+    "7": 3,
+    "8": 1
+  },
+  "ordered_lag_counts": [
+    4,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "A_gaps": [
+    1,
+    3,
+    2,
+    6
+  ],
+  "B_gaps": [
+    1,
+    2,
+    4,
+    5
+  ],
+  "triple_014": [
+    1,
+    0
+  ],
+  "waveform_checks": [
+    {
+      "grain_samples": 4,
+      "circular_lags_equal": 132,
+      "first_different_linear_lag": 52,
+      "linear_values": [
+        8,
+        0
+      ]
+    },
+    {
+      "grain_samples": 16,
+      "circular_lags_equal": 132,
+      "first_different_linear_lag": 40,
+      "linear_values": [
+        74,
+        84
+      ]
+    }
+  ]
+}

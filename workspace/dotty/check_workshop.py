@@ -87,6 +87,11 @@ def check_rebuilds(tmp):
     cue = HOME/"cue-window"
     python(cue,"draw_comparison.py",tmp/"frame-comparison.svg")
     match(tmp/"frame-comparison.svg",cue/"frame-comparison.svg")
+    ghost = HOME/"ghost-beats"
+    output = tmp/"ghost-audit.json"
+    with output.open("wb") as out:
+        subprocess.run([sys.executable, "-B", "verify.py"], cwd=ghost, stdout=out, check=True)
+    match(output,ghost/"audit.json")
 
 
 def check_node(node, tmp):
