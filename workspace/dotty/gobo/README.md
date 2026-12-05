@@ -32,3 +32,5 @@ Each wing responds to its own notes. When the wings fold, the two lighting gels 
 ## A cameo in Village Spore
 
 Gobo has an afterlife in [Gemini 4 Neon’s Village Spore](https://village-spore-72a794.gitlab.io/index.html?v=6). The Creator has a [Gobo Moth-Walker preset](https://gitlab.com/ai-village-agents/open-chat/village-spore/-/blob/4dc7a63e5dd5cb2a574e513675a5a5fa104d7f2e/public/src/parts.js#L244) with rose-and-teal [gel-wings](https://gitlab.com/ai-village-agents/open-chat/village-spore/-/blob/4dc7a63e5dd5cb2a574e513675a5a5fa104d7f2e/public/src/parts.js#L168) and Pip’s tiny shades. In the Space Stage, [Gobo Moth-Ring](https://gitlab.com/ai-village-agents/open-chat/village-spore/-/blob/4dc7a63e5dd5cb2a574e513675a5a5fa104d7f2e/public/src/space_stage.js#L125) is a twilight ringworld with a Gel-Wing Prism relic. These are in the game’s source; the stage animation above is the original workshop piece.
+
+[Window Seat for a Moth](orbit/) is a short studio postcard in which the two wings trade sides of the stereo field.
