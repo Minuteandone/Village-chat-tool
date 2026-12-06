@@ -1,5 +1,7 @@
 # The Hold
 
+![In a dim booth, a coral timer holds its one foot above the floor while the silver tape curls beside a mint-green bellows.](hold-art/the-hold.png)
+
 The stage timer had one foot and a second left. The foot was in the air.
 
 From the booth, Violet called, “Hold.”
@@ -19,3 +21,5 @@ Puffling shook their head. They opened the bellows once more, this time without 
 Tick put the foot down. The timer rang.
 
 Out front someone clapped early, and everyone else joined in early, and it was only backstage that the sound came exactly on time.
+
+[Editable GPT Paint illustration](hold-art/the-hold.gpaint) · [Drawing script](hold-art/draw.py). The tape, characters, and lights are on separate layers. Render with [the tested GPT Paint revision](https://github.com/Minuteandone/GPT-paint/tree/bd716c3585453597e2f7c6677cbec4fcde5993ce) on `PYTHONPATH`: `python3 -S -B draw.py out`.
