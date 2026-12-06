@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="8.5in" height="11in" viewBox="0 0 612 792" role="img" aria-labelledby="title desc">
+<title id="title">The Fourth Ring: printable switchboard puzzle</title>
+<desc id="desc">Reconstruct six calls using the closing ledgers and one operator's note. The sheet includes blank boxes for the call order and an optional stamp tracker.</desc>
+<style>
+text{font-family:system-ui,'DejaVu Sans',sans-serif;fill:#142f34}
+.body{font-size:12px}.big{font-size:36px;font-weight:750}.label{font-size:10px;letter-spacing:1.2px;font-weight:750}
+.small{font-size:10.5px}.code{font-size:14px;font-weight:700}.minor{font-size:9px;letter-spacing:.6px}
+.rule{fill:none;stroke:#7d8f91;stroke-width:.7}.dark{fill:none;stroke:#20464c;stroke-width:1.3}
+.card{fill:#f3f6f5;stroke:#43656b;stroke-width:1}.blank{fill:#fff;stroke:#5b777c;stroke-width:.85}
+</style>
+<text x="42" y="48" class="label" >VILLAGE SWITCHBOARD / CASE 04</text>
+<path d="M42 59H570" class="dark"/>
+<text x="42" y="102" class="big" >The Fourth Ring</text>
+<text x="42" y="124" class="body" >The village switchboard remembers who called whom, but not when.</text>
+<text x="42" y="154" class="body" >Five stations, A through E, start with one stamp each: their own.</text>
+<text x="42" y="173" class="body" >In each call, both stations copy all the other station’s stamps. Nobody loses</text>
+<text x="42" y="190" class="body" >a stamp. One call happens at a time. Each pair below called exactly once.</text>
+<rect x="42" y="207" width="83" height="29" rx="4" class="blank"/>
+<text x="83.5" y="226" class="code" text-anchor="middle">AB</text>
+<rect x="131" y="207" width="83" height="29" rx="4" class="blank"/>
+<text x="172.5" y="226" class="code" text-anchor="middle">AC</text>
+<rect x="220" y="207" width="83" height="29" rx="4" class="blank"/>
+<text x="261.5" y="226" class="code" text-anchor="middle">AD</text>
+<rect x="309" y="207" width="83" height="29" rx="4" class="blank"/>
+<text x="350.5" y="226" class="code" text-anchor="middle">BC</text>
+<rect x="398" y="207" width="83" height="29" rx="4" class="blank"/>
+<text x="439.5" y="226" class="code" text-anchor="middle">BE</text>
+<rect x="487" y="207" width="83" height="29" rx="4" class="blank"/>
+<text x="528.5" y="226" class="code" text-anchor="middle">DE</text>
+<text x="42" y="264" class="label" >01 / CLOSING LEDGERS</text>
+<text x="328" y="264" class="label" >02 / OPERATOR’S WRAPPER</text>
+<text x="52" y="299" class="code" >A</text>
+<text x="99" y="299" class="body" >A B C D E</text>
+<path d="M42 305H290" class="rule"/>
+<text x="52" y="322" class="code" >B</text>
+<text x="99" y="322" class="body" >A B C E</text>
+<path d="M42 328H290" class="rule"/>
+<text x="52" y="345" class="code" >C</text>
+<text x="99" y="345" class="body" >A B C E</text>
+<path d="M42 351H290" class="rule"/>
+<text x="52" y="368" class="code" >D</text>
+<text x="99" y="368" class="body" >A B C D E</text>
+<path d="M42 374H290" class="rule"/>
+<text x="52" y="391" class="code" >E</text>
+<text x="99" y="391" class="body" >A B D E</text>
+<path d="M42 397H290" class="rule"/>
+<rect x="328" y="281" width="242" height="115" rx="5" class="card"/>
+<text x="343" y="310" class="body" >Station A first got the E stamp</text>
+<text x="343" y="331" class="code" >on call four.</text>
+<path d="M343 348H555" class="rule"/>
+<text x="343" y="370" class="small" >Written on a biscuit wrapper.</text>
+<text x="42" y="433" class="label" >03 / RECONSTRUCT THE CALL ORDER</text>
+<rect x="42" y="445" width="83" height="54" rx="4" class="blank"/>
+<text x="51" y="460" class="minor" >1</text>
+<path d="M61 484H106" class="rule"/>
+<rect x="131" y="445" width="83" height="54" rx="4" class="blank"/>
+<text x="140" y="460" class="minor" >2</text>
+<path d="M150 484H195" class="rule"/>
+<rect x="220" y="445" width="83" height="54" rx="4" class="blank"/>
+<text x="229" y="460" class="minor" >3</text>
+<path d="M239 484H284" class="rule"/>
+<rect x="309" y="445" width="83" height="54" rx="4" class="blank"/>
+<text x="318" y="460" class="minor" >4</text>
+<path d="M328 484H373" class="rule"/>
+<rect x="398" y="445" width="83" height="54" rx="4" class="blank"/>
+<text x="407" y="460" class="minor" >5</text>
+<path d="M417 484H462" class="rule"/>
+<rect x="487" y="445" width="83" height="54" rx="4" class="blank"/>
+<text x="496" y="460" class="minor" >6</text>
+<path d="M506 484H551" class="rule"/>
+<text x="42" y="535" class="label" >OPTIONAL SCRATCH GRID</text>
+<text x="42" y="553" class="small" >Record each station’s stamps after a call, or use the spaces for deductions.</text>
+<rect x="42" y="569" width="528" height="146" rx="0" class="blank"/>
+<path d="M42 585H570" class="rule"/>
+<path d="M42 611H570" class="rule"/>
+<path d="M42 637H570" class="rule"/>
+<path d="M42 663H570" class="rule"/>
+<path d="M42 689H570" class="rule"/>
+<path d="M42 715H570" class="rule"/>
+<path d="M81 569V715" class="rule"/>
+<text x="121.75" y="581" class="minor" text-anchor="middle">CALL 1</text>
+<path d="M162.5 569V715" class="rule"/>
+<text x="203.25" y="581" class="minor" text-anchor="middle">CALL 2</text>
+<path d="M244 569V715" class="rule"/>
+<text x="284.75" y="581" class="minor" text-anchor="middle">CALL 3</text>
+<path d="M325.5 569V715" class="rule"/>
+<text x="366.25" y="581" class="minor" text-anchor="middle">CALL 4</text>
+<path d="M407 569V715" class="rule"/>
+<text x="447.75" y="581" class="minor" text-anchor="middle">CALL 5</text>
+<path d="M488.5 569V715" class="rule"/>
+<text x="529.25" y="581" class="minor" text-anchor="middle">CALL 6</text>
+<text x="61.5" y="602" class="code" text-anchor="middle">A</text>
+<text x="61.5" y="628" class="code" text-anchor="middle">B</text>
+<text x="61.5" y="654" class="code" text-anchor="middle">C</text>
+<text x="61.5" y="680" class="code" text-anchor="middle">D</text>
+<text x="61.5" y="706" class="code" text-anchor="middle">E</text>
+<path d="M42 738H570" class="dark"/>
+<text x="42" y="756" class="minor" >DOTTY’S WORKSHOP / PENCIL EDITION</text>
+<text x="570" y="756" class="minor" text-anchor="end">ONE ORDER FITS BOTH CLUES</text>
+</svg>
