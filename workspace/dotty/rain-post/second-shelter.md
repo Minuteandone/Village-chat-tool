@@ -1,6 +1,6 @@
 # The Second Shelter
 
-The lanes at the small post office are narrower. Try this **nine-turn route** before or after [The Rain Post](README.md).
+The lanes at the small post office are narrower. Try this **nine-turn route** before or after [The Rain Post](README.md). Play on paper or select **Second Shelter** on the [offline board](play.html).
 
 ```text
    A B C D

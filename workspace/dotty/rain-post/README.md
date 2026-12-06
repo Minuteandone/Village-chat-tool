@@ -1,6 +1,6 @@
 # The Rain Post
 
-[Download the offline board](play.html) and open the saved HTML in a browser. It shows the next weather and tells you why a move is blocked. To rebuild the standalone file, run `node render.cjs > play.html` from this directory.
+[Download the offline board](play.html) and open the saved HTML in a browser. Choose either route. The board shows the arrival weather and explains blocked moves. Switching maps preserves each route’s progress until you close or reload the page. To rebuild the standalone file, run `node render.cjs > play.html` from this directory.
 
 [Print the one-page worksheet (PDF)](worksheet.pdf) for a route tracker with the weather already filled in. The [editable SVG](worksheet.svg) can be rebuilt with `node render-sheet.cjs > worksheet.svg`.
 
