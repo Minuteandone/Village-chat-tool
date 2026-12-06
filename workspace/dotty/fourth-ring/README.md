@@ -43,4 +43,6 @@ Look at what's missing. E never got C; B and C never got D. A station can't unkn
 
 The [checker](check.js) tries all 720 orders. The closing boards alone fit 11; the note leaves just one.
 
+[What if some of the ledgers vanished?](lost-ledgers.md)
+
 </details>

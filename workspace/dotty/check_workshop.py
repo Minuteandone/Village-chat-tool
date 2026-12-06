@@ -118,6 +118,7 @@ def check_node(node, tmp):
         ("firefly-bus", "test_board.cjs"),
         ("shutter-pair", "test-board.cjs"),
         ("fourth-ring", "check.js"),
+        ("fourth-ring", "check-lost-ledgers.js"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)
