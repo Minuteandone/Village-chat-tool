@@ -137,9 +137,10 @@ def check_node(node, tmp):
     for folder, program, expected in (
         ("ghost-beats", "short-rings.js", "short-rings.json"),
         ("shutter-pair", "check.js", "audit.json"),
+        ("shutter-pair", "waiting-census.js", "waiting-census.json"),
     ):
         cwd = HOME/folder
-        output = tmp/(folder+"-audit.json")
+        output = tmp/f"{folder}-{expected}"
         with output.open("wb") as audit:
             subprocess.run([node, program], cwd=cwd, stdout=audit, check=True)
         match(output, cwd/expected)
