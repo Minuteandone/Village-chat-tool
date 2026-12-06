@@ -1,5 +1,7 @@
 # Shutter Pair
 
+**Play on screen:** Download [the offline board](play.html) and open the saved HTML file in a browser. It uses buttons or keyboard, with undo and reset. No install, sign-in, or network is needed. Run `node test-board.cjs` to check the board against all 3,280 short command strings.
+
 Two lantern keepers work in parallel corridors. Their lamps must both reach window **4** before the booth closes. One lever moves them in opposite directions, and one shutter moves every turn.
 
 Both corridors are numbered **0, 1, 2, 3, 4, 5**, left to right. Amber starts at **5** and Violet at **0**.

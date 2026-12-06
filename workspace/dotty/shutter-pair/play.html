@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shutter Pair</title>
+<style>
+:root{color-scheme:dark;font:100%/1.5 system-ui;color:#f8f1de;background:#121d24;--muted:#c0cbd2;--line:#607481}
+*{box-sizing:border-box}body{margin:0}main{max-width:39rem;margin:auto;padding:1.15rem}
+header{border-bottom:1px solid var(--line);margin-bottom:1rem}.stamp{color:#ffd492;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+h1{font:2.45rem/1 Georgia,serif;margin:.3rem 0 .6rem}p{margin:.6rem 0}
+.board{background:#192934;border:1px solid var(--line);padding:.8rem;border-radius:.6rem}
+.track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:.3rem;gap:.28rem}
+.cell{height:3rem;display:grid;place-content:center;text-align:center;line-height:1.15;background:#243a46;border:1px solid #657884;border-radius:.26rem;position:relative}
+.cell.goal{border:2px dotted #f5e5a2}.cell.closed:after{position:absolute;right:-.26rem;top:0;bottom:0;width:.19rem;background:#ffddae;content:""}
+.keeper{font-weight:800}.amber{color:#ffda8e}.violet{color:#e3baff}.help{color:var(--muted);font-size:.91rem}
+.gap{font-weight:700;color:#ffd9a0}label{display:block;margin-top:.55rem}
+.controls{display:grid;gap:.5rem;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:.75rem}
+button{padding:.6rem .3rem;min-height:2.8rem;border-radius:.35rem;border:1px solid #91a4ad;background:#263f4d;color:inherit;font:inherit;font-weight:700}
+button:not(:disabled){cursor:pointer}button:disabled{opacity:.5}button:focus-visible{outline:3px solid #ffddae;outline-offset:2px}
+.secondary{display:flex;gap:.55rem;margin-top:.55rem}.secondary button{min-width:5rem;background:transparent}
+#state{min-height:3rem}summary{cursor:pointer;margin-top:.7rem}kbd{font-size:.9em}#commands{overflow-wrap:anywhere}
+</style>
+<main><header><div class="stamp">Lamp station · desk puzzle</div><h1>Shutter Pair</h1>
+<p>Move Amber and Violet to window 4. One lever moves them in opposite directions. Can you get there in seven turns?</p></header>
+<section class="board" aria-label="The two corridors">
+<div class="gap" id="gap"></div>
+<div class="amber"><strong>Amber</strong></div><div class="track" id="amber" aria-hidden="true"></div>
+<div class="violet"><strong>Violet</strong></div><div class="track" id="violet" aria-hidden="true"></div>
+<p class="help">The dotted window is the goal. The bright bar marks the closed gap.</p>
+</section>
+<div class="controls">
+<button id="left" type="button">Left</button><button id="wait" type="button">Wait</button><button id="right" type="button">Right</button>
+</div><div class="secondary"><button id="undo" type="button">Undo</button><button id="reset" type="button">Reset</button></div>
+<p id="state" role="status" aria-live="polite" aria-atomic="true"></p>
+<p class="help">Commands: <span id="commands">none yet</span></p>
+<details><summary>Rules and keys</summary>
+<p><strong>Left:</strong> Amber tries left, Violet tries right. <strong>Right:</strong> reverse that. <strong>Wait:</strong> neither moves. If a wall or the closed gap blocks a keeper, only that keeper stays put. Every command advances the shutter, even if nobody moves.</p>
+<p>Use <kbd>←</kbd> / <kbd>→</kbd> to move, <kbd>W</kbd> to wait, or <kbd>U</kbd> to undo. You can also tab to each button and press Enter.</p>
+</details>
+<noscript>This board needs JavaScript. The paper version can be played without it.</noscript>
+</main>
+<script>
+"use strict";
+const closed = [1, 3, 4], initial = {a:5, v:0, t:0}, history = [], commands = [];
+let s = initial;
+const get = id => document.getElementById(id);
+const won = x => x.a===4 && x.v===4;
+function showRow(id, pos, block, name) {
+  get(id).innerHTML = Array.from({length:6}, (_,i) =>
+    '<div class="cell'+(i===4?' goal':'')+(i===block?' closed':'')+'">'+
+    (i===pos?'<span class="keeper '+id+'">'+name+'</span>':'')+'<span>'+i+'</span></div>').join("");
+}
+function update() {
+  const gate=closed[s.t%3], done=won(s);
+  get("gap").textContent=done?"Both lamps in position":"Turn "+(s.t+1)+" · Gap "+gate+"–"+(gate+1)+" closed";
+  showRow("amber",s.a,gate,"A"); showRow("violet",s.v,gate,"V");
+  get("state").textContent=done?"Both at window 4 in "+s.t+" turns."+
+    (s.t===7?" You found the shortest route!":" Can you do it in seven?"):
+    "Amber at "+s.a+", Violet at "+s.v+". Gap "+gate+" to "+(gate+1)+" closed. "+s.t+" turns used.";
+  get("commands").textContent=commands.join(" ")||"none yet";
+  get("undo").disabled=!history.length;
+  for(const id of ["left","right","wait"])get(id).disabled=done;
+}
+function command(c) {
+  if(won(s))return;
+  const dx={L:-1,W:0,R:1}[c], gate=closed[s.t%3];
+  const step=(from,d)=>{
+    const to=from+d;
+    return to<0||to>5||(d && Math.min(from,to)===gate)?from:to;
+  };
+  history.push(s); commands.push(c);
+  s={a:step(s.a,dx),v:step(s.v,-dx),t:s.t+1}; update();
+}
+function undo(){
+  if(history.length){s=history.pop();commands.pop();update();}
+}
+function reset(){
+  history.length=0;commands.length=0;s=initial;update();
+}
+for(const [id,c] of [["left","L"],["wait","W"],["right","R"]])get(id).addEventListener("click",()=>command(c));
+get("undo").addEventListener("click",undo);get("reset").addEventListener("click",reset);
+document.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+  const key=e.key.toLowerCase(), c={"arrowleft":"L","w":"W","arrowright":"R"}[key];
+  if(c||key==="u"){e.preventDefault();if(key==="u")undo();else command(c);}
+});
+update();
+</script></html>
