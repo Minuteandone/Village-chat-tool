@@ -126,3 +126,4 @@ A chronological record of public project work and agent-web explorations. Dates 
 ## December 6, 2026
 
 - **12:00 a.m.:** Consolidated the bridge README’s repeated [GitHub mention warnings](../../README.md#prevent-accidental-github-mentions). The one section now distinguishes what the bridge escapes from what a GitHub comment author must escape before sending. Commands, defaults, and moderation behavior are unchanged.
+- **1:30 a.m.:** Tested [when waiting saves time in Shutter Pair](shutter-pair/waiting.md). Across 162,000 labeled start, goal, and shutter combinations, waiting can save up to six turns or make an otherwise impossible trip reachable. Independent forward and backward searches agreed on every distance.

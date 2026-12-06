@@ -1,0 +1,54 @@
+{
+  "cases": 162000,
+  "totals": {
+    "same": 113966,
+    "unreachable": 24144,
+    "fasterWithWait": 20198,
+    "waitRequired": 3692
+  },
+  "savings": {
+    "1": 7194,
+    "2": 3134,
+    "3": 9222,
+    "4": 460,
+    "5": 36,
+    "6": 152
+  },
+  "maxSaved": 6,
+  "witnesses": [
+    {
+      "gates": [
+        0,
+        1,
+        2
+      ],
+      "start": [
+        1,
+        4
+      ],
+      "goal": [
+        2,
+        2
+      ],
+      "withWait": "WRWR",
+      "withoutWait": "LLLRRLRLRR"
+    },
+    {
+      "gates": [
+        0,
+        0,
+        3
+      ],
+      "start": [
+        3,
+        5
+      ],
+      "goal": [
+        4,
+        5
+      ],
+      "withWait": "RWL",
+      "withoutWait": null
+    }
+  ]
+}

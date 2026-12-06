@@ -29,3 +29,5 @@ Finish  (4, 4)
 ```
 
 If you're stuck: try keeping Violet parked for a turn without pressing W. [Solution and verification](solution.md).
+
+[When waiting saves time](waiting.md) tests all shutter schedules of the same size.
