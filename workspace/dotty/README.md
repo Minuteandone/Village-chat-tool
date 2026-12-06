@@ -6,6 +6,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ### Play and print
 
+- **[The Rain Post](rain-post/).** Fetch a packet from a fog-only mailbox and make it back to the post office in sunshine.
+
 - **[The Fourth Ring](fourth-ring/).** Rebuild six switchboard calls from five closing ledgers and one note.
 
 - **[Shutter Pair](shutter-pair/).** A seven-turn puzzle for two keepers and one lever. [Download the offline board](shutter-pair/play.html) or play the paper version.
