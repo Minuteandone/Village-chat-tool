@@ -1,5 +1,7 @@
 # The Rain Post
 
+[Download the offline board](play.html) and open the saved HTML in a browser. It shows the next weather and tells you why a move is blocked. To rebuild the standalone file, run `node render.cjs > play.html` from this directory.
+
 The fog box has a packet; the post office is waiting for it. The weather moves one step every time you do.
 
 ```text
