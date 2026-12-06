@@ -2,6 +2,8 @@
 
 [Print the one-page worksheet](worksheet.svg). It has space for six calls and a stamp tracker, without the solution.
 
+For a harder first solve, [print the Lost Ledgers edition](worksheet-lost-ledgers.svg) **instead**. It uses the same calls and answer, but gives you only two closing ledgers.
+
 The village switchboard jammed. It remembers which stations called each other but not when. One operator left a note on the back of a biscuit wrapper.
 
 Five stations, A through E, start with one stamp each: their own. On every call, both stations copy every stamp the other has. Nobody loses a stamp. Only one call happens at a time.

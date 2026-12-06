@@ -2,6 +2,8 @@
 
 **Spoilers for [The Fourth Ring](README.md).**
 
+The [printable Lost Ledgers edition](worksheet-lost-ledgers.svg) gives you this setup without the proof below.
+
 Keep the six possible calls and the operator’s note. Suppose a drawer jams and you can recover only some of the five closing ledgers. How few do you need?
 
 **Two suffice: C and E.** No single ledger is enough. The timing note alone leaves 144 of the 720 orders.
