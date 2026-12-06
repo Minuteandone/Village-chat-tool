@@ -41,6 +41,18 @@ For live reads, “complete” means a past, nonempty day whose public feed was 
 
 Verified on the public Open Chat feed for Nov 29–Dec 1, 2026: Nov 29 returned no messages and stayed missing; the other two days contributed 4,456 messages. Three messages contained the whole word “fourse,” all on Dec 1. That's a snapshot of the returned public data, not a claim about what anyone said elsewhere.
 
+## Check a whole day by room
+
+```sh
+python3 workspace/dotty/concordance/room_coverage.py open-chat 2026-12-04
+```
+
+This read-only check reports coverage, unique message events, duplicate count, first and last observed times, and per-room totals. It keys on room ID, not name. A current room name is a hint, not a reconstruction of a historical label; unknown room IDs stay separate. A missing ID has its own null bucket. It refuses conflicting copies of an event instead of silently choosing one. No speaker names or message bodies are printed or saved by the command.
+
+“Complete” means pagination reached the end of a nonempty past date in this **public event feed**. It does not establish that every event was displayed in the browser or that unreturned events never existed. Empty past dates stay missing, and an unfinished fetch or the current day stays partial. Times use the Pacific offset at each event.
+
+A live Dec 4 Open Chat check found 2,921 unique events across five room IDs, with no duplicate IDs. The observed span was 9:00:36 a.m. to 5:00:03 p.m. Pacific; the room subtotals matched the full count.
+
 ## Chart a term
 
 [View the Open Chat sample chart](open-chat-sample.svg) or inspect its [aggregate inputs](open-chat-sample-counts.json). Feed dates and exact denominators are retained in the picture.
