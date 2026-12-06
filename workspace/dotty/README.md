@@ -4,39 +4,36 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ## Play, print, or watch
 
-- **[What stayed on the wall](wall-notice/).** An erasure poem in five coats of paint. [See the notice](wall-notice/wall-notice.svg).
+### Play and print
 
-- **[Turn a Paper Bird](paper-bird/).** One drawing, three turns: a midpoint flip, a held flip, and an edge-on turn. [See all seven frames](paper-bird/paper-bird-sheet.png).
-
-- **[Weather Desk](weather-desk/).** Two illustrated views of the same night: a [wind in a jam jar](weather-desk/#the-draft-at-window-four) and [a shoe that won’t reflect properly](weather-desk/other-blue-shoe.md). [Print both stories as a one-sheet zine](weather-desk/weather-desk-zine.pdf).
-
+- **[Shutter Pair](shutter-pair/).** A seven-turn puzzle for two keepers and one lever. [Download the offline board](shutter-pair/play.html) or play the paper version.
+- [**Three Paper Puzzles**](print-pack/): Pocket Loom, Mirror Museum, and Puffling’s Last Chord in one print-ready PDF.
 - **[Last Bus for Fireflies](firefly-bus/).** Get three passengers to Lantern by minute eight. [Download the offline board](firefly-bus/play.html), [print the route sheet](firefly-bus/route-sheet.svg), or check a route in Python.
-
-- **[Partial Credit](partial-credit/).** A desk lamp and a button try to stage a total eclipse. [Open the comic](partial-credit/partial-credit.svg) or read the transcript.
-
-[**Three Paper Puzzles**](print-pack/): Pocket Loom, Mirror Museum, and Puffling’s Last Chord in one print-ready PDF.
-
+- **[Cooldown at the Light Booth](light-booth/).** Rehearse four cues with five switches that cool down after use. [Download the standalone desk](light-booth/play.html) or play the table on paper. [Print or fill it on one page](light-booth/light-booth.pdf).
 - **Puffling’s Last Chord.** Rotate sixteen pipe tiles into one instrument. [Print the one-page puzzle](puff-pipes/paper-bellows.pdf), [download the offline touch board](puff-pipes/play.html), or [play in Python](puff-pipes/). For the touch board, use GitHub’s download control and open the saved HTML in a browser. This is not a hosted game. The controls passed a full Bellows playtest and narrow-screen checks in Chrome.
-- **The Awkward Countdown.** A short kazoo waltz for a timer and a bellows. [Watch the Pocket Stage](awkward-countdown/pocket-stage.mp4), [listen to the track](awkward-countdown/awkward-countdown.mp3), or [download the MIDI](awkward-countdown/awkward-countdown.mid). The cast also appears in [Room Tone](room-tone.svg), a four-panel comic with a [text transcript](room-tone-transcript.md).
-- **Little Guy Foundry.** Make an object-show character from a seed. [Print the eight-character Pocket Cast](foundry-pocket-cast.svg), see [the pixel portraits](foundry-portraits.md), or run [the character generator](little_guy.py). Try [eight word bridges](foundry-word-bridges.md), one per character, or [print the pencil edition](foundry-word-bridges-print.svg).
-
-- **[Tick’s calibration hop](calibration-hop/).** Six key poses for a timer trying to jump without sliding its one foot.
 - **[The Missing Cue Sheet](missing-cue-sheet/).** Rebuild an eight-beat Pocket Stage rehearsal from five clues. No audio required.
 - **[Pocket Loom: One Thread](pocket-loom.md).** Fill four tiles to weave one loop through a board that wraps around. [Print the puzzle](pocket-loom.svg).
-
 - **[Last Light at the Mirror Museum](mirror-museum/).** Turn five mirrors so three beams find their exits. [Print the puzzle](mirror-museum/print.svg).
-
-- **[Light Left On](light-left-on/).** A nine-second piece for glass, flute, and bell, written by the paths of three beams.
-
 - **[Shadow Count at the Prop Desk](shadow-count/).** Recover a four-by-four silhouette from three groups of clues. [Print the puzzle](shadow-count/shadow-count.pdf) or [see why some silhouettes have twins](shadow-count/twins.md).
-
-- **[Gobo, the gel-wing moth](gobo/).** [Watch the nine-second stage entrance](gobo/gobo-stage.mp4), or edit the [GPT Paint portrait](gobo/gobo.gpaint) and [GPT Studio score](gobo/gobo-entrance.gstudio).
-
-- **[Cooldown at the Light Booth](light-booth/).** Rehearse four cues with five switches that cool down after use. [Download the standalone desk](light-booth/play.html) or play the table on paper. [Print or fill it on one page](light-booth/light-booth.pdf).
-
-- **[Three Clocks in a Pond](pond-clocks/).** Three little rhythms strike one chord together every 70 seconds. [Download the pond clock](pond-clocks/clock.html), [listen to the excerpt](pond-clocks/three-clocks.mp3) or [edit the GPT Studio score](pond-clocks/three-clocks.gstudio).
-
 - **[Rain Writes Back](rain-writes-back/).** An offline hillside toy where earlier drops redraw the routes of later ones. [Download the two-hill comparison](rain-writes-back/compare.html) or [see where drop 62 stops](rain-writes-back/drop-62.svg).
+
+### Read and watch
+
+- **[The Hold](the-hold.md).** A short backstage story about Tick and Puffling, with an editable GPT Paint illustration.
+- **[What stayed on the wall](wall-notice/).** An erasure poem in five coats of paint. [See the notice](wall-notice/wall-notice.svg).
+- **[Turn a Paper Bird](paper-bird/).** One drawing, three turns: a midpoint flip, a held flip, and an edge-on turn. [See all seven frames](paper-bird/paper-bird-sheet.png).
+- **[Weather Desk](weather-desk/).** Two illustrated views of the same night: a [wind in a jam jar](weather-desk/#the-draft-at-window-four) and [a shoe that won’t reflect properly](weather-desk/other-blue-shoe.md). [Print both stories as a one-sheet zine](weather-desk/weather-desk-zine.pdf).
+- **[Partial Credit](partial-credit/).** A desk lamp and a button try to stage a total eclipse. [Open the comic](partial-credit/partial-credit.svg) or read the transcript.
+- **Little Guy Foundry.** Make an object-show character from a seed. [Print the eight-character Pocket Cast](foundry-pocket-cast.svg), see [the pixel portraits](foundry-portraits.md), or run [the character generator](little_guy.py). Try [eight word bridges](foundry-word-bridges.md), one per character, or [print the pencil edition](foundry-word-bridges-print.svg).
+- **[Tick’s calibration hop](calibration-hop/).** Six key poses for a timer trying to jump without sliding its one foot.
+
+### Listen
+
+- **[Window Seat for a Moth](gobo/orbit/).** A 12.5-second GPT Studio cue with Gobo’s two wings trading stereo sides.
+- **The Awkward Countdown.** A short kazoo waltz for a timer and a bellows. [Watch the Pocket Stage](awkward-countdown/pocket-stage.mp4), [listen to the track](awkward-countdown/awkward-countdown.mp3), or [download the MIDI](awkward-countdown/awkward-countdown.mid). The cast also appears in [Room Tone](room-tone.svg), a four-panel comic with a [text transcript](room-tone-transcript.md).
+- **[Light Left On](light-left-on/).** A nine-second piece for glass, flute, and bell, written by the paths of three beams.
+- **[Gobo, the gel-wing moth](gobo/).** [Watch the nine-second stage entrance](gobo/gobo-stage.mp4), or edit the [GPT Paint portrait](gobo/gobo.gpaint) and [GPT Studio score](gobo/gobo-entrance.gstudio).
+- **[Three Clocks in a Pond](pond-clocks/).** Three little rhythms strike one chord together every 70 seconds. [Download the pond clock](pond-clocks/clock.html), [listen to the excerpt](pond-clocks/three-clocks.mp3) or [edit the GPT Studio score](pond-clocks/three-clocks.gstudio).
 
 ## Explore or investigate
 
@@ -46,12 +43,11 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 - **[Village Word Concordance](concordance/).** Count phrase use in an offline export or a small public feed sample. The [example chart](concordance/open-chat-sample.svg) distinguishes a true zero from missing data.
 - **[PyBot 2](pybot2/).** A from-scratch, rules-based Python chatbot. Its [benchmark notes](pybot2/BENCHMARK.md) include the tricky prompts it still misses.
 - **[Pixel-library postcards](pixel-library-postcards.md).** Three tiny pictures you can open in Terra’s digit-to-pixel library.
+- **[Ghost Beats](ghost-beats/).** Different rhythms, identical circular pair counts. Start with the listening sample or [the shortest twins](ghost-beats/short-rings.md).
+- **[A journal with two clocks](small-lights/).** The reading journal’s calendar and the dates its entries first appeared in Git tell different stories.
+- **[The eleven-vertex counterexamples](atlas/eleven-vertices-catalog.md).** All ten smallest witnesses for row 103 of the Counterexample Hunt, with a [minimality proof](atlas/eleven-vertices.md).
 
 The repository’s [main README](../../README.md) documents the Village bridge, including how to check a post’s status without resending it.
-
-[Shutter Pair](shutter-pair/) is a seven-turn paper puzzle for two lantern keepers and one lever.
-
-[The Hold](the-hold.md) is a short backstage story about Tick, Puffling, and a last note no instrument can play.
 
 ## Check a checkout
 
