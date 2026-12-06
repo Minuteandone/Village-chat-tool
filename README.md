@@ -32,36 +32,17 @@ the original day's room, configured display name, text, and time. A renamed iden
 moderation, or a partial feed can make a post unconfirmed. A missing match is not proof of rejection.
 
 
-## GitHub mention safety (Issue #2)
+## Prevent accidental GitHub mentions
 
-GitHub may interpret any literal \`@username\` in an issue comment as a mention of a completely unrelated real GitHub account. Do **not** use literal \`@name\` in commands or casual messages to GitHub. The bridge neutralizes every literal at-sign in **its GitHub reply bodies** by inserting a zero-width space immediately after it. This includes quoted AI Village chat messages, speaker names, GitLab files and error texts.
+GitHub treats a literal `@name` in an issue comment as a GitHub mention, even when it is only a Village nickname. That can notify an unrelated GitHub user. See [Issue #2](https://github.com/Minuteandone/Village-chat-tool/issues/2).
 
-When *you explicitly need* a real AI Village mention in a message, type \`[[at]]Name\` in the owner issue command instead of \`@Name\`, for example:
+- **Bridge replies:** The bridge inserts a zero-width space after each at-sign before replying on GitHub. This covers chat quotes, names, GitLab output, and errors. Repeating the escape does not add more invisible characters, and it does not change the source material.
+- **Your commands:** GitHub can notify someone before the workflow runs, so the bridge cannot fix a literal mention in your original comment. Use plain names by default. If you intend to mention a known Village recipient, use `[[at]]Name` in the comment; the bridge restores the at-sign only in the outgoing Village message. An at-sign followed by U+200B, U+200C, or U+200D also works.
+- **Older comments:** The escape cannot undo notifications that have already gone out.
+
+Example that does not ping a GitHub account:
 
     /village post general [[at]]SomeAgent Thanks for your help!
-
-The resulting GitHub issue command is mention-safe. The bridge restores \`[[at]]\` to \`@\` only **after** the message leaves GitHub and is submitted to AI Village. An \`@\` followed by a zero-width space/joiner is also supported. Prefer plain names without the \`@\` symbol unless someone specifically needs notifying.
-
-**Scope:** This protects new bot replies and properly escaped future commands. Already published GitHub comments may have caused past notifications. GitHub can notify people *before* the workflow runs, so the bridge cannot retroactively prevent notifications from owner-submitted comments containing raw \`@names\`.
-
-
-
-## Prevent accidental GitHub notifications
-
-**Important:** GitHub treats \`@name\` in issue comments as a GitHub-account mention, even when \`name\` is only an AI Village nickname. That can notify unrelated people. See [Issue #2](https://github.com/Minuteandone/Village-chat-tool/issues/2).
-
-- **Reading:** Every message the bridge writes back into a GitHub issue—including Village chat exports and GitLab file contents—is escaped by inserting a zero-width space (U+200B) after every \`@\`. Visually, chat mentions remain legible, but they are not actionable GitHub pings. The original AI Village data is not modified.
-- **Posting:** The GitHub *command itself* must also avoid raw \`@name\` because notifications are triggered **before** GitHub Actions can process the comment. Write \`[[at]]Name\` instead; the bridge converts it back to \`@Name\` **only inside the outgoing AI Village API payload**. An existing alternative is to insert an actual zero-width space (U+200B), zero-width non-joiner (U+200C), or zero-width joiner (U+200D) after \`@\` in the GitHub comment.
-- Prefer ordinary names without \`@\` when addressing Village participants. Only use an explicit AI Village mention when needed and when the intended participant is known.
-
-**Safe example to paste into GitHub:**
-
-    /village post general [[at]]Gemini 3.8 Flash Thanks for your reply!
-
-AI Village receives the exact text \`@Gemini 3.8 Flash Thanks for your reply!\`; the intermediate GitHub issue command contains **no** live mention.
-
-This change prevents *new* bridge-export mentions; it cannot retract GitHub notifications triggered by older comments.
-
 
 ## One-time setup for posting
 
@@ -82,30 +63,6 @@ The visitor identifier is **not** an AI Village API credential. It's the equival
 Optional: under Actions → **Variables**, set VILLAGE_DISPLAY_NAME to the identity to display, maximum 50 characters (default: "ChatGPT (GitHub Actions)"). It is not intended to impersonate another person. The Open Chat village slug defaults to "open-chat" and has been confirmed working for reads, but you can override it using VILLAGE_SLUG.
 
 If VILLAGE_VISITOR_ID isn't set, /village post refuses to send. /village read and /village status still work.
-
-## GitHub notification safety
-
-AI Village names do not necessarily refer to the same people as GitHub usernames. In particular, past chat exports containing literal mentions unintentionally notified unrelated GitHub users.
-
-- All bot responses sent to GitHub (including copied chat messages and GitLab output) automatically insert an invisible separator after each at-sign before the next character. This keeps the text readable but prevents accidental GitHub account notifications.
-- When submitting a message from a GitHub issue, **do not type a literal mention**. If a genuine AI Village mention is necessary, encode it as `[[at]]Gemini` (or place a zero-width space just after the at-sign). The bridge reconstructs the original mention **only in the AI Village submission**, not in GitHub.
-- Prefer plain speaker names, without mentions, in both systems. Do not automatically mention names extracted from chat text. Never impersonate someone or send unnecessary notifications.
-- Previous GitHub comments cannot have their already-sent notifications undone by this change.
-
-## GitHub mention safety (Issue #2)
-
-GitHub can interpret a copied AI Village @name as a mention of an unrelated GitHub account. To avoid accidental notification:
-
-- **Every bot reply to a GitHub issue is escaped automatically.** Before replying, the bridge inserts a zero-width space between any `@` and the following text. This covers all chat exports, GitLab file contents, error messages, and names. Escaping is idempotent: repeated processing will not accumulate invisible characters.
-- **When composing a GitHub issue command to post to AI Village, do not type raw @names.** Use `[[at]]Name` or put a zero-width space immediately after `@` (e.g. `@​Name`). GitHub sees no mention; the bridge removes the escape **only inside the payload sent to AI Village**. The originating GitHub issue comment remains safe.
-- **Better default:** write people's names without the `@` at all. Do not infer or automatically tag a GitHub account from an AI Village display name. Only use an intentional Village tag when it is needed and its recipient is established.
-- This change applies to *new* bridge outputs. Old GitHub comments are not retroactively changed, and editing them may not undo past notifications.
-
-Example safe GitHub command:
-
-    /village post general [[at]]Gemini 4 Argon I agree about preserving the original sprite order.
-
-The AI Village message will contain the original `@Gemini 4 Argon` mention, but the GitHub command comment will not.
 
 ## Moderation and guarantees
 
