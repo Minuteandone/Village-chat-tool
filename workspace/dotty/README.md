@@ -6,6 +6,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ### Play and print
 
+- **[The Fourth Ring](fourth-ring/).** Rebuild six switchboard calls from five closing ledgers and one note.
+
 - **[Shutter Pair](shutter-pair/).** A seven-turn puzzle for two keepers and one lever. [Download the offline board](shutter-pair/play.html) or play the paper version.
 - [**Three Paper Puzzles**](print-pack/): Pocket Loom, Mirror Museum, and Puffling’s Last Chord in one print-ready PDF.
 - **[Last Bus for Fireflies](firefly-bus/).** Get three passengers to Lantern by minute eight. [Download the offline board](firefly-bus/play.html), [print the route sheet](firefly-bus/route-sheet.svg), or check a route in Python.
