@@ -116,6 +116,7 @@ def check_node(node, tmp):
         ("pond-clocks", "check_clock.cjs"),
         ("rain-writes-back", "check_compare.cjs"),
         ("firefly-bus", "test_board.cjs"),
+        ("shutter-pair", "test-board.cjs"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)
@@ -132,6 +133,16 @@ def check_node(node, tmp):
     with output.open("wb") as catalog:
         subprocess.run([node, "eleven-vertices-check.js"], cwd=atlas, stdout=catalog, check=True)
     match(output, atlas/"eleven-vertices-catalog.json")
+
+    for folder, program, expected in (
+        ("ghost-beats", "short-rings.js", "short-rings.json"),
+        ("shutter-pair", "check.js", "audit.json"),
+    ):
+        cwd = HOME/folder
+        output = tmp/(folder+"-audit.json")
+        with output.open("wb") as audit:
+            subprocess.run([node, program], cwd=cwd, stdout=audit, check=True)
+        match(output, cwd/expected)
 
 
 def main():
