@@ -1,0 +1,265 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="522" viewBox="0 0 1056 522" role="img" aria-labelledby="title desc">
+<title id="title">Two Ropes, One Run: the merge</title>
+<desc id="desc">Two rows of bell and seven-switch states join after five rings. Both start by ringing F, but their other switches differ. The full state table is available in states.md.</desc>
+<defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path d="M0 0L6 3L0 6z" fill="#829cb1"/></marker></defs>
+<rect x="0" y="0" width="1056" height="522" fill="#111c2a" />
+<g fill="#f5ecdb" font-family="DejaVu Sans,sans-serif">
+<text x="40" y="45" font-size="13" letter-spacing="2" fill="#f1ce82">SEVEN BELLS AFTER MIDNIGHT   /   TWO ROPES, ONE RUN</text>
+<text x="40" y="94" font-size="39" font-family="DejaVu Serif,serif" font-weight="700">The bell is the same. The switches aren’t.</text>
+<text x="40" y="126" font-size="17" fill="#c7d3df">A snapshot shows the next bell and all seven switches, before the next ring.</text>
+<path d="M40 149H1016" stroke="#597185"/>
+<text x="44" y="188" font-size="12" letter-spacing="1.5" fill="#a0cee5">LEFT ROPE</text>
+<text x="99.5" y="174" font-size="13" text-anchor="middle" fill="#c7d3df">0</text>
+<path d="M157 248H173" fill="none" stroke="#829cb1" stroke-width="1.7" marker-end="url(#arr)"/>
+<g id="left-0" data-bell="F" data-switches="0110100">
+<rect x="44" y="201" width="111" height="94" fill="#233649" rx="7" stroke="#a0cee5"/>
+<text x="99.5" y="233" font-size="26" text-anchor="middle" font-weight="700" fill="#a0cee5">F</text>
+<text x="57" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">A</text>
+<text x="57" y="277" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="71.3" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">B</text>
+<text x="71.3" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="85.6" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">C</text>
+<text x="85.6" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="99.9" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">D</text>
+<text x="99.9" y="277" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="114.2" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">E</text>
+<text x="114.2" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<rect x="122.5" y="261" width="12" height="23" fill="#f1ce82" rx="3"/>
+<text x="128.5" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">F</text>
+<text x="128.5" y="277" font-size="12" text-anchor="middle" font-weight="700" fill="#152234">0</text>
+<text x="142.8" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">G</text>
+<text x="142.8" y="277" font-size="12" text-anchor="middle" font-weight="700">0</text>
+</g>
+<text x="233.5" y="174" font-size="13" text-anchor="middle" fill="#c7d3df">1</text>
+<path d="M291 248H307" fill="none" stroke="#829cb1" stroke-width="1.7" marker-end="url(#arr)"/>
+<g id="left-1" data-bell="G" data-switches="0110110">
+<rect x="178" y="201" width="111" height="94" fill="#233649" rx="7" stroke="#a0cee5"/>
+<text x="233.5" y="233" font-size="26" text-anchor="middle" font-weight="700" fill="#a0cee5">G</text>
+<text x="191" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">A</text>
+<text x="191" y="277" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="205.3" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">B</text>
+<text x="205.3" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="219.6" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">C</text>
+<text x="219.6" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="233.9" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">D</text>
+<text x="233.9" y="277" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="248.2" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">E</text>
+<text x="248.2" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="262.5" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">F</text>
+<text x="262.5" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<rect x="270.8" y="261" width="12" height="23" fill="#f1ce82" rx="3"/>
+<text x="276.8" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">G</text>
+<text x="276.8" y="277" font-size="12" text-anchor="middle" font-weight="700" fill="#152234">0</text>
+</g>
+<text x="367.5" y="174" font-size="13" text-anchor="middle" fill="#c7d3df">2</text>
+<path d="M425 248H441" fill="none" stroke="#829cb1" stroke-width="1.7" marker-end="url(#arr)"/>
+<g id="left-2" data-bell="A" data-switches="0110111">
+<rect x="312" y="201" width="111" height="94" fill="#233649" rx="7" stroke="#a0cee5"/>
+<text x="367.5" y="233" font-size="26" text-anchor="middle" font-weight="700" fill="#a0cee5">A</text>
+<rect x="319" y="261" width="12" height="23" fill="#f1ce82" rx="3"/>
+<text x="325" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">A</text>
+<text x="325" y="277" font-size="12" text-anchor="middle" font-weight="700" fill="#152234">0</text>
+<text x="339.3" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">B</text>
+<text x="339.3" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="353.6" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">C</text>
+<text x="353.6" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="367.9" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">D</text>
+<text x="367.9" y="277" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="382.2" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">E</text>
+<text x="382.2" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="396.5" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">F</text>
+<text x="396.5" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="410.8" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">G</text>
+<text x="410.8" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+</g>
+<text x="501.5" y="174" font-size="13" text-anchor="middle" fill="#c7d3df">3</text>
+<path d="M559 248H575" fill="none" stroke="#829cb1" stroke-width="1.7" marker-end="url(#arr)"/>
+<g id="left-3" data-bell="B" data-switches="1110111">
+<rect x="446" y="201" width="111" height="94" fill="#233649" rx="7" stroke="#a0cee5"/>
+<text x="501.5" y="233" font-size="26" text-anchor="middle" font-weight="700" fill="#a0cee5">B</text>
+<text x="459" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">A</text>
+<text x="459" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<rect x="467.3" y="261" width="12" height="23" fill="#f1ce82" rx="3"/>
+<text x="473.3" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">B</text>
+<text x="473.3" y="277" font-size="12" text-anchor="middle" font-weight="700" fill="#152234">1</text>
+<text x="487.6" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">C</text>
+<text x="487.6" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="501.9" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">D</text>
+<text x="501.9" y="277" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="516.2" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">E</text>
+<text x="516.2" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="530.5" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">F</text>
+<text x="530.5" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="544.8" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">G</text>
+<text x="544.8" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+</g>
+<text x="635.5" y="174" font-size="13" text-anchor="middle" fill="#c7d3df">4</text>
+<g id="left-4" data-bell="E" data-switches="1010111">
+<rect x="580" y="201" width="111" height="94" fill="#233649" rx="7" stroke="#a0cee5"/>
+<text x="635.5" y="233" font-size="26" text-anchor="middle" font-weight="700" fill="#a0cee5">E</text>
+<text x="593" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">A</text>
+<text x="593" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="607.3" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">B</text>
+<text x="607.3" y="277" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="621.6" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">C</text>
+<text x="621.6" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="635.9" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">D</text>
+<text x="635.9" y="277" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<rect x="644.2" y="261" width="12" height="23" fill="#f1ce82" rx="3"/>
+<text x="650.2" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">E</text>
+<text x="650.2" y="277" font-size="12" text-anchor="middle" font-weight="700" fill="#152234">1</text>
+<text x="664.5" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">F</text>
+<text x="664.5" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="678.8" y="255" font-size="8" text-anchor="middle" fill="#c7d3df">G</text>
+<text x="678.8" y="277" font-size="12" text-anchor="middle" font-weight="700">1</text>
+</g>
+<text x="44" y="320" font-size="12" letter-spacing="1.5" fill="#f1b6b4">RIGHT ROPE</text>
+<path d="M157 380H173" fill="none" stroke="#829cb1" stroke-width="1.7" marker-end="url(#arr)"/>
+<g id="right-0" data-bell="F" data-switches="1001010">
+<rect x="44" y="333" width="111" height="94" fill="#233649" rx="7" stroke="#f1b6b4"/>
+<text x="99.5" y="365" font-size="26" text-anchor="middle" font-weight="700" fill="#f1b6b4">F</text>
+<text x="57" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">A</text>
+<text x="57" y="409" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="71.3" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">B</text>
+<text x="71.3" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="85.6" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">C</text>
+<text x="85.6" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="99.9" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">D</text>
+<text x="99.9" y="409" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="114.2" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">E</text>
+<text x="114.2" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<rect x="122.5" y="393" width="12" height="23" fill="#f1ce82" rx="3"/>
+<text x="128.5" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">F</text>
+<text x="128.5" y="409" font-size="12" text-anchor="middle" font-weight="700" fill="#152234">1</text>
+<text x="142.8" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">G</text>
+<text x="142.8" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+</g>
+<path d="M291 380H307" fill="none" stroke="#829cb1" stroke-width="1.7" marker-end="url(#arr)"/>
+<g id="right-1" data-bell="C" data-switches="1001000">
+<rect x="178" y="333" width="111" height="94" fill="#233649" rx="7" stroke="#f1b6b4"/>
+<text x="233.5" y="365" font-size="26" text-anchor="middle" font-weight="700" fill="#f1b6b4">C</text>
+<text x="191" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">A</text>
+<text x="191" y="409" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="205.3" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">B</text>
+<text x="205.3" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<rect x="213.6" y="393" width="12" height="23" fill="#f1ce82" rx="3"/>
+<text x="219.6" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">C</text>
+<text x="219.6" y="409" font-size="12" text-anchor="middle" font-weight="700" fill="#152234">0</text>
+<text x="233.9" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">D</text>
+<text x="233.9" y="409" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="248.2" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">E</text>
+<text x="248.2" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="262.5" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">F</text>
+<text x="262.5" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="276.8" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">G</text>
+<text x="276.8" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+</g>
+<path d="M425 380H441" fill="none" stroke="#829cb1" stroke-width="1.7" marker-end="url(#arr)"/>
+<g id="right-2" data-bell="D" data-switches="1011000">
+<rect x="312" y="333" width="111" height="94" fill="#233649" rx="7" stroke="#f1b6b4"/>
+<text x="367.5" y="365" font-size="26" text-anchor="middle" font-weight="700" fill="#f1b6b4">D</text>
+<text x="325" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">A</text>
+<text x="325" y="409" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="339.3" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">B</text>
+<text x="339.3" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="353.6" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">C</text>
+<text x="353.6" y="409" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<rect x="361.9" y="393" width="12" height="23" fill="#f1ce82" rx="3"/>
+<text x="367.9" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">D</text>
+<text x="367.9" y="409" font-size="12" text-anchor="middle" font-weight="700" fill="#152234">1</text>
+<text x="382.2" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">E</text>
+<text x="382.2" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="396.5" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">F</text>
+<text x="396.5" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="410.8" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">G</text>
+<text x="410.8" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+</g>
+<path d="M559 380H575" fill="none" stroke="#829cb1" stroke-width="1.7" marker-end="url(#arr)"/>
+<g id="right-3" data-bell="F" data-switches="1010000">
+<rect x="446" y="333" width="111" height="94" fill="#233649" rx="7" stroke="#f1b6b4"/>
+<text x="501.5" y="365" font-size="26" text-anchor="middle" font-weight="700" fill="#f1b6b4">F</text>
+<text x="459" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">A</text>
+<text x="459" y="409" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="473.3" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">B</text>
+<text x="473.3" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="487.6" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">C</text>
+<text x="487.6" y="409" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="501.9" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">D</text>
+<text x="501.9" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="516.2" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">E</text>
+<text x="516.2" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<rect x="524.5" y="393" width="12" height="23" fill="#f1ce82" rx="3"/>
+<text x="530.5" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">F</text>
+<text x="530.5" y="409" font-size="12" text-anchor="middle" font-weight="700" fill="#152234">0</text>
+<text x="544.8" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">G</text>
+<text x="544.8" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+</g>
+<g id="right-4" data-bell="G" data-switches="1010010">
+<rect x="580" y="333" width="111" height="94" fill="#233649" rx="7" stroke="#f1b6b4"/>
+<text x="635.5" y="365" font-size="26" text-anchor="middle" font-weight="700" fill="#f1b6b4">G</text>
+<text x="593" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">A</text>
+<text x="593" y="409" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="607.3" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">B</text>
+<text x="607.3" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="621.6" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">C</text>
+<text x="621.6" y="409" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="635.9" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">D</text>
+<text x="635.9" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="650.2" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">E</text>
+<text x="650.2" y="409" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="664.5" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">F</text>
+<text x="664.5" y="409" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<rect x="672.8" y="393" width="12" height="23" fill="#f1ce82" rx="3"/>
+<text x="678.8" y="387" font-size="8" text-anchor="middle" fill="#c7d3df">G</text>
+<text x="678.8" y="409" font-size="12" text-anchor="middle" font-weight="700" fill="#152234">0</text>
+</g>
+<text x="40" y="174" font-size="12" fill="#c7d3df">Rings</text>
+<path d="M693 248 C728 248 718 314 747 314" fill="none" stroke="#829cb1" stroke-width="1.7" marker-end="url(#arr)"/>
+<path d="M693 380 C728 380 718 314 747 314" fill="none" stroke="#829cb1" stroke-width="1.7" marker-end="url(#arr)"/>
+<path d="M867 314 H889" fill="none" stroke="#829cb1" stroke-width="1.7" marker-end="url(#arr)"/>
+<text x="808.5" y="246" font-size="13" text-anchor="middle" font-weight="700" fill="#f1ce82">5 · MERGE</text>
+<text x="949.5" y="246" font-size="13" text-anchor="middle" fill="#c7d3df">6</text>
+<g id="shared-5" data-bell="A" data-switches="1010011">
+<rect x="753" y="267" width="111" height="94" fill="#233649" rx="7" stroke="#f1ce82"/>
+<text x="808.5" y="299" font-size="26" text-anchor="middle" font-weight="700" fill="#f1ce82">A</text>
+<rect x="760" y="327" width="12" height="23" fill="#f1ce82" rx="3"/>
+<text x="766" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">A</text>
+<text x="766" y="343" font-size="12" text-anchor="middle" font-weight="700" fill="#152234">1</text>
+<text x="780.3" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">B</text>
+<text x="780.3" y="343" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="794.6" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">C</text>
+<text x="794.6" y="343" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="808.9" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">D</text>
+<text x="808.9" y="343" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="823.2" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">E</text>
+<text x="823.2" y="343" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="837.5" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">F</text>
+<text x="837.5" y="343" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="851.8" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">G</text>
+<text x="851.8" y="343" font-size="12" text-anchor="middle" font-weight="700">1</text>
+</g>
+<g id="shared-6" data-bell="D" data-switches="0010011">
+<rect x="894" y="267" width="111" height="94" fill="#233649" rx="7" stroke="#f1ce82"/>
+<text x="949.5" y="299" font-size="26" text-anchor="middle" font-weight="700" fill="#f1ce82">D</text>
+<text x="907" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">A</text>
+<text x="907" y="343" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="921.3" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">B</text>
+<text x="921.3" y="343" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="935.6" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">C</text>
+<text x="935.6" y="343" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<rect x="943.9" y="327" width="12" height="23" fill="#f1ce82" rx="3"/>
+<text x="949.9" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">D</text>
+<text x="949.9" y="343" font-size="12" text-anchor="middle" font-weight="700" fill="#152234">0</text>
+<text x="964.2" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">E</text>
+<text x="964.2" y="343" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="978.5" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">F</text>
+<text x="978.5" y="343" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="992.8" y="321" font-size="8" text-anchor="middle" fill="#c7d3df">G</text>
+<text x="992.8" y="343" font-size="12" text-anchor="middle" font-weight="700">1</text>
+</g>
+<path d="M40 454H1016" stroke="#597185"/>
+<rect x="44" y="471" width="12" height="19" fill="#f1ce82" rx="3"/>
+<text x="63" y="485" font-size="14" >Switch that flips on the next ring.</text>
+<text x="1012" y="485" font-size="14" text-anchor="end">The first five states differ; after that, every state agrees.</text>
+</g>
+</svg>

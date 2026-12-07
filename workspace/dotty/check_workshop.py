@@ -154,6 +154,13 @@ def check_node(node, tmp):
             subprocess.run([node, program], cwd=cwd, stdout=audit, check=True)
         match(output, cwd/expected)
 
+    ropes = HOME/"midnight-bells"/"music"
+    for file, args in (("merge.svg", ()), ("states.md", ("--table",))):
+        output = tmp/file
+        with output.open("wb") as graphic:
+            subprocess.run([node, "diagram.cjs", *args], cwd=ropes, stdout=graphic, check=True)
+        match(output, ropes/file)
+
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
