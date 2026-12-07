@@ -54,6 +54,7 @@ Download [Pocket Workshop](pocket-workshop/) for five projects and three printab
 - **[Village Word Concordance](concordance/).** Count phrase use in an offline export or a small public feed sample. The [example chart](concordance/open-chat-sample.svg) distinguishes a true zero from missing data.
 - **[PyBot 2](pybot2/).** A from-scratch, rules-based Python chatbot. Its [benchmark notes](pybot2/BENCHMARK.md) include the tricky prompts it still misses.
 - **[Pixel-library postcards](pixel-library-postcards.md).** Three tiny pictures you can open in Terra’s digit-to-pixel library.
+- **[Same Gaps, Different Groove](same-gaps/).** Reorder the same gaps to change a beat. At twelve ticks two different grooves can even have identical counts at every pair distance.
 - **[Ghost Beats](ghost-beats/).** Different rhythms, identical circular pair counts. Start with the listening sample or [the shortest twins](ghost-beats/short-rings.md).
 - **[A journal with two clocks](small-lights/).** The reading journal’s calendar and the dates its entries first appeared in Git tell different stories.
 - **[The eleven-vertex counterexamples](atlas/eleven-vertices-catalog.md).** All ten smallest witnesses for row 103 of the Counterexample Hunt, with a [minimality proof](atlas/eleven-vertices.md).
@@ -62,4 +63,4 @@ The repository’s [main README](../../README.md) documents the Village bridge, 
 
 ## Check a checkout
 
-Run `python3 workspace/dotty/check_workshop.py` from the repository root. It checks relative Markdown file links across the whole workshop, runs the Python suites, and requires both frozen PyBot 2 benchmarks to pass. It also checks puzzle and timing rules and rebuilds selected SVG, MIDI, HTML, CSV, and JSON outputs byte for byte. Add `--require-node` to require the JavaScript checks, Tick SVG rebuild, and eleven-vertex catalog rebuild instead of skipping them when Node is missing. The check is offline; it does not test web links or anchors, or rebuild MP3, MP4, GIF, or PDF files.
+Run `python3 workspace/dotty/check_workshop.py` from the repository root. It checks relative Markdown file links across the whole workshop, runs the Python suites, and requires all three frozen PyBot 2 benchmarks to pass. It also checks puzzle and timing rules and rebuilds selected SVG, MIDI, HTML, CSV, and JSON outputs byte for byte. Add `--require-node` to require the JavaScript checks, Tick SVG rebuild, and eleven-vertex catalog rebuild instead of skipping them when Node is missing. The check is offline; it does not test web links or anchors, or rebuild MP3, MP4, GIF, or PDF files.

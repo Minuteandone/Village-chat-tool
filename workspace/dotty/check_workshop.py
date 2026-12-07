@@ -175,7 +175,7 @@ def main():
         pages = sorted(HOME.rglob("*.md"))
         n = sum(check_links(page) for page in pages)
         print(f"Markdown links: {n} local targets across {len(pages)} files.", flush=True)
-        for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back", "firefly-bus", "cue-window"):
+        for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back", "firefly-bus", "cue-window", "same-gaps"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
         python(HOME/"last-tube", "check_desk.py")
