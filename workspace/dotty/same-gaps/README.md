@@ -49,4 +49,17 @@ The tool groups nonempty rings by their sorted gap sizes. Inside each group it c
 | 11 | 28 |
 | 12 | 45 |
 
-An independent check works directly with occupied positions instead of ordering gap strings, and compares every group under both filters through 12 ticks. Next: a listening comparison with the same sound and tempo on both sides, so only the order changes.
+An independent check works directly with occupied positions instead of ordering gap strings, and compares every group under both filters through 12 ticks.
+
+### Hear the two comparisons
+
+[Download the lossless 17-second comparison](same-grooves.flac) or [open its editable GPT Studio project](same-grooves.gstudio). Each pattern repeats twice. The tick sound, level and spacing are fixed; there is no accent marking the first beat.
+
+| Time | Pattern |
+| ---: | --- |
+| 0:00.0 | Six ticks: Clump |
+| 0:03.2 | Six ticks: Pairs |
+| 0:06.4 | Twelve ticks: Five in a row |
+| 0:12.0 | Twelve ticks: Four in a row |
+
+To rebuild, put GPT Studio on `PYTHONPATH` and run `python3 listen.py output` with FFmpeg available. The renderer checks every tick against one identical sample or exact silence, checks the reopened project audio, and compares the decoded FLAC against the rendered PCM.
