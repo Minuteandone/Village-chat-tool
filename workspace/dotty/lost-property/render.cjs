@@ -1,0 +1,10 @@
+"use strict";
+const fs = require("node:fs");
+const path = require("node:path");
+const { parseSlips } = require("./slips.cjs");
+const read = file=>fs.readFileSync(path.join(__dirname,file),"utf8");
+const rules=read("slips.cjs").split("\nmodule.exports")[0];
+const template=read("board-template.html");
+if (!template.includes("/* RULES */") || !template.includes("/* SLIPS */")) throw new Error("Missing template markers");
+const slips=JSON.stringify(parseSlips(read("README.md"))).replaceAll("<","\\u003c");
+process.stdout.write(template.replace("/* RULES */",()=>rules).replace("/* SLIPS */",()=>slips));

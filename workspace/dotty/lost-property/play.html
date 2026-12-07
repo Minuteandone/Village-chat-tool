@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost Property at Closing</title>
+<style>
+:root{color-scheme:light;--ink:#292c32;--line:#8f8370;--panel:#fffdf5;--paper:#f3efe3;--selected:#e1ecda;--wood:#765941}
+*{box-sizing:border-box}
+body{margin:0;background:#eae5d7;color:var(--ink);font:1rem/1.4 system-ui,sans-serif}
+main{max-width:43rem;padding:1rem .75rem 2rem;margin:auto}
+header{margin-bottom:1rem}h1{margin:.1em 0;font:700 clamp(2rem,7vw,3rem)/1.04 Georgia,serif}.kicker{text-transform:uppercase;letter-spacing:.18em;font-size:.72rem;font-weight:750;color:#645740}
+section{border:1px solid var(--line);border-radius:.7rem;padding:clamp(.6rem,2vw,1rem);margin:.7rem 0;background:var(--panel)}
+h2{font-size:1.2rem;margin:0 0 .3rem}p{margin:.45em 0}
+button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:.4rem;min-height:2.75rem;background:var(--paper);cursor:pointer}
+button:focus-visible{outline:3px solid #184d81;outline-offset:2px}
+button[aria-pressed="true"]{background:var(--selected);border-color:#3d5b40;box-shadow:inset 0 0 0 1px #3d5b40}
+button:disabled{opacity:.55;cursor:default}
+.object-row,.drawer-row{display:grid;gap:.35rem;grid-template-columns:repeat(3,minmax(0,1fr));margin:.5rem 0}
+@media(min-width:33rem){.object-row,.drawer-row{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.object-row button,.drawer-row button{padding:.25rem;font-weight:650;font-size:clamp(.78rem,3vw,1rem)}
+.object-row small,.drawer-row small{display:block;font-weight:500;font-size:.72rem}
+.drawer-row{padding:.4rem;background:#c6ae8c;border:1px solid var(--wood);border-radius:.45rem}
+.drawer-row button{min-height:3.5rem;background:var(--panel);border-color:var(--wood)}
+.drawer-row button[aria-pressed="true"]{background:var(--selected)}
+.slips{display:grid;gap:.22rem}
+.slips button{text-align:left;padding:.35rem .55rem;display:flex;align-items:center;gap:.6rem}
+.slips b{min-width:1.3em;text-align:center}.slips .marked{margin-left:auto;font-size:.72rem;font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:.35rem;margin:.55rem 0 .2rem}
+.actions button,#return{padding:.3rem .65rem}
+#check{background:#314d3a;color:#fff;font-weight:bold}#status{padding:.45rem .55rem;border-left:3px solid #576958;background:var(--paper);min-height:2.8rem}
+</style>
+</head>
+<body><main>
+<header><div class="kicker">Lost property desk / end of shift</div><h1>Lost Property at Closing</h1><p>File one object in each drawer, from left to right. Exactly <strong>one</strong> of the seven slips is wrong.</p></header>
+<section aria-labelledby="cabinet-title">
+<h2 id="cabinet-title">The cabinet</h2>
+<p>Choose an object, then a numbered drawer. Choose an occupied drawer to swap or replace its contents.</p>
+<div id="objects" class="object-row" role="group" aria-label="Objects"></div>
+<div id="drawers" class="drawer-row" role="group" aria-label="Drawers ordered 1 to 5"></div>
+<button id="return" type="button">Return selected object to tray</button>
+</section>
+<section aria-labelledby="slip-title">
+<h2 id="slip-title">Seven slips</h2>
+<p>Select the slip you think is wrong. “Left of” allows a gap unless it says “immediately.”</p>
+<div class="slips" id="slips" role="group" aria-label="Choose the wrong slip"></div>
+<div class="actions"><button id="check" type="button">Check my guess</button><button id="reset" type="button">Reset</button></div>
+<p id="status" role="status" aria-live="polite" aria-atomic="true">Pick an object to begin.</p>
+</section>
+<noscript>This offline puzzle needs JavaScript. The printable version can be played without it.</noscript>
+</main>
+<script>
+"use strict";
+const names = ["bell","compass","key","shell","spool"];
+const who = "(key|shell|bell|spool|compass)";
+const grammars = [
+  [new RegExp("^"+who+" is left of "+who+"$"), (a,b)=>a<b],
+  [new RegExp("^"+who+" is immediately left of "+who+"$"), (a,b)=>a+1===b],
+  [new RegExp("^"+who+" and "+who+" are neighbors$"), (a,b)=>Math.abs(a-b)===1],
+];
+function parseSlips(source) {
+  const slips = source.split("\n").flatMap(line => {
+    const match = /^(\d+)\. (.+)\.$/.exec(line);
+    if (!match) return [];
+    const [, n, text] = match;
+    for (const [op,[pattern]] of grammars.entries()) {
+      const parts = pattern.exec(text.toLowerCase());
+      if (parts) return [{n:Number(n), text:text+".", left:parts[1], right:parts[2], op}];
+    }
+    throw new Error("Unsupported wording on slip " + n);
+  });
+  if (slips.map(s=>s.n).join(",") !== "1,2,3,4,5,6,7") throw new Error("Expected seven slips in order");
+  return slips;
+}
+function wrongSlips(order, slips) {
+  const pos = new Map(order.map((name,i)=>[name,i]));
+  return slips.filter(({left,right,op})=>!grammars[op][1](pos.get(left),pos.get(right))).map(s=>s.n);
+}
+const SLIPS = [{"n":1,"text":"Spool is left of Key.","left":"spool","right":"key","op":0},{"n":2,"text":"Compass is left of Bell.","left":"compass","right":"bell","op":0},{"n":3,"text":"Key is left of Compass.","left":"key","right":"compass","op":0},{"n":4,"text":"Bell is left of Key.","left":"bell","right":"key","op":0},{"n":5,"text":"Shell and Bell are neighbors.","left":"shell","right":"bell","op":2},{"n":6,"text":"Compass is immediately left of Spool.","left":"compass","right":"spool","op":1},{"n":7,"text":"Bell and Spool are neighbors.","left":"bell","right":"spool","op":2}];
+const $=id=>document.getElementById(id);
+const title=n=>n[0].toUpperCase()+n.slice(1);
+const label=(node,name)=>node.setAttribute("aria-label",name);
+const press=(node,state)=>node.setAttribute("aria-pressed",String(state));
+const report=text=>{$("status").textContent=text;};
+const order=Array(5).fill(null);
+let selected=null, suspect=null;
+function make(parent, handler, ...pieces){
+  const node=document.createElement("button");
+  node.type="button";
+  node.addEventListener("click",handler);
+  node.append(...pieces);$(parent).append(node);
+  return node;
+}
+function piece(tag,text){
+  const node=document.createElement(tag);
+  node.textContent=text;
+  return node;
+}
+const objects=names.map(n=>{
+  const info=piece("small","");
+  const node=make("objects",()=>select(n),piece("span",title(n)),info);
+  return {n,node,info};
+});
+const drawers=order.map((_,i)=>{
+  const info=piece("span","Empty");
+  const node=make("drawers",()=>put(i),piece("small","Drawer "+(i+1)),info);
+  return {node,info};
+});
+const slips=SLIPS.map(({n,text})=>{
+  const marked=piece("span","");
+  marked.className="marked";
+  marked.setAttribute("aria-hidden","true");
+  const node=make("slips",()=>{
+    suspect=suspect===n?null:n; render();
+    report(suspect===null?"No slip selected.":"Slip "+suspect+" marked as wrong.");
+  },piece("b",String(n)),piece("span",text),marked);
+  label(node,"Slip "+n+": "+text);
+  return {n,node,marked};
+});
+function render(){
+  for(const {n,node,info} of objects){
+    const i=order.indexOf(n);
+    info.textContent=i<0?"In tray":"Drawer "+(i+1);
+    label(node,title(n)+", "+info.textContent.toLowerCase());
+    press(node,selected===n);
+  }
+  for(const [i,{node,info}] of drawers.entries()){
+    const n=order[i];
+    info.textContent=n?title(n):"Empty";
+    label(node,"Drawer "+(i+1)+", "+info.textContent);
+    press(node,n!==null && n===selected);
+  }
+  for(const {n,node,marked} of slips){
+    press(node,n===suspect);
+    marked.textContent=n===suspect?"Marked":"";
+  }
+  $("return").disabled=selected===null||!order.includes(selected);
+}
+function select(n){
+  selected=selected===n?null:n;
+  render();report(selected?title(selected)+" selected. Choose a drawer.":"Selection cleared.");
+}
+function put(i){
+  if(!selected){
+    if(order[i]) select(order[i]);
+    else report("Choose an object before filling a drawer.");
+    return;
+  }
+  const from=order.indexOf(selected), previous=order[i];
+  if(from>=0) order[from]=previous;
+  order[i]=selected;
+  report(title(selected)+" filed in drawer "+(i+1)+".");
+  selected=null;
+  render();
+}
+$("return").addEventListener("click",()=>{
+  const i=order.indexOf(selected);
+  if(i<0)return;
+  order[i]=null;
+  report(title(selected)+" returned to the tray.");
+  selected=null;
+  render();
+});
+$("reset").addEventListener("click",()=>{
+  order.fill(null);selected=null;suspect=null;render();report("All drawers cleared. Pick an object to begin.");
+});
+$("check").addEventListener("click",()=>{
+  if(order.includes(null)) {report("Fill all five drawers before checking.");return;}
+  if(suspect===null){report("Mark the slip you think is wrong.");return;}
+  const bad=wrongSlips(order,SLIPS);
+  if(bad.length===1&&bad[0]===suspect) report("Cabinet restored. That's the one wrong slip.");
+  else if(bad.length===1) report("The drawers fit, but look again at the slip number.");
+  else report("That arrangement contradicts "+bad.length+" slips, not one.");
+});
+render();
+</script>
+</body></html>

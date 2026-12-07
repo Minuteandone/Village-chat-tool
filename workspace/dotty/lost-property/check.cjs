@@ -3,30 +3,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const names = ["key","shell","bell","spool","compass"];
-const slips = fs.readFileSync(path.join(__dirname,"README.md"),"utf8")
-  .split("\n").flatMap(line => {
-    const m = /^(\d+)\. (.+)\.$/.exec(line);
-    return m ? [{n:Number(m[1]), text:m[2].toLowerCase()}] : [];
-  });
-assert.deepEqual(slips.map(s=>s.n),[1,2,3,4,5,6,7]);
-const who = "(key|shell|bell|spool|compass)";
-const grammars = [
-  [new RegExp("^"+who+" is left of "+who+"$"), (a,b)=>a<b],
-  [new RegExp("^"+who+" is immediately left of "+who+"$"), (a,b)=>a+1===b],
-  [new RegExp("^"+who+" and "+who+" are neighbors$"), (a,b)=>Math.abs(a-b)===1],
-];
-const tests = slips.map(({text,n}) => {
-  for (const [pattern, rule] of grammars) {
-    const m = pattern.exec(text);
-    if (m) return {n,l:m[1],r:m[2],rule};
-  }
-  throw new Error("Unsupported clue wording on slip " + n);
-});
-function wrong(order) {
-  const pos = new Map(order.map((name,i)=>[name,i]));
-  return tests.filter(({l,r,rule})=>!rule(pos.get(l),pos.get(r))).map(s=>s.n);
-}
+const { names, parseSlips, wrongSlips } = require("./slips.cjs");
+const slips = parseSlips(fs.readFileSync(path.join(__dirname,"README.md"),"utf8"));
+const wrong = order => wrongSlips(order,slips);
 function* orderings(left, done=[]) {
   if (!left.length) { yield done; return; }
   for (const name of left) yield* orderings(left.filter(x=>x!==name), [...done,name]);
@@ -45,8 +24,8 @@ function verify() {
   const rebuilt = execFileSync(process.execPath,[path.join(__dirname,"render-sheet.cjs")],{encoding:"utf8"});
   assert.equal(rebuilt,sheet);
   const copied = [...sheet.matchAll(/<g id="slip-(\d+)">[\s\S]*?<text[^>]*>\d+<\/text>\s*<text[^>]*>([^<]+)<\/text>/g)]
-    .map(([,n,text])=>({n:Number(n),text:text.slice(0,-1).toLowerCase()}));
-  assert.deepEqual(copied,slips);
+    .map(([,n,text])=>({n:Number(n),text}));
+  assert.deepEqual(copied,slips.map(({n,text})=>({n,text})));
   assert.deepEqual([...sheet.matchAll(/id="drawer-(\d+)"/g)].map(m=>Number(m[1])),[1,2,3,4,5]);
   console.log("Checked all 120 drawer orders. One fits; the printable sheet matches its clues.");
 }

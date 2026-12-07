@@ -1,5 +1,7 @@
 # Lost Property at Closing
 
+[Download the offline cabinet](play.html) and open the saved HTML in a browser. Choose an object, a drawer and the suspect slip; guesses never show the solution.
+
 [Print the one-page worksheet](worksheet.pdf) · [Editable SVG](worksheet.svg)
 
 There is no lost umbrella today. There is a shell with a receipt wrapped around it, a bell that hasn't been rung, a compass, a spool, and a key.
