@@ -37,9 +37,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="write the result as JSON")
     parser.add_argument("--strict", action="store_true", help="exit nonzero on any missed check")
-    parser.add_argument("--challenge", action="store_true", help="run the separate challenge set")
+    suites = parser.add_mutually_exclusive_group()
+    suites.add_argument("--challenge", action="store_const", dest="suite", const="challenge_cases.json",
+                        help="run the separate challenge set")
+    suites.add_argument("--context", action="store_const", dest="suite", const="context_cases.json",
+                        help="run the multi-turn context contrast set")
     args = parser.parse_args()
-    source = Path(__file__).with_name("challenge_cases.json" if args.challenge else "benchmark_cases.json")
+    source = Path(__file__).with_name(args.suite or "benchmark_cases.json")
     result = score(json.loads(source.read_text(encoding="utf-8")))
     if args.json:
         print(json.dumps(result, indent=2, ensure_ascii=False))

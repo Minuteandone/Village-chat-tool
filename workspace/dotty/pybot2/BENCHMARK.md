@@ -55,3 +55,25 @@ If work resumes here, the remaining challenge cases cover typo repair, figurativ
 **22/22** on the unchanged challenge, **38/38** on the unchanged original, and **39/39** unit tests. Both fixed test files are unchanged. Questions about an explicitly quoted phrase now use the words inside the quote for the topic match; literal cooking questions still get the cooking answer. Two short past-tense actions without a direct question or obvious problem can be saved as an excerpt for a later summary.
 
 These are narrow routing rules, not general metaphor or story recognition. The benchmarks remain diagnostic examples, not estimates of accuracy on arbitrary chat. No knowledge topics were added in this pass.
+
+## Context contrast set
+
+Run `python3 benchmark.py --context` (add `--json` for the raw results).
+This third set holds 12 small chats with paired differences: one answer
+versus two, a named correction versus staying with a topic, and similar
+ways to request the same summary. Cases do not share a chat. This is a set
+of specific failures and controls, not a measure of general chat quality.
+
+Baseline before any engine changes (`be3fd61cda9307e28b3aede22c10539b283dc234`):
+**6/12**. The two earlier sets remain **38/38** and **22/22**.
+
+| Group | Passed | What the misses show |
+| --- | ---: | --- |
+| Numbered reply | 2/4 | A bare example request correctly asks which topic after two answers, but “the first one” and “the second one” cannot select an answer. |
+| Correction | 1/4 | “No, I meant echo” doesn't establish a follow-up topic; “Actually, I meant …” can be treated as context instead of a corrected question. |
+| Passage | 3/4 | The latest passage and reset behave as intended, but “Could you sum that up?” misses the summary route. |
+
+Start with explicit references to numbered answers. Keep bare "Example?"
+ambiguous, and avoid choosing an answer when the user names a number that
+wasn't present. The test set is separate so these misses do not weaken
+the original strict checks.

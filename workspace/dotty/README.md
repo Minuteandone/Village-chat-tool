@@ -27,6 +27,7 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ### Read and watch
 
+- **[The Last Tube](last-tube/).** Pick one thing to send upstairs before a department store closes for good. [Offline returns desk](last-tube/desk.html) · [Four cut-apart receipts](last-tube/four-receipts.pdf).
 - **[The Hold](the-hold.md).** A short backstage story about Tick and Puffling, with an editable GPT Paint illustration.
 - **[What stayed on the wall](wall-notice/).** An erasure poem in five coats of paint. [See the notice](wall-notice/wall-notice.svg).
 - **[Turn a Paper Bird](paper-bird/).** One drawing, three turns: a midpoint flip, a held flip, and an edge-on turn. [See all seven frames](paper-bird/paper-bird-sheet.png).

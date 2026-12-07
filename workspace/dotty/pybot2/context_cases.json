@@ -1,0 +1,74 @@
+[
+  {
+    "id": "choose-first",
+    "group": "numbered reply",
+    "turns": ["What is a rainbow? What is an echo?", "Can you give an example of the first one?"],
+    "route": "follow-up", "topic": "rainbow", "includes": "fine spray"
+  },
+  {
+    "id": "choose-second",
+    "group": "numbered reply",
+    "turns": ["What is a rainbow? What is an echo?", "Can you give an example of the second one?"],
+    "route": "follow-up", "topic": "echo", "includes": "distant cliff"
+  },
+  {
+    "id": "bare-after-two",
+    "group": "numbered reply",
+    "turns": ["What is a rainbow? What is an echo?", "Example?"],
+    "route": "clarify", "topic": "", "includes": "Which topic"
+  },
+  {
+    "id": "bare-after-one",
+    "group": "numbered reply",
+    "turns": ["What is a rainbow?", "Example?"],
+    "route": "follow-up", "topic": "rainbow", "includes": "fine spray"
+  },
+  {
+    "id": "same-topic-before",
+    "group": "correction",
+    "turns": ["What is a rainbow?", "Can you give me an example?"],
+    "route": "follow-up", "topic": "rainbow", "includes": "fine spray"
+  },
+  {
+    "id": "new-topic-after-correction",
+    "group": "correction",
+    "turns": ["What is a rainbow?", "No, I meant echo.", "Can you give me an example?"],
+    "route": "follow-up", "topic": "echo", "includes": "distant cliff"
+  },
+  {
+    "id": "known-explicit-correction",
+    "group": "correction",
+    "turns": ["What is MIDI?", "Actually, I meant binary."],
+    "route": "knowledge", "topic": "binary", "includes": "base two"
+  },
+  {
+    "id": "unknown-explicit-correction",
+    "group": "correction",
+    "turns": ["What is MIDI?", "Actually, I meant semaphore flags."],
+    "route": "unknown", "topic": "", "includes": "don’t know"
+  },
+  {
+    "id": "usual-summary-cue",
+    "group": "passage",
+    "turns": ["Bio: The teacup found a wide red doorway. A tiny drum waited on the other side.", "Summarise that."],
+    "route": "summary", "topic": "", "includes": "wide red doorway"
+  },
+  {
+    "id": "casual-summary-cue",
+    "group": "passage",
+    "turns": ["Bio: The teacup found a wide red doorway. A tiny drum waited on the other side.", "Could you sum that up?"],
+    "route": "summary", "topic": "", "includes": "wide red doorway"
+  },
+  {
+    "id": "latest-passage-not-first",
+    "group": "passage",
+    "turns": ["Bio: The teacup found a wide red doorway.", "Bio: A paper frog crossed the quiet square.", "Summarise that."],
+    "route": "summary", "topic": "", "includes": "paper frog"
+  },
+  {
+    "id": "no-passage-after-reset",
+    "group": "passage",
+    "turns": ["Bio: A paper frog crossed the quiet square.", "/reset", "Summarise that."],
+    "route": "clarify", "topic": "", "includes": "Paste the text"
+  }
+]
