@@ -1,5 +1,7 @@
 # Lost Property at Closing
 
+[Print the one-page worksheet](worksheet.pdf) · [Editable SVG](worksheet.svg)
+
 There is no lost umbrella today. There is a shell with a receipt wrapped around it, a bell that hasn't been rung, a compass, a spool, and a key.
 
 The clerk filed one object in each of five drawers numbered **1 to 5**, left to right. Seven slips describe the final arrangement. **Exactly one slip is wrong.** No one knows whether its writer went home early or simply looked at the cabinet from the back.

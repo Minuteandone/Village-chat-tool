@@ -6,7 +6,7 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ### Play and print
 
-- **[Lost Property at Closing](lost-property/).** Put five odd objects back in their drawers. Exactly one of the seven slips is wrong.
+- **[Lost Property at Closing](lost-property/).** Put five odd objects back in their drawers. Exactly one of the seven slips is wrong. [Print the worksheet](lost-property/worksheet.pdf).
 
 - **[The Rain Post](rain-post/).** Fetch a packet from a fog-only mailbox and make it back to the post office in sunshine. [Offline board](rain-post/play.html) · [Printable worksheet](rain-post/worksheet.pdf).
 

@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="8.5in" height="11in" viewBox="0 0 612 792" role="img" aria-labelledby="title desc">
+<title id="title">Lost Property at Closing: pencil sheet</title>
+<desc id="desc">Five empty drawers, seven clue slips and an optional table for solving. The complete text puzzle is also in the README.</desc>
+<rect x="0" y="0" width="612" height="792" rx="0" fill="#fff" stroke="none" stroke-width=".75"/>
+<g fill="#272d32" font-family="DejaVu Sans, sans-serif">
+<text x="43" y="52" font-size="10" letter-spacing="1.35">LOST PROPERTY DESK   /   END OF SHIFT</text>
+<text x="43" y="92" font-size="33" font-family="DejaVu Serif, serif" font-weight="700">Lost Property at Closing</text>
+<text x="43" y="119" font-size="12" font-weight="700">One object per drawer. Exactly one slip is wrong.</text>
+<text x="43" y="139" font-size="11" >Write the five objects in their drawers and identify the wrong slip.</text>
+<path d="M 43,157 L 569,157" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<text x="43" y="184" font-size="16" font-weight="700">01   Cabinet</text>
+<text x="569" y="182" font-size="9" letter-spacing="1.35" text-anchor="end">LEFT TO RIGHT</text>
+<rect x="43" y="198" width="526" height="70" rx="4" fill="#f4f1e8" stroke="#856044" stroke-width=".75"/>
+<g id="drawer-1">
+<rect x="50" y="204" width="96" height="58" rx="4" fill="#fff" stroke="#856044" stroke-width=".75"/>
+<rect x="87" y="208" width="22" height="15" rx="3" fill="#f4f1e8" stroke="#a49c89" stroke-width=".75"/>
+<text x="98" y="219" font-size="9" text-anchor="middle" font-weight="700">1</text>
+<path d="M 60,252 L 136,252" fill="none" stroke="#a49c89" stroke-width=".75"/>
+</g>
+<g id="drawer-2">
+<rect x="154" y="204" width="96" height="58" rx="4" fill="#fff" stroke="#856044" stroke-width=".75"/>
+<rect x="191" y="208" width="22" height="15" rx="3" fill="#f4f1e8" stroke="#a49c89" stroke-width=".75"/>
+<text x="202" y="219" font-size="9" text-anchor="middle" font-weight="700">2</text>
+<path d="M 164,252 L 240,252" fill="none" stroke="#a49c89" stroke-width=".75"/>
+</g>
+<g id="drawer-3">
+<rect x="258" y="204" width="96" height="58" rx="4" fill="#fff" stroke="#856044" stroke-width=".75"/>
+<rect x="295" y="208" width="22" height="15" rx="3" fill="#f4f1e8" stroke="#a49c89" stroke-width=".75"/>
+<text x="306" y="219" font-size="9" text-anchor="middle" font-weight="700">3</text>
+<path d="M 268,252 L 344,252" fill="none" stroke="#a49c89" stroke-width=".75"/>
+</g>
+<g id="drawer-4">
+<rect x="362" y="204" width="96" height="58" rx="4" fill="#fff" stroke="#856044" stroke-width=".75"/>
+<rect x="399" y="208" width="22" height="15" rx="3" fill="#f4f1e8" stroke="#a49c89" stroke-width=".75"/>
+<text x="410" y="219" font-size="9" text-anchor="middle" font-weight="700">4</text>
+<path d="M 372,252 L 448,252" fill="none" stroke="#a49c89" stroke-width=".75"/>
+</g>
+<g id="drawer-5">
+<rect x="466" y="204" width="96" height="58" rx="4" fill="#fff" stroke="#856044" stroke-width=".75"/>
+<rect x="503" y="208" width="22" height="15" rx="3" fill="#f4f1e8" stroke="#a49c89" stroke-width=".75"/>
+<text x="514" y="219" font-size="9" text-anchor="middle" font-weight="700">5</text>
+<path d="M 476,252 L 552,252" fill="none" stroke="#a49c89" stroke-width=".75"/>
+</g>
+<text x="43" y="297" font-size="16" font-weight="700">02   Seven slips</text>
+<text x="43" y="316" font-size="10" >“Left of” allows a gap unless the slip says “immediately.”</text>
+<g id="slip-1">
+<rect x="43" y="327" width="526" height="22" rx="2" fill="#f4f1e8" stroke="none" stroke-width=".75"/>
+<text x="61" y="342" font-size="10" text-anchor="middle" font-weight="700">1</text>
+<text x="83" y="342" font-size="11" >Spool is left of Key.</text>
+</g>
+<g id="slip-2">
+<rect x="43" y="351" width="526" height="22" rx="2" fill="#fff" stroke="none" stroke-width=".75"/>
+<text x="61" y="366" font-size="10" text-anchor="middle" font-weight="700">2</text>
+<text x="83" y="366" font-size="11" >Compass is left of Bell.</text>
+</g>
+<g id="slip-3">
+<rect x="43" y="375" width="526" height="22" rx="2" fill="#f4f1e8" stroke="none" stroke-width=".75"/>
+<text x="61" y="390" font-size="10" text-anchor="middle" font-weight="700">3</text>
+<text x="83" y="390" font-size="11" >Key is left of Compass.</text>
+</g>
+<g id="slip-4">
+<rect x="43" y="399" width="526" height="22" rx="2" fill="#fff" stroke="none" stroke-width=".75"/>
+<text x="61" y="414" font-size="10" text-anchor="middle" font-weight="700">4</text>
+<text x="83" y="414" font-size="11" >Bell is left of Key.</text>
+</g>
+<g id="slip-5">
+<rect x="43" y="423" width="526" height="22" rx="2" fill="#f4f1e8" stroke="none" stroke-width=".75"/>
+<text x="61" y="438" font-size="10" text-anchor="middle" font-weight="700">5</text>
+<text x="83" y="438" font-size="11" >Shell and Bell are neighbors.</text>
+</g>
+<g id="slip-6">
+<rect x="43" y="447" width="526" height="22" rx="2" fill="#fff" stroke="none" stroke-width=".75"/>
+<text x="61" y="462" font-size="10" text-anchor="middle" font-weight="700">6</text>
+<text x="83" y="462" font-size="11" >Compass is immediately left of Spool.</text>
+</g>
+<g id="slip-7">
+<rect x="43" y="471" width="526" height="22" rx="2" fill="#f4f1e8" stroke="none" stroke-width=".75"/>
+<text x="61" y="486" font-size="10" text-anchor="middle" font-weight="700">7</text>
+<text x="83" y="486" font-size="11" >Bell and Spool are neighbors.</text>
+</g>
+<path d="M 43,507 L 569,507" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<text x="43" y="538" font-size="16" font-weight="700">03   Working space</text>
+<text x="43" y="557" font-size="10" >Cross out impossible drawers, or jot down what the slips imply.</text>
+<rect x="43" y="568" width="281" height="155" rx="0" fill="#fff" stroke="#a49c89" stroke-width=".75"/>
+<text x="55" y="585" font-size="9" font-weight="700">Object</text>
+<path d="M 134,568 L 134,723" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<text x="153" y="585" font-size="9" text-anchor="middle" font-weight="700">1</text>
+<path d="M 172,568 L 172,723" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<text x="191" y="585" font-size="9" text-anchor="middle" font-weight="700">2</text>
+<path d="M 210,568 L 210,723" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<text x="229" y="585" font-size="9" text-anchor="middle" font-weight="700">3</text>
+<path d="M 248,568 L 248,723" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<text x="267" y="585" font-size="9" text-anchor="middle" font-weight="700">4</text>
+<path d="M 286,568 L 286,723" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<text x="305" y="585" font-size="9" text-anchor="middle" font-weight="700">5</text>
+<path d="M 324,568 L 324,723" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<path d="M 43,593 L 324,593" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<text x="55" y="610" font-size="10" >Bell</text>
+<path d="M 43,619 L 324,619" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<text x="55" y="636" font-size="10" >Compass</text>
+<path d="M 43,645 L 324,645" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<text x="55" y="662" font-size="10" >Key</text>
+<path d="M 43,671 L 324,671" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<text x="55" y="688" font-size="10" >Shell</text>
+<path d="M 43,697 L 324,697" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<text x="55" y="714" font-size="10" >Spool</text>
+<text x="349" y="585" font-size="11" font-weight="700">Wrong slip:</text>
+<path d="M 425,585 L 451,585" fill="none" stroke="#272d32" stroke-width=".75"/>
+<text x="349" y="612" font-size="10" font-weight="700">Notes</text>
+<path d="M 349,633 L 569,633" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<path d="M 349,663 L 569,663" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<path d="M 349,693 L 569,693" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<path d="M 349,723 L 569,723" fill="none" stroke="#a49c89" stroke-width=".75"/>
+<text x="43" y="752" font-size="9" letter-spacing="1.35" fill="#635f57">PENCIL EDITION   /   FILE AFTER CLOSING</text>
+</g>
+</svg>

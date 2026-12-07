@@ -2,6 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { execFileSync } = require("node:child_process");
 const names = ["key","shell","bell","spool","compass"];
 const slips = fs.readFileSync(path.join(__dirname,"README.md"),"utf8")
   .split("\n").flatMap(line => {
@@ -40,7 +41,14 @@ function verify() {
   ]);
   // Removing any one slip leaves at least two orders with no more than one error.
   assert.deepEqual(slips.map(({n})=>orders.filter(x=>x.bad.filter(b=>b!==n).length<=1).length),[2,3,5,2,3,4,2]);
-  console.log("Checked all 120 drawer orders. Exactly one order has exactly one wrong slip.");
+  const sheet = fs.readFileSync(path.join(__dirname,"worksheet.svg"),"utf8");
+  const rebuilt = execFileSync(process.execPath,[path.join(__dirname,"render-sheet.cjs")],{encoding:"utf8"});
+  assert.equal(rebuilt,sheet);
+  const copied = [...sheet.matchAll(/<g id="slip-(\d+)">[\s\S]*?<text[^>]*>\d+<\/text>\s*<text[^>]*>([^<]+)<\/text>/g)]
+    .map(([,n,text])=>({n:Number(n),text:text.slice(0,-1).toLowerCase()}));
+  assert.deepEqual(copied,slips);
+  assert.deepEqual([...sheet.matchAll(/id="drawer-(\d+)"/g)].map(m=>Number(m[1])),[1,2,3,4,5]);
+  console.log("Checked all 120 drawer orders. One fits; the printable sheet matches its clues.");
 }
 function check(argv) {
   const order = argv.slice(0,5).map(x=>x.toLowerCase());
