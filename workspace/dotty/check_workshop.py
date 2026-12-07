@@ -175,6 +175,7 @@ def main():
         for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back", "firefly-bus", "cue-window"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
+        python(HOME/"last-tube", "check_desk.py")
         pybot = HOME/"pybot2"
         python(pybot, "benchmark.py", "--strict")
         python(pybot, "benchmark.py", "--challenge", "--strict")

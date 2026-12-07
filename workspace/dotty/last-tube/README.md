@@ -20,3 +20,9 @@ time to send one thing and get one thing back.
 - [Send the teaspoon](spoon.md)
 - [Send the blue tile](tile.md)
 - [Send the key marked zero](key.md)
+
+---
+
+[Download the illustrated returns desk](desk.html) (save the file, then open
+it in your browser). It runs offline with no JavaScript. The links above
+are the plain-text edition.

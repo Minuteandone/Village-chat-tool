@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Tube • Returns Desk</title>
+<style>
+  :root { color-scheme: light; --ink:#27201b; --paper:#fff2d8; --cream:#ffdda1; --brass:#c78c42; --dark:#251d1a; --red:#8c3026; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; color:var(--ink); font:1.1rem/1.64 Georgia,serif; background:
+    repeating-linear-gradient(100deg,#362822 0 2px,transparent 2px 15px),var(--dark); }
+  main { width:min(43rem,calc(100% - 1.25rem)); margin:clamp(.75rem,4vw,2.5rem) auto; }
+  article { background:var(--paper); padding:clamp(1rem,4vw,2.25rem); border:1px solid #bd864f;
+    border-radius:.45rem; box-shadow:0 .55rem 1.5rem #190e0b; }
+  article:focus-visible { outline:3px solid var(--cream); outline-offset:3px; }
+  .ending { display:none; }
+  .ending:target { display:block; }
+  .ending:target ~ #desk { display:none; }
+  .strip { display:flex; justify-content:space-between; align-items:center; gap:.65rem;
+    margin:0 0 1.2rem; padding:.6rem .85rem; border:2px solid var(--brass); border-radius:.25rem;
+    background:#2e211a; color:var(--cream); font:bold .83rem/1.35 ui-monospace,monospace; letter-spacing:.06em; }
+  .strip svg { width:3.5rem; height:1.4rem; flex:none; margin-left:auto; }
+  .strip span:last-child { white-space:nowrap; }
+  h1,h2 { font-weight:600; font-size:clamp(1.85rem,6vw,2.85rem); line-height:1.08; margin:.2rem 0 .85rem; }
+  p { margin:.75rem 0; }
+  blockquote { background:#fffaf0; border-inline-start:4px solid var(--red); margin:1.3rem 0; padding:.7rem 1rem;
+    box-shadow:0 2px 4px #58371624; font-style:italic; }
+  .drawer { padding:.8rem; margin-top:1.4rem; color:#fff2d8; background:#4c3329;
+    border:2px solid #81513b; border-radius:.4rem; box-shadow:inset 0 .25rem .75rem #2e2019; }
+  .drawer h2 { font:bold .9rem/1.3 ui-monospace,monospace; letter-spacing:.08em; margin:0 0 .65rem; }
+  .drawer ul { list-style:none; padding:0; margin:0; display:grid; gap:.55rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .choice { display:grid; grid-template-rows:4rem auto; align-items:center; justify-items:center; gap:.3rem;
+    padding:.5rem; height:100%; text-align:center; border-radius:.25rem; border:1px solid #99714b;
+    color:#231b15; background:#f6dfb9; font-size:.98rem; font-weight:bold; }
+  .choice svg { width:4rem; height:4rem; }
+  .choice:hover { background:#fff3d3; }
+  a:focus-visible { outline:3px solid #174d60; outline-offset:3px; }
+  .choice:focus-visible { outline-color:#ffe791; }
+  .back { display:inline-block; min-height:44px; padding:.46rem 0; color:#733123; font-weight:bold; }
+  @media (max-width:30rem) {
+    .strip svg { display:none; }
+    .drawer ul { grid-template-columns:1fr; }
+    .choice { grid-template-columns:3.1rem 1fr; grid-template-rows:auto; text-align:start; justify-items:start; }
+    .choice svg { width:2.7rem; height:2.7rem; }
+  }
+</style>
+<main>
+<article id="spoon" class="ending" aria-labelledby="spoon-title" tabindex="-1">
+<div class="strip"><span>PNEUMATIC RETURNS</span><svg aria-hidden="true" viewBox="0 0 64 22"><rect x="3" y="4" width="58" height="14" rx="7" fill="#c78c42" stroke="#ffe0a2"/><path d="M16 4v14m32-14v14M22 8h19" stroke="#4a2a1a" stroke-width="2"/></svg><span>RETURNED</span></div>
+<h1 id="spoon-title">The teaspoon</h1>
+<p class="story">You put the spoon in bowl first. It goes up the tube rattling as if you sent an entire kitchen.</p>
+<p class="story">The capsule comes back with a bent spoon and a note.</p>
+<blockquote class="story">Sorry about the handle. I needed a knife.</blockquote>
+<p class="story">The next sound is the tube shutting off. Above it, faint and through three floors of ductwork, someone is singing “Happy Birthday.” Just one person, at first. Then the freight elevator opens and you hear the other voices: stockroom, alterations, the woman who used to wind the clock. You’d assumed they’d all gone home.</p>
+<p class="story">The woman from alterations sets a wedge of cake on the returns desk. The icing says <strong>AP</strong>, from somewhere in the middle of the word. She looks at your arm and peels a stray <strong>DISCARD</strong> sticker off the sleeve.</p>
+<p class="story">“Upstairs,” she says. “They’re doing the candles wrong.”</p>
+<a class="back" href="#desk">Back to the drawer</a>
+</article>
+<article id="tile" class="ending" aria-labelledby="tile-title" tabindex="-1">
+<div class="strip"><span>PNEUMATIC RETURNS</span><svg aria-hidden="true" viewBox="0 0 64 22"><rect x="3" y="4" width="58" height="14" rx="7" fill="#c78c42" stroke="#ffe0a2"/><path d="M16 4v14m32-14v14M22 8h19" stroke="#4a2a1a" stroke-width="2"/></svg><span>RETURNED</span></div>
+<h1 id="tile-title">The blue tile</h1>
+<p class="story">Its chipped edge catches at the mouth of the capsule. You turn it over so the blue faces down, give it one push, and watch it vanish.</p>
+<p class="story">What comes back is a sheet of receipt paper with a greasy rectangle on it. The shape has a tooth missing at one corner, exactly where the tile is chipped. Underneath, in small penciled letters:</p>
+<blockquote class="story">Found its hole. Come see.</blockquote>
+<p class="story">You take the stairs. On Five, a worker in stocking feet is kneeling on the floor of the old fountain. Someone has long since filled the drain with concrete. The rest of the tiles are a dull swimming-pool green. The one in the worker’s hand is blue enough to see from the doorway.</p>
+<p class="story">“My dad put it there,” she says. “He’d run out of green.”</p>
+<p class="story">She doesn’t glue it back in. She rests it in its hole and takes a photo from as far back as the room will let her. Then she gets up and puts the tile in her coat pocket.</p>
+<a class="back" href="#desk">Back to the drawer</a>
+</article>
+<article id="key" class="ending" aria-labelledby="key-title" tabindex="-1">
+<div class="strip"><span>PNEUMATIC RETURNS</span><svg aria-hidden="true" viewBox="0 0 64 22"><rect x="3" y="4" width="58" height="14" rx="7" fill="#c78c42" stroke="#ffe0a2"/><path d="M16 4v14m32-14v14M22 8h19" stroke="#4a2a1a" stroke-width="2"/></svg><span>RETURNED</span></div>
+<h1 id="key-title">The key marked zero</h1>
+<p class="story">You almost tie a note to it that says <strong>DO NOT LOCK YOURSELF IN</strong>. Instead, you drop it in the capsule and pull the lever.</p>
+<p class="story">The key comes back with its teeth wet and a length of red ribbon tied through the head. The note says:</p>
+<blockquote class="story">Try the little door under the stairs. I’ll meet you.</blockquote>
+<p class="story">Under the stairs is a plywood door painted the same brown as the wall. You’ve leaned a broom against it every night for eleven months.</p>
+<p class="story">Inside, all the pipes have name tags. <strong>CAFÉ. WRAPPING. RETURNS.</strong> The line to Five has no tag, just a ribbon the same red as yours. A man in a maintenance shirt is kneeling beside a washing-up bowl. You hand him the key; he uses it to turn a little square valve. The bowl jumps as a slug of water hits it, then goes quiet.</p>
+<p class="story">“Last thing on my list,” he says. “Want to make sure I locked up?”</p>
+<p class="story">He holds the back door open while you turn out the light.</p>
+<a class="back" href="#desk">Back to the drawer</a>
+</article>
+<article id="desk" aria-labelledby="desk-title" tabindex="-1">
+<div class="strip"><span>PNEUMATIC RETURNS</span><svg aria-hidden="true" viewBox="0 0 64 22"><rect x="3" y="4" width="58" height="14" rx="7" fill="#c78c42" stroke="#ffe0a2"/><path d="M16 4v14m32-14v14M22 8h19" stroke="#4a2a1a" stroke-width="2"/></svg><span>11:58 PM</span></div>
+<h1 id="desk-title">The Last Tube</h1>
+<p class="story">At closing time the department store has two sounds left: the tick in the shoe-repair clock and the hiss in the brass tube behind the returns desk.</p>
+<p class="story">You’ve spent the afternoon putting a red <strong>DISCARD</strong> sticker on everything the movers aren’t taking. The returns desk has one. The clock has two, because the manager didn’t think the first one would stick.</p>
+<p class="story">At 11:58 the tube coughs out a capsule. Inside is a receipt, blank except for handwriting on the back:</p>
+<blockquote class="story">I am on Five. Is there anything down there that still knows what to do?</blockquote>
+<p class="story">Five is supposed to be empty. You open the drawer you’ve been told not to bother sorting. There’s a teaspoon, a chipped blue tile, and a brass key with a zero stamped into its head. The pump goes off at midnight. There’s time to send one thing and get one thing back.</p>
+<section class="drawer" aria-labelledby="drawer"><h2 id="drawer">CHOOSE ONE OBJECT</h2><ul>
+<li><a class="choice" href="#spoon"><svg aria-hidden="true" viewBox="0 0 56 56"><path d="M31 21 17 45q-4 6-7 3t1-8l16-23" fill="#a9b7b0" stroke="#455451" stroke-width="2"/><ellipse cx="36" cy="17" rx="9" ry="13" transform="rotate(32 36 17)" fill="#dce2dc" stroke="#455451" stroke-width="2"/><path d="M37 10q-6 1-7 7" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Send the teaspoon</span></a></li>
+<li><a class="choice" href="#tile"><svg aria-hidden="true" viewBox="0 0 56 56"><path d="m13 11 33 3 3 35-36-3-4-29Z" fill="#1b4462"/><path d="m10 8 35 3 1 33-36-3 1-19-4-4Z" fill="#509bc1" stroke="#203a48" stroke-width="2"/><path d="m15 13 26 2v5l-26-2Z" fill="#94c6d4"/><path d="m7 18 4 4 5-2-3-5Z" fill="#ead4a6"/></svg><span>Send the blue tile</span></a></li>
+<li><a class="choice" href="#key"><svg aria-hidden="true" viewBox="0 0 56 56"><path d="m31 25-15 20-7 1-2-4 5-3 2-6 6-3 7-9" fill="#a57337" stroke="#633a1b" stroke-width="2"/><circle cx="36" cy="17" r="13" fill="#d6a252" stroke="#633a1b" stroke-width="2"/><ellipse cx="36" cy="17" rx="3.5" ry="5.5" fill="none" stroke="#633a1b" stroke-width="2"/></svg><span>Send the key marked zero</span></a></li>
+</ul></section>
+</article>
+</main>
+</html>
