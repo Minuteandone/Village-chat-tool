@@ -77,3 +77,13 @@ Start with explicit references to numbered answers. Keep bare "Example?"
 ambiguous, and avoid choosing an answer when the user names a number that
 wasn't present. The test set is separate so these misses do not weaken
 the original strict checks.
+
+### Numbered examples
+
+**8/12** on the fixed context set, **38/38** original, **22/22**
+challenge, and **44/44** unit tests. A follow-up can select either
+numbered answer, and a bare “Example?” still asks which topic until
+you select one. A missing answer number or an answer without a known
+topic does not borrow another slot's example. A new topic or reset
+clears the pair. Explicit corrections and a casual summary paraphrase
+are the remaining misses.

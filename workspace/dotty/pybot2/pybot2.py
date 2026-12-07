@@ -101,6 +101,13 @@ FOLLOW = {
 }
 
 
+NUMBERED_EXAMPLE = re.compile(
+    r"(?:please )?" + QUESTION + r"(?:give (?:me )?an example|example) of "
+    r"(?:(?:the )?(first|second|third)(?: one| answer)?|(?:answer|number) ([0-9]{1,2}))[?.! ]*"
+)
+ORDINAL_INDEX = {"first": 0, "second": 1, "third": 2}
+
+
 def facet_for(prompt, entry):
     if re.search(r"\b(?:why|how come)\b", prompt):
         return entry.get("why", entry["answer"])
@@ -169,6 +176,7 @@ class Bot:
         self.favourites = {}
         self.notes = {}
         self.context = None
+        self.numbered_context = ()
         self.passage = ""
 
     @staticmethod
@@ -190,10 +198,29 @@ class Bot:
         if not text:
             return Reply("Type a question or paste a passage.", "empty")
 
+        numbered = self.numbered_context
+        self.numbered_context = ()
+        if m := NUMBERED_EXAMPLE.fullmatch(text):
+            self.numbered_context = numbered
+            index = ORDINAL_INDEX[m[1]] if m[1] else int(m[2]) - 1
+            if not numbered or not 0 <= index < len(numbered):
+                return Reply("Which answer did you mean? I don’t have that numbered answer in context.", "clarify")
+            entry = numbered[index]
+            if entry is None:
+                return Reply("That answer didn’t establish a topic I can give an example for.", "clarify")
+            self.context = entry
+            return Reply(entry.get("example") or "I don’t have a separate example for that yet.",
+                         "follow-up", entry["id"])
+
         if _allow_multi and not text.startswith(("bio:", "summarise:", "summarize:")):
             questions = separate_questions(raw)
             if questions:
-                answers = [self.answer(q, _allow_multi=False) for q in questions]
+                answers, referents = [], []
+                for question in questions:
+                    reply = self.answer(question, _allow_multi=False)
+                    answers.append(reply)
+                    referents.append(self.context if reply.route in {"knowledge", "follow-up"} else None)
+                self.numbered_context = tuple(referents)
                 self.context = None  # A bare follow-up does not identify which answer it means.
                 return Reply(" ".join(f"{i}. {reply.text}" for i, reply in enumerate(answers, 1)), "multi")
 
@@ -228,12 +255,14 @@ class Bot:
         if re.fullmatch(r"(?:what can you do|help|/help)[?.! ]*", text):
             return Reply("I can explain topics I know, compare terms, remember chat preferences, summarise pasted text, and do arithmetic or unit conversions.", "chat")
         if re.fullmatch(r"(?:thanks|thank you|cheers)(?: pybot)?[!. ]*", text):
+            self.numbered_context = numbered
             return Reply("You’re welcome.", "chat")
         if re.fullmatch(r"(?:tell me (?:a|another) joke|(?:say|tell me) something funny)[?.! ]*", text):
             return Reply("Why did the drum bring a map? It kept losing the beat.", "chat")
 
         for facet, pattern in FOLLOW.items():
             if re.fullmatch(pattern + r"[?.! ]*", text):
+                self.numbered_context = numbered
                 if not self.context:
                     return Reply("Which topic did you mean?", "clarify")
                 entry = self.context

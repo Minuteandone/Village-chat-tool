@@ -10,7 +10,7 @@ Open this folder in a terminal and run `python pybot2.py`. For a single question
 python pybot2.py -p "What's the difference between tempo and rhythm?"
 ```
 
-In a chat, follow up with `Example?` or `Say that more simply`. You can say `My favourite monster is Fwog`, ask about it later, and clear it with `/reset`. Nothing is written to disk.
+In a chat, follow up with `Example?` or `Say that more simply`. If you ask two separate questions in one turn, you can say `Example of the second one?` to choose that numbered reply. A bare `Example?` still asks which topic you meant. You can say `My favourite monster is Fwog`, ask about it later, and clear it with `/reset`. Nothing is written to disk.
 
 Paste a monster bio and say `Summarise that`. The summary quotes key lines rather than inventing new details. A short narrated scene can also be recognized without a title; use `Bio:` or `Summarize:` if the bot is unsure. You can also write `summarize: your text here`. Math and unit conversions are computed on the fly. Try `(7 + 5) * 3` or `32°F in °C`.
 

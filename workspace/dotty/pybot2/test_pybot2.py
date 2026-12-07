@@ -32,6 +32,44 @@ class PyBotTests(unittest.TestCase):
         self.bot.answer("Bio: A tiny gear lives in a music box.")
         self.assertIn("music box", self.bot.answer("Summarize the bio").text)
 
+    def test_numbered_examples_select_only_explicit_topic(self):
+        pair = self.bot.answer("What is a rainbow? What is an echo?")
+        self.assertEqual(pair.route, "multi")
+        self.assertEqual(self.bot.answer("Example?").route, "clarify")
+        first = self.bot.answer("Can you give an example of the first one?")
+        self.assertEqual((first.route, first.topic), ("follow-up", "rainbow"))
+        self.assertIn("fine spray", first.text)
+        second = self.bot.answer("Example of answer 2?")
+        self.assertEqual((second.route, second.topic), ("follow-up", "echo"))
+        self.assertIn("distant cliff", second.text)
+        self.assertEqual(self.bot.answer("Example?").topic, "echo")
+
+    def test_missing_number_does_not_choose_adjacent_answer(self):
+        self.bot.answer("What is a rainbow? What is an echo?")
+        for prompt in ("Example of the third one?", "Example of number 0?", "Example of answer 99?"):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.bot.answer(prompt).route, "clarify")
+        self.assertEqual(self.bot.answer("Thanks.").route, "chat")
+        self.assertEqual(self.bot.answer("Example of the second answer?").topic, "echo")
+
+    def test_unanswered_slot_does_not_inherit_the_first_topic(self):
+        pair = self.bot.answer("What is an echo? What is a semaphore flag?")
+        self.assertEqual(pair.route, "multi")
+        self.assertEqual(self.bot.answer("Example of number 2?").route, "clarify")
+        self.assertEqual(self.bot.answer("Example of answer 1?").topic, "echo")
+
+    def test_numbered_answer_cleared_by_reset_or_new_topic(self):
+        for middle in ("/reset", "What is MIDI?", "Summarize: The cup clinked."):
+            with self.subTest(middle=middle):
+                self.bot.answer("What is a rainbow? What is an echo?")
+                self.bot.answer(middle)
+                self.assertEqual(self.bot.answer("Example of the second one?").route, "clarify")
+
+    def test_new_pair_replaces_previous_numbered_answers(self):
+        self.bot.answer("What is a rainbow? What is an echo?")
+        self.bot.answer("What is MIDI? What is binary?")
+        self.assertEqual(self.bot.answer("Example of the second one?").topic, "binary")
+
     def test_contextual_example(self):
         self.assertEqual(self.bot.answer("What’s the difference between tempo and rhythm?").topic, "tempo-rhythm")
         result = self.bot.answer("Can you give me an example?")
