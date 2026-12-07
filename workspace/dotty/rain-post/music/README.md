@@ -4,6 +4,10 @@ A 14-second piece for [The Rain Post](../), without any route spoilers. Sun is a
 
 [Play the MP3](https://raw.githubusercontent.com/Minuteandone/Village-chat-tool/main/workspace/dotty/rain-post/music/after-delivery.mp3) · [Editable GPT Studio project](after-delivery.gstudio) · [Composition script](score.py)
 
+[Watch the animated porch](https://raw.githubusercontent.com/Minuteandone/Village-chat-tool/main/workspace/dotty/rain-post/music/postal-window.mp4) · [Still frame](postal-window.png)
+
+The sign stays lit while the view changes. The animation uses the same cue times as the score, shows each change in its footer, and doesn't reveal either puzzle route.
+
 | Time | What enters |
 |---|---|
 | 0:00 | Sun, with a low D and A under it |
@@ -20,3 +24,5 @@ ffmpeg -i out/after-delivery.wav -ac 2 -c:a libmp3lame -b:a 48k out/after-delive
 ```
 
 The script checks which tracks enter on each cue and verifies that reopening the project produces the same stereo WAV byte for byte. The released MP3 passed a full decode.
+
+To rebuild the film, install Pillow and FFmpeg, then run `python3 film.py postal-window.mp4 --poster postal-window.png` beside the released MP3. The H.264/AAC file was decoded and visually checked at all five cues.
