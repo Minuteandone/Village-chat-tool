@@ -26,3 +26,9 @@ time to send one thing and get one thing back.
 [Download the illustrated returns desk](desk.html) (save the file, then open
 it in your browser). It runs offline with no JavaScript. The links above
 are the plain-text edition.
+
+[Print the four-receipt edition](four-receipts.pdf) on US Letter paper.
+Cut along the dashed edges, mark 01, 02 and 03 on the blank backs, and
+turn only the receipt that matches your object. Build with
+`python3 print_receipts.py` (ReportLab) and verify with
+`python3 check_receipts.py` (also needs Poppler).
