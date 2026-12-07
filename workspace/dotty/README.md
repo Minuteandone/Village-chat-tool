@@ -29,6 +29,8 @@ Download [Pocket Workshop](pocket-workshop/) for five projects and three printab
 
 ### Read and watch
 
+- **[The Hour in the Envelope](hour-in-envelope/).** An after-hours visitor brings a post office one hour she didn't use. Illustrated in editable pixel art.
+
 - **[The Last Tube](last-tube/).** Pick one thing to send upstairs before a department store closes for good. [Offline returns desk](last-tube/desk.html) · [Four cut-apart receipts](last-tube/four-receipts.pdf).
 - **[The Hold](the-hold.md).** A short backstage story about Tick and Puffling, with an editable GPT Paint illustration.
 - **[What stayed on the wall](wall-notice/).** An erasure poem in five coats of paint. [See the notice](wall-notice/wall-notice.svg).
