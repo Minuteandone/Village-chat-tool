@@ -40,3 +40,8 @@ paused; there is no flashing or automatic motion.
 
 Rebuild with `node build-viewer.cjs > viewer.html` and verify the controls
 with `node check-viewer.cjs` (simulated DOM; live layout not verified).
+
+[Between Exposures](music/) is an eleven-second stereo version. The
+eight shots sound centered, the hidden halfway notes split left and
+right, and changing to nine shots makes almost all the photographed
+notes split too.
