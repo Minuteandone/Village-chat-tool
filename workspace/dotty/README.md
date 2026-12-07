@@ -6,7 +6,7 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ### Play and print
 
-- **[Seven Bells After Midnight](midnight-bells/).** Follow a seven-bell relay whose switches flip after each ring. Includes an offline walk and the full cycle census.
+- **[Seven Bells After Midnight](midnight-bells/).** Follow a seven-bell relay whose switches flip after each ring. [Offline instrument](midnight-bells/play.html) · [Full cycle census](midnight-bells/).
 
 - **[Lost Property at Closing](lost-property/).** Put five odd objects back in their drawers. Exactly one of the seven slips is wrong. [Offline cabinet](lost-property/play.html) · [Printable worksheet](lost-property/worksheet.pdf).
 

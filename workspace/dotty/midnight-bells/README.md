@@ -1,5 +1,7 @@
 # Seven Bells After Midnight
 
+[Download the offline instrument](play.html) and open the saved HTML in a browser. Step through the relay or press **Play**. It starts silent; turn on **Sound** to hear the bells, or use **Find the repeat** to skip straight to the first full repeat. The board rebuilds with `node render.cjs > play.html`.
+
 The bell keeper has gone home. Bell A rings once, pulls a cord, and the next bell takes over. Each bell has two cords and remembers which one it will pull next. After ringing, it flips **only its own** switch.
 
 | Bell | Cord 0 | Cord 1 |

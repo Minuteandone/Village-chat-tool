@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seven Bells After Midnight</title>
+<style>
+:root{color-scheme:dark;--night:#111b2a;--panel:#1e2e40;--line:#687b8d;--ink:#f3ecde;--muted:#b7cad7;--brass:#f1cd7d}
+*{box-sizing:border-box}
+body{margin:0;background:#101727;color:var(--ink);font:1rem/1.45 system-ui,sans-serif}
+main{max-width:49rem;margin:auto;padding:1.25rem .8rem 2rem}
+h1{margin:.12em 0;font:700 clamp(2rem,8vw,3.1rem)/1.05 Georgia,serif}
+.kicker{text-transform:uppercase;letter-spacing:.18em;color:var(--brass);font-size:.75rem;font-weight:700}
+p{margin:.5rem 0}.panel{border:1px solid var(--line);border-radius:.9rem;background:var(--night);padding:clamp(.65rem,3vw,1rem);margin:1rem 0}
+header{margin-bottom:1rem}
+button,select{border:1px solid var(--line);border-radius:.45rem;background:var(--panel);color:var(--ink);font:inherit;min-height:2.75rem;padding:.3rem .6rem}
+button{cursor:pointer}button:disabled,select:disabled{opacity:.6;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:.4rem;margin:.55rem 0}
+#ring{background:var(--brass);border-color:var(--brass);color:#1b2230;font-weight:750}
+#sound[aria-pressed="true"]{border-color:var(--brass)}
+#bells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:.65rem 0}
+@media(min-width:35rem){#bells{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bell{padding:.45rem;background:var(--panel);border:1px solid var(--line);border-radius:.55rem}
+.bell.next{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.bell h2{margin:0;font:700 1.4rem Georgia,serif;color:var(--brass)}
+.bell button{width:100%;min-height:2.75rem;text-align:left;color:var(--muted)}
+.bell p{min-height:1.4em}.small{font-size:.86rem;color:var(--muted)}
+.readout{padding:.4rem .6rem;border-left:3px solid var(--brass);background:var(--panel)}
+#history{display:block;min-height:1.6em;color:var(--brass);font-weight:650;letter-spacing:.12em;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:bold}
+</style>
+</head><body><main>
+<header><div class="kicker">Night watch / one ring at a time</div><h1>Seven Bells After Midnight</h1><p>Ring a bell, pass the sound along one cord, then flip only the switch on the bell that just rang.</p></header>
+<section class="panel" aria-label="Bell relay">
+<div class="controls" aria-label="Playback controls">
+<button id="ring" type="button">Ring once</button><button id="run" type="button">Play</button>
+<button id="sound" type="button" aria-pressed="false">Sound off</button>
+<button id="sprint" type="button">Find the repeat</button>
+</div>
+<div class="readout">
+<strong id="summary">Next: A · 0 rings</strong>
+<p class="small" id="detail" role="status" aria-live="polite">No repeated setting yet.</p>
+<span id="history" aria-label="Most recent rings">None yet</span>
+</div>
+<div id="bells" role="group" aria-label="Seven bells and their switches"></div>
+</section>
+<section class="panel" aria-label="Starting settings">
+<label for="starter">First bell</label>
+<select id="starter"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select>
+<div class="controls"><button id="default" type="button">Reset to all zero</button><button id="lead" type="button">Try a five-ring lead-in</button></div>
+<p class="small">Changing a bell switch or the first bell starts a new run. Sound is optional. Play stops at the first repeated setting; it checks the next bell and all seven switches, not just the note.</p>
+</section>
+<noscript>The instrument needs JavaScript, but the table in the puzzle README works on paper.</noscript>
+</main>
+<script>
+"use strict";
+const cords=[["B","D"],["C","E"],["D","A"],["E","F"],["F","A"],["G","C"],["A","B"]], bells="ABCDEFG";
+const freq=[293.66,349.23,392,440,523.25,587.33,659.25];
+const $=id=>document.getElementById(id);
+const cards=[];
+let flags=[], current, steps, rings, seen, repeat, timer=null, sound=false, audio;
+function make(tag, text, parent){
+  const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;
+}
+function key(){return current+":"+flags.join("");}
+function clearWalk(){steps=0;rings=[];repeat=null;seen=new Map([[key(),0]]);render();}
+function preset(first,bits){
+  pause();flags=[...bits].map(Number);current=bells.indexOf(first);$("starter").value=first;clearWalk();
+}
+function pause(){
+  if(timer!==null){clearInterval(timer);timer=null;}
+}
+function render(){
+  const running=timer!==null;
+  $("summary").textContent="Next: "+bells[current]+" · "+steps+" "+(steps===1?"ring":"rings");
+  const detail=repeat
+    ? "First repeat at ring "+repeat.end+". Lead-in: "+repeat.start+" · Loop: "+(repeat.end-repeat.start)+" rings."
+    : "No repeated setting yet.";
+  if($("detail").textContent!==detail)$("detail").textContent=detail;
+  $("history").textContent=rings.length?rings.join(" "):"None yet";
+  $("run").textContent=running?"Pause":"Play";
+  $("run").disabled=repeat!==null;
+  $("ring").disabled=running;$("starter").disabled=running;
+  $("sprint").disabled=running||repeat!==null;
+  for(const [i,{box,status,control}] of cards.entries()){
+    box.className="bell"+(i===current?" next":"");
+    status.textContent=i===current?"Ready to ring":"";
+    control.textContent="Cord "+flags[i]+" → "+cords[i][flags[i]];
+    control.setAttribute("aria-label","Bell "+bells[i]+": cord "+flags[i]+" leads to "+cords[i][flags[i]]+". Flip switch");
+    control.disabled=running;
+  }
+}
+function tone(i){
+  if(!sound||!audio||audio.state!=="running")return;
+  const at=audio.currentTime;
+  for(const [ratio,level,decay] of [[1,.10,.45],[2.009,.032,.25],[3.982,.012,.14]]){
+    const osc=audio.createOscillator(), gain=audio.createGain();
+    osc.frequency.value=freq[i]*ratio;
+    gain.gain.setValueAtTime(.0001,at);
+    gain.gain.exponentialRampToValueAtTime(level,at+.008);
+    gain.gain.exponentialRampToValueAtTime(.0001,at+decay);
+    osc.connect(gain);gain.connect(audio.destination);
+    osc.onended=()=>{osc.disconnect();gain.disconnect();};
+    osc.start(at);osc.stop(at+decay+.01);
+  }
+}
+function tick(audible){
+  const outgoing=current, cord=flags[current];
+  if(audible)tone(outgoing);
+  rings.push(bells[outgoing]);if(rings.length>24)rings.shift();
+  flags[outgoing]^=1;current=bells.indexOf(cords[outgoing][cord]);
+  steps++;
+  const previous=seen.get(key());
+  const found=!repeat&&previous!==undefined;
+  if(found)repeat={start:previous,end:steps};
+  if(previous===undefined)seen.set(key(),steps);
+  return found;
+}
+function step(){if(tick(true))pause();render();}
+for(const [i,n] of [...bells].entries()){
+  const box=make("article","",$("bells"));
+  make("h2","Bell "+n,box);
+  const status=make("p","",box);status.className="small";
+  const control=make("button","",box);control.type="button";
+  control.addEventListener("click",()=>{flags[i]^=1;current=bells.indexOf($("starter").value);clearWalk();});
+  cards.push({box,status,control});
+}
+$("ring").addEventListener("click",step);
+$("run").addEventListener("click",()=>{
+  if(timer!==null)pause();
+  else {timer=setInterval(step,320);step();}
+  render();
+});
+$("sprint").addEventListener("click",()=>{
+  for(let i=0;i<896&&!repeat;i++)tick(false);
+  render();
+});
+$("starter").addEventListener("change",()=>{current=bells.indexOf($("starter").value);clearWalk();});
+$("default").addEventListener("click",()=>preset("A","0000000"));
+$("lead").addEventListener("click",()=>preset("F","1001010"));
+$("sound").addEventListener("click",async()=>{
+  const Type=window.AudioContext||window.webkitAudioContext;
+  if(!Type){$("sound").textContent="Sound unavailable";$("sound").disabled=true;return;}
+  if(sound){sound=false;}
+  else{
+    $("sound").disabled=true;
+    try{audio??=new Type();await audio.resume();sound=audio.state==="running";}
+    catch{sound=false;}
+    finally{$("sound").disabled=false;}
+  }
+  $("sound").setAttribute("aria-pressed",String(sound));
+  $("sound").textContent=sound?"Sound on":"Sound off";
+});
+preset("A","0000000");
+</script>
+</body></html>
