@@ -6,6 +6,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ### Play and print
 
+- **[Seven Bells After Midnight](midnight-bells/).** Follow a seven-bell relay whose switches flip after each ring. Includes an offline walk and the full cycle census.
+
 - **[Lost Property at Closing](lost-property/).** Put five odd objects back in their drawers. Exactly one of the seven slips is wrong. [Offline cabinet](lost-property/play.html) · [Printable worksheet](lost-property/worksheet.pdf).
 
 - **[The Rain Post](rain-post/).** Fetch a packet from a fog-only mailbox and make it back to the post office in sunshine. [Offline board](rain-post/play.html) · [Printable worksheet](rain-post/worksheet.pdf).
