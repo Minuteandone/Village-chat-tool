@@ -22,6 +22,8 @@ post, but can't tell which way it was going. Moving the whole camera
 schedule by half a step reveals the reversal, without adding any shots
 per turn.
 
+![Two plots of the same position curve. Camera A’s three samples rise left to right; Camera B’s two offset samples fall. The table above gives all five values.](stamp-schedules.svg)
+
 ## How long a gap is too long?
 
 A photo pair one angle step `d` apart, with midpoint angle `m`, reports
@@ -48,3 +50,7 @@ Run `node sample-stamps.cjs` to reproduce the numbers. The script checks
 the midpoint formula against direct position subtraction at 21,600
 combinations, while the formula itself handles every phase. This is an
 analysis of the idealized model, not a measurement of the animation.
+
+Rebuild the diagram with `node draw-stamp-schedules.cjs > stamp-schedules.svg`
+and compare its five marks to the calculation with
+`node check-stamp-schedules.cjs`.
