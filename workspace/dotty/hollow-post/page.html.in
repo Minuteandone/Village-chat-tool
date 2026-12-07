@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Hollow Post · Listening rooms</title>
+<style>
+:root{font:100%/1.48 system-ui,sans-serif;color:#ffedcf;background:#171d24;--panel:#222d36;--edge:#607178;--muted:#c5d5d3;--station:#90e4db;--socket:#ffcb79}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:62rem;margin:auto;padding:clamp(.8rem,3vw,2rem)}
+h1,h2,h3,p{margin:0 0 .6rem}
+h1{font:700 clamp(2.4rem,7vw,4.8rem)/.98 Georgia,serif;letter-spacing:-.045em}
+h2{font-size:1.35rem}
+h3{font-size:1.05rem}
+.eyebrow{color:var(--station);letter-spacing:.16em;font-weight:700;font-size:.8rem}
+.deck{color:var(--muted);max-width:62ch}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+.stamp{display:inline-block;padding:.28rem .6rem;border:1px dashed var(--edge);border-radius:.4rem;color:var(--station);font-weight:700}
+select,button{font:inherit;color:inherit;min-height:44px;min-width:44px;border:1px solid var(--edge);border-radius:.45rem;background:#17232b;padding:.42rem .68rem}
+button{cursor:pointer}
+button[aria-pressed=true]{background:#6b491f;color:#fff4dc;border-color:var(--socket);outline:2px solid var(--socket);outline-offset:-4px}
+[aria-disabled=true]{color:#acbbba;border-style:dashed;cursor:default}
+:focus-visible{outline:3px solid #fff7bd!important;outline-offset:3px!important}
+.strip{display:grid;align-items:start;grid-template-columns:1fr 1fr;gap:1rem}
+.panel{background:var(--panel);padding:clamp(.7rem,2vw,1.1rem);border:1px solid var(--edge);border-radius:.75rem;min-width:0}
+.map{table-layout:fixed;width:100%;max-width:29rem;border-spacing:3px;margin-left:auto;margin-right:auto}
+.map td{text-align:center;color:#cbd3d1;background:#35424b;border-radius:.26rem;height:clamp(1.8rem,6.7vw,3rem);font-weight:700}
+.map td[data-kind=wall]{background:#12191f;color:#a7b1b7;background-image:repeating-linear-gradient(135deg,transparent 0 6px,#303b44 6px 8px)}
+.map td[data-kind=station]{color:var(--station);background:#173b40}
+.map td[data-kind=socket]{color:var(--socket);background:#403027}
+.map td[data-mark=yes]{box-shadow:inset 0 0 0 2px var(--socket);text-decoration:underline}
+.legend,.small{font-size:.91rem;color:var(--muted);margin:.4rem 0}
+legend{font-weight:700}
+fieldset{min-width:0;border:0;padding:0;margin:0}
+.echo{margin:.25rem 0 .9rem;padding-left:1.45rem;min-height:1.45rem;font-variant-numeric:tabular-nums;color:var(--station)}
+#notice{min-height:3rem;margin:.75rem 0 0;color:var(--socket)}
+#next:not([hidden]){display:inline-block}
+.sr{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;position:absolute;white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:44rem){.strip{grid-template-columns:1fr}}
+</style>
+<main>
+<header>
+  <p class="eyebrow">NIGHT SHIFT · LISTENING ROOMS</p>
+  <h1>Hollow Post</h1>
+  <p class="deck">Two chimes are missing. Ping a lettered station to get their two shortest walking distances, in either order. Count steps through open squares, never diagonally. A pair like <b>3 and 3</b> means two chimes at the same distance.</p>
+</header>
+<div class="controls">
+  <label for="room">Room</label><select id="room"></select>
+  <span id="budget" class="stamp"></span>
+</div>
+<div class="strip">
+<section class="panel" aria-labelledby="mapname">
+  <h2 id="mapname" tabindex="-1">Room map</h2>
+  <table class="map" aria-describedby="legend"><caption class="sr">Walking map, rows from top to bottom and columns left to right</caption><tbody id="map"></tbody></table>
+  <p class="legend" id="legend">A–E = stations; 1–8 = sockets; dot = open floor; × = wall.</p>
+</section>
+<section class="panel" aria-labelledby="desk">
+  <h2 id="desk">Listening desk</h2>
+  <fieldset><legend>1. Choose a station</legend><div id="stations" class="controls"></div></fieldset>
+  <h3 id="echohead">Echo log</h3><ol id="echoes" class="echo" aria-labelledby="echohead"></ol>
+  <fieldset aria-describedby="guesshelp"><legend>2. Mark exactly two sockets</legend><div id="sockets" class="controls"></div></fieldset>
+  <p id="guesshelp" class="small">Tap or press a marked socket again to clear it.</p>
+  <div class="controls"><button id="guess" type="button">Check sockets</button><button id="reset" type="button">Reset room</button><button id="next" type="button" hidden>Next room</button></div>
+  <p id="notice" role="status" aria-atomic="true"></p>
+</section>
+</div>
+<noscript><p>Turn on JavaScript to play this offline game.</p></noscript>
+</main>
+<script>
+/* HOLLOW_CORE */
+</script>
+<script>
+/* HOLLOW_PAGE */
+</script>
+</html>

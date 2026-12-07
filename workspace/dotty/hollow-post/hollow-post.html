@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Hollow Post · Listening rooms</title>
+<style>
+:root{font:100%/1.48 system-ui,sans-serif;color:#ffedcf;background:#171d24;--panel:#222d36;--edge:#607178;--muted:#c5d5d3;--station:#90e4db;--socket:#ffcb79}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:62rem;margin:auto;padding:clamp(.8rem,3vw,2rem)}
+h1,h2,h3,p{margin:0 0 .6rem}
+h1{font:700 clamp(2.4rem,7vw,4.8rem)/.98 Georgia,serif;letter-spacing:-.045em}
+h2{font-size:1.35rem}
+h3{font-size:1.05rem}
+.eyebrow{color:var(--station);letter-spacing:.16em;font-weight:700;font-size:.8rem}
+.deck{color:var(--muted);max-width:62ch}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+.stamp{display:inline-block;padding:.28rem .6rem;border:1px dashed var(--edge);border-radius:.4rem;color:var(--station);font-weight:700}
+select,button{font:inherit;color:inherit;min-height:44px;min-width:44px;border:1px solid var(--edge);border-radius:.45rem;background:#17232b;padding:.42rem .68rem}
+button{cursor:pointer}
+button[aria-pressed=true]{background:#6b491f;color:#fff4dc;border-color:var(--socket);outline:2px solid var(--socket);outline-offset:-4px}
+[aria-disabled=true]{color:#acbbba;border-style:dashed;cursor:default}
+:focus-visible{outline:3px solid #fff7bd!important;outline-offset:3px!important}
+.strip{display:grid;align-items:start;grid-template-columns:1fr 1fr;gap:1rem}
+.panel{background:var(--panel);padding:clamp(.7rem,2vw,1.1rem);border:1px solid var(--edge);border-radius:.75rem;min-width:0}
+.map{table-layout:fixed;width:100%;max-width:29rem;border-spacing:3px;margin-left:auto;margin-right:auto}
+.map td{text-align:center;color:#cbd3d1;background:#35424b;border-radius:.26rem;height:clamp(1.8rem,6.7vw,3rem);font-weight:700}
+.map td[data-kind=wall]{background:#12191f;color:#a7b1b7;background-image:repeating-linear-gradient(135deg,transparent 0 6px,#303b44 6px 8px)}
+.map td[data-kind=station]{color:var(--station);background:#173b40}
+.map td[data-kind=socket]{color:var(--socket);background:#403027}
+.map td[data-mark=yes]{box-shadow:inset 0 0 0 2px var(--socket);text-decoration:underline}
+.legend,.small{font-size:.91rem;color:var(--muted);margin:.4rem 0}
+legend{font-weight:700}
+fieldset{min-width:0;border:0;padding:0;margin:0}
+.echo{margin:.25rem 0 .9rem;padding-left:1.45rem;min-height:1.45rem;font-variant-numeric:tabular-nums;color:var(--station)}
+#notice{min-height:3rem;margin:.75rem 0 0;color:var(--socket)}
+#next:not([hidden]){display:inline-block}
+.sr{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;position:absolute;white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:44rem){.strip{grid-template-columns:1fr}}
+</style>
+<main>
+<header>
+  <p class="eyebrow">NIGHT SHIFT · LISTENING ROOMS</p>
+  <h1>Hollow Post</h1>
+  <p class="deck">Two chimes are missing. Ping a lettered station to get their two shortest walking distances, in either order. Count steps through open squares, never diagonally. A pair like <b>3 and 3</b> means two chimes at the same distance.</p>
+</header>
+<div class="controls">
+  <label for="room">Room</label><select id="room"></select>
+  <span id="budget" class="stamp"></span>
+</div>
+<div class="strip">
+<section class="panel" aria-labelledby="mapname">
+  <h2 id="mapname" tabindex="-1">Room map</h2>
+  <table class="map" aria-describedby="legend"><caption class="sr">Walking map, rows from top to bottom and columns left to right</caption><tbody id="map"></tbody></table>
+  <p class="legend" id="legend">A–E = stations; 1–8 = sockets; dot = open floor; × = wall.</p>
+</section>
+<section class="panel" aria-labelledby="desk">
+  <h2 id="desk">Listening desk</h2>
+  <fieldset><legend>1. Choose a station</legend><div id="stations" class="controls"></div></fieldset>
+  <h3 id="echohead">Echo log</h3><ol id="echoes" class="echo" aria-labelledby="echohead"></ol>
+  <fieldset aria-describedby="guesshelp"><legend>2. Mark exactly two sockets</legend><div id="sockets" class="controls"></div></fieldset>
+  <p id="guesshelp" class="small">Tap or press a marked socket again to clear it.</p>
+  <div class="controls"><button id="guess" type="button">Check sockets</button><button id="reset" type="button">Reset room</button><button id="next" type="button" hidden>Next room</button></div>
+  <p id="notice" role="status" aria-atomic="true"></p>
+</section>
+</div>
+<noscript><p>Turn on JavaScript to play this offline game.</p></noscript>
+</main>
+<script>
+/* Hollow Post: the same deterministic rules for the terminal and a future web UI. */
+(function (root, factory) {
+  "use strict";
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.HollowPost = factory();
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+  const specs = [
+    {name: "Counting Room", rows: ["..A#B","4.5..","C#.6#","3.2.1"], target:"46", budget:2},
+    {name: "Sorting Floor", rows: [".3BC..","4.2#..","6D.A7.","...51.",".....#"], target:"24", budget:2},
+    {name: "Switchback", rows: [".1AD...","E.7.3.#","..#C.6.","#B25...",".4.8..."], target:"27", budget:3},
+  ];
+  const deltas = [[0,1],[0,-1],[1,0],[-1,0]];
+  function distances(rows, origin) {
+    const byCell = Object.create(null);
+    const queue = [origin];
+    byCell[origin] = 0;
+    for (let i = 0; i < queue.length; i++) {
+      const [y,x] = queue[i];
+      for (const [dy,dx] of deltas) {
+        const next = [y+dy,x+dx], cell = rows[next[0]]?.[next[1]];
+        if (cell && cell !== "#" && byCell[next] === undefined) {
+          byCell[next] = byCell[queue[i]] + 1;
+          queue.push(next);
+        }
+      }
+    }
+    return byCell;
+  }
+  function board({ name, rows, target, budget }) {
+    if (!name || !rows.length || !rows[0].length || rows.some(r=>r.length!==rows[0].length || /[^A-Z1-9.#]/.test(r)))
+      throw Error("Invalid map");
+    if (!Number.isInteger(budget) || budget < 0) throw Error("Invalid budget");
+    const where = {};
+    rows.forEach((r,y)=>[...r].forEach((c,x)=>{
+      if (c === "#" || c === ".") return;
+      if (where[c]) throw Error("Repeated label");
+      where[c] = [y,x];
+    }));
+    const probes = Object.keys(where).filter(c=>/[A-Z]/.test(c)).sort();
+    const sockets = Object.keys(where).filter(c=>/[1-9]/.test(c)).sort();
+    const pairs = sockets.flatMap((a,i)=>sockets.slice(i+1).map(b=>a+b));
+    if (!probes.length || !pairs.includes(target) || budget > probes.length) throw Error("Invalid level");
+    const counts = {};
+    for (const p of probes) {
+      const d = distances(rows,where[p]);
+      if (Object.keys(d).length !== rows.join("").replaceAll("#","").length) throw Error("Disconnected map");
+      counts[p] = Object.freeze(Object.fromEntries(sockets.map(s=>[s,d[where[s]]])));
+    }
+    return Object.freeze({name,rows:Object.freeze([...rows]),target,budget,probes:Object.freeze(probes),
+      sockets:Object.freeze(sockets),pairs:Object.freeze(pairs),counts:Object.freeze(counts)});
+  }
+  const levels = Object.freeze(specs.map(board));
+  function echo(level, station, pair) {
+    if (!level.probes.includes(station) || !level.pairs.includes(pair)) throw Error("Unknown station or pair");
+    return Object.freeze([...pair].map(s=>level.counts[station][s]).sort((a,b)=>a-b));
+  }
+  const same = (a,b) => a[0] === b[0] && a[1] === b[1];
+  function possibilities(level, heard) {
+    return level.pairs.filter(pair=>heard.every(({station,steps})=>same(echo(level,station,pair),steps)));
+  }
+  function start(level) {
+    return Object.freeze({level, heard:Object.freeze([]), result:null, left:level.budget});
+  }
+  function act(state, type, label) {
+    const {level,heard,left,result}=state;
+    if (type === "reset") return {message:"The same two chimes are waiting.", state:start(level)};
+    if (result) return {message:"Reset to try the same map again.",state};
+    if (type === "ping") {
+      const station = String(label).trim().toUpperCase();
+      if (!level.probes.includes(station)) return {message:"Choose a station: "+level.probes.join(", ")+".",state};
+      const previous = heard.find(h=>h.station===station);
+      if (previous) return {message:station+" again: "+previous.steps.join(" and ")+" steps (free).",state};
+      if (!left) return {message:"No new pings left. Make a guess or reset.",state};
+      const steps = echo(level,station,level.target);
+      const next = Object.freeze({level,heard:Object.freeze([...heard,Object.freeze({station,steps})]),result:null,left:left-1});
+      return {message:station+": "+steps.join(" and ")+" steps.",state:next};
+    }
+    if (type === "guess") {
+      const pair = [...String(label).replace(/\s+/g,"")].sort().join("");
+      if (!level.pairs.includes(pair)) return {message:"Choose two distinct socket numbers from the map.",state};
+      const success = pair===level.target;
+      return {message:success?"Both chimes found!":"Not quite. Reset to try the same map.",
+        state:Object.freeze({...state,result:success?"found":"missed"})};
+    }
+    return {message:"Unknown action.",state};
+  }
+  return Object.freeze({board,levels,echo,possibilities,start,act});
+});
+</script>
+<script>
+(() => {
+  "use strict";
+  const {levels,start,act} = globalThis.HollowPost;
+  const byId = id => document.getElementById(id);
+  const room=byId("room"), heading=byId("mapname"), map=byId("map"),
+    stations=byId("stations"), sockets=byId("sockets"), echoes=byId("echoes"),
+    budget=byId("budget"), notice=byId("notice"), guess=byId("guess"), next=byId("next");
+  let number, state, marks, cells, controls, selector;
+  const plural=(n,word)=>n===1?word:word+"s";
+  const make=(tag,txt)=>{const e=document.createElement(tag); e.textContent=txt || ""; return e;};
+  function button(text,action) {
+    const b=make("button",text);
+    b.type="button";
+    b.addEventListener("click",action);
+    return b;
+  }
+  function status(message) {notice.textContent=message;}
+  function render() {
+    const {left,heard,result}=state;
+    budget.textContent=left+" new "+plural(left,"ping")+" left";
+    const rows=heard.length ? heard.map(h=>make("li",h.station+": "+h.steps.join(" and ")+" steps"))
+      : [make("li","No echoes yet")];
+    echoes.replaceChildren(...rows);
+    for (const [tag,b] of controls) {
+      const done=heard.some(h=>h.station===tag);
+      b.textContent=done?"Replay "+tag:"Ping "+tag;
+      b.setAttribute("aria-disabled",String(!!result || !left && !done));
+    }
+    for (const [tag,b] of selector) {
+      b.setAttribute("aria-pressed",String(marks.has(tag)));
+      b.setAttribute("aria-disabled",String(!!result));
+      cells.get(tag).setAttribute("data-mark",marks.has(tag)?"yes":"no");
+    }
+    guess.setAttribute("aria-disabled",String(!!result));
+    next.hidden=result!=="found" || number+1>=levels.length;
+  }
+  function listening(tag) {
+    if (state.result) {status("Reset or choose another room to keep playing.");return;}
+    const newPing=!state.heard.some(h=>h.station===tag);
+    const data = act(state,"ping",tag);
+    state=data.state; render();
+    status(data.message+(newPing&&state.heard.at(-1)?.station===tag?" "+budget.textContent+".":""));
+  }
+  function mark(tag) {
+    if (state.result) return;
+    if (marks.has(tag)) marks.delete(tag);
+    else if (marks.size < 2) marks.add(tag);
+    else {status("Clear one marked socket before adding another.");return;}
+    render();
+    status(marks.size ? "Marked sockets: "+[...marks].sort().join(" and ")+".":"No sockets marked.");
+  }
+  function open(index, message) {
+    number=index; const level=levels[index];
+    room.value=String(index);
+    state=start(level); marks=new Set(); cells=new Map();
+    controls=new Map(); selector=new Map();
+    heading.textContent=(index+1)+". "+level.name;
+    map.replaceChildren(...level.rows.map((line,y)=>{
+      const row=make("tr");
+      [...line].forEach((tag,x)=>{
+        const td=make("td"), glyph=make("span",tag==="#"?"×":tag==="."?"·":tag), description=make("span");
+        const kind=tag==="#"?"wall":tag==="."?"floor":level.probes.includes(tag)?"station":"socket";
+        const labelled=kind==="station"||kind==="socket";
+        glyph.setAttribute("aria-hidden","true"); description.className="sr";
+        description.textContent="Row "+(y+1)+", column "+(x+1)+": "+kind+(labelled?" "+tag:"");
+        td.setAttribute("data-kind",kind); td.append(glyph,description);row.append(td);
+        if(labelled) cells.set(tag,td);
+      });
+      return row;
+    }));
+    for (const p of level.probes) controls.set(p,button("Ping "+p,()=>listening(p)));
+    for (const s of level.sockets) {
+      const b=button(s,()=>mark(s));b.setAttribute("aria-label","Socket "+s); selector.set(s,b);
+    }
+    stations.replaceChildren(...controls.values());
+    sockets.replaceChildren(...selector.values());
+    render(); status(message);
+  }
+  levels.forEach((l,i)=>{const o=make("option",(i+1)+". "+l.name);o.value=String(i);room.append(o);});
+  room.addEventListener("change",()=>open(Number(room.value),"New room. "+levels[Number(room.value)].name+"."));
+  guess.addEventListener("click",()=>{
+    if(state.result) return;
+    if(marks.size!==2) {status("Mark exactly two different socket numbers first.");return;}
+    const data=act(state,"guess",[...marks].join(""));
+    state=data.state; render();
+    status(state.result==="found"&&number===levels.length-1?data.message+" Last room cleared.":data.message);
+  });
+  byId("reset").addEventListener("click",()=>open(number,"Room reset. "+levels[number].budget+" pings available."));
+  next.addEventListener("click",()=>{
+    if(next.hidden) return;
+    open(number+1,"Next room. "+levels[number+1].name+"."); heading.focus();
+  });
+  open(0,"Choose a station when you’re ready.");
+})();
+</script>
+</html>

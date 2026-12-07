@@ -9,7 +9,9 @@ right. Walls (`#`) stop the route, not just your line of sight. A result of
 “3 and 3” means there are **two** different chimes exactly three steps away.
 The lower number does not necessarily come from the same chime next time.
 
-Start with the Counting Room:
+Download [the standalone HTML](hollow-post.html) with GitHub’s download button, then open the saved file in a browser. It is not hosted on GitHub Pages. Use the on-screen buttons or Tab and Enter. There’s no sound or timer.
+
+For the terminal edition, start with the Counting Room:
 
 ```sh
 node play.cjs 1
@@ -29,6 +31,4 @@ ping is insufficient in the worst case, and that no one fixed set of stations
 works for every pair within the budget.
 
 Playing [Echo Cave](https://echo-cave-d95589.gitlab.io/) sparked the idea,
-but this is a separate, turn-based deduction puzzle. The terminal edition
-is playable now. Next: make the same boards playable on a phone with the
-map, echo history, and remaining pings simultaneously readable.
+but this is a separate, turn-based deduction puzzle. Run `node build.cjs` to rebuild the standalone page after a source edit and `node test-page.cjs` to exercise its handlers in a DOM test double. The gameplay checks don’t substitute for a browser or screen-reader test.
