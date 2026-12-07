@@ -8,6 +8,8 @@ Short strip    X X · X
 Long strip     X X · · · X
 ```
 
+[Print the cut-and-count worksheet](cut-and-count.pdf) for all four strips and the eight rows. The last five ticks on each row repeat the start, so you can slide past the seam without folding the sheet.
+
 Slide one strip around a ring, trying all twelve starting ticks. Count a match when all three holes land on hits. Flip the strip and count again: the short strip now has holes at `0,2,3`, and the long strip at `0,4,5`. Add the two counts so that reading a ring backward doesn't affect the result. If a strip looks the same after the flip, count that orientation only once.
 
 | A | B | Short: A / B | Long: A / B |
@@ -30,3 +32,5 @@ Try the third row by hand. On B, starting at index 8 (first tick is index 0), th
 This says what the strips can distinguish on these four pairs, not that three taps always identify a rhythm.
 
 Run `python3 third_tap.py` to reproduce the table and `python3 -m unittest -v` to check it. The independent test enumerates occupied three-cell subsets instead of sliding strips, then checks all 24 rotations and reflections of each row's A and B rhythms.
+
+To rebuild the Letter worksheet, use `python3 make_worksheet.py cut-and-count.pdf` with ReportLab. With PyMuPDF, `python3 verify_worksheet.py cut-and-count.pdf` checks the printed dots and notch positions directly.
