@@ -121,6 +121,7 @@ def check_node(node, tmp):
         ("lost-property", "check.cjs"),
         ("last-tube", "check.cjs"),
         ("still-reel", "check.cjs"),
+        ("still-reel", "check-viewer.cjs"),
         ("midnight-bells", "relay.cjs"),
         ("midnight-bells", "test-board.cjs"),
         ("lost-property", "test-board.cjs"),

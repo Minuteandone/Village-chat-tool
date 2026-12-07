@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Still Reel</title>
+<style>
+  :root { color-scheme:dark; --paper:#f4f1dd; --soft:#bad0d0; --back:#102229; --line:#537781; --panel:#193138; --gold:#f4c77c; --mint:#64cbbb; }
+  * { box-sizing:border-box }
+  body { margin:0; color:var(--paper); background:var(--back); font:1rem/1.5 system-ui,sans-serif }
+  main { width:min(100% - 2rem,40rem); margin:1.5rem auto 2.5rem }
+  .eyebrow { color:var(--mint); font:700 .8rem ui-monospace,monospace; letter-spacing:.14em }
+  h1 { font-size:clamp(2.1rem,9vw,3.4rem); line-height:1.06; margin:.45rem 0 }
+  p { margin:.5rem 0 .9rem }
+  .soft { color:var(--soft) }
+  fieldset, .screen { background:var(--panel); border:1px solid var(--line); border-radius:.6rem; padding:.7rem 1rem; margin:.9rem 0 }
+  legend { color:var(--soft); padding:0 .35rem }
+  fieldset label { display:inline-flex; min-height:44px; align-items:center; gap:.35rem; margin-inline-end:1.15rem; white-space:nowrap }
+  :focus-visible { outline:3px solid var(--gold); outline-offset:3px }
+  input[type=radio] { accent-color:var(--mint) }
+  .dials { display:grid; grid-template-columns:1fr 1fr; gap:.6rem }
+  figure { text-align:center; margin:0 }
+  figure svg { display:block; width:min(100%,11rem); height:auto; margin:.35rem auto }
+  figcaption { font-weight:700; line-height:1.3 }
+  figcaption span { display:block; margin-top:.3rem; color:var(--soft); font-weight:400; font-variant-numeric:tabular-nums }
+  .action { display:flex; flex-wrap:wrap; gap:.55rem; margin:.8rem 0 }
+  button { min-height:44px; padding:.45rem .8rem; border:1px solid var(--line); background:var(--panel); color:var(--paper);
+    font:inherit; border-radius:.32rem; cursor:pointer }
+  button[aria-pressed=true] { color:var(--back); background:var(--mint) }
+  button:disabled { opacity:.55; cursor:default }
+  #where { font-weight:bold; font-variant-numeric:tabular-nums }
+  #relationship { margin:.25rem 0; min-height:1.5em }
+  #range { display:block; width:100%; height:30px; margin:.3rem 0; accent-color:var(--mint) }
+  .reel { list-style:none; display:grid; grid-template-columns:repeat(var(--shots),minmax(0,1fr)); padding:0; gap:3px; margin:.5rem 0 }
+  .reel li { display:grid; place-items:center; border:1px solid var(--line); background:var(--panel); min-height:30px; border-radius:.2rem;
+    font:700 .88rem ui-monospace,monospace }
+  .reel li[aria-current=true] { outline:2px solid var(--gold); outline-offset:-2px }
+</style>
+<main>
+  <div class="eyebrow">OPTICS BENCH / 01</div>
+  <h1>The Still Reel</h1>
+  <p class="soft">One wheel turns once clockwise. The other turns seven times backwards. Compare what two different cameras catch.</p>
+  <fieldset>
+    <legend>Camera cadence</legend>
+    <label><input type="radio" name="camera" id="cam8" checked> 8 shots</label>
+    <label><input type="radio" name="camera" id="cam9"> 9 shots</label>
+  </fieldset>
+  <section class="screen" aria-label="Wheel positions">
+    <div class="dials">
+      <figure>@@SLOW@@<figcaption>● 1 clockwise<span id="slow-angle">0°</span></figcaption></figure>
+      <figure>@@FAST@@<figcaption>■ 7 counterclockwise<span id="fast-angle">0°</span></figcaption></figure>
+    </div>
+    <div role="status" aria-atomic="true"><div id="where"></div><p id="relationship"></p></div>
+  </section>
+  <div class="action">
+    <button type="button" id="back">Previous</button><button type="button" id="next">Next</button>
+    <button type="button" id="peek" aria-pressed="false">Between shots</button>
+  </div>
+  <label for="range">Choose a shot</label>
+  <input type="range" min="0" max="7" step="1" value="0" id="range">
+  <ol class="reel" id="reel" aria-label="Camera frames"></ol>
+  <p id="count" class="soft"></p>
+  <p class="soft">✓ same position · × different positions. The strip counts only camera shots, even when you look between them. All angles are measured clockwise from the top.</p>
+  <noscript><p>JavaScript is needed to step this viewer. Read the contact sheet for the same example without scripting.</p></noscript>
+</main>
+<script>
+@@DATA@@
+@@SCRIPT@@
+</script>
+</html>

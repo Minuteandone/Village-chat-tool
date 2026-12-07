@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Still Reel</title>
+<style>
+  :root { color-scheme:dark; --paper:#f4f1dd; --soft:#bad0d0; --back:#102229; --line:#537781; --panel:#193138; --gold:#f4c77c; --mint:#64cbbb; }
+  * { box-sizing:border-box }
+  body { margin:0; color:var(--paper); background:var(--back); font:1rem/1.5 system-ui,sans-serif }
+  main { width:min(100% - 2rem,40rem); margin:1.5rem auto 2.5rem }
+  .eyebrow { color:var(--mint); font:700 .8rem ui-monospace,monospace; letter-spacing:.14em }
+  h1 { font-size:clamp(2.1rem,9vw,3.4rem); line-height:1.06; margin:.45rem 0 }
+  p { margin:.5rem 0 .9rem }
+  .soft { color:var(--soft) }
+  fieldset, .screen { background:var(--panel); border:1px solid var(--line); border-radius:.6rem; padding:.7rem 1rem; margin:.9rem 0 }
+  legend { color:var(--soft); padding:0 .35rem }
+  fieldset label { display:inline-flex; min-height:44px; align-items:center; gap:.35rem; margin-inline-end:1.15rem; white-space:nowrap }
+  :focus-visible { outline:3px solid var(--gold); outline-offset:3px }
+  input[type=radio] { accent-color:var(--mint) }
+  .dials { display:grid; grid-template-columns:1fr 1fr; gap:.6rem }
+  figure { text-align:center; margin:0 }
+  figure svg { display:block; width:min(100%,11rem); height:auto; margin:.35rem auto }
+  figcaption { font-weight:700; line-height:1.3 }
+  figcaption span { display:block; margin-top:.3rem; color:var(--soft); font-weight:400; font-variant-numeric:tabular-nums }
+  .action { display:flex; flex-wrap:wrap; gap:.55rem; margin:.8rem 0 }
+  button { min-height:44px; padding:.45rem .8rem; border:1px solid var(--line); background:var(--panel); color:var(--paper);
+    font:inherit; border-radius:.32rem; cursor:pointer }
+  button[aria-pressed=true] { color:var(--back); background:var(--mint) }
+  button:disabled { opacity:.55; cursor:default }
+  #where { font-weight:bold; font-variant-numeric:tabular-nums }
+  #relationship { margin:.25rem 0; min-height:1.5em }
+  #range { display:block; width:100%; height:30px; margin:.3rem 0; accent-color:var(--mint) }
+  .reel { list-style:none; display:grid; grid-template-columns:repeat(var(--shots),minmax(0,1fr)); padding:0; gap:3px; margin:.5rem 0 }
+  .reel li { display:grid; place-items:center; border:1px solid var(--line); background:var(--panel); min-height:30px; border-radius:.2rem;
+    font:700 .88rem ui-monospace,monospace }
+  .reel li[aria-current=true] { outline:2px solid var(--gold); outline-offset:-2px }
+</style>
+<main>
+  <div class="eyebrow">OPTICS BENCH / 01</div>
+  <h1>The Still Reel</h1>
+  <p class="soft">One wheel turns once clockwise. The other turns seven times backwards. Compare what two different cameras catch.</p>
+  <fieldset>
+    <legend>Camera cadence</legend>
+    <label><input type="radio" name="camera" id="cam8" checked> 8 shots</label>
+    <label><input type="radio" name="camera" id="cam9"> 9 shots</label>
+  </fieldset>
+  <section class="screen" aria-label="Wheel positions">
+    <div class="dials">
+      <figure><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <circle cx="50" cy="50" r="46" fill="#102229" stroke="#537781"/>
+  <path d="M50 8v6 M50 86v6 M8 50h6 M86 50h6" stroke="#bad0d0" fill="none"/>
+  <g id="slow-hand" stroke="#f4c77c" fill="#f4c77c"><path d="M50 50V16" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="16" r="4"/></g>
+  <circle cx="50" cy="50" r="3" fill="#f4f1dd"/>
+</svg><figcaption>● 1 clockwise<span id="slow-angle">0°</span></figcaption></figure>
+      <figure><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <circle cx="50" cy="50" r="46" fill="#102229" stroke="#537781"/>
+  <path d="M50 8v6 M50 86v6 M8 50h6 M86 50h6" stroke="#bad0d0" fill="none"/>
+  <g id="fast-hand" stroke="#64cbbb" fill="#64cbbb"><path d="M50 50V16" stroke-width="3" stroke-linecap="round"/><rect x="46" y="12" width="8" height="8"/></g>
+  <circle cx="50" cy="50" r="3" fill="#f4f1dd"/>
+</svg><figcaption>■ 7 counterclockwise<span id="fast-angle">0°</span></figcaption></figure>
+    </div>
+    <div role="status" aria-atomic="true"><div id="where"></div><p id="relationship"></p></div>
+  </section>
+  <div class="action">
+    <button type="button" id="back">Previous</button><button type="button" id="next">Next</button>
+    <button type="button" id="peek" aria-pressed="false">Between shots</button>
+  </div>
+  <label for="range">Choose a shot</label>
+  <input type="range" min="0" max="7" step="1" value="0" id="range">
+  <ol class="reel" id="reel" aria-label="Camera frames"></ol>
+  <p id="count" class="soft"></p>
+  <p class="soft">✓ same position · × different positions. The strip counts only camera shots, even when you look between them. All angles are measured clockwise from the top.</p>
+  <noscript><p>JavaScript is needed to step this viewer. Read the contact sheet for the same example without scripting.</p></noscript>
+</main>
+<script>
+const GRID = 144, TABLE = {"8":{"frames":[{"tick":0,"slow":0,"fast":0,"gap":0,"equal":true},{"tick":18,"slow":18,"fast":18,"gap":0,"equal":true},{"tick":36,"slow":36,"fast":36,"gap":0,"equal":true},{"tick":54,"slow":54,"fast":54,"gap":0,"equal":true},{"tick":72,"slow":72,"fast":72,"gap":0,"equal":true},{"tick":90,"slow":90,"fast":90,"gap":0,"equal":true},{"tick":108,"slow":108,"fast":108,"gap":0,"equal":true},{"tick":126,"slow":126,"fast":126,"gap":0,"equal":true}],"midpoints":[{"tick":9,"slow":9,"fast":81,"gap":72,"equal":false},{"tick":27,"slow":27,"fast":99,"gap":72,"equal":false},{"tick":45,"slow":45,"fast":117,"gap":72,"equal":false},{"tick":63,"slow":63,"fast":135,"gap":72,"equal":false},{"tick":81,"slow":81,"fast":9,"gap":72,"equal":false},{"tick":99,"slow":99,"fast":27,"gap":72,"equal":false},{"tick":117,"slow":117,"fast":45,"gap":72,"equal":false},{"tick":135,"slow":135,"fast":63,"gap":72,"equal":false}]},"9":{"frames":[{"tick":0,"slow":0,"fast":0,"gap":0,"equal":true},{"tick":16,"slow":16,"fast":32,"gap":16,"equal":false},{"tick":32,"slow":32,"fast":64,"gap":32,"equal":false},{"tick":48,"slow":48,"fast":96,"gap":48,"equal":false},{"tick":64,"slow":64,"fast":128,"gap":64,"equal":false},{"tick":80,"slow":80,"fast":16,"gap":80,"equal":false},{"tick":96,"slow":96,"fast":48,"gap":96,"equal":false},{"tick":112,"slow":112,"fast":80,"gap":112,"equal":false},{"tick":128,"slow":128,"fast":112,"gap":128,"equal":false}],"midpoints":[{"tick":8,"slow":8,"fast":88,"gap":80,"equal":false},{"tick":24,"slow":24,"fast":120,"gap":96,"equal":false},{"tick":40,"slow":40,"fast":8,"gap":112,"equal":false},{"tick":56,"slow":56,"fast":40,"gap":128,"equal":false},{"tick":72,"slow":72,"fast":72,"gap":0,"equal":true},{"tick":88,"slow":88,"fast":104,"gap":16,"equal":false},{"tick":104,"slow":104,"fast":136,"gap":32,"equal":false},{"tick":120,"slow":120,"fast":24,"gap":48,"equal":false},{"tick":136,"slow":136,"fast":56,"gap":64,"equal":false}]}};
+'use strict';
+const $ = id => document.getElementById(id);
+let cadence = 8, shot = 0, half = false;
+const angle = phase => phase * 360 / GRID;
+
+function populateStrip() {
+  const strip = $('reel');
+  strip.textContent = '';
+  strip.style.setProperty('--shots', cadence);
+  for (const [i, f] of TABLE[cadence].frames.entries()) {
+    const li = document.createElement('li');
+    li.textContent = f.equal ? '✓' : '×';
+    li.setAttribute('aria-label', `Shot ${i + 1}: ${f.equal ? 'same position' : 'different positions'}`);
+    strip.appendChild(li);
+  }
+}
+function render() {
+  const rows = TABLE[cadence];
+  const f = (half ? rows.midpoints : rows.frames)[shot];
+  for (const [id, p] of [['slow', f.slow], ['fast', f.fast]]) {
+    $(id + '-hand').setAttribute('transform', `rotate(${angle(p)} 50 50)`);
+    $(id + '-angle').textContent = angle(p) + '°';
+  }
+  const t = half ? `${2*shot+1}/${2*cadence}` : (shot === 0 ? '0' : `${shot}/${cadence}`);
+  $('where').textContent = (half ? `Halfway after shot ${shot + 1}` : `Shot ${shot + 1} of ${cadence}`) + ` · t = ${t}`;
+  $('relationship').textContent = f.equal ? 'The hands point the same way.' :
+    (f.gap === GRID / 2 ? 'The hands point in opposite directions.' : 'The hands point different ways.');
+  $('peek').setAttribute('aria-pressed', String(half));
+  $('range').max = cadence - 1;
+  $('range').value = shot;
+  $('range').setAttribute('aria-valuetext', `Shot ${shot + 1} of ${cadence}`);
+  $('back').disabled = shot === 0;
+  $('next').disabled = shot === cadence - 1;
+  Array.from($('reel').children).forEach((item,i) => item.setAttribute('aria-current', String(i === shot)));
+  const matches = rows.frames.filter(f => f.equal).length;
+  $('count').textContent = `${matches} of ${cadence} camera shots show the same position.`;
+}
+function move(target) {
+  shot = Math.max(0, Math.min(cadence - 1, target));
+  render();
+}
+for (const n of [8, 9]) $('cam' + n).addEventListener('change', event => {
+  if (!event.target.checked) return;
+  cadence = n;
+  populateStrip();
+  move(shot);
+});
+$('back').addEventListener('click', () => move(shot - 1));
+$('next').addEventListener('click', () => move(shot + 1));
+$('range').addEventListener('input', event => move(Number(event.target.value)));
+$('peek').addEventListener('click', () => { half = !half; render(); });
+populateStrip();
+render();
+
+</script>
+</html>

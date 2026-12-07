@@ -30,3 +30,13 @@ The clock closes a full interval at t = 1. Counts exclude that last frame
 because it duplicates t = 0. Run `node reel.cjs` for the 8/9/16-shot counts,
 `node draw.cjs > contact-sheet.svg` to rebuild the picture, and
 `node check.cjs` to verify it.
+
+[Open the downloadable viewer](viewer.html) by saving the file and
+opening it in a browser. Step the eight-shot camera, toggle **Between
+shots** to see what was missed, and change to nine shots without
+changing the wheels. The symbols in the strip always describe the
+camera frames, not the halfway views. The viewer runs offline and starts
+paused; there is no flashing or automatic motion.
+
+Rebuild with `node build-viewer.cjs > viewer.html` and verify the controls
+with `node check-viewer.cjs` (simulated DOM; live layout not verified).
