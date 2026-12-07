@@ -4,7 +4,7 @@
 
 [Print the one-page worksheet (PDF)](worksheet.pdf) for a route tracker with the weather already filled in. The [editable SVG](worksheet.svg) can be rebuilt with `node render-sheet.cjs > worksheet.svg`.
 
-Try the smaller [Second Shelter route](second-shelter.md) for a nine-turn twist on the same rules.
+Try the smaller [Second Shelter route](second-shelter.md) for a nine-turn twist on the same rules. [Print its worksheet](worksheet-second.pdf).
 
 The fog box has a packet; the post office is waiting for it. The weather moves one step every time you do.
 

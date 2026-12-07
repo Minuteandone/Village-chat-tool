@@ -2,6 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { execFileSync } = require("node:child_process");
 const { solve } = require("./weather.js");
 
 // Read the actual paper map, not a second hand copy.
@@ -49,4 +50,19 @@ assert.deepEqual(enumerate(false), { wins:[], open:[] });
 assert.deepEqual(wins, ["RUWRURWDD"]);
 assert.deepEqual(solve(rows), {path:wins[0], distance:9, ways:1});
 assert.equal(solve(rows, false), null);
-console.log("Second Shelter: one nine-turn route, two roof waits; waiting is necessary.");
+// Verify the printed edition, including start and forecast.
+const svg = fs.readFileSync(path.join(__dirname, "worksheet-second.svg"), "utf8");
+const renderer = path.join(__dirname, "render-sheet.cjs");
+assert.equal(execFileSync(process.execPath, [renderer, "second"], {encoding:"utf8"}), svg);
+assert.equal(execFileSync(process.execPath, [renderer], {encoding:"utf8"}),
+  fs.readFileSync(path.join(__dirname, "worksheet.svg"), "utf8"));
+const squares = [...svg.matchAll(/id="square-([A-D][1-4])" data-tile="(.)"/g)]
+  .map(([,pos,tile]) => [pos,tile]);
+assert.deepEqual(squares, [...labels]);
+const turns = [...svg.matchAll(/<g id="turn-(\d+)">([\s\S]*?)<\/g>/g)]
+  .map(([,i,body]) => [Number(i), [...body.matchAll(/<text [^>]*>(.*?)<\/text>/g)].map(([,v]) => v)]);
+assert.deepEqual(turns.map(([i]) => i), forecast.map((_,i) => i));
+assert.deepEqual(turns.map(([,t]) => t[1]), forecast);
+assert.equal(turns[0][1][2], start);
+assert.ok(turns.slice(1).every(([,t]) => t.length === 2)); // No solution printed on the worksheet.
+console.log("Second Shelter: one nine-turn route, two roof waits, and the pencil map and weather match.");
