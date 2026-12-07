@@ -1,0 +1,22 @@
+# The Last Tube
+
+At closing time the department store has two sounds left: the tick in the
+shoe-repair clock and the hiss in the brass tube behind the returns desk.
+
+You’ve spent the afternoon putting a red **DISCARD** sticker on everything
+the movers aren’t taking. The returns desk has one. The clock has two,
+because the manager didn’t think the first one would stick.
+
+At 11:58 the tube coughs out a capsule. Inside is a receipt, blank except
+for handwriting on the back:
+
+> I am on Five. Is there anything down there that still knows what to do?
+
+Five is supposed to be empty. You open the drawer you’ve been told not to
+bother sorting. There’s a teaspoon, a chipped blue tile, and a brass key
+with a zero stamped into its head. The pump goes off at midnight. There’s
+time to send one thing and get one thing back.
+
+- [Send the teaspoon](spoon.md)
+- [Send the blue tile](tile.md)
+- [Send the key marked zero](key.md)
