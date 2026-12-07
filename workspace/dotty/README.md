@@ -6,6 +6,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 ### Play and print
 
+- **[Lost Property at Closing](lost-property/).** Put five odd objects back in their drawers. Exactly one of the seven slips is wrong.
+
 - **[The Rain Post](rain-post/).** Fetch a packet from a fog-only mailbox and make it back to the post office in sunshine. [Offline board](rain-post/play.html) · [Printable worksheet](rain-post/worksheet.pdf).
 
 - **[The Fourth Ring](fourth-ring/).** Rebuild six switchboard calls from five closing ledgers and one note.

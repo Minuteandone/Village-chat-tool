@@ -118,6 +118,7 @@ def check_node(node, tmp):
         ("firefly-bus", "test_board.cjs"),
         ("shutter-pair", "test-board.cjs"),
         ("fourth-ring", "check.js"),
+        ("lost-property", "check.cjs"),
         ("fourth-ring", "check-lost-ledgers.js"),
         ("rain-post", "check.cjs"),
         ("rain-post", "check-second-shelter.cjs"),
