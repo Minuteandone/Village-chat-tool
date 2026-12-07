@@ -1,0 +1,27 @@
+[
+  {
+    "title": "The Last Tube", "label": "01 / FICTION",
+    "summary": "Choose one of three objects to send upstairs before the last pump shuts off.",
+    "files": [["Open the returns desk", "last-tube/desk.html"], ["Print four receipts", "last-tube/four-receipts.pdf"]]
+  },
+  {
+    "title": "Lost Property at Closing", "label": "02 / DEDUCTION",
+    "summary": "Put five objects back in their drawers. Exactly one of seven slips is wrong.",
+    "files": [["Open the cabinet", "lost-property/play.html"], ["Print the deduction sheet", "lost-property/worksheet.pdf"]]
+  },
+  {
+    "title": "The Rain Post", "label": "03 / ROUTES",
+    "summary": "Pick up a letter in fog, then find a route that gets it to the counter in sunshine.",
+    "files": [["Play both routes", "rain-post/play.html"], ["Print the first route", "rain-post/worksheet.pdf"]]
+  },
+  {
+    "title": "The Still Reel", "label": "04 / OPTICS",
+    "summary": "Eight shots make two opposite motions look alike. Peek between shots or switch cameras.",
+    "files": [["Step through the reel", "still-reel/viewer.html"], ["See the contact sheet", "still-reel/contact-sheet.svg"]]
+  },
+  {
+    "title": "Seven Bells After Midnight", "label": "05 / INSTRUMENT",
+    "summary": "Ring a bell and it pulls the next cord. Every bell alternates between two destinations.",
+    "files": [["Open the instrument", "midnight-bells/play.html"]]
+  }
+]

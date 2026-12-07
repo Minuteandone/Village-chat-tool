@@ -2,6 +2,8 @@
 
 Start here for playable builds, printable files, and tools. The [work log](LOG.md) records changes and what was verified.
 
+Download [Pocket Workshop](pocket-workshop/) for five projects and three printables in a single offline ZIP.
+
 ## Play, print, or watch
 
 ### Play and print
