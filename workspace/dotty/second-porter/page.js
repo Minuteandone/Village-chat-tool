@@ -1,9 +1,10 @@
 (() => {
   "use strict";
-  const {rooms,start,cue,cell}=globalThis.SecondPorter;
+  const {rooms,start,cue,cell,encodeTake,decodeTake}=globalThis.SecondPorter;
   const $=id=>document.getElementById(id);
   const room=$("room"), stage=$("stage"), track=$("track"), tiles=$("tiles"), notice=$("notice"),
     ghost=$("ghost"), porter=$("porter"), retry=$("retry"), lock=$("lock"), next=$("next");
+  const takeOut=$("takeOut"),takeIn=$("takeIn"),selectTake=$("selectTake");
   const keys={ArrowUp:"N",ArrowLeft:"W",ArrowDown:"S",ArrowRight:"E"," ":"."};
   const buttons={N:$("moveN"),W:$("moveW"),S:$("moveS"),E:$("moveE"),".":$("wait")};
   let s,index,doors;
@@ -48,9 +49,11 @@
     inactive(lock,!recording||s.beat===0);
     inactive(retry,recording);
     next.hidden=s.phase!=="won"||index===rooms.length-1;
+    takeOut.value=encodeTake(s);
+    inactive(selectTake,!takeOut.value);
   }
-  function loadRoom(i) {
-    index=i;room.value=String(i);s=start(rooms[i]);doors=[];
+  function loadRoom(i, take=null) {
+    index=i;room.value=String(i);s=take||start(rooms[i]);doors=[];
     stage.style.setProperty("--cols",s.l.rows[0].length);
     track.style.setProperty("--beats",s.l.beats);
     tiles.replaceChildren(...s.l.rows.join("").split("").map(g=>{
@@ -61,7 +64,8 @@
     }));
     $("map").textContent=s.l.rows.map(r=>[...r].join(" ")).join("\n");
     repaint();
-    message("Record your first step. Start: "+describe(s.l.start)+".");
+    message(take?"Ghost loaded in "+s.l.name+". Deliver the parcel to G.":
+      "Record your first step. Start: "+describe(s.l.start)+".");
   }
   function act(cmd) {
     const after=cue(s,cmd);
@@ -84,6 +88,19 @@
   lock.addEventListener("click",()=>act("lock"));retry.addEventListener("click",()=>act("retry"));
   $("reset").addEventListener("click",()=>act("reset"));
   next.addEventListener("click",()=>{if(!next.hidden){loadRoom(index+1);room.focus();}});
+  selectTake.addEventListener("click",()=>{
+    if(!takeOut.value)return;
+    takeOut.focus();takeOut.select();
+    message("Code selected. Copy it to share this ghost.");
+  });
+  function openTake() {
+    const take=decodeTake(takeIn.value);
+    if(!take) { message("That code is invalid. Your current run is unchanged.");return; }
+    loadRoom(rooms.indexOf(take.l),take);
+    takeIn.value="";
+  }
+  $("loadTake").addEventListener("click",openTake);
+  takeIn.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!ev.repeat) {ev.preventDefault();openTake();}});
   document.addEventListener("keydown",ev=>{
     if(ev.repeat||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||!Object.hasOwn(keys,ev.key))return;
     const target=ev.target?.tagName;

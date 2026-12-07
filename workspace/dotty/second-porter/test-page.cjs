@@ -19,6 +19,7 @@ class Elem {
   addEventListener(k,v){assert(!this.f[k]);this.f[k]=v;}
   fire(k,e={}){assert(this.f[k]);this.f[k]({currentTarget:this,...e});}
   focus(){focused=this;}
+  select(){this.selected=true;}
 }
 const ids=Object.fromEntries([...html.matchAll(/<([a-z][a-z0-9]*)\b[^>]*\bid="([^"]+)"[^>]*>/g)]
   .map(m=>[m[2],new Elem(m[1])]));
@@ -61,3 +62,23 @@ assert.equal(ids.counts.textContent,"0 / 4 beats");
 click("reset");assert.equal(ids.stage.a["data-phase"],"record");
 assert.equal(ids.track.children[0].a["aria-label"],"Beat 1: not recorded");
 console.log("Standalone UI: keyboard and buttons, all rooms, movement coordinates, live shutters, beat hints, lock, retry and erase.");
+
+ids.takeIn.value="SP1-2-NNEEEEW";
+click("loadTake");assert.equal(ids.room.value,"1");
+assert.equal(ids.stage.a["data-phase"],"deliver");
+assert.equal(ids.takeOut.value,"SP1-2-NNEEEEW");
+assert.equal(ids.takeIn.value,"");
+click("selectTake");assert.equal(focused,ids.takeOut);assert(ids.takeOut.selected);
+series("EE");
+const unchanged=ids.counts.textContent;
+ids.takeIn.value="SP1-2-W";
+click("loadTake");
+assert.equal(ids.counts.textContent,unchanged);
+assert.equal(ids.takeOut.value,"SP1-2-NNEEEEW");
+assert.match(ids.notice.textContent,/unchanged/);
+series(".EEEE");assert.match(ids.notice.textContent,/Parcel delivered/);
+ids.takeIn.value="SP1-1-NEE";let suppressed=false;
+ids.takeIn.fire("keydown",{key:"Enter",preventDefault(){suppressed=true;}});
+assert(suppressed);assert.equal(ids.room.value,"0");
+series("EEEE");assert.match(ids.notice.textContent,/Parcel delivered/);
+console.log("Ghost handoff: load cross-room, select, reject without changes, and win from an imported recording.");

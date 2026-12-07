@@ -8,6 +8,8 @@ Download [the standalone game](second-porter.html) with GitHub’s download butt
 
 [Watch a six-second opening-room replay](first-delivery.gif) (solution spoiler for room 1). The ghost moves first on each beat; on beat 3 it opens the shutter before the porter moves through. Rebuild the replay with `python3 demo.py` (Pillow and Node).
 
+**Play in two messages.** In the standalone game, open **Pass the ghost to someone**. One player records a take and shares its code. The other loads the code and tries the delivery without rerecording. For example, `SP1-1-NEE` is a room-one ghost: north, east, east, then hold the final plate. Codes contain only the room number and moves; they work offline and don’t upload anything.
+
 For the terminal edition:
 
 ```sh

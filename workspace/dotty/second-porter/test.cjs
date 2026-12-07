@@ -1,6 +1,6 @@
 /* Certify the budgets by independent simultaneous search plus engine replays. */
 const assert=require("node:assert/strict");
-const {rooms,start,cue,cell}=require("./engine.js");
+const {rooms,start,cue,cell,encodeTake,decodeTake}=require("./engine.js");
 const options=Object.entries({N:[-1,0],E:[0,1],S:[1,0],W:[0,-1],".":[0,0]});
 let total=0;
 function solve(l) {
@@ -59,3 +59,23 @@ assert.equal(s.blocked,"A");
 assert.equal(s.beat,3);
 assert.throws(()=>cue(s,"jump"),/Unknown/);
 console.log(total+" joint positions examined before the three minimum-length wins.");
+
+assert.equal(encodeTake(start(rooms[0])),"");
+for (const bad of [null,true,{}, "", "SP2-1-NEE", "SP1-4-NEE", "SP1-1-", "SP1-1-N E E",
+                   "SP1-1-NEEEE", "SP1-1-W", "SP1-1-ſ", "some HTML <script>", " ".repeat(65)])
+  assert.equal(decodeTake(bad),null,String(bad));
+assert.deepEqual(decodeTake("  sp1-1-nee ").take, [..."NEE"].reduce(cue,start(rooms[0])).take);
+let seed=388, schemes=0;
+const items="NESW.";
+for (const l of rooms) for (let j=0; j<600; j++) {
+  let s=start(l);
+  for(let n=0;n<1+(j%l.beats);n++) {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    s=cue(s,items[seed%items.length]);
+  }
+  const code=encodeTake(s), reopened=decodeTake(code), direct=cue(s,"lock");
+  assert.deepEqual(reopened,direct);
+  assert.equal(encodeTake(reopened),code);
+  schemes++;
+}
+console.log(schemes+" ghost codes reopened with exactly the original position and timing.");

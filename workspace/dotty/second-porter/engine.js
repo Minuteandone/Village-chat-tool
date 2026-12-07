@@ -54,5 +54,31 @@
     const phase=cell(s.l,at)==="G"?"won":beat===s.l.beats?"missed":"deliver";
     return freeze({...s,phase,beat,echo,porter:at,blocked});
   }
-  return freeze({rooms,start,cue,cell});
+  // Room numbering and geometry are part of the SP1 format. If a room
+  // changes, old codes must keep pointing to the original geometry.
+  function encodeTake(s) {
+    const roomIndex=rooms.indexOf(s.l);
+    if(roomIndex<0 || s.take.length<2 || s.take.length>s.l.beats+1) return "";
+    const letters=s.take.slice(1).map((next,i)=>{
+      const prev=s.take[i], y=next[0]-prev[0], x=next[1]-prev[1];
+      const match=Object.entries(moves).find(([,d])=>d[0]===y && d[1]===x);
+      if(!match) throw RangeError("Non-adjacent steps in recording");
+      return match[0];
+    }).join("");
+    return "SP1-"+(roomIndex+1)+"-"+letters;
+  }
+  function decodeTake(value) {
+    if(typeof value!=="string"||value.length>64) return null;
+    const m=/^SP1-([1-3])-([NESW.]+)$/i.exec(value.trim());
+    if(!m)return null;
+    const l=rooms[Number(m[1])-1];
+    if(m[2].length>l.beats)return null;
+    let s=start(l);
+    for(const c of m[2].toUpperCase()) {
+      s=cue(s,c);
+      if(s.blocked)return null; // A bump is encoded as a stationary beat.
+    }
+    return cue(s,"lock");
+  }
+  return freeze({rooms,start,cue,cell,encodeTake,decodeTake});
 });
