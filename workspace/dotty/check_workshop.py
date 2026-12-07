@@ -93,6 +93,12 @@ def check_rebuilds(tmp):
         subprocess.run([sys.executable, "-B", "verify.py"], cwd=ghost, stdout=out, check=True)
     match(output,ghost/"audit.json")
 
+    grooves = HOME/"same-gaps"
+    output = tmp/"wrap.svg"
+    with output.open("wb") as out:
+        subprocess.run([sys.executable, "-B", "strip_diagram.py"], cwd=grooves, stdout=out, check=True)
+    match(output,grooves/"wrap.svg")
+
     notice = HOME/"wall-notice"
     output = tmp/"wall-notice.svg"
     python(notice, "draw.py", output)

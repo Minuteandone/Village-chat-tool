@@ -51,6 +51,10 @@ The tool groups nonempty rings by their sorted gap sizes. Inside each group it c
 
 An independent check works directly with occupied positions instead of ordering gap strings, and compares every group under both filters through 12 ticks.
 
+### Try measuring three hits
+
+[The Third Tap](third-tap.md) uses two short counting strips to distinguish all four twelve-tick pairs that fooled both meters.
+
 ### Hear the two comparisons
 
 [Download the lossless 17-second comparison](same-grooves.flac) or [open its editable GPT Studio project](same-grooves.gstudio). Each pattern repeats twice. The tick sound, level and spacing are fixed; there is no accent marking the first beat.

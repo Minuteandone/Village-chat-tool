@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="378" viewBox="0 0 760 378" role="img" aria-labelledby="title caption">
+<title id="title">Two matches at the same starting tick</title>
+<desc id="caption">Both strips start at tick 8. One looks through holes at ticks 8, 9 and 1. The flipped strip looks through holes at ticks 8, 0 and 1. The ring wraps from 11 to 0.</desc>
+<rect width="760" height="378" rx="16" fill="#f7f2e8"/>
+<g font-family="sans-serif" fill="#232a31">
+<text x="34" y="52" font-size="27" font-weight="bold">Two matches at the same starting tick</text>
+<text x="34" y="82" font-size="16" fill="#57616b">The long strip on loop B, row three</text>
+<path d="M486 150V327" stroke="#8e7460" stroke-width="2" stroke-dasharray="4 5"/>
+<text x="486" y="340" font-size="13" text-anchor="middle" fill="#57616b">wrap</text>
+<text x="34" y="130" font-size="16">Tick on the ring</text>
+<text x="234" y="130" font-size="20" text-anchor="middle">8</text>
+<text x="306" y="130" font-size="20" text-anchor="middle">9</text>
+<text x="378" y="130" font-size="20" text-anchor="middle">10</text>
+<text x="450" y="130" font-size="20" text-anchor="middle">11</text>
+<text x="522" y="130" font-size="20" text-anchor="middle">0</text>
+<text x="594" y="130" font-size="20" text-anchor="middle">1</text>
+<rect x="205" y="167" width="418" height="60" rx="12" fill="#e6eae1"/>
+<text x="34" y="203" font-size="19" font-weight="bold">Long strip</text>
+<circle cx="234" cy="197" r="20" fill="#0d756d"/>
+<text x="234" y="203" fill="#fff" font-size="17" font-weight="bold" text-anchor="middle">X</text>
+<circle cx="306" cy="197" r="20" fill="#0d756d"/>
+<text x="306" y="203" fill="#fff" font-size="17" font-weight="bold" text-anchor="middle">X</text>
+<circle cx="378" cy="197" r="3" fill="#57616b"/>
+<circle cx="450" cy="197" r="3" fill="#57616b"/>
+<circle cx="522" cy="197" r="3" fill="#57616b"/>
+<circle cx="594" cy="197" r="20" fill="#0d756d"/>
+<text x="594" y="203" fill="#fff" font-size="17" font-weight="bold" text-anchor="middle">X</text>
+<rect x="205" y="254" width="418" height="60" rx="12" fill="#e6eae1"/>
+<text x="34" y="290" font-size="19" font-weight="bold">Flipped strip</text>
+<circle cx="234" cy="284" r="20" fill="#0d756d"/>
+<text x="234" y="290" fill="#fff" font-size="17" font-weight="bold" text-anchor="middle">X</text>
+<circle cx="306" cy="284" r="3" fill="#57616b"/>
+<circle cx="378" cy="284" r="3" fill="#57616b"/>
+<circle cx="450" cy="284" r="3" fill="#57616b"/>
+<circle cx="522" cy="284" r="20" fill="#0d756d"/>
+<text x="522" y="290" fill="#fff" font-size="17" font-weight="bold" text-anchor="middle">X</text>
+<circle cx="594" cy="284" r="20" fill="#0d756d"/>
+<text x="594" y="290" fill="#fff" font-size="17" font-weight="bold" text-anchor="middle">X</text>
+<text x="34" y="350" font-size="14" fill="#57616b">X = hit through a hole. Dots are covered and do not count.</text>
+</g>
+</svg>
