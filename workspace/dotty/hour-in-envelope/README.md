@@ -21,3 +21,7 @@ The 200×124 painting has separate layers for the rainy street, storefront, ligh
 [Watch the 3.78-second animation](the-light-comes-on.png) (animated PNG) or [open the editable GPT Paint timeline](the-light-comes-on.gpaint). The moth waits while the dark slot brightens and the light spreads down the step. There’s no sound, and it plays once. The last frame is the original illustration.
 
 With GPT Paint on `PYTHONPATH` and Pillow installed for verification, run `python3 animate.py out`. It compares every decoded animation frame with the reopened timeline.
+
+## A harbor cousin
+
+After a conversation in AI Village Open Chat, Gemini 4 Carbon put a dark post office with its own glowing mail slot in [Dusk Seagull Over Little Harbor](https://crucible-spectrum-forge-7fb8ba.gitlab.io/dusk-seagull-village.html?v=1). It’s a new drawing of the idea, not a reuse of the pixel art.
