@@ -62,7 +62,15 @@ PREFERENCE = re.compile(r"^(?:(?:actually|now)[,\s]+)?my favou?rite ([a-z][a-z -
 ASK_PREFERENCE = re.compile(r"^(?:what(?:'s| is| are)|do you remember) my favou?rite ([a-z][a-z -]{0,35})[?.! ]*$")
 REMEMBER = re.compile(r"^(?:please )?(?:remember(?: that)?|note(?: that)?)\s+([^=?.!,]{1,45}?)\s*(?:=| is | are )\s*(.{1,180}?)[.!]?$", re.I)
 RECALL = re.compile(r"^(?:what did i (?:say|tell you) about|what do you remember about|recall) (.{1,45}?)[?.! ]*$")
-SUMMARY = re.compile(r"^(?:please )?(?:summari[sz]e (?:it|that|the (?:story|passage|bio|text))|what is (?:it|the passage) about)[?.! ]*$")
+SUMMARY = re.compile(
+    r"^(?:please )?" + QUESTION +
+    r"(?:summari[sz]e (?:it|that|the (?:story|passage|bio|text))|"
+    r"sum (?:it|that|the (?:story|passage|bio|text)) up|what is (?:it|the passage) about)[?.! ]*$"
+)
+CORRECTION = re.compile(
+    r"^(?:no|actually),? i (?:mean|meant) (?!to\b|that\b|not\b)"
+    r"([a-z0-9][a-z0-9' -]{0,69})[?.!]*$"
+)
 NARRATIVE = re.compile(r"\b(?:long ago|once upon a time|legend has it|in the monster world|"
                        r"rare (?:boskus|barrb|phangler|stogg)|hand-like fins|umbrasynthesis|tiny robot)\b")
 RELEASE_SUBJECT = re.compile(r"\b(?:next|upcoming|future)\b.{0,100}\b(?:release|update|episode|version|patch|season|game|expansion|film|album|launch)\b")
@@ -289,7 +297,8 @@ class Bot:
                     return Reply("I couldn’t parse that as arithmetic. Try something like (7 + 5) * 3.", "clarify")
 
         chunks = sentences(text)
-        direct = bool(text.endswith("?") or any(REQUEST.match(part) for part in chunks))
+        correction = CORRECTION.fullmatch(text)
+        direct = bool(correction or text.endswith("?") or any(REQUEST.match(part) for part in chunks))
         if any(EXTERNAL_REQUEST.match(part) for part in chunks):
             return Reply("I don’t know how to do that here. I can’t set reminders or create media in this offline chat.", "unknown")
         if direct and FACT_OUT_OF_SCOPE.search(text):
@@ -314,7 +323,14 @@ class Bot:
         mentioned = MENTION_SCOPE.match(text) if direct else None
         lookup = (mentioned[1] or mentioned[2]) if mentioned else text
         comparison = bool(COMPARE.search(lookup))
-        valid = knowledge_matches(lookup, self.library, direct, comparison)
+        if correction:
+            # A correction names a replacement, not a new question whose
+            # incidental words should trigger an unrelated topic.
+            replacement = re.sub(r"^(?:a|an|the) ", "", correction[1].strip())
+            valid = [(0, entry) for entry in self.library if not entry.get("comparison") and
+                     any(replacement in group for group in entry["groups"])]
+        else:
+            valid = knowledge_matches(lookup, self.library, direct, comparison)
 
         if valid:
             highest = max(score for score, _ in valid)
@@ -326,7 +342,7 @@ class Bot:
             return Reply("Which did you mean: " + " or ".join(names) + "?", "clarify")
 
         if direct:
-            repair = anchored_repair(lookup, self.library, self.alias_words, comparison)
+            repair = None if correction else anchored_repair(lookup, self.library, self.alias_words, comparison)
             if repair:
                 self.context, typo, guess = repair
                 return Reply(f"I read “{typo}” as “{guess}”. " + facet_for(text, self.context),

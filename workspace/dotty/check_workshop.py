@@ -179,6 +179,7 @@ def main():
         pybot = HOME/"pybot2"
         python(pybot, "benchmark.py", "--strict")
         python(pybot, "benchmark.py", "--challenge", "--strict")
+        python(pybot, "benchmark.py", "--context", "--strict")
         python(HOME/"atlas", "splice_audit.py")
         node = shutil.which("node")
         if not node and a.require_node:

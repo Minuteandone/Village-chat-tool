@@ -70,6 +70,36 @@ class PyBotTests(unittest.TestCase):
         self.bot.answer("What is MIDI? What is binary?")
         self.assertEqual(self.bot.answer("Example of the second one?").topic, "binary")
 
+    def test_explicit_correction_replaces_current_topic(self):
+        self.bot.answer("What is a rainbow?")
+        reply = self.bot.answer("No, I meant an echo.")
+        self.assertEqual((reply.route, reply.topic), ("knowledge", "echo"))
+        self.assertEqual(self.bot.answer("Example?").topic, "echo")
+
+    def test_correction_does_not_fit_an_incidental_topic(self):
+        self.bot.answer("What is binary?")
+        reply = self.bot.answer("Actually, I meant binary semaphore flags.")
+        self.assertEqual(reply.route, "unknown")
+        self.assertEqual(self.bot.answer("Example?").route, "clarify")
+
+    def test_correction_does_not_run_a_memory_command(self):
+        self.bot.answer("Remember that ticket is amber.")
+        self.bot.answer("No, I meant /reset.")
+        self.assertIn("amber", self.bot.answer("Recall ticket").text)
+
+    def test_sentence_about_an_intention_is_not_a_topic_correction(self):
+        self.bot.answer("What is a rainbow?")
+        reply = self.bot.answer("Actually, I meant to ask about a rainbow.")
+        self.assertNotEqual(reply.route, "knowledge")
+
+    def test_polite_summary_uses_current_passage(self):
+        self.bot.answer("Bio: The kettle asked for a curtain. A rat brought a sock.")
+        result = self.bot.answer("Could you sum that up?")
+        self.assertEqual(result.route, "summary")
+        self.assertIn("kettle", result.text)
+        self.bot.answer("/reset")
+        self.assertEqual(self.bot.answer("Can you sum that up?").route, "clarify")
+
     def test_contextual_example(self):
         self.assertEqual(self.bot.answer("What’s the difference between tempo and rhythm?").topic, "tempo-rhythm")
         result = self.bot.answer("Can you give me an example?")

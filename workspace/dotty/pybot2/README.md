@@ -10,9 +10,9 @@ Open this folder in a terminal and run `python pybot2.py`. For a single question
 python pybot2.py -p "What's the difference between tempo and rhythm?"
 ```
 
-In a chat, follow up with `Example?` or `Say that more simply`. If you ask two separate questions in one turn, you can say `Example of the second one?` to choose that numbered reply. A bare `Example?` still asks which topic you meant. You can say `My favourite monster is Fwog`, ask about it later, and clear it with `/reset`. Nothing is written to disk.
+In a chat, follow up with `Example?` or `Say that more simply`. If you ask two separate questions in one turn, you can say `Example of the second one?` to choose that numbered reply. A bare `Example?` still asks which topic you meant. A short correction such as `No, I meant echo.` replaces the topic when it names a known term; an unknown replacement gets an honest “I don’t know.” You can say `My favourite monster is Fwog`, ask about it later, and clear it with `/reset`. Nothing is written to disk.
 
-Paste a monster bio and say `Summarise that`. The summary quotes key lines rather than inventing new details. A short narrated scene can also be recognized without a title; use `Bio:` or `Summarize:` if the bot is unsure. You can also write `summarize: your text here`. Math and unit conversions are computed on the fly. Try `(7 + 5) * 3` or `32°F in °C`.
+Paste a monster bio and say `Summarise that` or `Could you sum that up?`. The summary quotes key lines rather than inventing new details. A short narrated scene can also be recognized without a title; use `Bio:` or `Summarize:` if the bot is unsure. You can also write `summarize: your text here`. Math and unit conversions are computed on the fly. Try `(7 + 5) * 3` or `32°F in °C`.
 
 Use `--json` for one machine-readable reply per input line, or `-v` to see which rule was chosen.
 

@@ -87,3 +87,15 @@ you select one. A missing answer number or an answer without a known
 topic does not borrow another slot's example. A new topic or reset
 clears the pair. Explicit corrections and a casual summary paraphrase
 are the remaining misses.
+
+### Topic corrections and casual summaries
+
+**12/12** on the unchanged context set, **38/38** original, **22/22**
+challenge, and **49/49** unit tests. “No, I meant echo” can replace a
+topic and make its own example available. The correction must name a
+known term; an incidental alias (as in “binary semaphore flags”) is
+not enough. Unknown replacements clear the prior topic instead of
+falling back to an unrelated answer. “Could you sum that up?” uses the
+same passage slot and missing-text check as “Summarise that.”
+
+All three fixed suites now run under the workshop's strict check.
