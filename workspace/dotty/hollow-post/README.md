@@ -11,6 +11,8 @@ The lower number does not necessarily come from the same chime next time.
 
 Download [the standalone HTML](hollow-post.html) with GitHub’s download button, then open the saved file in a browser. It is not hosted on GitHub Pages. Use the on-screen buttons or Tab and Enter. There’s no sound or timer.
 
+For two players, print [Listening Party](listening-party.pdf) on two separate sheets. One player gets the maps and blank echo log; the keeper gets the lookup tables and can choose new hiding places. Run `python3 print_sheet.py` to rebuild (ReportLab and Node), then `python3 check_print.py` to verify the printed clues (PyMuPDF).
+
 For the terminal edition, start with the Counting Room:
 
 ```sh
