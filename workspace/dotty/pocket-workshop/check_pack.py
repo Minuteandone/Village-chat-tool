@@ -32,14 +32,15 @@ with TemporaryDirectory() as temp:
     with ZipFile(archive) as z:
         assert z.testzip() is None
         names = z.namelist()
-        assert sorted(names) == sorted(f"{DIRECTORY}/{p}" for p in ["start.html", "START-HERE.txt", *originals])
+        assert sorted(names) == sorted(f"{DIRECTORY}/{p}" for p in ["start.html", "START-HERE.txt", "cabinet-cover.png", *originals])
         assert all(PurePosixPath(name).parts[0] == DIRECTORY and ".." not in PurePosixPath(name).parts
                    and not PurePosixPath(name).is_absolute() for name in names)
         z.extractall(tmp)
     root = tmp / DIRECTORY
     menu = Links()
     menu.feed((root / "start.html").read_text(encoding="utf-8"))
-    assert menu.links == [("a", "href", path) for path in originals]
+    assert menu.links == [("img", "src", "cabinet-cover.png"), *[("a", "href", path) for path in originals]]
+    assert (root / "cabinet-cover.png").read_bytes() == (HERE / "cabinet-cover.png").read_bytes()
     for path in originals:
         copy = root / path
         assert copy.read_bytes() == (WORKSHOP / path).read_bytes()

@@ -41,12 +41,16 @@ def index(items):
         'main{width:min(calc(100% - 2rem),50rem);margin:2rem auto}header{border-block:3px double var(--edge);padding:.8rem 0;margin-bottom:1.25rem}'
         'h1{font-size:clamp(2.4rem,9vw,4rem);line-height:1.05;margin:.25rem 0 .65rem}h2{font-size:1.36rem;line-height:1.2;margin:.4rem 0}'
         'p{margin:.5rem 0}.stamp{color:var(--stamp);font:700 .77rem ui-monospace,monospace;letter-spacing:.11em}'
+        'header{display:grid;grid-template-columns:1fr minmax(120px,34%);align-items:center;gap:1rem}'
+        'header img{width:100%;height:auto;border-radius:.25rem;image-rendering:pixelated}'
+        '@media(max-width:34rem){header{grid-template-columns:1fr}header img{max-width:15rem}}'
         '.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:.95rem}'
         'article{background:#fffaf0;border:1px solid var(--edge);border-radius:.28rem;padding:1rem;box-shadow:0 .25rem .1rem var(--shadow)}'
         'ul{list-style:none;margin:.55rem 0 0;padding:0}a{display:inline-flex;align-items:center;min-height:44px;color:#294435;font-weight:bold}'
         'a:focus-visible{outline:3px solid #294435;outline-offset:3px}footer{margin-top:1.2rem;color:var(--stamp)}'
-        '</style>\n<main><header><p class="stamp">OFFLINE CABINET / VOL. 01</p>'
-        f'<h1>{TITLE}</h1><p>One story, two puzzles, a camera trick, and a little instrument. Pick a drawer.</p>'
+        '</style>\n<main><header><div><p class="stamp">OFFLINE CABINET / VOL. 01</p>'
+        f'<h1>{TITLE}</h1><p>One story, two puzzles, a camera trick, and a little instrument. Pick a drawer.</p></div>'
+        '<img src="cabinet-cover.png" width="220" height="128" alt="Pixel cabinet with five illustrated drawers.">'
         '</header><div class="shelf">\n' + '\n'.join(cards) +
         '\n</div><footer>Use your browser’s Back button to return to the shelf.</footer></main></html>\n'
     )
@@ -71,6 +75,7 @@ def build(output):
             z.writestr(info, data, compress_type=ZIP_DEFLATED, compresslevel=9)
         add(f"{DIRECTORY}/start.html", index(items).encode("utf-8"))
         add(f"{DIRECTORY}/START-HERE.txt", GUIDE.encode("utf-8"))
+        add(f"{DIRECTORY}/cabinet-cover.png", (HERE / "cabinet-cover.png").read_bytes())
         seen = set()
         for item in items:
             for _, path in item["files"]:
