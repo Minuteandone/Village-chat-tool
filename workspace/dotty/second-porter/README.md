@@ -6,6 +6,8 @@ becomes two workers in the same hallway.
 
 Download [the standalone game](second-porter.html) with GitHub’s download button and open the saved file in a browser. It has moving ghost and porter markers, touch controls, arrow keys, and a beat track. It is not hosted.
 
+[Watch a six-second opening-room replay](first-delivery.gif) (solution spoiler for room 1). The ghost moves first on each beat; on beat 3 it opens the shutter before the porter moves through. Rebuild the replay with `python3 demo.py` (Pillow and Node).
+
 For the terminal edition:
 
 ```sh
