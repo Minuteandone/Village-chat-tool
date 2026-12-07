@@ -111,6 +111,7 @@ def check_node(node, tmp):
         ("shadow-count", "check.js"),
         ("shadow-count", "count-twins.js"),
         ("atlas", "check-roll-it-back.cjs"),
+        ("atlas", "sample-stamps.cjs"),
         ("light-booth", "test-desk.cjs"),
         ("light-booth", "test-board.cjs"),
         ("pond-clocks", "check_clock.cjs"),
