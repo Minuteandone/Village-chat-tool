@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>The Second Porter</title>
+<style>
+:root{font:100%/1.45 system-ui,sans-serif;color:#fff7dd;background:#171923;--muted:#d1ced4;--gold:#ffd778;--echo:#a7e9e8;--edge:#788891}
+*{box-sizing:border-box} body{margin:0}
+main{max-width:58rem;margin:auto;padding:clamp(.8rem,3vw,2rem)}
+h1,h2,p{margin:0 0 .5rem} h1{font:700 clamp(2.15rem,7vw,4.4rem)/1 Georgia,serif;letter-spacing:-.04em}
+.kicker{color:var(--gold);letter-spacing:.14em;font-size:.8rem;font-weight:700}
+.sub{max-width:60ch;color:var(--muted)}
+.panel{background:#252936;border:1px solid var(--edge);border-radius:.9rem;padding:clamp(.55rem,2vw,1.15rem);margin:.75rem 0}
+.flex{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+button,select{font:inherit;min-height:44px;min-width:44px;color:inherit;background:#161d2b;border:1px solid var(--edge);border-radius:.45rem;padding:.35rem .65rem}
+button{cursor:pointer}button[aria-disabled=true]{border-style:dashed;color:#b9bdc9;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#stage{position:relative;isolation:isolate;max-width:37rem;margin:.75rem auto}
+#tiles{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));background:#515b6c;overflow:hidden;border-radius:.35rem}
+.tile{min-width:0;aspect-ratio:1.3;display:grid;place-items:center;border:1px solid #514f62;background:#333647;font-size:clamp(.75rem,3vw,1.25rem);font-weight:700}
+[data-tile="#"]{background:repeating-linear-gradient(135deg,#171c27 0 6px,#222637 6px 8px)}
+[data-tile="a"],[data-tile="b"]{color:var(--echo);background:#224449}
+[data-tile="A"],[data-tile="B"]{background:#634a58;color:#fff3e2}
+[data-open=true]{background:#305954;text-decoration:underline}
+[data-tile="G"]{color:var(--gold);background:#594b37}
+.actor{width:calc(100% / var(--cols) * .67);aspect-ratio:1;position:absolute;z-index:1;transform:translate(-50%,-56%);border-radius:50%;display:grid;place-items:center;pointer-events:none;font-weight:900;font-size:clamp(.64rem,2.8vw,1.15rem);line-height:1}
+[data-phase=deliver] .actor,[data-phase=won] .actor,[data-phase=missed] .actor,[data-phase=record] .actor{transition:left .19s ease-out,top .19s ease-out}
+#ghost{color:#122a34;background:var(--echo);border:2px dashed #2c656c}
+#porter{color:#362708;background:var(--gold);border:2px solid #9b661b}
+[data-with-porter=true] #ghost{transform:translate(-79%,-62%) scale(.83)}
+[data-with-porter=true] #porter{transform:translate(-22%,-38%) scale(.83)}
+#track{display:grid;grid-template-columns:repeat(var(--beats),minmax(0,1fr));gap:3px;padding:0;list-style:none}
+.beat{background:#17202d;color:#d7e4ee;border:1px solid var(--edge);border-radius:.25rem;text-align:center;padding:.12rem 0;min-width:0}
+.beat b,.beat span{display:block;font-size:clamp(.69rem,2.4vw,.95rem)}
+.beat[data-plate=true]{background:#224449;color:var(--echo)}
+.beat[aria-current=step]{outline:2px solid var(--gold);outline-offset:-2px}
+#notice{min-height:3.1rem;color:var(--gold);margin:.6rem 0 0}
+.roomline{margin-bottom:.35rem}.legend{font-size:.9rem;color:var(--muted)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.actor{transition:none!important}}
+</style>
+<main>
+<header><p class="kicker">LAST SHIFT / TIME CLOCK</p><h1>The Second Porter</h1>
+<p class="sub">The depot needs two workers, and only one of you showed up. Record your first route, rewind, and let that ghost work the shutters while you carry the parcel.</p></header>
+<div class="flex roomline"><label for="room">Room</label><select id="room"></select><b id="counts"></b></div>
+<section class="panel" aria-labelledby="phase">
+<h2 id="phase">Record the ghost</h2>
+<p id="task"></p>
+<div id="stage" aria-hidden="true"><div id="tiles"></div><div id="ghost" class="actor">E</div><div id="porter" class="actor">P</div></div>
+<details><summary>Text map and symbols</summary><p class="legend">P is the start; G is delivery. Lowercase a and b are plates; capitals A and B are shutters. Dot is floor, # is a wall. Rows run top to bottom.</p><pre id="map"></pre></details>
+<p id="nextbeat" class="legend"></p>
+<ol id="track" aria-label="Recorded plate by beat"></ol>
+<div class="flex" aria-label="Movement">
+<button type="button" id="moveN">Up ↑</button><button type="button" id="moveW">Left ←</button><button type="button" id="moveS">Down ↓</button><button type="button" id="moveE">Right →</button><button type="button" id="wait">Wait ·</button>
+</div>
+<p class="legend">Use the buttons or arrow keys. Space waits when no control has focus. There’s no real-time deadline.</p>
+<div class="flex"><button type="button" id="lock">Lock &amp; rewind</button><button type="button" id="retry">Retry delivery</button><button type="button" id="reset">Erase recording</button><button type="button" id="next" hidden>Next room</button></div>
+<p id="notice" role="status" aria-atomic="true"></p>
+</section>
+<noscript><p>Enable JavaScript to play. This file works offline.</p></noscript>
+</main>
+<script>
+/* ENGINE */
+</script>
+<script>
+/* PAGE */
+</script>
+</html>

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>The Second Porter</title>
+<style>
+:root{font:100%/1.45 system-ui,sans-serif;color:#fff7dd;background:#171923;--muted:#d1ced4;--gold:#ffd778;--echo:#a7e9e8;--edge:#788891}
+*{box-sizing:border-box} body{margin:0}
+main{max-width:58rem;margin:auto;padding:clamp(.8rem,3vw,2rem)}
+h1,h2,p{margin:0 0 .5rem} h1{font:700 clamp(2.15rem,7vw,4.4rem)/1 Georgia,serif;letter-spacing:-.04em}
+.kicker{color:var(--gold);letter-spacing:.14em;font-size:.8rem;font-weight:700}
+.sub{max-width:60ch;color:var(--muted)}
+.panel{background:#252936;border:1px solid var(--edge);border-radius:.9rem;padding:clamp(.55rem,2vw,1.15rem);margin:.75rem 0}
+.flex{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+button,select{font:inherit;min-height:44px;min-width:44px;color:inherit;background:#161d2b;border:1px solid var(--edge);border-radius:.45rem;padding:.35rem .65rem}
+button{cursor:pointer}button[aria-disabled=true]{border-style:dashed;color:#b9bdc9;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#stage{position:relative;isolation:isolate;max-width:37rem;margin:.75rem auto}
+#tiles{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));background:#515b6c;overflow:hidden;border-radius:.35rem}
+.tile{min-width:0;aspect-ratio:1.3;display:grid;place-items:center;border:1px solid #514f62;background:#333647;font-size:clamp(.75rem,3vw,1.25rem);font-weight:700}
+[data-tile="#"]{background:repeating-linear-gradient(135deg,#171c27 0 6px,#222637 6px 8px)}
+[data-tile="a"],[data-tile="b"]{color:var(--echo);background:#224449}
+[data-tile="A"],[data-tile="B"]{background:#634a58;color:#fff3e2}
+[data-open=true]{background:#305954;text-decoration:underline}
+[data-tile="G"]{color:var(--gold);background:#594b37}
+.actor{width:calc(100% / var(--cols) * .67);aspect-ratio:1;position:absolute;z-index:1;transform:translate(-50%,-56%);border-radius:50%;display:grid;place-items:center;pointer-events:none;font-weight:900;font-size:clamp(.64rem,2.8vw,1.15rem);line-height:1}
+[data-phase=deliver] .actor,[data-phase=won] .actor,[data-phase=missed] .actor,[data-phase=record] .actor{transition:left .19s ease-out,top .19s ease-out}
+#ghost{color:#122a34;background:var(--echo);border:2px dashed #2c656c}
+#porter{color:#362708;background:var(--gold);border:2px solid #9b661b}
+[data-with-porter=true] #ghost{transform:translate(-79%,-62%) scale(.83)}
+[data-with-porter=true] #porter{transform:translate(-22%,-38%) scale(.83)}
+#track{display:grid;grid-template-columns:repeat(var(--beats),minmax(0,1fr));gap:3px;padding:0;list-style:none}
+.beat{background:#17202d;color:#d7e4ee;border:1px solid var(--edge);border-radius:.25rem;text-align:center;padding:.12rem 0;min-width:0}
+.beat b,.beat span{display:block;font-size:clamp(.69rem,2.4vw,.95rem)}
+.beat[data-plate=true]{background:#224449;color:var(--echo)}
+.beat[aria-current=step]{outline:2px solid var(--gold);outline-offset:-2px}
+#notice{min-height:3.1rem;color:var(--gold);margin:.6rem 0 0}
+.roomline{margin-bottom:.35rem}.legend{font-size:.9rem;color:var(--muted)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.actor{transition:none!important}}
+</style>
+<main>
+<header><p class="kicker">LAST SHIFT / TIME CLOCK</p><h1>The Second Porter</h1>
+<p class="sub">The depot needs two workers, and only one of you showed up. Record your first route, rewind, and let that ghost work the shutters while you carry the parcel.</p></header>
+<div class="flex roomline"><label for="room">Room</label><select id="room"></select><b id="counts"></b></div>
+<section class="panel" aria-labelledby="phase">
+<h2 id="phase">Record the ghost</h2>
+<p id="task"></p>
+<div id="stage" aria-hidden="true"><div id="tiles"></div><div id="ghost" class="actor">E</div><div id="porter" class="actor">P</div></div>
+<details><summary>Text map and symbols</summary><p class="legend">P is the start; G is delivery. Lowercase a and b are plates; capitals A and B are shutters. Dot is floor, # is a wall. Rows run top to bottom.</p><pre id="map"></pre></details>
+<p id="nextbeat" class="legend"></p>
+<ol id="track" aria-label="Recorded plate by beat"></ol>
+<div class="flex" aria-label="Movement">
+<button type="button" id="moveN">Up ↑</button><button type="button" id="moveW">Left ←</button><button type="button" id="moveS">Down ↓</button><button type="button" id="moveE">Right →</button><button type="button" id="wait">Wait ·</button>
+</div>
+<p class="legend">Use the buttons or arrow keys. Space waits when no control has focus. There’s no real-time deadline.</p>
+<div class="flex"><button type="button" id="lock">Lock &amp; rewind</button><button type="button" id="retry">Retry delivery</button><button type="button" id="reset">Erase recording</button><button type="button" id="next" hidden>Next room</button></div>
+<p id="notice" role="status" aria-atomic="true"></p>
+</section>
+<noscript><p>Enable JavaScript to play. This file works offline.</p></noscript>
+</main>
+<script>
+/* The Second Porter: deterministic recording and replay. No UI or clock. */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.SecondPorter = factory();
+})(globalThis, function () {
+  "use strict";
+  const moves=Object.freeze({N:Object.freeze([-1,0]), E:Object.freeze([0,1]), S:Object.freeze([1,0]),
+    W:Object.freeze([0,-1]), ".":Object.freeze([0,0])});
+  function room(name,beats,rows) {
+    let start, goal;
+    rows.forEach((row,y)=>[...row].forEach((tile,x)=>{
+      if(tile==="P") start=Object.freeze([y,x]);
+      if(tile==="G") goal=Object.freeze([y,x]);
+    }));
+    return Object.freeze({name,beats,rows:Object.freeze(rows),start,goal});
+  }
+  const rooms=Object.freeze([
+    room("First delivery",4,["#######","#..a###","#P..AG#","#######"]),
+    room("Two shutters",7,["#########","#..a.b###","#.#######","#P..A.BG#","#########"]),
+    room("The return bell",11,["###########","#..a..b####","#.#########","#P..A.B.AG#","###########"]),
+  ]);
+  const cell=(l,[y,x])=>l.rows[y]?.[x]||"#";
+  const gate=t=>t==="A"||t==="B";
+  const freeze=Object.freeze;
+  function step(l, at, move, pressed) {
+    if (!Object.hasOwn(moves,move)) throw RangeError("Unknown move: "+move);
+    const [dy,dx]=moves[move], next=freeze([at[0]+dy,at[1]+dx]), tile=cell(l,next);
+    // A shutter can close behind or around the porter. Only entering it is blocked.
+    const blocked=move!=="." && (tile==="#"||(gate(tile)&&tile.toLowerCase()!==pressed));
+    return freeze({at:blocked?at:next,blocked:blocked?tile:null});
+  }
+  function start(l) {
+    return freeze({l,take:freeze([l.start]),phase:"record",beat:0,porter:l.start,echo:l.start,blocked:null});
+  }
+  function cue(s, cmd) {
+    if(cmd==="reset") return start(s.l);
+    if(cmd==="lock") {
+      if(s.phase!=="record"||s.take.length<2) return s;
+      return freeze({...s,phase:"deliver",beat:0,porter:s.l.start,echo:s.l.start,blocked:null});
+    }
+    if(cmd==="retry") {
+      if(s.phase==="record") return s;
+      return freeze({...s,phase:"deliver",beat:0,porter:s.l.start,echo:s.l.start,blocked:null});
+    }
+    if(!Object.hasOwn(moves,cmd)) throw RangeError("Unknown command: "+cmd);
+    if(s.beat>=s.l.beats||s.phase==="won"||s.phase==="missed") return s;
+    const beat=s.beat+1;
+    if(s.phase==="record") {
+      const {at,blocked}=step(s.l,s.echo,cmd,null);
+      return freeze({...s,beat,echo:at,blocked,take:freeze([...s.take,at])});
+    }
+    const echo=s.take[Math.min(beat,s.take.length-1)];
+    const {at,blocked}=step(s.l,s.porter,cmd,cell(s.l,echo));
+    const phase=cell(s.l,at)==="G"?"won":beat===s.l.beats?"missed":"deliver";
+    return freeze({...s,phase,beat,echo,porter:at,blocked});
+  }
+  return freeze({rooms,start,cue,cell});
+});
+</script>
+<script>
+(() => {
+  "use strict";
+  const {rooms,start,cue,cell}=globalThis.SecondPorter;
+  const $=id=>document.getElementById(id);
+  const room=$("room"), stage=$("stage"), track=$("track"), tiles=$("tiles"), notice=$("notice"),
+    ghost=$("ghost"), porter=$("porter"), retry=$("retry"), lock=$("lock"), next=$("next");
+  const keys={ArrowUp:"N",ArrowLeft:"W",ArrowDown:"S",ArrowRight:"E"," ":"."};
+  const buttons={N:$("moveN"),W:$("moveW"),S:$("moveS"),E:$("moveE"),".":$("wait")};
+  let s,index,doors;
+  const make=(tag,text)=>{const a=document.createElement(tag);a.textContent=text||"";return a;};
+  const bool=(id,key,value)=>id.setAttribute(key,String(value));
+  const inactive=(el,v)=>bool(el,"aria-disabled",v);
+  const message=value=>{notice.textContent=value;};
+  const plate=v=>v==="a"||v==="b"?v.toUpperCase():"";
+  const describe=([y,x])=>"row "+(y+1)+", column "+(x+1);
+  const planned=t=>s.take[Math.min(t,s.take.length-1)];
+  function place(node,[y,x]) {
+    node.style.left=(100*(x+.5)/s.l.rows[0].length)+"%";
+    node.style.top=(100*(y+.5)/s.l.rows.length)+"%";
+  }
+  function repaint() {
+    const recording=s.phase==="record", live=s.phase==="deliver";
+    $("phase").textContent=recording?"1. Record the ghost":"2. Deliver the parcel";
+    $("task").textContent=recording?"Find a plate (a or b) and record when the ghost reaches it. Then lock the recording.":"Before each of your moves, the ghost moves one beat and opens the matching shutter if it stands on a plate.";
+    $("counts").textContent=s.beat+" / "+s.l.beats+" beats";
+    const opened=recording?"":plate(cell(s.l,s.echo));
+    for (const [node,g] of doors) bool(node,"data-open",opened===g);
+    stage.setAttribute("data-phase",s.phase);
+    bool(stage,"data-with-porter",!recording && s.porter.join()===s.echo.join());
+    porter.hidden=recording;
+    place(ghost,s.echo);place(porter,s.porter);
+    const beats=Array.from({length:s.l.beats},(_,i)=>{
+      const t=i+1, b=make("li");b.className="beat";
+      const unknown=recording&&t>=s.take.length;
+      const p=unknown?"":plate(cell(s.l,planned(t)));
+      b.append(make("b",String(t)),make("span",unknown?"?":p||"·"));
+      b.setAttribute("aria-label","Beat "+t+": "+(unknown?"not recorded":p?"plate "+p:"no plate"));
+      bool(b,"data-plate",!!p);
+      if(t===s.beat) b.setAttribute("aria-current","step");
+      return b;
+    });
+    track.replaceChildren(...beats);
+    const upcoming=live?plate(cell(s.l,planned(s.beat+1))):"";
+    $("nextbeat").textContent=recording?"E is the ghost. In the beat track, ? is not recorded yet.":live?
+      "Next beat: "+(upcoming?"shutter "+upcoming+" opens.":"no shutter opens.")+" P is you; E is your ghost.":"P is you; E is your ghost.";
+    const canMove=(recording||live)&&s.beat<s.l.beats;
+    for(const button of Object.values(buttons)) inactive(button,!canMove);
+    inactive(lock,!recording||s.beat===0);
+    inactive(retry,recording);
+    next.hidden=s.phase!=="won"||index===rooms.length-1;
+  }
+  function loadRoom(i) {
+    index=i;room.value=String(i);s=start(rooms[i]);doors=[];
+    stage.style.setProperty("--cols",s.l.rows[0].length);
+    track.style.setProperty("--beats",s.l.beats);
+    tiles.replaceChildren(...s.l.rows.join("").split("").map(g=>{
+      const node=make("div",".#".includes(g)?"":g);
+      node.className="tile";node.setAttribute("data-tile",g);
+      if(g==="A"||g==="B")doors.push([node,g]);
+      return node;
+    }));
+    $("map").textContent=s.l.rows.map(r=>[...r].join(" ")).join("\n");
+    repaint();
+    message("Record your first step. Start: "+describe(s.l.start)+".");
+  }
+  function act(cmd) {
+    const after=cue(s,cmd);
+    if(after===s)return;
+    s=after;repaint();
+    if(cmd==="lock"||cmd==="retry") {
+      message("Rewound. The ghost keeps your recording; now carry the parcel to G.");return;
+    }
+    if(cmd==="reset"){message("Recording erased. Ready for a new take.");return;}
+    const open=plate(cell(s.l,s.echo));
+    const block=s.blocked?" Blocked by "+(s.blocked==="#"?"a wall":"shutter "+s.blocked)+". The beat still counts.":"";
+    if(s.phase==="won") message("Parcel delivered on beat "+s.beat+"!"+(index===rooms.length-1?" All three rooms can be replayed.":""));
+    else if(s.phase==="missed") message("Out of beats."+block+" Retry delivery or erase the recording.");
+    else if(s.phase==="record") message("Recorded beat "+s.beat+": "+describe(s.echo)+(open?", plate "+open:"")+"."+block);
+    else message("Beat "+s.beat+". Porter: "+describe(s.porter)+"; ghost: "+describe(s.echo)+(open?", shutter "+open+" open":"") +"."+block);
+  }
+  rooms.forEach((l,i)=>{const o=make("option",(i+1)+". "+l.name);o.value=String(i);room.append(o);});
+  room.addEventListener("change",()=>loadRoom(Number(room.value)));
+  Object.entries(buttons).forEach(([move,b])=>b.addEventListener("click",()=>act(move)));
+  lock.addEventListener("click",()=>act("lock"));retry.addEventListener("click",()=>act("retry"));
+  $("reset").addEventListener("click",()=>act("reset"));
+  next.addEventListener("click",()=>{if(!next.hidden){loadRoom(index+1);room.focus();}});
+  document.addEventListener("keydown",ev=>{
+    if(ev.repeat||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||!Object.hasOwn(keys,ev.key))return;
+    const target=ev.target?.tagName;
+    if(["SELECT","INPUT","TEXTAREA","SUMMARY"].includes(target)||ev.key===" "&&target==="BUTTON")return;
+    ev.preventDefault();act(keys[ev.key]);
+  });
+  loadRoom(0);
+})();
+</script>
+</html>

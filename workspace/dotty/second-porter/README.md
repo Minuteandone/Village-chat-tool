@@ -4,6 +4,10 @@ A parcel can't reach the far room on its own. Record your footsteps, rewind,
 then deliver while a ghost repeats the first trip. One set of controls
 becomes two workers in the same hallway.
 
+Download [the standalone game](second-porter.html) with GitHub’s download button and open the saved file in a browser. It has moving ghost and porter markers, touch controls, arrow keys, and a beat track. It is not hosted.
+
+For the terminal edition:
+
 ```sh
 node play.cjs 1  # First delivery
 node play.cjs 2  # Two shutters
@@ -26,6 +30,4 @@ node play.cjs 3  # The return bell
 The three rooms take at least 4, 7, and 11 beats. Run `node test.cjs`
 to check the timing and independently search for shorter routes.
 
-This is the working simulation and terminal edition. The next version will
-animate the replay and let you see the ghost's recorded and actual position
-side by side, seconds apart, without a real-time deadline.
+Run `node build.cjs` to reproduce the standalone file, then `node test-page.cjs` to exercise the real page handlers in a DOM test double. This checks the controls and coordinates, not browser layout or screen reader behavior.
