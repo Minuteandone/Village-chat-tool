@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="914" height="607" viewBox="0 0 914 607"
+  role="img" aria-labelledby="title desc" font-family="sans-serif">
+<title id="title">The Still Reel: one rotation and seven the other way</title>
+<desc id="desc">Two dials match at zero and one eighth of the observation interval. At one sixteenth their hands are opposite. A ninth-interval sample shows the second dial further clockwise than the first.</desc>
+<rect width="914" height="607" fill="#102229"/>
+<text x="29" y="47" font-size="35" font-weight="bold" fill="#f4f1dd">THE STILL REEL</text>
+<text x="30" y="78" font-size="18" fill="#bfd4d4">Different motions, identical positions on camera.</text>
+<text x="30" y="104" font-size="15" fill="#f4c77c">●  1 turn clockwise</text>
+<text x="252" y="104" font-size="15" fill="#64cbbb">■  7 turns counterclockwise</text>
+<g data-tick="0">
+  <rect x="29" y="123" width="418" height="204" rx="14" fill="#193138" stroke="#527079"/>
+  <text x="48" y="154" font-size="15" font-weight="bold" letter-spacing="1" fill="#f4f1dd">01 · FRAME A</text>
+  <text x="426" y="154" text-anchor="end" font-size="15" fill="#bfd4d4">t = 0</text>
+  <g data-phase="0">
+    <circle cx="147" cy="226" r="42" fill="#102229" stroke="#527079"/><path d="M147.00 193.00L147.00 186.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M180.00 226.00L187.00 226.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M147.00 259.00L147.00 266.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M114.00 226.00L107.00 226.00" stroke="#a5b8be" stroke-width="1.4"/>
+    <path d="M147 226L147.00 190.00" stroke="#f4c77c" stroke-width="3" stroke-linecap="round"/><circle cx="147.00" cy="190.00" r="4.5" fill="#f4c77c"/>
+    <circle cx="147" cy="226" r="3" fill="#e1ebe9"/>
+  </g>
+  <g data-phase="0">
+    <circle cx="327" cy="226" r="42" fill="#102229" stroke="#527079"/><path d="M327.00 193.00L327.00 186.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M360.00 226.00L367.00 226.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M327.00 259.00L327.00 266.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M294.00 226.00L287.00 226.00" stroke="#a5b8be" stroke-width="1.4"/>
+    <path d="M327 226L327.00 190.00" stroke="#64cbbb" stroke-width="3" stroke-linecap="round"/><rect x="323.00" y="186.00" width="8" height="8" fill="#64cbbb"/>
+    <circle cx="327" cy="226" r="3" fill="#e1ebe9"/>
+  </g>
+  <text x="48" y="300" font-size="15" fill="#ddebe7">Both hands start at the top.</text>
+  </g>
+<g data-tick="9">
+  <rect x="467" y="123" width="418" height="204" rx="14" fill="#193138" stroke="#527079"/>
+  <text x="486" y="154" font-size="15" font-weight="bold" letter-spacing="1" fill="#f4f1dd">02 · BETWEEN FRAMES</text>
+  <text x="864" y="154" text-anchor="end" font-size="15" fill="#bfd4d4">t = 1/16</text>
+  <g data-phase="9">
+    <circle cx="585" cy="226" r="42" fill="#102229" stroke="#527079"/><path d="M585.00 193.00L585.00 186.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M618.00 226.00L625.00 226.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M585.00 259.00L585.00 266.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M552.00 226.00L545.00 226.00" stroke="#a5b8be" stroke-width="1.4"/>
+    <path d="M585 226L598.78 192.74" stroke="#f4c77c" stroke-width="3" stroke-linecap="round"/><circle cx="598.78" cy="192.74" r="4.5" fill="#f4c77c"/>
+    <circle cx="585" cy="226" r="3" fill="#e1ebe9"/>
+  </g>
+  <g data-phase="81">
+    <circle cx="765" cy="226" r="42" fill="#102229" stroke="#527079"/><path d="M765.00 193.00L765.00 186.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M798.00 226.00L805.00 226.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M765.00 259.00L765.00 266.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M732.00 226.00L725.00 226.00" stroke="#a5b8be" stroke-width="1.4"/>
+    <path d="M765 226L751.22 259.26" stroke="#64cbbb" stroke-width="3" stroke-linecap="round"/><rect x="747.22" y="255.26" width="8" height="8" fill="#64cbbb"/>
+    <circle cx="765" cy="226" r="3" fill="#e1ebe9"/>
+  </g>
+  <text x="486" y="300" font-size="15" fill="#ddebe7">The hands point in opposite directions.</text>
+  </g>
+<g data-tick="18">
+  <rect x="29" y="352" width="418" height="204" rx="14" fill="#193138" stroke="#527079"/>
+  <text x="48" y="383" font-size="15" font-weight="bold" letter-spacing="1" fill="#f4f1dd">03 · FRAME B</text>
+  <text x="426" y="383" text-anchor="end" font-size="15" fill="#bfd4d4">t = 1/8</text>
+  <g data-phase="18">
+    <circle cx="147" cy="455" r="42" fill="#102229" stroke="#527079"/><path d="M147.00 422.00L147.00 415.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M180.00 455.00L187.00 455.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M147.00 488.00L147.00 495.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M114.00 455.00L107.00 455.00" stroke="#a5b8be" stroke-width="1.4"/>
+    <path d="M147 455L172.46 429.54" stroke="#f4c77c" stroke-width="3" stroke-linecap="round"/><circle cx="172.46" cy="429.54" r="4.5" fill="#f4c77c"/>
+    <circle cx="147" cy="455" r="3" fill="#e1ebe9"/>
+  </g>
+  <g data-phase="18">
+    <circle cx="327" cy="455" r="42" fill="#102229" stroke="#527079"/><path d="M327.00 422.00L327.00 415.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M360.00 455.00L367.00 455.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M327.00 488.00L327.00 495.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M294.00 455.00L287.00 455.00" stroke="#a5b8be" stroke-width="1.4"/>
+    <path d="M327 455L352.46 429.54" stroke="#64cbbb" stroke-width="3" stroke-linecap="round"/><rect x="348.46" y="425.54" width="8" height="8" fill="#64cbbb"/>
+    <circle cx="327" cy="455" r="3" fill="#e1ebe9"/>
+  </g>
+  <text x="48" y="529" font-size="15" fill="#ddebe7">The eight-shot camera sees a match again.</text>
+  </g>
+<g data-tick="16">
+  <rect x="467" y="352" width="418" height="204" rx="14" fill="#193138" stroke="#527079"/>
+  <text x="486" y="383" font-size="15" font-weight="bold" letter-spacing="1" fill="#f4f1dd">04 · NINE-SHOT CAMERA</text>
+  <text x="864" y="383" text-anchor="end" font-size="15" fill="#bfd4d4">t = 1/9</text>
+  <g data-phase="16">
+    <circle cx="585" cy="455" r="42" fill="#102229" stroke="#527079"/><path d="M585.00 422.00L585.00 415.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M618.00 455.00L625.00 455.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M585.00 488.00L585.00 495.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M552.00 455.00L545.00 455.00" stroke="#a5b8be" stroke-width="1.4"/>
+    <path d="M585 455L608.14 427.42" stroke="#f4c77c" stroke-width="3" stroke-linecap="round"/><circle cx="608.14" cy="427.42" r="4.5" fill="#f4c77c"/>
+    <circle cx="585" cy="455" r="3" fill="#e1ebe9"/>
+  </g>
+  <g data-phase="32">
+    <circle cx="765" cy="455" r="42" fill="#102229" stroke="#527079"/><path d="M765.00 422.00L765.00 415.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M798.00 455.00L805.00 455.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M765.00 488.00L765.00 495.00" stroke="#a5b8be" stroke-width="1.4"/><path d="M732.00 455.00L725.00 455.00" stroke="#a5b8be" stroke-width="1.4"/>
+    <path d="M765 455L800.45 448.75" stroke="#64cbbb" stroke-width="3" stroke-linecap="round"/><rect x="796.45" y="444.75" width="8" height="8" fill="#64cbbb"/>
+    <circle cx="765" cy="455" r="3" fill="#e1ebe9"/>
+  </g>
+  <text x="486" y="529" font-size="15" fill="#ddebe7">A different interval catches the disagreement.</text>
+  </g>
+<text x="30" y="585" font-size="15" fill="#bfd4d4">Observation time t is measured in slow-wheel turns. Angles are measured clockwise from the top.</text>
+</svg>
