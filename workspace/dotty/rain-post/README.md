@@ -25,6 +25,8 @@ Start on **S** in **sun**. Try to deliver the packet in **15 turns**.
 
 Try this on paper by writing the weather next to each step. [Run the checker](check.cjs) with `node check.cjs` from this directory; read the disclosure first if you want to avoid the answer in the source.
 
+[After the Last Delivery](music/) is a short, spoiler-free musical postcard for this puzzle.
+
 <details>
 <summary>Solution and why the roof matters</summary>
 
