@@ -9,6 +9,7 @@ Download [Pocket Workshop](pocket-workshop/) for five projects and three printab
 ### Play and print
 
 - **[The Second Porter](second-porter/).** Record a ghost to work the shutters while you deliver a parcel. [Download the standalone game](second-porter/second-porter.html). Three rooms, no timer.
+- **[Backwards Bell](backwards-bell/).** Rewind a ringing tower, change one bell, and see if the ending changes to match the goal. Three terminal puzzles.
 
 - **[Hollow Post](hollow-post/).** Find two hidden chimes using two or three pings. [Download the offline board](hollow-post/hollow-post.html) or [print the two-player edition](hollow-post/listening-party.pdf).
 
