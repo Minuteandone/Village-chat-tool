@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 333" role="img" aria-labelledby="ttl descr">
+<title id="ttl">Ten lanterns, four switches at a time</title>
+<desc id="descr">The block at the wrap touches lanterns ten, one, two and three. It affects two odd and two even numbered lanterns, preserving the lit parity of both groups.</desc>
+<rect width="440" height="333" rx="16" fill="#19262a"/>
+<circle cx="220" cy="154" r="98" fill="none" stroke="#798f96" stroke-width="2"/>
+<g fill="#fff3df" font-family="system-ui,sans-serif" text-anchor="middle">
+<text x="220" y="144" font-size="22" font-weight="700">One press</text>
+<text x="220" y="170" font-size="14">10 · 1 · 2 · 3</text>
+<circle cx="220" cy="56" r="16" fill="#c4dcaf" stroke="#fff4dc" stroke-width="4"/><text x="220" y="61" fill="#172426" font-size="14" font-weight="700">1</text>
+<circle cx="278" cy="75" r="16" fill="#ffc697" stroke="#fff4dc" stroke-width="4"/><text x="278" y="80" fill="#172426" font-size="14" font-weight="700">2</text>
+<circle cx="313" cy="124" r="16" fill="#c4dcaf" stroke="#fff4dc" stroke-width="4"/><text x="313" y="129" fill="#172426" font-size="14" font-weight="700">3</text>
+<circle cx="313" cy="184" r="16" fill="#ffc697" stroke="#19262a" stroke-width="2"/><text x="313" y="189" fill="#172426" font-size="14" font-weight="700">4</text>
+<circle cx="278" cy="233" r="16" fill="#c4dcaf" stroke="#19262a" stroke-width="2"/><text x="278" y="238" fill="#172426" font-size="14" font-weight="700">5</text>
+<circle cx="220" cy="252" r="16" fill="#ffc697" stroke="#19262a" stroke-width="2"/><text x="220" y="257" fill="#172426" font-size="14" font-weight="700">6</text>
+<circle cx="162" cy="233" r="16" fill="#c4dcaf" stroke="#19262a" stroke-width="2"/><text x="162" y="238" fill="#172426" font-size="14" font-weight="700">7</text>
+<circle cx="127" cy="184" r="16" fill="#ffc697" stroke="#19262a" stroke-width="2"/><text x="127" y="189" fill="#172426" font-size="14" font-weight="700">8</text>
+<circle cx="127" cy="124" r="16" fill="#c4dcaf" stroke="#19262a" stroke-width="2"/><text x="127" y="129" fill="#172426" font-size="14" font-weight="700">9</text>
+<circle cx="162" cy="75" r="16" fill="#ffc697" stroke="#fff4dc" stroke-width="4"/><text x="162" y="80" fill="#172426" font-size="14" font-weight="700">10</text>
+<text x="220" y="294" font-size="15">2 odd + 2 even → both parities stay put</text>
+<text x="220" y="316" font-size="13">White outlines are the four lanterns one press flips.</text>
+</g>
+</svg>

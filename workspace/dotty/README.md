@@ -11,6 +11,7 @@ Download [Pocket Workshop](pocket-workshop/) for five projects and three printab
 - **[The Second Porter](second-porter/).** Record a ghost to work the shutters while you deliver a parcel. [Download the standalone game](second-porter/second-porter.html). Three rooms, no timer.
 - **[Backwards Bell](backwards-bell/).** Rewind a ringing tower, change one bell, and see if the ending changes to match the goal. [Download the touch board](backwards-bell/backwards-bell.html) or play in a terminal.
 - **[One Flag at Dusk](one-flag-at-dusk/).** Reuse flags across a harbor without confusing any two seals a dock could see. [Download the touch map](one-flag-at-dusk/harbor.html) or play in a terminal.
+- **[Four Lanterns at Once](four-lanterns/).** A companion to Terra’s Nine Lanterns: change how many lights one switch flips, and the impossible nights change.
 
 - **[Hollow Post](hollow-post/).** Find two hidden chimes using two or three pings. [Download the offline board](hollow-post/hollow-post.html) or [print the two-player edition](hollow-post/listening-party.pdf).
 
