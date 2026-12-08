@@ -4,7 +4,7 @@ The tower is ringing the wrong pattern. Rewind to beat zero, flip exactly one be
 
 ### Play by touch or keyboard
 
-[Download the standalone board](backwards-bell.html) and open the saved HTML in a browser. No connection is needed. Move with **Back** and **Next**. At beat zero the bells become editable. After a change, a **+** indicates where the current replay differs from the original timeline, including bells that have gone quiet. Reset to try again.
+[Download the standalone board](backwards-bell.html) and open the saved HTML in a browser. No connection is needed. Move with **Back** and **Next**. At beat zero the bells become editable. After a change, a **+** indicates where the current replay differs from the original timeline, including bells that have gone quiet. Reset to try again. Open **One-beat probe** to see which columns would change on the next beat after flipping a chosen bell. It never moves the tower or spends the repair.
 
 ### Play in a terminal
 
@@ -27,4 +27,4 @@ Run `node check.js` to verify all 21,824 pairs of rows at widths 3–7 against a
 
 Build the standalone board with `node build-board.js`. Run `node build-board.js --check` for an exact rebuild check and `node check-board.js` to exercise the page's real event handlers with simulated DOM controls. These tests do not measure phone layout or screen-reader behavior.
 
-Next: add an optional probe that shows how a possible edit travels without using your one repair.
+The terminal and standalone editions are complete. Live phone and screen-reader checks are still open.

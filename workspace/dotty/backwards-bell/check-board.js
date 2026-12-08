@@ -13,13 +13,28 @@ function verifyBoard(html, execute, assert, trace, PUZZLES) {
     addEventListener(k,fn){(this.listeners[k]??=[]).push(fn);}
     event(k){for(const fn of this.listeners[k]??[]) fn();}
   }
-  const ids=["back","next","reset","room","columns","previous","current","goal","meter","status"];
+  const ids=["back","next","reset","room","columns","previous","current","goal","meter","status","probe-row","probe-col","probe-result"];
   const nodes=Object.fromEntries(ids.map(id=>[id,new Node()]));
   for(const id of ids) assert(html.includes('id="'+id+'"'));
   const document={getElementById:id=>nodes[id],createElement:()=>new Node()};
   execute([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join("\n"),document);
   function oracle(a,b){return [...a].map((v,i)=>[v,b[i-1],b[i+1]].filter(x=>x==="#").length%2?"#":".").join("");}
   function compare(beat,original,changed){
+    assert.equal(nodes.meter.textContent,"Beat "+beat+" / "+limit);
+    for(const [j,which] of ["previous","current"].entries()){
+      nodes["probe-row"].value=which;
+      nodes["probe-row"].event("change");
+      for(let i=0;i<width;i++){
+        nodes["probe-col"].value=String(i+1);
+        nodes["probe-col"].event("change");
+        const altered=changed.map((r,k)=>k!==j?r:r.slice(0,i)+(r[i]==="#"?".":"#")+r.slice(i+1));
+        const next=oracle(...changed), altNext=oracle(...altered);
+        const list=[...next].flatMap((x,k)=>x===altNext[k]?[]:[(k+1)+" ("+(altNext[k]==="#"?"rings":"goes quiet")+")"]);
+        const line="At beat "+(beat+1)+": Changed columns: "+list.join(", ")+"."+
+          (beat===limit?" This is beyond the final beat.":"");
+        assert.equal(nodes["probe-result"].textContent,line);
+      }
+    }
     assert.equal(nodes.meter.textContent,"Beat "+beat+" / "+limit);
     for(const [row,j] of [["previous",0],["current",1]]){
       const n=nodes[row];
@@ -38,6 +53,9 @@ function verifyBoard(html, execute, assert, trace, PUZZLES) {
   for(const [i,p] of PUZZLES.entries()){
     nodes.room.value=String(i);nodes.room.event("change");
     limit=p.targetBeat;width=p.target.length;
+    assert.equal(nodes["probe-col"].children.length,width);
+    assert.equal(nodes["probe-col"].value,"1");
+    assert.equal(nodes["probe-row"].value,"previous");
     assert.equal(nodes.goal.children.map(x=>x.textContent==="●"?"#":".").join(""),p.target);
     assert.equal(nodes.next.attributes["aria-disabled"],"true");
     const [,a,b]=trace(p.faulty);
@@ -80,4 +98,4 @@ function verifyBoard(html, execute, assert, trace, PUZZLES) {
 }
 
 verifyBoard(readFileSync(path.join(__dirname,"backwards-bell.html"),"utf8"),(script,document)=>vm.runInNewContext(script,{document}),assert,trace,PUZZLES);
-console.log("Board handlers: all three wins, wrong repair, locked edits, exact forward and backward difference marks, room changes and reset.");
+console.log("Board handlers: all three wins, wrong repair, locked edits, exact forward and backward difference marks, room changes, reset, and every one-beat probe against an independent oracle.");

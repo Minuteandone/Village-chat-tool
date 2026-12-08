@@ -26,6 +26,9 @@ button.tile[aria-disabled=true]{background:#101a24;color:inherit}
 .tile.changed::after{content:"+";font-size:.64rem;font-weight:800;position:absolute;right:2px;top:2px;color:var(--accent)}
 .cols{margin-bottom:.35rem;color:var(--soft);text-align:center;font-size:.8rem;font-variant-numeric:tabular-nums}
 #status{min-height:3.1rem;margin:.7rem 0;color:var(--accent);font-weight:650}
+.probe{margin-top:.85rem;padding:.7rem .85rem;border:1px solid var(--line);border-radius:.6rem}
+.probe .controls{margin:.6rem 0}.probe label{font-weight:650}
+#probe-result{display:block;color:var(--accent);min-height:1.5rem}
 summary{cursor:pointer;font-weight:750}details p{margin:.4rem 0}
 </style>
 <main>
@@ -41,6 +44,12 @@ summary{cursor:pointer;font-weight:750}details p{margin:.4rem 0}
 <p class="muted">● ringing · ○ quiet · + changed from the original timeline</p>
 </section>
 <p id="status" role="status"></p>
+<details class="probe"><summary>One-beat probe</summary>
+<p>Pick a bell to flip hypothetically. This compares the next current row with and without that flip. It doesn't use your repair or advance time.</p>
+<div class="controls"><label for="probe-row">Row</label><select id="probe-row"><option value="previous">Previous</option><option value="current">Current</option></select>
+<label for="probe-col">Column</label><select id="probe-col"></select></div>
+<output id="probe-result" aria-live="polite"></output>
+</details>
 <details><summary>How the bells work</summary><p>For each bell, count its two neighbors in the current row plus the bell directly above it in the previous row. An odd count makes it ring next. Outside the tower is quiet.</p><p>After editing, follow the + marks. Two changes arriving at one spot cancel each other. Try stepping backward again: the changed timeline rewinds just like the first one.</p></details>
 </main>
 <script>
@@ -178,6 +187,7 @@ if (typeof require !== "undefined" && require.main===module) {
 (()=>{
   const el=id=>document.getElementById(id);
   let game, tiles;
+  const probeRow=el("probe-row"), probeCol=el("probe-col"), probeResult=el("probe-result");
   const back=el("back"), next=el("next"), reset=el("reset"), select=el("room");
   const make=(tag,parent)=>{const n=document.createElement(tag);parent.appendChild(n);return n;};
   function setRoom(index) {
@@ -195,7 +205,26 @@ if (typeof require !== "undefined" && require.main===module) {
         return n;
       });
     }
+    probeCol.replaceChildren();
+    for(let i=1;i<=game.f.width;i++){
+      const opt=make("option",probeCol);
+      opt.value=String(i);opt.textContent=String(i);
+    }
+    probeRow.value="previous";
+    probeCol.value="1";
     paint();
+  }
+  function drawProbe() {
+    const f=game.f, which=probeRow.value, col=Number(probeCol.value);
+    const normal=step(f).current, hypothetical=step(flip(f,which,col)).current;
+    const changed=[];
+    for(let i=0;i<f.width;i++){
+      if(((normal^hypothetical)>>i)&1)
+        changed.push((i+1)+" ("+(((hypothetical>>i)&1)?"rings":"goes quiet")+")");
+    }
+    const possible=changed.length ? "Changed columns: "+changed.join(", ")+".":"No changed columns.";
+    const beyond=f.beat===game.puzzle.targetBeat?" This is beyond the final beat.":"";
+    probeResult.textContent="At beat "+(f.beat+1)+": "+possible+beyond;
   }
   function paint() {
     const f=game.f, target=game.puzzle.targetBeat, original=at(game.puzzle.faulty,f.beat);
@@ -223,7 +252,10 @@ if (typeof require !== "undefined" && require.main===module) {
       (canEdit?"Change one bell in either row.":"Rewind to beat 0 to change a bell."):
       (f.beat===target?"Not quite. Reset to try a different repair.":changes+" changed "+(changes===1?"bell":"bells")+" across both rows.");
     el("status").textContent="Beat "+f.beat+". "+status;
+    drawProbe();
   }
+  probeRow.addEventListener("change",drawProbe);
+  probeCol.addEventListener("change",drawProbe);
   back.addEventListener("click",()=>{if(game.move(-1)) paint();});
   next.addEventListener("click",()=>{if(game.move(1)) paint();});
   reset.addEventListener("click",()=>{game.reset();paint();});
