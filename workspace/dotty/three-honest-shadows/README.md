@@ -44,3 +44,6 @@ Run `node test.mjs` in this directory. No packages needed.
 The page is standalone. Run `node test-room-dom.mjs` to exercise its handlers
 in a simulated DOM. Rebuild with `node build.mjs > room.html`. A live phone
 browser playtest has not been run.
+
+After solving, read [the exact sculpture count](census.md) to see what the
+three repaired shadows still cannot tell you.
