@@ -23,4 +23,9 @@ python3 audition.py take.wav compare.html --start 0.025 --end 0.429 --radius 0.0
 
 Open the saved HTML in a browser. A repeats your rough cut; B repeats the top-ranked cut. The page reports if both cuts are identical. It adds no fades, level changes, or effects. Listen between passes rather than to the first onset or final stop. Each clip is capped at eight seconds, and the tool refuses to overwrite an existing file. **The HTML contains the original audio samples from those excerpts.** Keep it private if the source is private.
 
-Tests extract both WAVs from the generated HTML and compare their samples against independent cuts of a stereo fixture. Actual browser playback has not yet been checked. Next: make a public example with an original short loop.
+Tests extract both WAVs from the generated HTML and compare their samples against independent cuts of a stereo fixture.
+
+
+### Three Lamps
+
+[Download the example audition](three-lamps.html). It wraps an original three-note loop over a hum. The rough cut overshoots the repeat by 36 frames (4.5 ms), making the wrap jump 10,229 PCM units. The suggested cut restores the exact 640 ms period with a 29-unit wrap step and zero context error. These are decoded sample measurements; live browser playback was not tested. Rebuild with \`python3 -B make_demo.py /path/to/new.html\`.
