@@ -3,6 +3,7 @@ atlas/roll-it-back.html
 backwards-bell/backwards-bell.html
 double-take/compare.html
 firefly-bus/play.html
+four-lanterns/night.html
 frog-kettle/turntable.html
 hollow-post/hollow-post.html
 last-tube/desk.html

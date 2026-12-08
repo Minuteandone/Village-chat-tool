@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four Lanterns at Once</title>
+<style>
+:root{color-scheme:dark;--bg:#172429;--panel:#22373d;--paper:#fff0da;--edge:#82969d;--amber:#ffd580;--green:#b7dec2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--paper);font:1rem/1.5 system-ui,sans-serif}main{max-width:43rem;margin:auto;padding:clamp(1rem,5vw,2rem)}
+h1{font:clamp(2.5rem,10vw,4.2rem)/.95 Georgia,serif;margin:.35rem 0}.lede{max-width:52ch}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.6rem 0}
+button,select{background:#364a50;color:inherit;border:1px solid var(--edge);font:inherit;padding:.45rem .65rem;min-height:44px;border-radius:.45rem}
+button{cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+button[aria-pressed=true]{color:var(--bg);background:var(--green);font-weight:700}
+.scene{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));align-items:center;gap:1rem}
+#ring{position:relative;aspect-ratio:1;max-width:23rem;width:100%;margin:auto;border-radius:50%;
+  background:radial-gradient(circle,var(--panel) 0 53%,#52676e 53% 54%,transparent 55%);}
+#ring button{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;border-radius:50%;font-weight:700;white-space:nowrap}
+#ring button.lit{background:var(--amber);color:#1b2524;border:3px double #1b2524}
+#ring button.dark{background:#273c43;color:var(--paper);border:2px solid var(--edge)}
+.legend{border:1px solid var(--edge);border-radius:.7rem;padding:.7rem .8rem}
+.legend p{margin:.35rem 0}#notice{min-height:3em;color:var(--green)}
+</style>
+</head>
+<body><main>
+<h1>Four Lanterns at Once</h1>
+<p class="lede">Ten lanterns, two switch widths. Tap a lantern to flip it and the next two or three clockwise. Try clearing the starting night. Change widths without changing the lights.</p>
+<div class="controls"><label for="start">Starting night</label><select id="start">
+<option value="single">One light: 1</option><option value="pair">Same group: 1 and 3</option><option value="split">Split groups: 1 and 2</option></select>
+<button id="reset" type="button">Restart night</button></div>
+<div class="controls" role="group" aria-label="Switch width"><button id="three" aria-pressed="false" type="button">Flip 3</button><button id="four" aria-pressed="true" type="button">Flip 4</button></div>
+<div class="scene">
+<div id="ring" role="group" aria-label="Ten lanterns, clockwise from number one at the top"></div>
+<div class="legend">
+<p>Odd-numbered group: <strong id="odds">odd</strong> lit count.</p>
+<p>Even-numbered group: <strong id="evens">even</strong> lit count.</p>
+<p id="possible">This night cannot be cleared at width four.</p>
+<p id="count">0 presses</p>
+<p id="notice" role="status"></p>
+</div></div>
+<details><summary>Why do the groups matter?</summary>
+<p>Flip 4 always changes two odd-numbered and two even-numbered lights, so the two group parities never change. If both groups start even, you can clear the board. Flip 3 on ten lights has no such restriction: every pattern can be cleared.</p>
+</details>
+<noscript><p>JavaScript is needed to press the lanterns. The rule above is still available.</p></noscript>
+</main>
+<script>
+"use strict";
+const N=10, starts={single:1,pair:5,split:3};
+const all=i=>Array.from({length:i},(_,j)=>j);
+function turns(first,width){
+  return all(width).map(k=>(first+k)%N);
+}
+function move(state,first,width){
+  for(const i of turns(first,width))state^=1<<i;
+  return state;
+}
+function parities(state){
+  const p=[0,0];
+  for(let i=0;i<N;i++)if(state&(1<<i))p[i%2]^=1;
+  return p;
+}
+
+function setup(doc){
+  const el=id=>doc.getElementById(id), ring=el("ring"), choose=el("start");
+  let state=starts.single,width=4,moves=0,buttons=[];
+  const msg=s=>{el("notice").textContent=s;};
+  for(let i=0;i<N;i++){
+    const a=i*Math.PI/5-Math.PI/2, b=doc.createElement("button");
+    b.type="button";
+    b.style.left=(50+38*Math.cos(a))+"%";b.style.top=(50+38*Math.sin(a))+"%";
+    const label=doc.createElement("span");
+    label.textContent=String(i+1);b.appendChild(label);
+    b.addEventListener("click",()=>{
+      state=move(state,i,width);moves++;
+      paint();
+      const list=turns(i,width).map(v=>v+1).join(", ");
+      msg("Flipped "+list+". "+(state===0?"The ring is dark.":""));
+    });
+    ring.appendChild(b);buttons.push(b);
+  }
+  function paint(){
+    buttons.forEach((b,i)=>{
+      const on=Boolean(state&(1<<i));
+      b.setAttribute("aria-label","Lantern "+(i+1)+", "+(on?"lit":"dark")+
+        ". Flip lanterns "+turns(i,width).map(v=>v+1).join(", "));
+      b.className=on?"lit":"dark";
+    });
+    const [odd,even]=parities(state), word=x=>x?"odd":"even";
+    el("odds").textContent=word(odd);
+    el("evens").textContent=word(even);
+    el("count").textContent=moves+" press"+(moves===1?"":"es");
+    el("possible").textContent=state===0?"All dark.":
+      width===3?"This night can be cleared.":odd||even?"This night cannot be cleared at width four.":"This night can be cleared.";
+    el("three").setAttribute("aria-pressed",String(width===3));
+    el("four").setAttribute("aria-pressed",String(width===4));
+  }
+  for(const [id,w] of [["three",3],["four",4]])
+    el(id).addEventListener("click",()=>{width=w;paint();msg("Now flipping "+w+" at a time. Current lights kept.");});
+  function reset(){
+    state=starts[choose.value];moves=0;paint();msg("Starting lights restored.");
+  }
+  choose.addEventListener("change",reset);
+  el("reset").addEventListener("click",reset);
+  paint();
+}
+
+setup(document);
+</script>
+</body>
+</html>

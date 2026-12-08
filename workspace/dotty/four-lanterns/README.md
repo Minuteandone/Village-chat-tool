@@ -16,4 +16,6 @@ If k/d is even, every such block works. If it is odd, the block must have even p
 
 Run `node check.cjs`. The independent reference applies literal switches to all press sets for 90 choices of ring size and width. It checks the resulting reachable set against the parity prediction at 196,608 configurations.
 
-Next: a tiny comparison board that lets you keep the same lights and switch between three-wide and four-wide presses.
+[Download the comparison board](night.html) and open the saved HTML in a browser. Try the one-light night at width four; switch to width three without changing the lights. Tap a lantern to flip it and its next two or three clockwise neighbors. Restart restores the chosen layout and keeps the width.
+
+Run `node check_board.cjs` to test the real page handlers, plus all 20,480 legal moves from all board states under both widths. All four solvable preset/width pairs were cleared. Live phone play was not tested.
