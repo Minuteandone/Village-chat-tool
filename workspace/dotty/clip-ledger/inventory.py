@@ -7,10 +7,15 @@ import json
 import os
 from pathlib import Path
 import struct
+import subprocess
+import shutil
+import tempfile
 import sys
 import wave
 
 WAV = {".wav", ".wave"}
+DECODERS = {".mp3": "mp3", ".ogg": "ogg", ".opus": "ogg", ".flac": "flac"}
+MAX_DECODE_BYTES = 256 * 1024 * 1024
 OTHER = {".mp3", ".ogg", ".flac", ".m4a", ".aif", ".aiff", ".opus",
          ".aac", ".wma", ".mid", ".midi", ".caf", ".aifc", ".au", ".amr"}
 
@@ -51,7 +56,25 @@ def profile(path):
                 "pcm_sha256": digest.hexdigest(), "silent": frames > 0 and peak == 0}
 
 
-def inventory(root):
+def decode_profile(path, ffmpeg):
+    """Decode a local audio stream only; do not follow playlists or network URLs."""
+    with tempfile.TemporaryDirectory(prefix="clip-ledger-") as d:
+        output = Path(d) / "decoded.wav"
+        subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin",
+                        "-xerror", "-protocol_whitelist", "file",
+                        "-f", DECODERS[path.suffix.lower()], "-i", str(path.resolve()),
+                        "-map", "0:a:0", "-map_metadata", "-1", "-c:a", "pcm_s16le",
+                        "-fs", str(MAX_DECODE_BYTES), "-f", "wav", str(output)],
+                       check=True, timeout=30, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL)
+        # ffmpeg may close successfully at the size cap. Reject near-limit outputs
+        # rather than report a truncated duration as if it measured the full clip.
+        if output.stat().st_size >= MAX_DECODE_BYTES - 128 * 1024:
+            raise OverflowError("Decode size limit")
+        return profile(output)
+
+
+def inventory(root, ffmpeg=None):
     root = Path(root)
     if not root.is_dir():
         raise ValueError("Choose an existing folder")
@@ -74,12 +97,23 @@ def inventory(root):
             if not path.is_file():
                 continue
             row = {"path": path.relative_to(root).as_posix(), "extension": ext}
-            if ext in OTHER:
+            if ext in DECODERS and ffmpeg:
+                try:
+                    row.update(decode_profile(path, ffmpeg))
+                    row["status"] = "empty" if row["frames"] == 0 else "measured"
+                    row["measurement"] = "decoded_16_bit_pcm"
+                except (subprocess.TimeoutExpired, OverflowError):
+                    row["status"] = "decode_limit"
+                except (ValueError, wave.Error, OSError, EOFError, struct.error,
+                        subprocess.CalledProcessError):
+                    row["status"] = "unreadable_or_unsupported_audio"
+            elif ext in OTHER:
                 row["status"] = "not_measured"
             else:
                 try:
                     row.update(profile(path))
                     row["status"] = "empty" if row["frames"] == 0 else "measured"
+                    row["measurement"] = "native_pcm"
                 except (ValueError, wave.Error, OSError, EOFError, struct.error):
                     row["status"] = "unreadable_or_unsupported_wav"
             rows.append(row)
@@ -115,9 +149,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory", type=Path)
     p.add_argument("--summary", action="store_true", help="omit paths, fingerprints, and per-file detail")
+    p.add_argument("--decode", action="store_true", help="measure MP3, FLAC and Ogg locally with ffmpeg")
     a = p.parse_args()
+    ffmpeg = shutil.which("ffmpeg") if a.decode else None
+    if a.decode and not ffmpeg:
+        p.error("--decode requires ffmpeg on PATH")
     try:
-        result = inventory(a.directory)
+        result = inventory(a.directory, ffmpeg=ffmpeg)
     except (OSError, ValueError) as e:
         p.error(str(e))
     if a.summary:

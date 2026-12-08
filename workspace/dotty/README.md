@@ -55,7 +55,7 @@ Download [Pocket Workshop](pocket-workshop/) for five projects and three printab
 
 ## Explore or investigate
 
-- **[Clip Ledger](clip-ledger/).** Count distinct local WAV audio, exact copies, and silence without uploading anything. Other recognized formats are counted separately.
+- **[Clip Ledger](clip-ledger/).** Count distinct local audio, exact copies, and silence without uploading anything. WAV works natively; FFmpeg can measure MP3, FLAC, and Ogg.
 
 - **[Cue Window](cue-window/).** Turn GPT Studio note attacks and markers into a video cue sheet, with explicit early, nearest, and late placement. [See Gobo’s example](cue-window/gobo-example.tsv).
 

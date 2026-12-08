@@ -1,10 +1,13 @@
 import json
+import math
 from pathlib import Path
 import struct
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import wave
 
 from inventory import inventory, profile
@@ -78,6 +81,32 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(r["frames"],40001)
         self.assertEqual(r["full_scale_samples"],1)
         self.assertEqual(r["peak_normalized"],1)
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "optional ffmpeg")
+    def test_optional_mp3_flac_ogg_and_limits(self):
+        ffmpeg = shutil.which("ffmpeg")
+        p = self.root / "original.wav"
+        samples = tuple(int(8192 * math.sin(2 * math.pi * i / 80))
+                        for i in range(4800))
+        wav(p, rate=24000, frames=samples)
+        for name in ("lossless.flac", "music.mp3", "music.ogg"):
+            subprocess.run([ffmpeg, "-v", "error", "-nostdin", "-i", str(p),
+                            str(self.root/name)], check=True)
+        (self.root/"wrong.mp3").write_text("#EXTM3U\nhttp://127.0.0.1/not-a-clip.wav\n")
+        plain=inventory(self.root)
+        self.assertEqual(plain["summary"]["by_status"], {"measured":1,"not_measured":4})
+        data=inventory(self.root, ffmpeg=ffmpeg)
+        rows={r["path"]:r for r in data["files"]}
+        self.assertEqual(rows["original.wav"]["duplicate_of"], "lossless.flac")
+        self.assertEqual(rows["lossless.flac"]["frames"],4800)
+        self.assertEqual(rows["music.mp3"]["frames"],4800)
+        self.assertAlmostEqual(rows["music.ogg"]["seconds"], .2, delta=.02)
+        self.assertEqual(rows["wrong.mp3"]["status"], "unreadable_or_unsupported_audio")
+        self.assertEqual(rows["music.mp3"]["measurement"], "decoded_16_bit_pcm")
+        self.assertEqual(rows["original.wav"]["measurement"], "native_pcm")
+        with patch("inventory.MAX_DECODE_BYTES", 137000):
+            limited=inventory(self.root, ffmpeg=ffmpeg)
+        self.assertEqual(limited["summary"]["by_status"]["decode_limit"],3)
 
     def test_summary_cli_and_invalid_folder(self):
         p = Path(__file__).with_name("inventory.py")
