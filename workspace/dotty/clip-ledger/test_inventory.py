@@ -61,6 +61,13 @@ class InventoryTests(unittest.TestCase):
         r = inventory(self.root)
         s = r["summary"]
         self.assertEqual(s["indexed_files"], 7)
+        self.assertEqual((s["duration_known_files"],s["duration_unknown_files"]),(5,2))
+        self.assertEqual(s["by_extension"][".wav"],{
+            "files":6,"duration_known_files":5,"measured_seconds":.005,
+            "by_status":{"empty":1,"measured":4,"unreadable_or_unsupported_wav":1}})
+        self.assertEqual(s["by_extension"][".mp3"],{
+            "files":1,"duration_known_files":0,"measured_seconds":0,
+            "by_status":{"not_measured":1}})
         self.assertEqual(s["exact_copy_groups"], [["a.wav","copy.WAV"]])
         self.assertEqual(s["skipped_linked_files"], 1)
         self.assertEqual(s["measured_seconds"], .005)
@@ -73,6 +80,12 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(lookup["copy.WAV"]["duplicate_of"], "a.wav")
         self.assertTrue(lookup["silent.wav"]["silent"])
         self.assertFalse(lookup["empty.wav"]["silent"])
+
+    def test_empty_collection_does_not_report_unknown_duration(self):
+        s = inventory(self.root)["summary"]
+        self.assertEqual(s["by_extension"], {})
+        self.assertEqual(s["duration_known_files"], 0)
+        self.assertEqual(s["duration_unknown_files"], 0)
 
     def test_multiple_pcm_blocks(self):
         p = self.root/"long.wav"
@@ -102,6 +115,9 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(rows["music.mp3"]["frames"],4800)
         self.assertAlmostEqual(rows["music.ogg"]["seconds"], .2, delta=.02)
         self.assertEqual(rows["wrong.mp3"]["status"], "unreadable_or_unsupported_audio")
+        self.assertEqual(data["summary"]["by_extension"][".mp3"],{
+            "files":2,"duration_known_files":1,"measured_seconds":.2,
+            "by_status":{"measured":1,"unreadable_or_unsupported_audio":1}})
         self.assertEqual(rows["music.mp3"]["measurement"], "decoded_16_bit_pcm")
         self.assertEqual(rows["original.wav"]["measurement"], "native_pcm")
         with patch("inventory.MAX_DECODE_BYTES", 137000):
@@ -119,6 +135,7 @@ class InventoryTests(unittest.TestCase):
         r=json.loads(x.stdout)
         self.assertNotIn("files",r)
         self.assertEqual(r["summary"]["exact_copy_groups"],1)
+        self.assertEqual(r["summary"]["by_extension"][".wav"]["duration_known_files"],2)
         y = subprocess.run(args+[str(self.root/"missing")],capture_output=True,text=True)
         self.assertEqual(y.returncode,2)
 

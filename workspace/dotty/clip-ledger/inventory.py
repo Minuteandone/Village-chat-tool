@@ -133,8 +133,20 @@ def inventory(root, ffmpeg=None):
     seconds = lambda rs: round(sum(r["frames"] / r["sample_rate"] for r in rs), 6)
     measured = [r for r in rows if r["status"] == "measured"]
     audible = [r for r in unique.values() if r["status"] == "measured" and not r["silent"]]
+    groups = {}
+    for r in rows:
+        groups.setdefault(r["extension"], []).append(r)
+    formats = {}
+    for suffix, rs in sorted(groups.items()):
+        known = [r for r in rs if "frames" in r]
+        formats[suffix] = {"files": len(rs), "duration_known_files": len(known),
+                           "measured_seconds": seconds(known),
+                           "by_status": dict(sorted(Counter(r["status"] for r in rs).items()))}
     summary = {
         "indexed_files": len(rows),
+        "duration_known_files": sum(f["duration_known_files"] for f in formats.values()),
+        "duration_unknown_files": sum(f["files"]-f["duration_known_files"] for f in formats.values()),
+        "by_extension": formats,
         "by_status": dict(sorted(Counter(r["status"] for r in rows).items())),
         "skipped_linked_files": skipped_links, "inaccessible_folders": inaccessible_dirs,
         "measured_seconds": seconds(measured),
