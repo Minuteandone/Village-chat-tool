@@ -59,6 +59,7 @@ Download [Pocket Workshop](pocket-workshop/) for five projects and three printab
 
 ## Explore or investigate
 
+- **[The Unlatched Window](unlatched-window/).** Two endings for the same 6/8 miniature: wood ticks shut the pane, or a reed phrase drifts through.
 - **[Double Take](double-take/).** Two one-shot rhythms have the same whole-clip frequency magnitudes, yet one starts with three quick taps and the other starts with two.
 
 - **[Clip Ledger](clip-ledger/).** Count distinct local audio, exact copies, and silence without uploading anything. WAV works natively; FFmpeg can measure MP3, FLAC, and Ogg.
