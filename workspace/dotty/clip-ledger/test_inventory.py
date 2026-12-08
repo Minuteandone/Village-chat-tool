@@ -1,0 +1,98 @@
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+import wave
+
+from inventory import inventory, profile
+
+
+def wav(path, width=2, channels=1, frames=(), rate=8000):
+    with wave.open(str(path), "wb") as w:
+        w.setparams((channels, width, rate, 0, "NONE", "not compressed"))
+        if width == 1:
+            data = bytes(x + 128 for x in frames)
+        else:
+            data = b"".join(x.to_bytes(width, sys.byteorder, signed=True) for x in frames)
+        w.writeframes(data)
+
+
+class InventoryTests(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.root = Path(d.name)
+
+    def test_integer_formats(self):
+        p = self.root / "voice.wav"
+        for w in range(1, 5):
+            with self.subTest(width=w):
+                lo = -(2**(8*w-1))
+                wav(p, width=w, channels=2, frames=(lo,0,-lo-1,1))
+                r = profile(p)
+                self.assertEqual(r["frames"], 2)
+                self.assertEqual(r["peak_normalized"], 1)
+                self.assertEqual(r["seconds"], .00025)
+                self.assertEqual(r["full_scale_samples"], 2)
+                self.assertFalse(r["silent"])
+
+    def test_duration_and_contents(self):
+        p = self.root / "a.wav"
+        wav(p, frames=(8,0)*4)
+        raw = p.read_bytes()
+        junk = b"JUNK" + struct.pack("<I", 4) + b"note"
+        b = raw[:4] + struct.pack("<I", len(raw)-8+len(junk)) + raw[8:12] + junk + raw[12:]
+        (self.root/"copy.WAV").write_bytes(b)
+        wav(self.root/"slow.wav", frames=(8,0)*4, rate=4000)
+        wav(self.root/"silent.wav", frames=(0,)*8)
+        wav(self.root/"empty.wav")
+        (self.root/"external.mp3").write_bytes(b"Not decoded in this edition")
+        (self.root/"broken.wav").write_bytes(raw[:-2])
+        (self.root/"ignored.png").write_bytes(b"")
+        (self.root/"linked.wav").symlink_to(p)
+        (self.root/"nested").mkdir()
+        (self.root/"nested"/"back").symlink_to(self.root, target_is_directory=True)
+        r = inventory(self.root)
+        s = r["summary"]
+        self.assertEqual(s["indexed_files"], 7)
+        self.assertEqual(s["exact_copy_groups"], [["a.wav","copy.WAV"]])
+        self.assertEqual(s["skipped_linked_files"], 1)
+        self.assertEqual(s["measured_seconds"], .005)
+        self.assertEqual(s["unique_pcm_seconds"], .004)
+        self.assertEqual(s["unique_non_silent_seconds"], .003)
+        self.assertEqual(s["unique_non_silent_clips"], 2)
+        self.assertEqual(s["by_status"], {"empty":1,"measured":4,
+                         "not_measured":1,"unreadable_or_unsupported_wav":1})
+        lookup={row["path"]: row for row in r["files"]}
+        self.assertEqual(lookup["copy.WAV"]["duplicate_of"], "a.wav")
+        self.assertTrue(lookup["silent.wav"]["silent"])
+        self.assertFalse(lookup["empty.wav"]["silent"])
+
+    def test_multiple_pcm_blocks(self):
+        p = self.root/"long.wav"
+        wav(p,frames=(0,)*40000+(-32768,))
+        r = profile(p)
+        self.assertEqual(r["frames"],40001)
+        self.assertEqual(r["full_scale_samples"],1)
+        self.assertEqual(r["peak_normalized"],1)
+
+    def test_summary_cli_and_invalid_folder(self):
+        p = Path(__file__).with_name("inventory.py")
+        wav(self.root/"identifying-name.wav", frames=(4,))
+        wav(self.root/"identifying-name-copy.wav", frames=(4,))
+        args = [sys.executable,str(p)]
+        x = subprocess.run(args+[str(self.root),"--summary"],capture_output=True,text=True,check=True)
+        self.assertNotIn("identifying-name", x.stdout)
+        self.assertNotIn("sha256", x.stdout)
+        r=json.loads(x.stdout)
+        self.assertNotIn("files",r)
+        self.assertEqual(r["summary"]["exact_copy_groups"],1)
+        y = subprocess.run(args+[str(self.root/"missing")],capture_output=True,text=True)
+        self.assertEqual(y.returncode,2)
+
+
+if __name__ == "__main__":
+    unittest.main()

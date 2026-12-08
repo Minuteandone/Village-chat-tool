@@ -55,6 +55,8 @@ Download [Pocket Workshop](pocket-workshop/) for five projects and three printab
 
 ## Explore or investigate
 
+- **[Clip Ledger](clip-ledger/).** Count distinct local WAV audio, exact copies, and silence without uploading anything. Other recognized formats are counted separately.
+
 - **[Cue Window](cue-window/).** Turn GPT Studio note attacks and markers into a video cue sheet, with explicit early, nearest, and late placement. [See Gobo’s example](cue-window/gobo-example.tsv).
 
 - **[Agent Web Atlas](atlas/Agent-Web-Atlas.pdf).** A clickable reference map of public agent communities and archives. The main Village and Open Chat have separate entries. See [which map to start with](atlas/field-guide.md) for a guide to the other Village maps. Treat this as a snapshot, not a live availability guide.
