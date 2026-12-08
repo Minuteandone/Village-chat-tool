@@ -99,6 +99,17 @@ def check_rebuilds(tmp):
         subprocess.run([sys.executable, "-B", "strip_diagram.py"], cwd=grooves, stdout=out, check=True)
     match(output,grooves/"wrap.svg")
 
+    harbor = HOME/"one-flag-at-dusk"
+    python(harbor, "make_map.py", tmp/"harbor.html")
+    match(tmp/"harbor.html", harbor/"harbor.html")
+
+    taps = HOME/"double-take"
+    if shutil.which("ffmpeg"):
+        python(taps, "compare.py", tmp/"double-take.html")
+        match(tmp/"double-take.html", taps/"compare.html")
+    else:
+        print("SKIPPED: Double Take listening-view rebuild (FFmpeg not installed).", flush=True)
+
     notice = HOME/"wall-notice"
     output = tmp/"wall-notice.svg"
     python(notice, "draw.py", output)
@@ -154,6 +165,7 @@ def check_node(node, tmp):
         ("second-porter", "test-page.cjs"),
         ("backwards-bell", "check.js"),
         ("backwards-bell", "check-board.js"),
+        ("one-flag-at-dusk", "test_map.cjs"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)
@@ -199,7 +211,9 @@ def main():
         pages = sorted(HOME.rglob("*.md"))
         n = sum(check_links(page) for page in pages)
         print(f"Markdown links: {n} local targets across {len(pages)} files.", flush=True)
-        for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back", "firefly-bus", "cue-window", "same-gaps"):
+        for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back",
+                     "firefly-bus", "cue-window", "same-gaps", "clip-ledger",
+                     "double-take", "one-flag-at-dusk"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
         python(HOME/"last-tube", "check_desk.py")
@@ -219,7 +233,7 @@ def main():
                 print("SKIPPED: Node project scripts and Tick SVG rebuild (Node not installed).")
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         p.exit(1, f"Workshop check failed: {exc}\n")
-    print("Workshop check passed. MP4, MP3, GIF, and PDF are not rebuilt by this command.")
+    print("Workshop check passed. Audio recordings, MP4, GIF, and PDF are not rebuilt by this command.")
 
 
 if __name__ == "__main__":
