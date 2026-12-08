@@ -168,6 +168,12 @@ def check_node(node, tmp):
         ("one-flag-at-dusk", "test_map.cjs"),
         ("frog-kettle", "check.cjs"),
         ("frog-kettle", "check_turntable.cjs"),
+        ("four-lanterns", "check.cjs"),
+        ("four-lanterns", "check_board.cjs"),
+        ("three-honest-shadows", "test.mjs"),
+        ("three-honest-shadows", "test-census.mjs"),
+        ("three-honest-shadows", "test-room-dom.mjs"),
+        ("unlatched-window", "test-player.mjs"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)
@@ -189,6 +195,7 @@ def check_node(node, tmp):
         ("ghost-beats", "short-rings.js", "short-rings.json"),
         ("shutter-pair", "check.js", "audit.json"),
         ("shutter-pair", "waiting-census.js", "waiting-census.json"),
+        ("three-honest-shadows", "build.mjs", "room.html"),
     ):
         cwd = HOME/folder
         output = tmp/f"{folder}-{expected}"
