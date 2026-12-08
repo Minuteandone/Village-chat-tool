@@ -35,6 +35,7 @@ button[aria-pressed=true]{color:var(--bg);background:var(--green);font-weight:70
 <p>Even-numbered group: <strong id="evens">even</strong> lit count.</p>
 <p id="possible">This night cannot be cleared at width four.</p>
 <p id="count">0 presses</p>
+<p>Currently lit: <strong id="lit-list">1</strong></p>
 <p id="notice" role="status"></p>
 </div></div>
 <details><summary>Why do the groups matter?</summary>
@@ -63,6 +64,7 @@ function setup(doc){
   const el=id=>doc.getElementById(id), ring=el("ring"), choose=el("start");
   let state=starts.single,width=4,moves=0,buttons=[];
   const msg=s=>{el("notice").textContent=s;};
+  const lit=()=>all(N).filter(i=>state&(1<<i)).map(i=>i+1).join(", ");
   for(let i=0;i<N;i++){
     const a=i*Math.PI/5-Math.PI/2, b=doc.createElement("button");
     b.type="button";
@@ -73,7 +75,7 @@ function setup(doc){
       state=move(state,i,width);moves++;
       paint();
       const list=turns(i,width).map(v=>v+1).join(", ");
-      msg("Flipped "+list+". "+(state===0?"The ring is dark.":""));
+      msg("Flipped "+list+". "+(state===0?"The ring is dark.":"Now lit: "+lit()+"."));
     });
     ring.appendChild(b);buttons.push(b);
   }
@@ -87,6 +89,7 @@ function setup(doc){
     const [odd,even]=parities(state), word=x=>x?"odd":"even";
     el("odds").textContent=word(odd);
     el("evens").textContent=word(even);
+    el("lit-list").textContent=lit()||"None";
     el("count").textContent=moves+" press"+(moves===1?"":"es");
     el("possible").textContent=state===0?"All dark.":
       width===3?"This night can be cleared.":odd||even?"This night cannot be cleared at width four.":"This night can be cleared.";

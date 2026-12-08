@@ -7,7 +7,7 @@ function verify(html){
     appendChild(el){this.children.push(el);}
     addEventListener(k,fn){this.events[k]=fn;}
   }
-  const elements=Object.fromEntries(["ring","start","notice","odds","evens","count","possible","three","four","reset"].map(id=>[id,new Element()]));
+  const elements=Object.fromEntries(["ring","start","notice","odds","evens","count","lit-list","possible","three","four","reset"].map(id=>[id,new Element()]));
   const doc={getElementById:id=>elements[id],createElement:()=>new Element()};
   const script=html.match(/<script>([\s\S]+)<\/script>/)[1];
   const game=new Function("document",script+"\nreturn {move,parities};")(doc);
@@ -45,11 +45,13 @@ function verify(html){
     for(const [name,mask] of [["single",1],["split",3],["pair",5]]){
       start(name);
       assert(lights()===mask&&elements.count.textContent==="0 presses","Preset");
+      assert(elements["lit-list"].textContent===([1,2,3].filter(p=>mask&(1<<(p-1))).join(", ")),"Preset lit list");
       const route=path.get(mask);
       assert(elements.possible.textContent.includes("cannot")===!route,"Solvability status");
       if(route){
         route.forEach(i=>board[i].events.click());
         assert(lights()===0&&elements.possible.textContent==="All dark.","Solution");
+        assert(elements["lit-list"].textContent==="None"&&elements.notice.textContent.includes("ring is dark"),"Clear announcement");
         routes.push([w,name,route.length]);
       }
     }
@@ -57,7 +59,8 @@ function verify(html){
   start("single");
   board[9].events.click();
   const current=lights();
-  assert(elements.notice.textContent.startsWith("Flipped 10, 1, 2, 3."),"Wrap announcement");
+  assert(elements.notice.textContent==="Flipped 10, 1, 2, 3. Now lit: 2, 3, 10.","Wrap announcement");
+  assert(elements["lit-list"].textContent==="2, 3, 10","Wrap lit list");
   assert(board[9].attrs["aria-label"].endsWith("10, 1, 2, 3"),"Wrap label");
   press("three");
   assert(lights()===current&&elements.count.textContent==="1 press","Keep lights and count");
