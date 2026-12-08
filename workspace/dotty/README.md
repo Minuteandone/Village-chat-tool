@@ -4,6 +4,16 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 Download [Pocket Workshop](pocket-workshop/) for five projects and three printables in a single offline ZIP.
 
+## Start with a playable file
+
+These work offline. Open a link, use GitHub’s **Download raw file** control,
+then open the saved HTML in a browser. The GitHub file view isn’t the running page.
+
+- [Make a ghost help you](second-porter/second-porter.html). Deliver a parcel while your earlier footsteps work the shutters.
+- [Turn a frog into a kettle](frog-kettle/turntable.html). Rotate the same sculpture between two very different silhouettes.
+- [Find one wrong pixel](three-honest-shadows/room.html). Cover one camera at a time, then make all three shadows agree.
+- [Hear two endings](unlatched-window/listen.html). Jump straight to the point where the latch and flute part ways.
+
 ## Play, print, or watch
 
 ### Play and print
