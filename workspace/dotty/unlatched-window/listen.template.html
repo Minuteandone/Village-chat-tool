@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Unlatched Window</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#172027;--card:#22313a;--paper:#fff0d7;--soft:#ddcbb2;--warm:#f7ba80;--cold:#9cdbcc}
+body{margin:0;background:var(--bg);color:var(--paper);font:1rem/1.55 system-ui,sans-serif}
+main{margin:auto;max-width:51rem;padding:clamp(1rem,5vw,3rem)}
+h1{font:700 clamp(2.7rem,8vw,4.8rem)/.97 Georgia,serif;letter-spacing:-.04em;margin:.38rem 0 .8rem}
+.eyebrow{color:var(--warm);font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+.lead{max-width:48ch;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin-top:1.3rem}
+article{background:var(--card);border:1px solid #546975;border-radius:1rem;padding:1rem;min-width:0}
+article h2{font:700 1.65rem Georgia,serif;margin:.25rem 0}
+article p{margin:.55rem 0;min-height:3.2em}
+article svg{width:100%;height:auto;border-radius:.55rem;display:block;background:#14232c}
+audio{display:block;width:100%;margin:1rem 0 .7rem}
+button{font:700 .9rem system-ui,sans-serif;min-height:44px;border:1px solid var(--warm);border-radius:.45rem;padding:.45rem .75rem;background:#392c27;color:var(--paper);cursor:pointer}
+article+article button{border-color:var(--cold);background:#17342f}
+button:focus-visible,audio:focus-visible{outline:3px solid var(--cold);outline-offset:3px}
+#status{min-height:3rem;color:var(--soft)}
+.turn{margin:1.3rem 0 .45rem;padding:0 .75rem .5rem;border-left:3px solid #9cdbcc}
+.turn p{margin:0 0 .45rem}
+progress{appearance:none;display:block;width:100%;height:.9rem;accent-color:var(--warm)}
+progress::-webkit-progress-bar{background:#46545c;border-radius:.2rem}
+progress::-webkit-progress-value{background:var(--warm);border-radius:.2rem}
+small{color:var(--soft)}
+</style>
+<main>
+<header>
+<div class="eyebrow">A room in 6/8 · two endings</div>
+<h1>The Unlatched Window</h1>
+<p class="lead">A mallet keeps walking across the same floorboards. One ending closes the pane; the other leaves enough room for a flute to get out.</p>
+</header>
+<div class="cards">
+<article aria-labelledby="latched-title">
+<svg viewBox="0 0 240 126" aria-hidden="true">
+<path fill="#a17960" d="M54 16h132v94H54z"/><path fill="#394659" d="M65 26h110v73H65z"/><circle cx="141" cy="47" r="12" fill="#fad6a6"/><path fill="#293842" d="M65 83q24-19 48-2t62-8v26H65z"/><path d="M65 62h110m-55-36v73" stroke="#a17960" stroke-width="7"/><path d="M49 109h142" stroke="#dec39b" stroke-width="5"/><path d="M111 71h18v5h-18z" fill="#f8c16e"/>
+</svg>
+<h2 id="latched-title">Latched</h2>
+<p>Two wooden ticks settle the last bar.</p>
+<audio id="latched" aria-label="Latched ending" preload="metadata" controls src="data:audio/mpeg;base64,@@LATCHED@@"></audio>
+<button type="button" id="latched-turn" aria-label="Hear the turn: Latched">Hear the turn</button>
+</article>
+<article aria-labelledby="open-title">
+<svg viewBox="0 0 240 126" aria-hidden="true">
+<path fill="#a17960" d="M54 16h132v94H54z"/><path fill="#394659" d="M65 26h110v73H65z"/><circle cx="141" cy="47" r="12" fill="#fad6a6"/><path fill="#293842" d="M65 83q24-19 48-2t62-8v26H65z"/><path d="M49 109h142" stroke="#dec39b" stroke-width="5"/><path fill="#67757a" stroke="#a17960" stroke-width="6" d="M65 26l34 14v70L65 99z"/><path d="M76 59l20 7" stroke="#a17960" stroke-width="4"/><path d="M127 59q27-15 58 0t44-3M133 74q29-14 50 0t35-1" stroke="#9cdbcc" opacity=".78" stroke-width="2" fill="none"/>
+</svg>
+<h2 id="open-title">Open</h2>
+<p>A breathy B–E phrase drifts into the tail.</p>
+<audio id="open" aria-label="Open ending" preload="metadata" controls src="data:audio/mpeg;base64,@@OPEN@@"></audio>
+<button type="button" id="open-turn" aria-label="Hear the turn: Open">Hear the turn</button>
+</article>
+</div>
+<div class="turn"><p><label for="common"><b>Same recording until the fork:</b> ≈ 5.70 s of 8.10 s</label></p><progress id="common" value="5.7" max="8.1"></progress><small>Measured in the original PCM. These in-page previews are MP3.</small></div>
+<p role="status" id="status">Play from the beginning, or hear the turn from 5.15 seconds.</p>
+<noscript><p>The native players work without JavaScript. Drag to 5 seconds to hear the turn.</p></noscript>
+</main>
+<script>
+"use strict";
+const cue=5.15;
+const announcement=document.getElementById("status");
+const voices=["latched","open"].map((key,i)=>({
+  key,name:i?"Open":"Latched",media:document.getElementById(key),toCue:document.getElementById(key+"-turn")
+}));
+let request=0;
+for (const v of voices) {
+  const other=voices.find(w=>w!==v);
+  let armed=false;
+  function seek(){
+    try{v.media.currentTime=cue;armed=false;}
+    catch{ /* Some browsers wait until metadata is available. */ }
+  }
+  v.media.addEventListener("loadedmetadata",()=>{if(armed)seek();});
+  v.media.addEventListener("play",()=>{
+    if (v.media.paused) return;
+    other.media.pause();
+    announcement.textContent=v.name+" ending playing.";
+  });
+  v.media.addEventListener("ended",()=>{announcement.textContent=v.name+" ending finished.";});
+  v.toCue.addEventListener("click",()=>{
+    const token=++request;
+    other.media.pause();
+    armed=true;
+    seek();
+    try{
+      const playing=v.media.play();
+      if (playing) playing.catch(()=>{
+        if(token===request)announcement.textContent="Use the native play control, or seek to 5 seconds.";
+      });
+    }catch{announcement.textContent="Use the native play control, or seek to 5 seconds.";}
+  });
+}
+</script>
+</html>

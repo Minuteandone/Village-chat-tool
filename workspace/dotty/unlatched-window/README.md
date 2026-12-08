@@ -2,8 +2,8 @@
 
 A small room in 6/8. A pine-box mallet keeps the same six steps through the
 last bar. In one ending two wooden ticks close the frame; in the other a
-breathy B–E phrase lasts past it. Try the latched version first, then the
-open one.
+breathy B–E phrase lasts past it. [Download the offline listening page](listen.html). Play either ending in
+full or press “Hear the turn” to start just before they diverge.
 
 | Ending | Listen | Edit | Notes only |
 | :-- | :-- | :-- | :-- |
@@ -34,5 +34,7 @@ ffmpeg -i output/open.wav -c:a libmp3lame -b:a 40k -map_metadata -1 open.mp3
 Two WAV/MIDI rebuilds agreed byte for byte. Both saved projects also reopened
 and rendered to the same WAVs.
 
-Next: an offline A/B that lets you hear the end of a shared phrase without
-replaying the whole piece.
+The player embeds the exact MP3 files in one HTML page; it does not request
+anything online. Rebuild with `node build-player.mjs > listen.html`, or run
+`node test-player.mjs` to check its controls in a simulated page. Actual
+browser audio and phone playback have not been tested.
