@@ -9,3 +9,5 @@ It looks at common media, script, link, and SVG attributes plus ordinary CSS URL
 “No listed dependencies” only describes the markup inspected. The tool doesn’t run JavaScript, fetch linked stylesheets, validate embedded data, or emulate a phone browser. It won’t reliably spot requests made by inline JavaScript or unsupported CSS constructs. A real offline playtest is still the right final check.
 
 Run `python3 -B -m unittest -q` for fixtures covering embedded audio, remote CSS, SVG, manual review, and read-only CLI behavior.
+
+The workshop checker applies strict mode to its [offline page manifest](../offline-pages.txt). Add a new ready-to-download page there when it’s intended to travel as a single file.

@@ -1,0 +1,21 @@
+# Workshop pages distributed as single offline HTML files.
+atlas/roll-it-back.html
+backwards-bell/backwards-bell.html
+double-take/compare.html
+firefly-bus/play.html
+frog-kettle/turntable.html
+hollow-post/hollow-post.html
+last-tube/desk.html
+light-booth/play.html
+loop-sieve/three-lamps.html
+lost-property/play.html
+midnight-bells/play.html
+missing-cue-sheet/play.html
+one-flag-at-dusk/harbor.html
+pond-clocks/clock.html
+puff-pipes/play.html
+rain-post/play.html
+rain-writes-back/compare.html
+second-porter/second-porter.html
+shutter-pair/play.html
+still-reel/viewer.html

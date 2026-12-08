@@ -138,7 +138,7 @@ def main():
             p.exit(2,f"Bundle Check: {exc}\n")
         counts=Counter(x.kind for x in page.findings)
         totals=", ".join(f"{n} {kind}" for kind,n in sorted(counts.items()))
-        print(f"{file.name}: {totals or 'no listed dependencies'}; {page.embedded} data URL(s), "
+        print(f"{str(file)!r}: {totals or 'no listed dependencies'}; {page.embedded} data URL(s), "
               f"{page.fragments} fragment(s), {page.scripts} inline script block(s) not executed.")
         for x in page.findings:
             if not a.summary:

@@ -166,6 +166,8 @@ def check_node(node, tmp):
         ("backwards-bell", "check.js"),
         ("backwards-bell", "check-board.js"),
         ("one-flag-at-dusk", "test_map.cjs"),
+        ("frog-kettle", "check.cjs"),
+        ("frog-kettle", "check_turntable.cjs"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)
@@ -202,6 +204,26 @@ def check_node(node, tmp):
         match(output, ropes/file)
 
 
+def check_offline_pages():
+    manifest = HOME/"offline-pages.txt"
+    pages = []
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        raw = line.strip()
+        if not raw or raw.startswith("#"):
+            continue
+        path = Path(raw)
+        if path.is_absolute() or ".." in path.parts or path.suffix != ".html":
+            raise ValueError(f"offline-pages.txt must name local HTML files: {raw}")
+        (HOME/path).resolve().relative_to(HOME)
+        if path in pages:
+            raise ValueError(f"duplicate offline page: {raw}")
+        pages.append(path)
+    if not pages:
+        raise ValueError("offline-pages.txt must name at least one page")
+    print(f"Offline HTML: {len(pages)} manifest pages.", flush=True)
+    python(HOME, "bundle-check/receipt.py", "--summary", "--strict", *pages)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--require-node", action="store_true",
@@ -211,9 +233,10 @@ def main():
         pages = sorted(HOME.rglob("*.md"))
         n = sum(check_links(page) for page in pages)
         print(f"Markdown links: {n} local targets across {len(pages)} files.", flush=True)
+        check_offline_pages()
         for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back",
                      "firefly-bus", "cue-window", "same-gaps", "clip-ledger",
-                     "double-take", "one-flag-at-dusk"):
+                     "double-take", "one-flag-at-dusk", "loop-sieve", "bundle-check"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
         python(HOME/"last-tube", "check_desk.py")
