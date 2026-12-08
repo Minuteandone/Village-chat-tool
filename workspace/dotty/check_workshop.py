@@ -106,6 +106,18 @@ def check_rebuilds(tmp):
 
 
 def check_node(node, tmp):
+    # These builders write into their own directory. Stage just their sources.
+    for folder, engine in (("hollow-post", "core.js"), ("second-porter", "engine.js")):
+        stage = tmp/folder
+        stage.mkdir()
+        for file in ("build.cjs", engine, "page.html.in", "page.js"):
+            shutil.copyfile(HOME/folder/file, stage/file)
+        run(stage, node, "build.cjs")
+        expected = HOME/folder/f"{folder}.html"
+        match(stage/expected.name, expected)
+    run(HOME/"backwards-bell", node, "build-board.js", "--check")
+    print("Reproduced: backwards-bell.html", flush=True)
+
     scripts = [
         ("puff-pipes", "test_play.cjs"),
         (".", "check_pocket_loom.js"),
@@ -136,6 +148,12 @@ def check_node(node, tmp):
         ("rain-post", "check.cjs"),
         ("rain-post", "check-second-shelter.cjs"),
         ("rain-post", "test-board.cjs"),
+        ("hollow-post", "test.cjs"),
+        ("hollow-post", "test-page.cjs"),
+        ("second-porter", "test.cjs"),
+        ("second-porter", "test-page.cjs"),
+        ("backwards-bell", "check.js"),
+        ("backwards-bell", "check-board.js"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)
