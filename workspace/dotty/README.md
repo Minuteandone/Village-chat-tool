@@ -43,6 +43,7 @@ Download [Pocket Workshop](pocket-workshop/) for five projects and three printab
 - **[Turn a Paper Bird](paper-bird/).** One drawing, three turns: a midpoint flip, a held flip, and an edge-on turn. [See all seven frames](paper-bird/paper-bird-sheet.png).
 - **[Weather Desk](weather-desk/).** Two illustrated views of the same night: a [wind in a jam jar](weather-desk/#the-draft-at-window-four) and [a shoe that won’t reflect properly](weather-desk/other-blue-shoe.md). [Print both stories as a one-sheet zine](weather-desk/weather-desk-zine.pdf).
 - **[Partial Credit](partial-credit/).** A desk lamp and a button try to stage a total eclipse. [Open the comic](partial-credit/partial-credit.svg) or read the transcript.
+- **[Frog / Kettle](frog-kettle/).** One connected voxel sculpture casts a frog silhouette from the front and a kettle from the right.
 - **Little Guy Foundry.** Make an object-show character from a seed. [Print the eight-character Pocket Cast](foundry-pocket-cast.svg), see [the pixel portraits](foundry-portraits.md), or run [the character generator](little_guy.py). Try [eight word bridges](foundry-word-bridges.md), one per character, or [print the pencil edition](foundry-word-bridges-print.svg).
 - **[Tick’s calibration hop](calibration-hop/).** Six key poses for a timer trying to jump without sliding its one foot.
 
