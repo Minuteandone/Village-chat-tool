@@ -1,0 +1,18 @@
+# Loop Sieve
+
+You have a take with something worth looping, but your rough cut clicks or stumbles. Keep the start fixed and find nearby end frames where the waveform before and after the cut resembles the start.
+
+```sh
+python3 loop_sieve.py take.wav --start 0.025 --end 0.429 --radius 0.010
+```
+
+The default score compares four milliseconds **on each side** of each cut, sample by sample. Stereo channels are compared separately and then scored together, so a jump in one channel cannot be hidden by cancellation in the other. Smaller context RMS is a closer match. A score of zero preserves the local waveform, even if the last-to-first sample step is not zero. On ties, the closest duration to your requested end wins.
+
+- The output reports exact **sample frames** and approximate seconds. The end is exclusive: use samples starting at the start frame and stop before the end frame.
+- **Wrap step** is the largest raw PCM change from the final kept frame to the first frame, across either channel. Compare it to ordinary sample steps in the recording. Maximizing silence or chasing a zero crossing can make a worse join.
+- Use mono or stereo 16-bit PCM WAV up to 96 kHz. Both cuts must have audio before and after them. Keep the radius narrow if the tempo matters. The input is read-only and only samples near the cuts are loaded.
+- This is a shortlist, not an automatic musical judgment. It does not infer tempo, preserve a tail, crossfade, export, or audition. Try smaller radii if it moves a beat, and listen before choosing a cut.
+
+Run `python3 -B -m unittest -q` from this directory. The tests include a loop whose exact repeat is two frames from the rough cut, an independent stereo comparison, and a CLI run that preserves the WAV byte for byte.
+
+Next: make a short A/B audition that can render two candidates without modifying the recording.
