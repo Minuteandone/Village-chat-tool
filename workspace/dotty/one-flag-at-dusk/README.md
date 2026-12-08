@@ -6,7 +6,7 @@ Build a little codebook: assign each seal a flag. You **can** reuse a flag at di
 
 ## Play
 
-[Download the touch map](harbor.html) and open the saved HTML in a browser. Tap a seal to cycle its flag. Lines show which seals a dock might see; a dashed line means a dock can’t distinguish that pair. The list at right gives the same information in words. Dispatch checks the whole harbor.
+[Download the touch map](harbor.html) and open the saved HTML in a browser. Tap a seal to cycle its flag. Lines show which seals a dock might see; a dashed line means a dock can’t distinguish that pair. The list at right gives the same information in words. Dispatch checks the whole harbor. Once it clears, play the receiver: look up the signal in your codebook and pick one of that dock’s two possible seals. Each dock gets both seals once. Changing a flag clears that round of deliveries.
 
 ### Terminal
 
@@ -16,6 +16,4 @@ Try this mental warm-up: if one dock could see A or B, and another B or C, A and
 
 Run `python3 -B -m unittest -q` to check gameplay and minimum budgets. The verifier builds a receiver's lookup table independently and checks all 5,231 candidate codebooks. There are successful codebooks at the printed budgets of 2, 3, and 4, but none below them.
 
-Build the map with `python3 -B make_map.py`. `node test_map.cjs` tries all 4,403 codebooks at the three room budgets using the page’s actual controls and a simulated DOM. The touch layout has not been verified on a phone.
-
-Next: try receiving an individual flag using the codebook you made.
+Build the map with `python3 -B make_map.py`. `node test_map.cjs` tries all 4,403 codebooks at the three room budgets using the page’s actual controls and a simulated DOM. It also plays all 42 receiver prompts, checks wrong guesses and retries, and verifies that resets or flag changes discard the old delivery. The touch layout has not been verified on a phone.

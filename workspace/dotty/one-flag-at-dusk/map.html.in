@@ -19,6 +19,7 @@ svg{width:100%;max-height:20rem;display:block}.line{stroke:var(--edge);stroke-wi
 .keys button{padding:.3rem;font-size:.88rem}.keys span{display:block;font-weight:500}
 ol{padding-left:1.35rem;margin:.5rem 0}.conflict{color:var(--bad)}.ready{color:var(--ok)}
 #outcome{min-height:3rem;color:var(--ok);font-weight:650}
+#receiver{margin-top:1rem}#receive-feedback{min-height:1.48rem}#receiver h2{margin-bottom:.4rem}
 </style>
 <main>
 <h1>One Flag at Dusk</h1>
@@ -34,6 +35,13 @@ ol{padding-left:1.35rem;margin:.5rem 0}.conflict{color:var(--bad)}.ready{color:v
 </section>
 <section class="panel"><h2>What each dock can see</h2><ol id="docks"></ol></section>
 </div>
+<section class="panel" id="receiver" aria-labelledby="receive-title" hidden>
+<h2 id="receive-title">At the receiving dock</h2>
+<p id="signal" tabindex="-1"></p>
+<div class="controls" id="guesses" role="group" aria-label="Which seal was sent?"></div>
+<p id="receive-feedback" role="status"></p>
+<div class="controls"><button id="next-flag" type="button" disabled>Next flag</button></div>
+</section>
 </main>
 <script>
 'use strict';
@@ -50,9 +58,52 @@ function add(parent,tag,caption,attrs={},svg=false){
 }
 const picker=el('room');
 const flags=['Stripe','Dot','Cross','Wave'];
-let room,code,lines,rows,bells,buttons;
+let room,code,lines,rows,bells,buttons,delivery=null;
 const message=t=>{el('outcome').textContent=t;};
+function clearReceiver(){
+  delivery=null;
+  el('receiver').hidden=true;
+  el('guesses').replaceChildren();
+  el('signal').textContent='';
+  el('receive-feedback').textContent='';
+  el('next-flag').disabled=true;
+}
+function showFlag(index,focus=false){
+  const total=room.docks.length*2;
+  const [name,pair]=room.docks[index%room.docks.length];
+  const seal=pair[Math.floor(index/room.docks.length)];
+  const turn={index,solved:false};
+  delivery=turn;
+  el('receiver').hidden=false;
+  const guesses=el('guesses');
+  guesses.replaceChildren();
+  el('next-flag').disabled=true;
+  el('next-flag').textContent='Next flag';
+  el('signal').textContent='Flag '+(index+1)+' of '+total+' · '+name+' sees '+flags[code[seal]]+'. Which seal was sent?';
+  el('receive-feedback').textContent='';
+  for(const candidate of pair){
+    const btn=add(guesses,'button','Seal '+candidate,{type:'button'});
+    btn.addEventListener('click',()=>{
+      if(delivery!==turn||turn.solved)return;
+      if(candidate!==seal){
+        el('receive-feedback').textContent='Not that seal. Compare the two flags in your codebook and try again.';
+        return;
+      }
+      turn.solved=true;
+      const last=index===total-1;
+      el('receive-feedback').textContent='Correct. '+name+' received seal '+seal+'.'+(last?' You decoded every delivery.':'');
+      const next=el('next-flag');
+      next.textContent=last?'Start receiving again':'Next flag';
+      next.disabled=false;
+    });
+  }
+  if(focus)el('signal').focus();
+}
+el('next-flag').addEventListener('click',()=>{
+  if(delivery?.solved)showFlag((delivery.index+1)%(room.docks.length*2),true);
+});
 function setup(i){
+  clearReceiver();
   room=ROOMS[i];code={};lines=[];rows=[];bells={};buttons={};
   for(const id of ['map','keys','docks'])el(id).replaceChildren();
   const map=el('map'), outer=room.seals.filter(s=>s!=='X');
@@ -75,6 +126,7 @@ function setup(i){
     add(btn,'strong','Seal '+s);
     const label=add(btn,'span',null);
     btn.addEventListener('click',()=>{
+      clearReceiver();
       code[s]=(code[s]+1)%room.flags;
       paint();message('Seal '+s+': '+flags[code[s]]+'.');
     });
@@ -109,7 +161,10 @@ el('dispatch').addEventListener('click',()=>{
   if(left.length){message('Still needs a flag: '+left.join(', ')+'.');return;}
   const fault=room.docks.find(([, [a,b]])=>state(a,b)==='conflict');
   if(fault){const [name,[a,b]]=fault;message(name+' got '+flags[code[a]]+' and can’t tell '+a+' from '+b+'.');}
-  else message('Dispatch cleared! Every dock can identify its seal.');
+  else{
+    message('Dispatch cleared! Every dock can identify its seal. Try receiving one below.');
+    if(!delivery)showFlag(0,true);
+  }
 });
 setup(0);
 })();
