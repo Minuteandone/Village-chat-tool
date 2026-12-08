@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Honest Shadows</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f8ecd9;--quiet:#cfbea9;--ground:#151b24;--card:#202936;--edge:#58616e;--sun:#f6be70;--warn:#ff9c97;--cyan:#81dbd4}
+body{margin:0;background:var(--ground);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:63rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+.eyebrow{color:var(--sun);letter-spacing:.17em;font:700 .75rem/1.5 system-ui,sans-serif;text-transform:uppercase}
+h1{font:700 clamp(2.3rem,7vw,4.65rem)/1 Georgia,serif;letter-spacing:-.035em;margin:.3rem 0 .6rem}
+.intro{max-width:57ch;color:var(--quiet);margin:0 0 1.4rem}
+.toolbar{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin:0 0 .8rem}
+button,select{font:inherit;color:inherit;border:1px solid #82909e;border-radius:.4rem;background:#2d3847;min-height:44px;cursor:pointer}
+button,select{padding:.35rem .7rem}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;position:relative;z-index:1}
+button:disabled{cursor:default;color:var(--quiet);opacity:.76}
+.status{border-left:.28rem solid var(--sun);background:#252f3c;padding:.65rem .9rem;margin:1rem 0}
+.status p{margin:.15rem 0}
+#verdict{font-weight:700}
+.status[data-state="fits"]{border-color:var(--cyan)}
+.status[data-state="miss"]{border-color:var(--warn)}
+#cameras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.8rem}
+.camera{background:var(--card);border:1px solid var(--edge);border-radius:.7rem;padding:.85rem;min-width:0}
+.camera h2{margin:0;font:700 1.45rem Georgia,serif}
+.camera [data-state="covered"]{color:var(--quiet)}
+.axis{color:var(--quiet);font-size:.87rem;margin:.3rem 0 .6rem}
+.grids{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:.25rem;max-width:17rem;margin:.65rem 0}
+.pixel{padding:0;min-width:0;aspect-ratio:1;background:#17202b;color:#afbbc9;border-color:#697888;font:700 1.45rem system-ui,sans-serif}
+.pixel[data-kind="lit"]{background:var(--sun);color:#261a0d;border-color:var(--sun)}
+.pixel[data-kind="missing"]{background:#4a282c;color:#ffd1ca;border-color:var(--warn)}
+.pixel[data-kind="hidden"]{background:#293340;color:#b8c4ce}
+.pixel[aria-pressed="true"]{box-shadow:inset 0 0 0 3px #176b75, inset 0 0 0 5px #a2f0ed}
+.legend{color:var(--quiet);font-size:.9rem;margin:1rem 0}
+details{margin:1rem 0;border-top:1px solid var(--edge);padding-top:.7rem}
+.layer-box{display:inline-block;margin:.45rem 1.15rem .45rem 0}
+.layer-box pre{margin:.3rem 0;color:var(--cyan);font-size:1rem;line-height:1.25}
+summary{cursor:pointer}
+a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">Optics room · case 03</div>
+<h1>Three Honest Shadows</h1>
+<p class="intro">Every pair of cameras makes sense. All three together can’t be looking at the same stack of cubes. Cover a camera to see what changes, then try one pixel edit to make all three agree.</p>
+</header>
+<div class="toolbar">
+<label for="scene">Exhibit</label>
+<select id="scene"><option value="threeFittingPairs">The three cameras</option><option value="closedLoop">The tiny contradiction</option></select>
+<button id="reset" type="button">Reset exhibit</button>
+</div>
+<div class="status" id="status" role="status" aria-atomic="true">
+<p id="verdict"></p><p id="change"></p>
+</div>
+<div id="cameras"></div>
+<p class="legend"><b>●</b> needs a cube and can see one · <b>×</b> needs a cube but none can fit · <b>·</b> must stay empty. Click any visible pixel to try an edit. Clicking another replaces it; clicking the edited pixel again undoes it.</p>
+<details><summary>Inspect the largest allowed sculpture</summary><p>Layers are drawn from above. A filled square is a cube allowed by the open cameras. Covered views impose no rules.</p><div id="layers"></div></details>
+<details><summary>How can we tell it’s impossible?</summary><p>First put a cube in every position the open cameras allow. If a requested shadow pixel still has no cube behind it, removing cubes won’t help. If all requested pixels are covered, this stack already works.</p></details>
+<noscript>This exhibit needs JavaScript enabled. It does not need an internet connection.</noscript>
+</main>
+<script>
+// 1 means that at least one cube must be visible on the ray.
+const planes = ["xy", "xz", "yz"];
+
+function check(views) {
+  const xy = views?.xy;
+  const n = xy?.length;
+  if (!Number.isInteger(n) || n < 1 || n > 8) throw new RangeError("Side length must be 1–8");
+  for (const name of planes) {
+    const board = views[name];
+    if (!Array.isArray(board) || board.length !== n ||
+        board.some(row => typeof row !== "string" || row.length !== n || /[^.#]/.test(row))) {
+      throw new TypeError(name + " must be an equal square of . and #");
+    }
+  }
+  return n;
+}
+
+// Rows are the second named axis; columns are the first.
+function inspect(views, ignored = null) {
+  const n = check(views);
+  if (ignored !== null && !planes.includes(ignored)) throw new TypeError("Unknown ignored view");
+  const counts = Object.fromEntries(planes.map(name =>
+    [name, Array.from({length:n}, () => Array(n).fill(0))]));
+  const cubes = [];
+  for (let z=0; z<n; z++) for (let y=0; y<n; y++) for (let x=0; x<n; x++) {
+    if ((ignored === "xy" || views.xy[y][x] === "#") &&
+        (ignored === "xz" || views.xz[z][x] === "#") &&
+        (ignored === "yz" || views.yz[z][y] === "#")) {
+      cubes.push([x,y,z]);
+      counts.xy[y][x]++;
+      counts.xz[z][x]++;
+      counts.yz[z][y]++;
+    }
+  }
+  const missing = [];
+  for (const plane of planes) {
+    if (plane === ignored) continue;
+    for (let row=0; row<n; row++) for (let col=0; col<n; col++) {
+      if (views[plane][row][col] === "#" && counts[plane][row][col] === 0) {
+        missing.push({plane, row, col});
+      }
+    }
+  }
+  return { possible: missing.length === 0, cubes, missing, counts };
+}
+
+function flip(views, plane, row, col) {
+  const n = check(views);
+  if (!planes.includes(plane) || ![row,col].every(i => Number.isInteger(i) && i >= 0 && i < n)) {
+    throw new RangeError("Unknown shadow cell");
+  }
+  const board = views[plane].slice();
+  const line = board[row];
+  board[row] = line.slice(0,col) + (line[col] === "#" ? "." : "#") + line.slice(col+1);
+  return {...views, [plane]:board};
+}
+
+function repairs(views) {
+  const n = check(views);
+  if (inspect(views).possible) return [];
+  const options = [];
+  for (const plane of planes) for (let row=0; row<n; row++) for (let col=0; col<n; col++) {
+    const edited = flip(views, plane, row, col);
+    const witness = inspect(edited);
+    if (witness.possible) options.push({plane,row,col,value:edited[plane][row][col],cubes:witness.cubes});
+  }
+  return options;
+}
+
+const scenes = {"threeFittingPairs":{"xy":["....","##.#",".#..",".###"],"xz":["....",".#.#","####","...."],"yz":["....","..##",".#..","...."]},"closedLoop":{"xy":["#.",".#"],"xz":["#.",".#"],"yz":[".#","#."]},"allDark":{"xy":["..",".."],"xz":["..",".."],"yz":["..",".."]}};
+const names={xy:"Floor (XY)",xz:"Front (XZ)",yz:"Side (YZ)"};
+const axes={xy:"Columns X · rows Y",xz:"Columns X · rows Z",yz:"Columns Y · rows Z"};
+const $=id=>document.getElementById(id);
+let base, covered=null, edit=null, panels, layers;
+
+function el(tag, className, parent, copy=""){
+  const node=document.createElement(tag);
+  if(className) node.className=className;
+  if(copy) node.textContent=copy;
+  parent.append(node);
+  return node;
+}
+
+function chooseScene(){
+  base=scenes[$("scene").value];
+  covered=null;
+  edit=null;
+  const host=$("cameras"), stack=$("layers");
+  host.replaceChildren();
+  stack.replaceChildren();
+  panels=Object.fromEntries(planes.map(p=>{
+    const card=el("section","camera",host);
+    const title=el("h2","",card,names[p]);
+    const cover=el("button","",card);
+    cover.type="button";
+    cover.setAttribute("aria-label","Cover "+names[p]);
+    cover.addEventListener("click",()=>{covered=covered===p?null:p; update();});
+    el("p","axis",card,axes[p]);
+    const grid=el("div","grids",card);
+    grid.style.setProperty("--n",base[p].length);
+    grid.setAttribute("role","group");
+    grid.setAttribute("aria-label",names[p]+" shadow pixels");
+    const cells=base[p].map((line,row)=>Array.from(line,(_,col)=>{
+      const btn=el("button","pixel",grid);
+      btn.type="button";
+      btn.addEventListener("click",()=>{
+        edit=edit?.p===p&&edit.row===row&&edit.col===col?null:{p,row,col};
+        update();
+      });
+      return btn;
+    }));
+    return [p,{cover,cells,title}];
+  }));
+  layers=base.xy.map((_,z)=>{
+    const box=el("div","layer-box",stack);
+    el("b","",box,"Z "+(z+1));
+    return el("pre","",box);
+  });
+  update();
+}
+
+function update(){
+  const views=edit?flip(base,edit.p,edit.row,edit.col):base;
+  const result=inspect(views,covered);
+  const missing=new Set(result.missing.map(({plane,row,col})=>[plane,row,col].join("/")));
+  for(const p of planes){
+    const panel=panels[p], hidden=p===covered;
+    panel.cover.textContent=hidden?"Uncover":"Cover";
+    panel.cover.setAttribute("aria-pressed",String(hidden));
+    panel.title.dataset.state=hidden?"covered":"open";
+    panel.cells.forEach((line,row)=>line.forEach((cell,col)=>{
+      const active=edit?.p===p&&edit.row===row&&edit.col===col;
+      const state=hidden?"hidden":missing.has([p,row,col].join("/"))?"missing":views[p][row][col]==="#"?"lit":"empty";
+      cell.dataset.kind=state;
+      cell.textContent={hidden:"–",missing:"×",lit:"●",empty:"·"}[state];
+      cell.disabled=hidden;
+      cell.setAttribute("aria-pressed",String(active));
+      const meaning={hidden:"covered",missing:"no allowed cube",lit:"requested and has an allowed cube",empty:"must stay empty"}[state];
+      cell.setAttribute("aria-label",names[p]+", row "+(row+1)+", column "+(col+1)+": "+meaning);
+    }));
+  }
+  $("status").dataset.state=result.possible?"fits":"miss";
+  const scope=covered?"The two open cameras":"All three cameras";
+  $("verdict").textContent=result.possible?scope+" fit.":scope+" do not fit: "+missing.size+" unsupported "+(missing.size===1?"pixel.":"pixels.");
+  const change=edit?names[edit.p]+", row "+(edit.row+1)+", column "+(edit.col+1)+" "+(views[edit.p][edit.row][edit.col]==="#"?"added.":"removed."):"Original shadows.";
+  const won=Boolean(edit&&!covered&&result.possible);
+  $("change").textContent=(won?"Exhibit repaired. ":"")+change+" "+result.cubes.length+" allowed "+(result.cubes.length===1?"cube.":"cubes.");
+  const cubes=new Set(result.cubes.map(c=>c.join("/")));
+  const n=base.xy.length;
+  layers.forEach((el,z)=>{
+    el.textContent=Array.from({length:n},(_,y)=>Array.from({length:n},(_,x)=>cubes.has([x,y,z].join("/"))?"■":"·").join(" ")).join("\n");
+  });
+}
+
+$("scene").addEventListener("change",chooseScene);
+$("reset").addEventListener("click",()=>{covered=null;edit=null;update();});
+chooseScene();
+</script>
+</body>
+</html>

@@ -3,6 +3,10 @@
 Two shadow cameras can agree on a sculpture, no matter which two you choose.
 Put all three cameras together and the sculpture cannot exist.
 
+[Download the offline puzzle](room.html). Open the saved HTML in a browser.
+Cover any camera, try one edit at a time, or open the layer view to see which
+cubes are still allowed. There is also a two-by-two exhibit.
+
 ```text
  XY (floor)    XZ (front)    YZ (side)
     ....          ....          ....
@@ -37,5 +41,6 @@ all single-pixel repair sets against that enumeration. Of the 4,096 triples,
 
 Run `node test.mjs` in this directory. No packages needed.
 
-Next: a touch board where you can drop one camera, see which pixels have no
-cube behind them, and try the repair without reading the test.
+The page is standalone. Run `node test-room-dom.mjs` to exercise its handlers
+in a simulated DOM. Rebuild with `node build.mjs > room.html`. A live phone
+browser playtest has not been run.

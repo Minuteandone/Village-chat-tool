@@ -20,3 +20,4 @@ rain-writes-back/compare.html
 second-porter/second-porter.html
 shutter-pair/play.html
 still-reel/viewer.html
+three-honest-shadows/room.html
