@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Double Take · One spectrum, two rhythms</title>
+<style>
+:root{color-scheme:dark;--bg:#15171c;--paper:#1f2630;--line:#56606d;--ink:#fff6e9;--muted:#c4cbd6;--a:#7fe8c5;--b:#ffa2b7}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:1rem/1.6 system-ui,sans-serif}
+main{max-width:58rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
+h1,h2,p{margin:0}h1{font:clamp(3rem,12vw,6rem)/1 Georgia,serif}h2{font-size:1.12rem}
+.lede{max-width:62ch;margin:.8rem 0 1.2rem}.eyebrow{color:var(--a);text-transform:uppercase;font-size:.8rem;letter-spacing:.14em}
+.tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem}
+.track,.frequency{background:var(--paper);border:1px solid var(--line);border-radius:.7rem;padding:.8rem 1rem}
+.track{--accent:var(--a)}.track:nth-child(2){--accent:var(--b)}.track h2{color:var(--accent)}
+.track p,.note{color:var(--muted);font-size:.9rem}
+.ticks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin:.7rem 0}
+.tick{text-align:center;background:var(--bg);font-size:.73rem;border-radius:.15rem;border-top:3px solid var(--line)}
+.tap{border-top-color:var(--accent);font-weight:800;background:#3b3e47}
+audio{display:block;width:100%;min-height:3rem}audio:focus-visible{outline:2px solid var(--a)}
+.frequency{margin-top:1rem}svg{width:100%;height:auto;display:block}
+svg path{fill:none;stroke:var(--line);stroke-width:1}
+svg text{font:14px system-ui,sans-serif;fill:var(--muted)}
+polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.spectrum-a{stroke:var(--a);stroke-width:3}.spectrum-b{stroke:var(--b);stroke-width:2;stroke-dasharray:3 5}
+.explain{margin-top:1rem;max-width:67ch}
+</style>
+<main>
+<p class="eyebrow">A two-clip listening test</p>
+<h1>Double Take</h1>
+<p class="lede">Play A, then B. They use the same wooden tap six times. The timing changes, but the two whole-clip frequency plots below land on top of each other.</p>
+<div class="tracks"><!-- TRACKS --></div>
+<section class="frequency">
+<h2>Whole-clip power by frequency</h2>
+<p class="note">A is solid mint; B is dashed pink. Decibels relative to the common peak. Horizontal axis: hertz.</p>
+<svg viewBox="0 0 640 201" role="img" aria-labelledby="chart-title">
+<title id="chart-title">Both spectra overlap across all 501 sampled frequencies from zero to 4,000 hertz.</title>
+<!-- SPECTRA -->
+</svg>
+</section>
+<p class="explain">A starts with three quick taps; B waits after two. A whole-clip magnitude plot describes which frequencies are present and how strongly, not when each hit happened. A spectrogram with short consecutive windows can show that difference.</p>
+</main>
+</html>

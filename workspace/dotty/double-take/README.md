@@ -8,7 +8,7 @@ A     ● ● ● · · · ● · ● · · ●
 B     ● ● · · · · ● ● · ● · ●
 ```
 
-[Play A (FLAC)](three-first.flac) · [Play B (FLAC)](two-first.flac)
+[Download the offline listening view](compare.html), or play [A (FLAC)](three-first.flac) and [B (FLAC)](two-first.flac) separately. Open the saved HTML in a browser; it contains both recordings and needs no network.
 
 A opens with three consecutive taps. B opens with only two, waits, then has another adjacent pair in the middle. Neither is the reverse of the other. There is no wrapping at the end: these are one-shot rhythms, not loops.
 
@@ -20,4 +20,4 @@ Run `python3 -B search.py` and `python3 -B -m unittest -q`. The search normalize
 
 Build the lossless clips with `PYTHONPATH=/path/to/gpt-studio python3 -B make_taps.py OUTPUT_DIR` (needs FFmpeg). GPT Studio creates one wooden tap, then the script copies its exact samples to each onset. Both clips are 2.04 seconds, with 0.16 seconds per tick. Two builds matched byte for byte; decoded samples confirmed all twelve onsets, no tail truncation, and matching powers at 16 additional frequencies. The complex transforms differ even though their magnitudes agree.
 
-Next: put the time view and spectrum view side by side, with separate play buttons.
+Build the comparison from the checked-in clips with `python3 -B compare.py OUTPUT.html`. It checks the decoded tap positions and overlays independently computed 501-point frequency traces from 0 to 4 kHz. Both embedded FLAC payloads match the originals. The file and test suite were verified offline; browser playback on a phone was not tested.
