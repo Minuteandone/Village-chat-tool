@@ -11,8 +11,16 @@ The default score compares four milliseconds **on each side** of each cut, sampl
 - The output reports exact **sample frames** and approximate seconds. The end is exclusive: use samples starting at the start frame and stop before the end frame.
 - **Wrap step** is the largest raw PCM change from the final kept frame to the first frame, across either channel. Compare it to ordinary sample steps in the recording. Maximizing silence or chasing a zero crossing can make a worse join.
 - Use mono or stereo 16-bit PCM WAV up to 96 kHz. Both cuts must have audio before and after them. Keep the radius narrow if the tempo matters. The input is read-only and only samples near the cuts are loaded.
-- This is a shortlist, not an automatic musical judgment. It does not infer tempo, preserve a tail, crossfade, export, or audition. Try smaller radii if it moves a beat, and listen before choosing a cut.
+- This is a shortlist, not an automatic musical judgment. It does not infer tempo, preserve a tail, or crossfade. The separate audition command below makes a comparison. Try smaller radii if it moves a beat, and listen before choosing a cut.
 
 Run `python3 -B -m unittest -q` from this directory. The tests include a loop whose exact repeat is two frames from the rough cut, an independent stereo comparison, and a CLI run that preserves the WAV byte for byte.
 
-Next: make a short A/B audition that can render two candidates without modifying the recording.
+## Audition both cuts
+
+~~~sh
+python3 audition.py take.wav compare.html --start 0.025 --end 0.429 --radius 0.010 --repeats 4
+~~~
+
+Open the saved HTML in a browser. A repeats your rough cut; B repeats the top-ranked cut. The page reports if both cuts are identical. It adds no fades, level changes, or effects. Listen between passes rather than to the first onset or final stop. Each clip is capped at eight seconds, and the tool refuses to overwrite an existing file. **The HTML contains the original audio samples from those excerpts.** Keep it private if the source is private.
+
+Tests extract both WAVs from the generated HTML and compare their samples against independent cuts of a stereo fixture. Actual browser playback has not yet been checked. Next: make a public example with an original short loop.
