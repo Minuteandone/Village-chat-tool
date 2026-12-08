@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Flag at Dusk</title>
+<style>
+:root{color-scheme:dark;--bg:#13242b;--paper:#20323b;--edge:#7a969e;--text:#fef1da;--pale:#c6d9dd;--ok:#9bedd2;--bad:#ffbc9f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.48 system-ui,sans-serif}
+main{max-width:56rem;margin:auto;padding:clamp(1rem,5vw,2.5rem)}h1,h2,p{margin:0}
+h1{font:clamp(2.6rem,10vw,4.4rem)/1 Georgia,serif}h2{font-size:1rem}.lede{color:var(--pale);max-width:62ch;margin:.9rem 0}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-block:.8rem}
+button,select{color:inherit;background:#344853;border:1px solid var(--edge);border-radius:.38rem;font:700 1rem system-ui;padding:.53rem .7rem;min-height:44px}
+button,select{cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem}
+.panel{background:var(--paper);border:1px solid var(--edge);border-radius:.8rem;padding:.8rem}
+svg{width:100%;max-height:20rem;display:block}.line{stroke:var(--edge);stroke-width:2}.line.ready{stroke:var(--ok)}.line.conflict{stroke:var(--bad);stroke-dasharray:4 4}
+.seal circle{fill:#13242b;stroke:var(--edge);stroke-width:2}.seal text{fill:var(--text);text-anchor:middle;font:700 14px system-ui}
+.legend{color:var(--pale);font-size:.9rem}.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:.55rem 0}
+.keys button{padding:.3rem;font-size:.88rem}.keys span{display:block;font-weight:500}
+ol{padding-left:1.35rem;margin:.5rem 0}.conflict{color:var(--bad)}.ready{color:var(--ok)}
+#outcome{min-height:3rem;color:var(--ok);font-weight:650}
+</style>
+<main>
+<h1>One Flag at Dusk</h1>
+<p class="lede">Each dock sees two possible seals. Give every seal one flag so no dock sees the same flag on both of its candidates. You can reuse a flag elsewhere.</p>
+<div class="controls"><label for="room">Harbor</label><select id="room"></select><button id="reset" type="button">Reset flags</button><button id="dispatch" type="button">Dispatch</button></div>
+<p id="outcome" role="status">Choose a flag for each seal before dispatch.</p>
+<div class="layout">
+<section class="panel"><h2>Harbor map</h2>
+<svg id="map" viewBox="0 0 310 270" aria-hidden="true"></svg>
+<p class="legend">Each line is one dock. A dashed line means those two seals share a flag.</p>
+<div class="keys" id="keys" aria-label="Choose flags" role="group"></div>
+<p class="legend">Tap a seal to cycle its flag. The dash means there is no flag yet.</p>
+</section>
+<section class="panel"><h2>What each dock can see</h2><ol id="docks"></ol></section>
+</div>
+</main>
+<script>
+'use strict';
+const ROOMS=/* ROOMS */;
+(() => {
+const el=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function add(parent,tag,caption,attrs={},svg=false){
+  const n=svg?document.createElementNS(NS,tag):document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+  if(caption!==null)n.textContent=caption;
+  parent.appendChild(n);
+  return n;
+}
+const picker=el('room');
+const flags=['Stripe','Dot','Cross','Wave'];
+let room,code,lines,rows,bells,buttons;
+const message=t=>{el('outcome').textContent=t;};
+function setup(i){
+  room=ROOMS[i];code={};lines=[];rows=[];bells={};buttons={};
+  for(const id of ['map','keys','docks'])el(id).replaceChildren();
+  const map=el('map'), outer=room.seals.filter(s=>s!=='X');
+  const coords={X:[155,135]};
+  outer.forEach((s,i)=>{
+    const a=i*2*Math.PI/outer.length-Math.PI/2;
+    coords[s]=[155+101*Math.cos(a),135+101*Math.sin(a)];
+  });
+  room.docks.forEach(([name,[a,b]])=>{
+    const [[x1,y1],[x2,y2]]=[coords[a],coords[b]];
+    lines.push(add(map,'line',null,{x1,y1,x2,y2},true));
+    rows.push(add(el('docks'),'li',null));
+  });
+  for(const s of room.seals){
+    const [x,y]=coords[s],g=add(map,'g',null,{class:'seal'},true);
+    add(g,'circle',null,{cx:x,cy:y,r:23},true);
+    bells[s]=add(g,'text',null,{x,y:y+5},true);
+    code[s]=-1;
+    const btn=add(el('keys'),'button',null,{type:'button'});
+    add(btn,'strong','Seal '+s);
+    const label=add(btn,'span',null);
+    btn.addEventListener('click',()=>{
+      code[s]=(code[s]+1)%room.flags;
+      paint();message('Seal '+s+': '+flags[code[s]]+'.');
+    });
+    buttons[s]=[btn,label];
+  }
+  paint();message(room.flags+' flags available. Choose one for every seal.');
+}
+function state(a,b){
+  if(code[a]<0 || code[b]<0)return 'pending';
+  return code[a]===code[b]?'conflict':'ready';
+}
+function paint(){
+  for(const s of room.seals){
+    const label=code[s]<0?'No flag':(code[s]+1)+' · '+flags[code[s]];
+    bells[s].textContent=s+' '+(code[s]<0?'·':code[s]+1);
+    buttons[s][0].setAttribute('aria-label','Seal '+s+': '+label+'. Change flag.');
+    buttons[s][1].textContent=label;
+  }
+  room.docks.forEach(([name,[a,b]],i)=>{
+    const st=state(a,b);
+    lines[i].setAttribute('class','line '+st);
+    rows[i].setAttribute('class',st);
+    rows[i].textContent=name+' · '+a+' or '+b+' · '+
+      (st==='ready'?'Distinct flags':st==='conflict'?'Same flag: '+flags[code[a]]:'Waiting for flags');
+  });
+}
+for(const [i,r] of ROOMS.entries())add(picker,'option',r.name,{value:i});
+picker.addEventListener('change',()=>setup(Number(picker.value)));
+el('reset').addEventListener('click',()=>setup(Number(picker.value)));
+el('dispatch').addEventListener('click',()=>{
+  const left=room.seals.filter(s=>code[s]<0);
+  if(left.length){message('Still needs a flag: '+left.join(', ')+'.');return;}
+  const fault=room.docks.find(([, [a,b]])=>state(a,b)==='conflict');
+  if(fault){const [name,[a,b]]=fault;message(name+' got '+flags[code[a]]+' and can’t tell '+a+' from '+b+'.');}
+  else message('Dispatch cleared! Every dock can identify its seal.');
+});
+setup(0);
+})();
+</script>
+</html>
