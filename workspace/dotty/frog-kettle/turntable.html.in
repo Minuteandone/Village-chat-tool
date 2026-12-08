@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frog / Kettle | Turntable</title>
+<style>
+:root{color-scheme:dark;--bg:#192522;--box:#283731;--paper:#f5ead6;--accent:#b8d99c;--edge:#859895}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--paper);font:1rem/1.45 system-ui,sans-serif}main{max-width:42rem;margin:auto;padding:clamp(1rem,5vw,2rem)}
+h1{font:clamp(2.6rem,10vw,4.8rem)/.95 Georgia,serif;margin:.2rem 0 .6rem}p{margin:.45rem 0 1rem;max-width:52ch}
+figure{margin:0 0 1rem;border:1px solid var(--edge);background:var(--box);border-radius:.8rem;padding:.6rem}
+svg{width:100%;display:block;max-height:50vh;min-height:8rem}figcaption{padding:.25rem .5rem}
+.controls{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}button,input{accent-color:var(--accent)}
+button{background:#30453b;color:inherit;border:1px solid var(--edge);border-radius:.35rem;min-height:44px;padding:.5rem .7rem;font:inherit;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:#17221b}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+label.control{display:flex;gap:.5rem;align-items:center;min-height:44px}
+input[type=range]{display:block;min-height:44px;width:100%;margin:.15rem 0 .55rem}
+</style>
+</head>
+<body><main>
+<h1>Frog / Kettle</h1>
+<p>One sculpture, two shadows. Turn through 90 degrees to watch the frog’s eyes flatten into a kettle lid.</p>
+<figure>
+<svg id="poster" viewBox="0 0 320 192" role="img" aria-label="Frog view at 0 degrees" shape-rendering="crispEdges">
+<path d="M0 177H320" stroke="#91a796" stroke-opacity=".35"/>
+<g id="shape"><!-- FIRST --></g>
+</svg>
+<figcaption id="readout">Frog view · 0°</figcaption>
+</figure>
+<label for="angle">Turn angle, from frog to kettle</label>
+<input id="angle" type="range" min="0" max="90" value="0" step="1">
+<div class="controls">
+<button id="frog" type="button" aria-pressed="true">Frog · 0°</button>
+<button id="kettle" type="button" aria-pressed="false">Kettle · 90°</button>
+<label class="control"><input id="flat" type="checkbox">Shadow only</label>
+</div>
+<noscript><p>The turn controls require JavaScript. The frog silhouette is visible above.</p></noscript>
+<p>The solid stays the same. Only the viewing angle changes.</p>
+</main>
+<script>
+/* ENGINE */
+turntable(/* MODEL */,document);
+</script>
+</body>
+</html>

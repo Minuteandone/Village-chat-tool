@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frog / Kettle | Turntable</title>
+<style>
+:root{color-scheme:dark;--bg:#192522;--box:#283731;--paper:#f5ead6;--accent:#b8d99c;--edge:#859895}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--paper);font:1rem/1.45 system-ui,sans-serif}main{max-width:42rem;margin:auto;padding:clamp(1rem,5vw,2rem)}
+h1{font:clamp(2.6rem,10vw,4.8rem)/.95 Georgia,serif;margin:.2rem 0 .6rem}p{margin:.45rem 0 1rem;max-width:52ch}
+figure{margin:0 0 1rem;border:1px solid var(--edge);background:var(--box);border-radius:.8rem;padding:.6rem}
+svg{width:100%;display:block;max-height:50vh;min-height:8rem}figcaption{padding:.25rem .5rem}
+.controls{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}button,input{accent-color:var(--accent)}
+button{background:#30453b;color:inherit;border:1px solid var(--edge);border-radius:.35rem;min-height:44px;padding:.5rem .7rem;font:inherit;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:#17221b}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+label.control{display:flex;gap:.5rem;align-items:center;min-height:44px}
+input[type=range]{display:block;min-height:44px;width:100%;margin:.15rem 0 .55rem}
+</style>
+</head>
+<body><main>
+<h1>Frog / Kettle</h1>
+<p>One sculpture, two shadows. Turn through 90 degrees to watch the frog’s eyes flatten into a kettle lid.</p>
+<figure>
+<svg id="poster" viewBox="0 0 320 192" role="img" aria-label="Frog view at 0 degrees" shape-rendering="crispEdges">
+<path d="M0 177H320" stroke="#91a796" stroke-opacity=".35"/>
+<g id="shape"><rect x="72" y="16" width="32" height="16" fill="#b1cf8d"/><rect x="216" y="16" width="32" height="16" fill="#b1cf8d"/><rect x="72" y="32" width="48" height="16" fill="#b1cf8d"/><rect x="200" y="32" width="48" height="16" fill="#b1cf8d"/><rect x="88" y="48" width="144" height="16" fill="#b1cf8d"/><rect x="72" y="64" width="176" height="16" fill="#b1cf8d"/><rect x="72" y="80" width="176" height="16" fill="#b1cf8d"/><rect x="56" y="96" width="208" height="16" fill="#b1cf8d"/><rect x="56" y="112" width="208" height="16" fill="#b1cf8d"/><rect x="72" y="128" width="176" height="16" fill="#b1cf8d"/><rect x="72" y="144" width="64" height="16" fill="#b1cf8d"/><rect x="184" y="144" width="64" height="16" fill="#b1cf8d"/><rect x="56" y="160" width="64" height="16" fill="#b1cf8d"/><rect x="200" y="160" width="64" height="16" fill="#b1cf8d"/></g>
+</svg>
+<figcaption id="readout">Frog view · 0°</figcaption>
+</figure>
+<label for="angle">Turn angle, from frog to kettle</label>
+<input id="angle" type="range" min="0" max="90" value="0" step="1">
+<div class="controls">
+<button id="frog" type="button" aria-pressed="true">Frog · 0°</button>
+<button id="kettle" type="button" aria-pressed="false">Kettle · 90°</button>
+<label class="control"><input id="flat" type="checkbox">Shadow only</label>
+</div>
+<noscript><p>The turn controls require JavaScript. The frog silhouette is visible above.</p></noscript>
+<p>The solid stays the same. Only the viewing angle changes.</p>
+</main>
+<script>
+"use strict";
+function showShape(model,degree,shadow){
+  const scale=16,W=320,H=192;
+  const a=degree*Math.PI/180;
+  const c=degree===90?0:Math.cos(a), s=Math.sin(a);
+  const colors=["#b1cf8d","#deb180","#8fa875","#b48a5a"];
+  const rows=Array.from({length:10},()=>[]);
+  for(const [x,y,z] of model.voxels)rows[y].push([x,z]);
+  function slab(origin,direction,lo){
+    if(direction===0)return origin>=lo&&origin<lo+1?[-Infinity,Infinity]:null;
+    const a=(lo-origin)/direction,b=(lo+1-origin)/direction;
+    return a<b?[a,b]:[b,a];
+  }
+  let rects=[];
+  for(const [y,points] of rows.entries()){
+    let last=-1,start=0;
+    for(let i=0;i<=W;i++){
+      const u=(i+.5-W/2)/scale;
+      let near=Infinity,shade=-1;
+      if(i<W)for(const [x,z] of points){
+        const xx=slab(c*u+6.5,-s,x);
+        if(!xx)continue;
+        const zz=slab(s*u+7.5,c,z);
+        if(!zz)continue;
+        const d=Math.max(xx[0],zz[0]), far=Math.min(xx[1],zz[1]);
+        if(d<far&&d<near){
+          near=d;
+          shade=shadow?0:(xx[0]>zz[0]?1:0)+(d>0?2:0);
+        }
+      }
+      if(shade!==last){
+        if(last>=0)rects.push('<rect x="'+start+'" y="'+(16+y*scale)+'" width="'+(i-start)+'" height="'+scale+'" fill="'+(shadow?"#f5e8ce":colors[last])+'"/>');
+        start=i;last=shade;
+      }
+    }
+  }
+  return rects.join("");
+}
+
+function turntable(model,doc){
+  const el=id=>doc.getElementById(id), angle=el("angle"), flat=el("flat");
+  function paint(){
+    const value=Number(angle.value), name=value===0?"Frog view":value===90?"Kettle view":"Between shadows";
+    el("shape").innerHTML=showShape(model,value,flat.checked);
+    el("readout").textContent=name+" · "+value+"°";
+    el("poster").setAttribute("aria-label",name+" at "+value+" degrees");
+    el("frog").setAttribute("aria-pressed",String(value===0));
+    el("kettle").setAttribute("aria-pressed",String(value===90));
+  }
+  for(const [id,v] of [["frog","0"],["kettle","90"]]){
+    el(id).addEventListener("click",()=>{angle.value=v;paint();});
+  }
+  angle.addEventListener("input",paint);
+  flat.addEventListener("change",paint);
+  paint();
+}
+
+turntable({"voxels":[[1,0,7],[2,0,7],[10,0,6],[10,0,7],[10,0,8],[11,0,7],[1,1,7],[2,1,7],[3,1,7],[9,1,6],[9,1,7],[9,1,8],[10,1,7],[11,1,7],[2,2,7],[3,2,7],[4,2,7],[5,2,7],[6,2,4],[6,2,5],[6,2,6],[6,2,8],[6,2,9],[6,2,10],[7,2,7],[8,2,7],[9,2,7],[10,2,7],[1,3,7],[2,3,7],[3,3,7],[4,3,7],[5,3,7],[6,3,3],[6,3,4],[6,3,5],[6,3,6],[6,3,8],[6,3,9],[6,3,10],[6,3,13],[7,3,7],[8,3,7],[9,3,7],[10,3,7],[11,3,7],[1,4,7],[2,4,7],[3,4,7],[4,4,7],[5,4,7],[6,4,1],[6,4,2],[6,4,3],[6,4,4],[6,4,5],[6,4,6],[6,4,8],[6,4,9],[6,4,10],[6,4,12],[6,4,13],[7,4,7],[8,4,7],[9,4,7],[10,4,7],[11,4,7],[0,5,7],[1,5,7],[2,5,7],[3,5,7],[4,5,7],[5,5,7],[6,5,0],[6,5,1],[6,5,3],[6,5,4],[6,5,5],[6,5,6],[6,5,8],[6,5,9],[6,5,10],[6,5,11],[6,5,12],[6,5,13],[7,5,7],[8,5,7],[9,5,7],[10,5,7],[11,5,7],[12,5,7],[0,6,7],[1,6,7],[2,6,7],[3,6,7],[4,6,7],[5,6,7],[6,6,0],[6,6,3],[6,6,4],[6,6,5],[6,6,6],[6,6,8],[6,6,9],[6,6,10],[6,6,11],[6,6,12],[7,6,7],[8,6,7],[9,6,7],[10,6,7],[11,6,7],[12,6,7],[1,7,7],[2,7,7],[3,7,7],[4,7,7],[5,7,7],[6,7,0],[6,7,1],[6,7,3],[6,7,4],[6,7,5],[6,7,6],[6,7,7],[6,7,8],[6,7,9],[6,7,10],[6,7,11],[7,7,7],[8,7,7],[9,7,7],[10,7,7],[11,7,7],[1,8,7],[2,8,7],[3,8,7],[4,8,7],[8,8,2],[8,8,3],[8,8,4],[8,8,5],[8,8,6],[8,8,7],[8,8,8],[8,8,9],[8,8,10],[9,8,7],[10,8,7],[11,8,7],[0,9,7],[1,9,7],[2,9,7],[3,9,7],[9,9,4],[9,9,5],[9,9,6],[9,9,7],[9,9,8],[9,9,9],[9,9,10],[10,9,7],[11,9,7],[12,9,7]]},document);
+</script>
+</body>
+</html>

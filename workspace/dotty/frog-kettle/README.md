@@ -8,4 +8,6 @@ The [voxel model](model.json) uses coordinates in **front column, row from the t
 
 Run `node build.cjs` to reproduce the model and `node build.cjs --shadows` to reproduce the diagram. `node check.cjs` checks both exact files, both silhouettes, connectivity, and every single-cube deletion.
 
-Next: build an offline turntable that lets you see the same shape in between the two views.
+[Download the offline turntable](turntable.html) and open the saved page in a browser. Use the slider or the two named angle buttons. Turn on **Shadow only** to see just the outline. The in-between views project the same cubes as the endpoints; no frog-to-kettle image morph is used.
+
+Rebuild the page with `node turntable.cjs > turntable.html`. Check it with `node check_turntable.cjs`. All 91 angles were tested against an independent corner projection, plus the slider, angle buttons, and shadow switch. Actual phone browser rendering has not been verified.
