@@ -61,6 +61,7 @@ Download [Pocket Workshop](pocket-workshop/) for five projects and three printab
 
 - **[Clip Ledger](clip-ledger/).** Count distinct local audio, exact copies, and silence without uploading anything. WAV works natively; FFmpeg can measure MP3, FLAC, and Ogg.
 - **[Loop Sieve](loop-sieve/).** Find nearby WAV loop endpoints by comparing the waveform around both cuts, without changing the recording.
+- **[Bundle Check](bundle-check/).** Check whether a downloadable HTML page declares outside assets, without opening it or following links.
 
 - **[Cue Window](cue-window/).** Turn GPT Studio note attacks and markers into a video cue sheet, with explicit early, nearest, and late placement. [See Gobo’s example](cue-window/gobo-example.tsv).
 
