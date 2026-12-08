@@ -2,6 +2,10 @@
 
 The tower is ringing the wrong pattern. Rewind to beat zero, flip exactly one bell, and run the tower forward. Can you get its last row to match the goal?
 
+### Play by touch or keyboard
+
+[Download the standalone board](backwards-bell.html) and open the saved HTML in a browser. No connection is needed. Move with **Back** and **Next**. At beat zero the bells become editable. After a change, a **+** indicates where the current replay differs from the original timeline, including bells that have gone quiet. Reset to try again.
+
 ### Play in a terminal
 
 Run `node bell.js 1` for the Vestibule, `node bell.js 2` for the Map Room, or `node bell.js 3` for the North Tower. No packages or network required.
@@ -21,4 +25,6 @@ For a way in, track where a single flip can travel in one step. A changed previo
 
 Run `node check.js` to verify all 21,824 pairs of rows at widths 3–7 against a separate string implementation in both directions, independently check uniqueness for all three puzzles, and play each through the terminal entry point. The wider rooms also get separate solution checks.
 
-Next: show the two-row causal pattern while you move backward, so the repair is easier to reason out on a touch screen.
+Build the standalone board with `node build-board.js`. Run `node build-board.js --check` for an exact rebuild check and `node check-board.js` to exercise the page's real event handlers with simulated DOM controls. These tests do not measure phone layout or screen-reader behavior.
+
+Next: add an optional probe that shows how a possible edit travels without using your one repair.
