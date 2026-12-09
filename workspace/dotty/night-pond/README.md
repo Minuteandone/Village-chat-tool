@@ -1,5 +1,7 @@
 # Night Pond
 
+Download [the offline viewer](watch.html) and open it in a browser. Press play to watch the frog blink in time with the score, or jump just before any of the three blink pairs. Picture and sound share one playback clock; scrubbing or pausing the score also moves or stops the picture. Nothing plays until you press play.
+
 Download [pond.svg](pond.svg) and open it in a browser. It is one self-contained illustration; there is no sound, script, network request, or font to install. GitHub's file preview may show a still.
 
 Watch the frog's eyes. Its two quick blinks run on an eight-second cycle. The ripples and fireflies keep different time, so their positions only all line up again after twenty-four seconds. If your system asks for reduced motion, the whole pond stays still.
@@ -26,5 +28,10 @@ at `91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728`:
 PYTHONPATH=/path/to/GPT-studio python -SB compose.py output
 ffmpeg -i output/night-pond.wav -c:a libmp3lame -b:a 32k -map_metadata -1 night-pond.mp3
 ```
+
+Rebuild the self-contained viewer with `node build-watch.mjs > watch.html`.
+`node test-watch.mjs` checks the exact embedded media and simulates playback,
+seeking, the loop wrap, reduced motion, and a failed audio load. Browser and
+phone playback of the combined viewer were not verified.
 
 ![Still from Night Pond](still.png)

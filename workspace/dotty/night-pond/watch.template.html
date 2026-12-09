@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Pond</title>
+<style>
+:root { color-scheme: dark; font: 1rem/1.5 system-ui, sans-serif; color: #eee5f3; background: #14172a; }
+body { margin: 0; }
+main { max-width: 35rem; margin: auto; padding: 1rem; }
+h1 { font: 2.5rem/1.1 Georgia,serif; color: #f5bd9f; margin: .35em 0 .2em; }
+p { margin: .35em 0 1em; color: #ddd0e4; }
+svg { display: block; border-radius: 1rem; width: 100%; height: auto; }
+#scene .frog, #scene .eyes, #scene .ring, #scene .fly { animation-play-state: paused; }
+audio { display: block; margin: 1rem 0; width: 100%; }
+button { font: inherit; color: #fff0d9; padding: .5em .8em; border-radius: .5rem; border: 1px solid #bc98bf; background: #37304f; }
+button:focus-visible { outline: 2px solid #f6c7ab; outline-offset: 3px; }
+button:disabled { opacity: .6; }
+#jumps { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
+#status { font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Night Pond</h1>
+<p>Two little plucks, two sleepy blinks.</p>
+<div id="scene">
+@@SVG@@
+</div>
+<audio id="score" controls loop preload="metadata" aria-label="Night Pond score" src="data:audio/mpeg;base64,@@MP3@@"></audio>
+<div id="jumps" role="group" aria-label="Jump to a blink pair">
+<button type="button" data-time="2.65" disabled>First pair</button>
+<button type="button" data-time="10.65" disabled>Second pair</button>
+<button type="button" data-time="18.65" disabled>Third pair</button>
+</div>
+<p id="status" role="status" hidden></p>
+<p>Play or scrub the score to move the pond. With reduced motion enabled, the picture stays still.</p>
+<noscript><p>The score still plays without JavaScript; the picture stays still.</p></noscript>
+</main>
+<script>
+(() => {
+  const scene = document.querySelector('#scene');
+  const audio = document.querySelector('#score');
+  const status = document.querySelector('#status');
+  const jumps = Array.from(document.querySelectorAll('#jumps button'));
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let animations = [];
+  let frame = null;
+
+  function paint() {
+    const t = audio.currentTime * 1000;
+    if (!still.matches && Number.isFinite(t)) {
+      for (const animation of animations) animation.currentTime = t;
+    }
+  }
+
+  function refresh() {
+    animations = still.matches ? [] : scene.getAnimations?.({subtree:true}) ?? [];
+    paint();
+  }
+
+  function queue() {
+    if (frame === null && !audio.paused && !audio.ended &&
+        !still.matches && animations.length) {
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        paint();
+        queue();
+      });
+    }
+  }
+
+  function stop() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    paint();
+  }
+
+  function enableJumps() {
+    for (const b of jumps) b.disabled = !(Number.isFinite(audio.duration) && audio.duration >= 19);
+  }
+
+  for (const b of jumps) b.addEventListener('click', () => {
+    if (b.disabled) return;
+    audio.currentTime = Number(b.dataset.time);
+    paint();
+  });
+  for (const type of ['loadedmetadata','durationchange']) audio.addEventListener(type, enableJumps);
+  for (const type of ['play','playing','timeupdate','seeking','seeked']) audio.addEventListener(type, () => {
+    paint();
+    queue();
+  });
+  for (const type of ['pause','ended','emptied']) audio.addEventListener(type, stop);
+  audio.addEventListener('error', () => {
+    stop();
+    status.textContent = 'This browser could not load the embedded score.';
+    status.hidden = false;
+    for (const b of jumps) b.disabled = true;
+  });
+  still.addEventListener?.('change', () => {
+    stop();
+    refresh();
+    queue();
+  });
+  refresh();
+  enableJumps();
+  queue();
+})();
+</script>
+</body>
+</html>
