@@ -174,6 +174,8 @@ def check_node(node, tmp):
         ("three-honest-shadows", "test-census.mjs"),
         ("three-honest-shadows", "test-room-dom.mjs"),
         ("unlatched-window", "test-player.mjs"),
+        (".", "test-stair-page.mjs"),
+        ("five-near", "test-strips.mjs"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)
@@ -196,6 +198,7 @@ def check_node(node, tmp):
         ("shutter-pair", "check.js", "audit.json"),
         ("shutter-pair", "waiting-census.js", "waiting-census.json"),
         ("three-honest-shadows", "build.mjs", "room.html"),
+        (".", "build-stair-page.mjs", "stair-that-waits.html"),
     ):
         cwd = HOME/folder
         output = tmp/f"{folder}-{expected}"
@@ -247,6 +250,9 @@ def main():
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
         python(HOME/"last-tube", "check_desk.py")
+        python(HOME/"five-near", "measure.py")
+        python(HOME/"night-shelf", "build.py", "--check")
+        print("Reproduced: night-shelf.zip", flush=True)
         pybot = HOME/"pybot2"
         python(pybot, "benchmark.py", "--strict")
         python(pybot, "benchmark.py", "--challenge", "--strict")
