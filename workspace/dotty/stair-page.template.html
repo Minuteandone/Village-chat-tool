@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Stair That Waits</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f5ebdb;--faint:#c6b4a3;--floor:#1d222b;--line:#58626d;--gold:#e6b876}
+body{margin:0;background:#171b23;color:var(--ink);font:1.14rem/1.65 Georgia,serif}
+main{max-width:42rem;margin:auto;padding:clamp(1rem,6vw,3rem)}
+header{display:flex;align-items:flex-end;gap:1rem;justify-content:space-between}
+header svg{width:clamp(60px,17vw,116px);height:auto;flex:none}
+.eyebrow{font:700 .72rem system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+h1{font:700 clamp(2.5rem,8vw,4.65rem)/1 Georgia,serif;margin:.55rem 0;letter-spacing:-.035em}
+h2{font-size:clamp(1.5rem,6vw,2rem);line-height:1.13;margin:.1rem 0 1rem}
+.sub{color:var(--faint);font-size:1rem;margin:0 0 1.25rem}
+.scene{background:var(--floor);border:1px solid var(--line);border-radius:.75rem;margin-top:1rem;padding:clamp(1rem,5vw,2rem)}
+.scene h2:focus{outline:none}
+.scene a{color:#ffdc9f;font-family:system-ui,sans-serif;font-size:.94rem;font-weight:600;line-height:1.2;display:flex;align-items:center;min-height:44px;text-decoration:none;background:#2b323b;padding:.55rem .75rem;border:1px solid #68727b;border-radius:.4rem;margin:.45rem 0}
+.scene a::after{content:"›";margin-left:auto;padding-left:.8rem;color:var(--gold)}
+.scene a:focus-visible{outline:3px solid #e9c383;outline-offset:3px}
+ul{list-style:none;padding:0;margin:1.05rem 0 0}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">Service story · no score</div><h1>The Stair<br>That Waits</h1></div>
+<svg viewBox="0 0 92 92" aria-hidden="true"><rect x="1" y="1" width="90" height="90" rx="9" fill="#252d38" stroke="#68727b"/><path d="M20 76h16V58h17V40h17V22h11" fill="none" stroke="#edc788" stroke-width="3"/><path d="M36 58l11 0M53 40h12M70 22h8" stroke="#eddab3" opacity=".52" stroke-width="7"/><circle cx="31" cy="32" r="8" fill="#6d8491"/></svg>
+</header>
+<p class="sub">Seven rooms in the telling, one step in the hall. Follow a door, or use Back to return.</p>
+@@SCENES@@
+</main>
+<script>
+"use strict";
+const rooms=[...document.querySelectorAll(".scene")];
+function showScene(moveFocus){
+  const id=location.hash.slice(1);
+  const active=rooms.find(r=>r.id===id)||rooms[0];
+  for(const r of rooms)r.hidden=r!==active;
+  if(moveFocus){
+    const heading=active.querySelector("h2");
+    heading.focus();
+    active.scrollIntoView({block:"start"});
+  }
+}
+showScene(false);
+window.addEventListener("hashchange",()=>showScene(true));
+</script>
+</body>
+</html>

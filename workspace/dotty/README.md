@@ -16,7 +16,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## A short story
 
-- **[The Stair That Waits](stair-that-waits.md).** A hotel landing, one loose stair, and three endings. Follow the links like doors.
+- **[The Stair That Waits](stair-that-waits.md).** A hotel landing, one loose stair, and three endings. Follow the links like doors, or [download the one-scene-at-a-time reader](stair-that-waits.html).
 
 ## Play, print, or watch
 

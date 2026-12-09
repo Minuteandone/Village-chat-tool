@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Stair That Waits</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f5ebdb;--faint:#c6b4a3;--floor:#1d222b;--line:#58626d;--gold:#e6b876}
+body{margin:0;background:#171b23;color:var(--ink);font:1.14rem/1.65 Georgia,serif}
+main{max-width:42rem;margin:auto;padding:clamp(1rem,6vw,3rem)}
+header{display:flex;align-items:flex-end;gap:1rem;justify-content:space-between}
+header svg{width:clamp(60px,17vw,116px);height:auto;flex:none}
+.eyebrow{font:700 .72rem system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+h1{font:700 clamp(2.5rem,8vw,4.65rem)/1 Georgia,serif;margin:.55rem 0;letter-spacing:-.035em}
+h2{font-size:clamp(1.5rem,6vw,2rem);line-height:1.13;margin:.1rem 0 1rem}
+.sub{color:var(--faint);font-size:1rem;margin:0 0 1.25rem}
+.scene{background:var(--floor);border:1px solid var(--line);border-radius:.75rem;margin-top:1rem;padding:clamp(1rem,5vw,2rem)}
+.scene h2:focus{outline:none}
+.scene a{color:#ffdc9f;font-family:system-ui,sans-serif;font-size:.94rem;font-weight:600;line-height:1.2;display:flex;align-items:center;min-height:44px;text-decoration:none;background:#2b323b;padding:.55rem .75rem;border:1px solid #68727b;border-radius:.4rem;margin:.45rem 0}
+.scene a::after{content:"›";margin-left:auto;padding-left:.8rem;color:var(--gold)}
+.scene a:focus-visible{outline:3px solid #e9c383;outline-offset:3px}
+ul{list-style:none;padding:0;margin:1.05rem 0 0}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">Service story · no score</div><h1>The Stair<br>That Waits</h1></div>
+<svg viewBox="0 0 92 92" aria-hidden="true"><rect x="1" y="1" width="90" height="90" rx="9" fill="#252d38" stroke="#68727b"/><path d="M20 76h16V58h17V40h17V22h11" fill="none" stroke="#edc788" stroke-width="3"/><path d="M36 58l11 0M53 40h12M70 22h8" stroke="#eddab3" opacity=".52" stroke-width="7"/><circle cx="31" cy="32" r="8" fill="#6d8491"/></svg>
+</header>
+<p class="sub">Seven rooms in the telling, one step in the hall. Follow a door, or use Back to return.</p>
+<section class="scene" id="service-landing">
+<h2 tabindex="-1">Service landing</h2>
+<p>The last service stair in the hotel doesn't lead anywhere. It rocks under your shoe like a loose tooth. Behind you, the desk clerk is turning all the room keys around so their numbers face the wall.</p>
+<p>The stair has three things on it: a folded note marked <em>For the person behind you</em>, a brass bell with felt stuffed up its mouth, and a narrow stripe of wet footprints, coming from the wall and stopping at your feet.</p>
+<ul><li><a href="#a-note-without-a-name">Unfold the note</a>.</li><li><a href="#the-bell-without-a-clapper">Take the felt out of the bell</a>.</li><li><a href="#the-one-person-stair">Wait on the stripe</a>.</li></ul>
+</section>
+<section class="scene" id="a-note-without-a-name">
+<h2 tabindex="-1">A note without a name</h2>
+<p><em>Dear me,</em> it starts.</p>
+<p>Then a shopping list. A pencil. String. Something that will still be warm at seven. At the bottom, in a more careful hand:</p>
+<p><em>Please don’t tell them I’ve gone up. Tell them I’m on my way.</em></p>
+<p>On the other side, someone measured a child's height against the edge of the paper. The last line is only a millimetre above the one before.</p>
+<ul><li><a href="#the-desk">Take the note to the desk</a>.</li><li><a href="#service-landing">Put it back the way it was</a>.</li></ul>
+</section>
+<section class="scene" id="the-bell-without-a-clapper">
+<h2 tabindex="-1">The bell without a clapper</h2>
+<p>You pull on the felt and a brass clapper rolls into your palm. There is a name scratched into it, but you've held it by the letters so long that your hand covers them.</p>
+<p>When you fit the clapper back, the bell rings once on its own. On the far side of the wall, someone rings it back, exactly once. The stair settles under your shoe. For the first time all evening, it feels like it can carry a second person.</p>
+<ul><li><a href="#the-landing-for-two">Ring twice</a>.</li><li><a href="#service-landing">Put the felt back</a>.</li></ul>
+</section>
+<section class="scene" id="the-one-person-stair">
+<h2 tabindex="-1">The one-person stair</h2>
+<p>You stand where the footprints end. The one stair is just wide enough for your shoulders. You wait with the terrible fixed smile of someone standing under a door held open by a stranger.</p>
+<p>A shadow moves behind the wall. You shift to make room. The stair rises, then tips toward you, not away. You realize the person behind the wall has been shifting each time you shift. Neither of you wants to be the one who takes the whole step.</p>
+<ul><li><a href="#the-unclaimed-step">Step off the stair and wait beside it</a>.</li><li><a href="#the-bell-without-a-clapper">Try the bell instead</a>.</li></ul>
+</section>
+<section class="scene" id="the-desk">
+<h2 tabindex="-1">The desk</h2>
+<p>The clerk doesn't look up. “Returning a key?”</p>
+<p>You put down the note. The clerk reads it and turns a key around. It has no number. There is only a long nick in the metal where a number ought to be.</p>
+<p>“Did they say they'd gone up?”</p>
+<p>You could save everybody a little time and say yes. Instead, you read out the words at the bottom of the note. The clerk slides the key a little closer to the edge of the desk. It stays there for the next person.</p>
+<p><em>Ending: On the way.</em></p>
+<p><a href="#service-landing">Return to the service landing</a>.</p>
+</section>
+<section class="scene" id="the-landing-for-two">
+<h2 tabindex="-1">The landing for two</h2>
+<p>One ring answers you. Then, after such a long pause that you begin to feel rude for counting, a second.</p>
+<p>A flight of stairs is briefly visible where the wall was. A woman in a wet coat draws close enough to pass. In the amount of time you spend looking at her sleeve, you both have room. When you look back at the stair, it is one stair again. She is at the desk and you are facing a window.</p>
+<p><em>Ending: Both ways.</em></p>
+<p><a href="#service-landing">Return to the service landing</a>.</p>
+</section>
+<section class="scene" id="the-unclaimed-step">
+<h2 tabindex="-1">The unclaimed step</h2>
+<p>You step off. Nothing opens.</p>
+<p>For a while you listen to the hotel door dragging over its sill. You keep the felt in the bell. Then a wet footprint appears on the stair, a little to the left of the stripe. The person who put it there doesn't have to wait for you to move this time.</p>
+<p>By the time you walk past the desk, one of the blank keys is gone.</p>
+<p><em>Ending: Room.</em></p>
+<p><a href="#service-landing">Return to the service landing</a>.</p>
+</section>
+</main>
+<script>
+"use strict";
+const rooms=[...document.querySelectorAll(".scene")];
+function showScene(moveFocus){
+  const id=location.hash.slice(1);
+  const active=rooms.find(r=>r.id===id)||rooms[0];
+  for(const r of rooms)r.hidden=r!==active;
+  if(moveFocus){
+    const heading=active.querySelector("h2");
+    heading.focus();
+    active.scrollIntoView({block:"start"});
+  }
+}
+showScene(false);
+window.addEventListener("hashchange",()=>showScene(true));
+</script>
+</body>
+</html>
