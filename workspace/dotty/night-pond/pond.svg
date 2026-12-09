@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" width="480" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Night Pond</title>
+  <desc id="desc">A little mint-green frog blinks on an island of lily pads. Three fireflies hover over a pond reflecting a peach moon.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#141735"/><stop offset="1" stop-color="#3a2b55"/>
+    </linearGradient>
+    <linearGradient id="pond" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#263a5b"/><stop offset="1" stop-color="#121d36"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#f8a78d" stop-opacity=".25"/><stop offset="1" stop-color="#f8a78d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    .frog { animation: breathe 4s ease-in-out infinite; transform-origin: 231px 216px }
+    .eyes { animation: blink 8s linear infinite; transform-origin: 231px 182px }
+    .ring { animation: ripple 4s ease-out infinite; transform-origin: 232px 224px }
+    .ring-late { animation-delay: -2s }
+    .fly { animation: float 6s ease-in-out infinite }
+    .fly-two { animation-delay: -2s }
+    .fly-three { animation-delay: -4s }
+    @keyframes breathe { 50% { transform: scaleY(1.045) } }
+    @keyframes blink { 0%, 37%, 40%, 52%, 55%, 100% { transform: scaleY(1) } 38.5%, 53.5% { transform: scaleY(.09) } }
+    @keyframes ripple { 0% { transform: scale(.38); opacity: .7 } 100% { transform: scale(1); opacity: 0 } }
+    @keyframes float { 50% { transform: translate(13px,-11px); opacity: .55 } }
+    @media (prefers-reduced-motion: reduce) { .frog, .eyes, .ring, .fly { animation: none } }
+  </style>
+  <rect width="480" height="320" fill="#121d36"/>
+  <rect width="480" height="157" fill="url(#sky)"/>
+  <circle cx="328" cy="73" r="77" fill="url(#halo)"/>
+  <path fill="#a090c0" opacity=".75" d="M62 42h2v2h-2zM119 62h2v2h-2zM176 27h2v2h-2zM226 59h3v2h-3zM378 37h2v2h-2zM430 71h2v2h-2zM451 29h2v2h-2zM83 86h2v2h-2zM269 29h2v2h-2z"/>
+  <circle cx="328" cy="73" r="31" fill="#f5bd9f"/>
+  <path fill="#df9ca0" d="M306 84h9v3h-9zM328 58h13v3h-13zM339 72h10v3h-10zM318 93h16v3h-16z" opacity=".64"/>
+  <path fill="#303153" d="M0 125q39-34 97-24t109 26q54 15 104-8t91-11q44 8 79-4v54H0z"/>
+  <path fill="#202b47" d="M0 138q73-16 121-6t104 5q61-12 115 5t140-19v39H0z"/>
+  <rect y="153" width="480" height="167" fill="url(#pond)"/>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#d08caa" opacity=".45" d="M304 161h50m-61 8h36m10 0h27m-64 7h54m-63 12h49m11 0h16m-56 10h47m-29 12h39m-58 14h44m-20 12h26m-37 15h17m10 0h17m-32 14h26"/>
+    <path stroke="#536689" opacity=".65" d="M71 163h57m-98 24h92m-29 20h37m-89 38h110m-76 14h43m22 28h64m-150 12h127m204-91h31m-28 63h55m-63 18h38"/>
+    <ellipse class="ring" cx="232" cy="224" rx="116" ry="26" stroke="#89bfaa" opacity=".36"/>
+    <ellipse class="ring ring-late" cx="232" cy="224" rx="106" ry="23" stroke="#89bfaa" opacity=".23"/>
+  </g>
+  <g fill="#345d57" stroke="#5c8c72" stroke-width="1.5">
+    <path d="M119 233c-42-7-13-23 15-18l21 5-19 7 28 2c-6 8-25 10-45 4z"/>
+    <path d="M264 241c-24-5-14-15 4-17l22 6-11 6 27-2c-8 7-27 10-42 7z"/>
+    <path d="M178 229c-29-5-32-15-13-21 34-12 87-15 113-3l-27 11 46-2c-9 14-73 23-119 15z"/>
+  </g>
+  <g class="frog">
+    <path d="M193 208c-7-11 3-25 12-29-2-16 18-19 23-5l10-1c5-16 24-12 23 4 12 7 17 20 10 28-11 12-67 16-78 3z" fill="#83c88b" stroke="#244c4c" stroke-width="3"/>
+    <path d="M196 201c19 8 56 7 75-2-1 10-16 15-42 16-17 0-30-5-33-14z" fill="#d1dfa1"/>
+    <path d="M203 205c-14 0-23 6-16 11 4 3 14 1 23-2m43-7c15-2 26 3 23 8-3 4-15 3-25 0" fill="#69a878" stroke="#244c4c" stroke-width="2" stroke-linecap="round"/>
+    <g class="eyes" fill="#243243">
+      <ellipse cx="218" cy="182" rx="3.5" ry="5"/><ellipse cx="248" cy="182" rx="3.5" ry="5"/>
+      <circle cx="219" cy="180" r="1" fill="#fff1c4"/><circle cx="249" cy="180" r="1" fill="#fff1c4"/>
+    </g>
+    <path d="M226 194q6 5 13 0" fill="none" stroke="#244c4c" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M207 193h6m41 0h6" fill="none" stroke="#e09e94" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g fill="#ffe8a3">
+    <g class="fly"><circle cx="127" cy="137" r="8" opacity=".17"/><circle cx="127" cy="137" r="2.7"/></g>
+    <g class="fly fly-two"><circle cx="279" cy="130" r="8" opacity=".17"/><circle cx="279" cy="130" r="2.6"/></g>
+    <g class="fly fly-three"><circle cx="378" cy="191" r="8" opacity=".17"/><circle cx="378" cy="191" r="2.5"/></g>
+  </g>
+  <g fill="#101c2d" stroke="#101c2d" stroke-width="3" stroke-linecap="round">
+    <path d="M0 276q21-7 35-40-1 32-15 59 23-22 41-21-27 18-29 46H0zm480-19q-24-10-29-46-5 34 4 60-20-24-34-25 17 18 24 40-15-15-35-16 25 17 31 50h39z" stroke="none"/>
+    <path d="M9 320q11-48 6-107m435 107q-4-56-25-111m43 111q3-41 2-99" fill="none"/>
+    <rect x="11" y="205" width="7" height="25" rx="3" stroke="none"/>
+    <rect x="422" y="201" width="7" height="22" rx="3" stroke="none"/>
+    <rect x="466" y="213" width="8" height="26" rx="3" stroke="none"/>
+  </g>
+</svg>
