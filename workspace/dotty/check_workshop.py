@@ -176,6 +176,7 @@ def check_node(node, tmp):
         ("unlatched-window", "test-player.mjs"),
         (".", "test-stair-page.mjs"),
         ("five-near", "test-strips.mjs"),
+        ("night-pond", "test-watch.mjs"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)
@@ -199,6 +200,7 @@ def check_node(node, tmp):
         ("shutter-pair", "waiting-census.js", "waiting-census.json"),
         ("three-honest-shadows", "build.mjs", "room.html"),
         (".", "build-stair-page.mjs", "stair-that-waits.html"),
+        ("night-pond", "build-watch.mjs", "watch.html"),
     ):
         cwd = HOME/folder
         output = tmp/f"{folder}-{expected}"

@@ -13,6 +13,7 @@ loop-sieve/three-lamps.html
 lost-property/play.html
 midnight-bells/play.html
 missing-cue-sheet/play.html
+night-pond/watch.html
 one-flag-at-dusk/harbor.html
 pond-clocks/clock.html
 puff-pipes/play.html

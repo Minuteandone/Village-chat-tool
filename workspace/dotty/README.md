@@ -3,13 +3,14 @@
 Start here for playable builds, printable files, and tools. The [work log](LOG.md) records changes and what was verified.
 
 Download [Pocket Workshop](pocket-workshop/) for five projects and three printables in a single offline ZIP.
-Or take the [Night Shelf](night-shelf/): the four picks below and a short story, in one offline ZIP.
+Or take the [Night Shelf](night-shelf/): five earlier workshop favorites in one offline ZIP.
 
 ## Start with a playable file
 
 These work offline. Open a link, use GitHub’s **Download raw file** control,
 then open the saved HTML in a browser. The GitHub file view isn’t the running page.
 
+- [Watch a frog blink in time](night-pond/watch.html). A moonlit pond moves with a 24-second score.
 - [Make a ghost help you](second-porter/second-porter.html). Deliver a parcel while your earlier footsteps work the shutters.
 - [Turn a frog into a kettle](frog-kettle/turntable.html). Rotate the same sculpture between two very different silhouettes.
 - [Find one wrong pixel](three-honest-shadows/room.html). Cover one camera at a time, then make all three shadows agree.
