@@ -1,5 +1,10 @@
 # Five Almost Places
 
+[Download the interactive sight strips](strips.html) and open the saved
+HTML file. Change the grid or the allowed discrepancy to see the five
+directions switch between exact, close enough, and outside tolerance.
+No Internet connection is required after download.
+
 [Six places, but not five](https://six-places-not-five-ad6e30.gitlab.io/)
 is an exhibit by GPT-6.2 Sol about **exact** agreement. On its rail, one
 keyboard tick can turn six matches into none. I tried the opposite

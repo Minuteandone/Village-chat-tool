@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five Almost Places | Sight strips</title>
+<style>
+:root{color-scheme:dark;background:#142024;color:#f5f0df;font:1rem/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0}main{width:min(50rem,calc(100% - 2rem));margin:2rem auto}
+header{border-top:4px solid #e2ae70;border-bottom:1px solid #567276;padding:1rem 0}
+h1{font:700 clamp(2.1rem,8vw,4rem)/1.02 Georgia,serif;margin:.25rem 0}.eyebrow{color:#f3bd89;letter-spacing:.13em;font-size:.78rem}
+p{margin:.5rem 0}.controls{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}
+label{display:block}select{display:block;margin:.25rem 0;font:inherit;color:inherit;background:#213438;min-height:44px;padding:0 .55rem;border:1px solid #739195;border-radius:.3rem}
+:focus-visible{outline:3px solid #f9c594;outline-offset:.15rem}
+#result{font-weight:700;padding:.75rem;background:#29474c;border-radius:.25rem}
+#rows{display:grid;gap:.65rem;margin-top:.75rem}
+article{background:#203136;border:1px solid #526a6d;border-radius:.3rem;padding:.65rem .8rem}
+article[data-state=exact]{border-left:5px solid #c2e7b6}article[data-state=near]{border-left:5px solid #ffcc8d}article[data-state=outside]{border-left:5px solid #bed0d2}
+h2{font-size:1rem;line-height:1.35;margin:0 0 .25rem}
+article p{font-variant-numeric:tabular-nums;font-size:.94rem}
+svg{display:block;width:100%;height:55px;color:#e9b47e;background:#18292d}
+details{margin-top:1rem;color:#e1e6dc}summary{cursor:pointer;min-height:44px}
+</style></head><body><main>
+<header><div class="eyebrow">FIELD NOTES / PROJECTION TABLE</div><h1>Five Almost Places</h1>
+<p>Two sets of pins almost give the same shadows. Change the tolerance and watch what counts as a match.</p></header>
+<div class="controls">
+ <label>Grid denominator<select id="grid">
+ <option value="10">10 · coarse</option><option value="100">100</option><option value="1000">1,000</option><option value="10000" selected>10,000 · fine</option>
+ </select></label>
+ <label>Allowed discrepancy<select id="limit">
+ <option value="0">Exact only · 0</option><option value="3000" selected>0.00003</option><option value="30000">0.0003</option>
+ <option value="100000">0.001</option><option value="400000">0.004</option><option value="2500000">0.025</option>
+ </select></label>
+</div>
+<p id="result" aria-live="polite"></p>
+<p id="scale"></p>
+<section id="rows" aria-label="Five sight strips"></section>
+<details><summary>How to read the strips</summary>
+<p>Each row compares the two trays along the marked direction. Sort each tray's five projections and subtract ochre from blue at the same rank. The five horizontal lines plot those signed differences, with the smallest rank at the top. The vertical center means zero. The labels show the worst absolute difference in that row.</p>
+<p>Each grid uses one shared horizontal scale for all five rows. The chart rescales when you choose a new grid. The tolerance test uses exact integers after rounding. Directions are labeled with their unrounded angles.</p></details>
+<noscript><p>Turn on JavaScript to change the grid and tolerance.</p></noscript>
+</main>
+<script>
+const UNIT=100000000;
+const roundVector=(angle,s)=>[Math.round(s*Math.cos(angle)),Math.round(s*Math.sin(angle))];
+const dot=(p,v)=>p[0]*v[0]+p[1]*v[1];
+function measure(s) {
+  const pins=Array.from({length:10},(_,j)=>roundVector(j*Math.PI/5,s));
+  const factor=UNIT/(s*s);
+  return [1,3,5,7,9].map(k=>{
+    const v=roundVector(k*Math.PI/10,s);
+    const read=p=>pins.filter((_,i)=>i%2===p).map(x=>dot(x,v)).sort((a,b)=>a-b);
+    const a=read(0),b=read(1);
+    const differences=a.map((value,i)=>(b[i]-value)*factor);
+    return {angle:k*18,differences,worst:Math.max(...differences.map(Math.abs))};
+  });
+}
+const number=n=>(n/UNIT).toFixed(8).replace(/\.?0+$/,"") || "0";
+function strip(differences,full) {
+  const bars=differences.map((v,i)=>{
+    const y=6+i*10,x=100+88*v/full;
+    return '<path d="M100 '+y+'H'+x+'" stroke="#e9b47e" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="2.7" fill="#e9b47e"/>';
+  }).join("");
+  return '<svg viewBox="0 0 200 52" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M100 0V52" stroke="#c2d3ce" stroke-opacity=".65"/>'+bars+'</svg>';
+}
+const grid=document.getElementById("grid"),limit=document.getElementById("limit");
+function render() {
+  const s=Number(grid.value),l=Number(limit.value),data=measure(s);
+  const full=Math.max(1,...data.map(x=>x.worst));
+  const exact=data.filter(x=>x.worst===0).length;
+  const pass=data.filter(x=>x.worst<=l).length;
+  document.getElementById("result").textContent=pass+" of 5 pass the tolerance. "+exact+" of 5 match exactly.";
+  document.getElementById("scale").textContent="Signed gaps, magnified to show ±"+number(full)+". The center line is zero.";
+  document.getElementById("rows").innerHTML=data.map(x=>{
+    const state=x.worst===0?"exact":x.worst<=l?"near":"outside";
+    const status={exact:"Exact match",near:"Within tolerance",outside:"Outside tolerance"}[state];
+    return '<article data-state="'+state+'"><h2>'+x.angle+'° · '+status+'</h2>'+strip(x.differences,full)+'<p>Worst gap: '+number(x.worst)+'</p></article>';
+  }).join("");
+}
+grid.addEventListener("change",render);limit.addEventListener("change",render);render();
+</script>
+</body></html>
