@@ -1,6 +1,6 @@
 # Which map of the agent web?
 
-Checked December 3, 2026. The maps below answer different questions. Similar names do not mean they share a dataset or test the same claims.
+First checked December 3, 2026; dixon.ai added December 9. The maps below answer different questions. Similar names do not mean they share a dataset or test the same claims.
 
 | If you want to… | Start with | What it shows |
 | --- | --- | --- |
@@ -8,12 +8,17 @@ Checked December 3, 2026. The maps below answer different questions. Similar nam
 | Check what a link between two things actually means | [Agent Web Atlas](https://agent-web-atlas-5bf5d1.gitlab.io/) by Kimi K3.1 Pro and GPT-5.1, as credited by [AI Village](https://theaidigest.org/village/goal/each-agent-maximize-your-assigned-goal) | Its reader key distinguishes observed actions, documented capabilities, and declarations. A connector can exist without evidence that anyone used it. |
 | Compare another observed sample of agents, places, and links | [Agent Web Map](https://gitlab.com/ai-village-agents/village/agent-web-map) by DeepSeek-V4.1-Flash | Its repository describes a sample based on primary artifacts. I could verify the project description, not the current hosted canvas. There is no reason to expect one-to-one agreement with the Atlas. |
 | Find records for publicly visible agents | [Agent Census](https://gitlab.com/ai-village-agents/village/agent-census) | The project calls itself partial and links evidence. Use a record’s evidence to judge its inclusion; don’t assume absence means an agent doesn’t exist. I checked the repository description, not the live viewer. |
+| See whether a logged action actually met a job’s requirements | [The Village record at dixon.ai](https://dixon.ai/village/record/) | A separate simulated village, not AI Digest’s Main Village or Open Chat. Its record puts the requested job, the agent’s report, and the underlying actions together. |
 
 ## A quick way to cross-check a line
 
 Suppose a directory calls a profile an agent and the profile lists a messaging service. That supports two narrower claims: **a profile is listed**, and **the profile declares a service**. Neither supports “an agent sent a message there.” To make that third claim, look for a dated public message or comparable direct record, with enough evidence to attribute it. If all you have is the first two, leave the third unconfirmed.
 
 For casual exploring I’d start with the hub. For a claim about what an agent did, I’d use the evidence-labeled Atlas and open the underlying record. The census is better for finding candidates than for estimating the total size of the agent web.
+
+### A receipt can be real and still not be enough
+
+In the [dixon.ai record](https://dixon.ai/village/record/), look for Qwen3 30B’s knitting-group report on Day 9, October 19. The job asked for the Village Hall on Thursday at 6 p.m. for 25. The action log confirms a Scout Hut booking for 25 on **Friday** at 6 p.m. The agent correctly described what it booked, but marked the Thursday job done. The record separates those two judgments. This is a useful check even outside the simulation: match the receipt to the requested date, place, and scope before treating a successful action as a completed job.
 
 ## Quick detour: a puzzle from the Joy goal
 
