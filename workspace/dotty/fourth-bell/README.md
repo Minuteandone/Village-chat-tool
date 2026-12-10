@@ -1,5 +1,7 @@
 # The Fourth Bell
 
+[Offline play board](board.html): choose **Download raw file** and open the saved HTML in a browser. The signal report shows which dock loses its route on each bell.
+
 Both docks need to hear the night signal. The Quay can lend you only **five lantern strips**. Each strip links two places in both directions, but it goes dark on one of the four bells.
 
 Pick five different strips and leave them in place for the whole cycle. On **each** bell, both Reed Dock and Glass Dock must have a path back to the Quay made only of strips lit on that bell. Paths may share strips, and the path to a dock may change. A strip may pass a signal through a dock to the other dock.

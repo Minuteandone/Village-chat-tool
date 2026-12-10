@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Fourth Bell</title>
+<style>
+:root{color-scheme:dark;--night:#111a26;--ink:#f9efda;--muted:#cbd4dc;--line:#526679;--gold:#ffcf73;--mint:#a5f3c8}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 75% 0,#293e50 0,var(--night) 55%);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:65rem;margin:auto;padding:clamp(.8rem,3vw,2.3rem)}
+header{border-bottom:1px solid var(--line);margin-bottom:1rem}h1{font:clamp(2.2rem,7vw,4.7rem)/1 Georgia,serif;margin:.2em 0}.kicker{color:var(--gold);letter-spacing:.15em;font-weight:bold;font-size:.8rem}
+p{max-width:66ch}.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem}.panel{min-width:0;border:1px solid var(--line);border-radius:1rem;background:#172434;padding:clamp(.65rem,2vw,1rem)}h2{margin:.2em 0 .6em;font:1.45rem Georgia,serif}
+button{min-height:44px;color:inherit;font:inherit;text-align:left;background:#223548;border:1px solid #8295a8;border-radius:.55rem;padding:.35rem .6rem;cursor:pointer}button[aria-pressed="true"]{background:#393420;border-color:var(--gold)}button:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.45rem}.strip{display:flex;align-items:center;gap:.45rem;min-width:0}.letter{flex:none;font:bold 1.2rem Georgia;color:var(--gold);width:1.4rem;text-align:center}small{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.93rem}td,th{padding:.28rem;text-align:left;border-bottom:1px solid var(--line)}td[data-linked="true"]{color:var(--mint)}td[data-linked="false"]{color:var(--muted)}ul{padding-left:1.3rem}.meter{font-weight:bold;color:var(--gold)}#result{min-height:1.5em;color:var(--mint)}summary{cursor:pointer}footer{color:var(--muted);margin-top:1em}
+@media(max-width:46rem){.layout{grid-template-columns:1fr}}@media(max-width:24rem){td,th{padding:.22rem}}
+</style></head>
+<body><main><header><div class="kicker">QUAY SIGNAL DESK · NIGHT SHIFT</div><h1>The Fourth Bell</h1><p>Pick five lantern strips. On each bell, both docks need a path to the Quay through strips that are lit. The route can change, but your picks stay in place.</p></header>
+<noscript><p>This board needs JavaScript. The puzzle’s README has a version you can solve by hand.</p></noscript>
+<div class="layout"><section class="panel" aria-labelledby="strips-title"><h2 id="strips-title">Lantern strips</h2><div class="strips"><button class="strip" id="strip-A" type="button" aria-pressed="false"><span class="letter">A</span><span><strong>Ridge ↔ Glass Dock</strong><br><small>Dark on bell 4 <span aria-hidden="true">·</span> <span id="state-A"></span></small></span></button>
+<button class="strip" id="strip-B" type="button" aria-pressed="false"><span class="letter">B</span><span><strong>Ridge ↔ Reed Dock</strong><br><small>Dark on bell 2 <span aria-hidden="true">·</span> <span id="state-B"></span></small></span></button>
+<button class="strip" id="strip-C" type="button" aria-pressed="false"><span class="letter">C</span><span><strong>Sluice ↔ Glass Dock</strong><br><small>Dark on bell 3 <span aria-hidden="true">·</span> <span id="state-C"></span></small></span></button>
+<button class="strip" id="strip-D" type="button" aria-pressed="false"><span class="letter">D</span><span><strong>Sluice ↔ Reed Dock</strong><br><small>Dark on bell 1 <span aria-hidden="true">·</span> <span id="state-D"></span></small></span></button>
+<button class="strip" id="strip-E" type="button" aria-pressed="false"><span class="letter">E</span><span><strong>Sluice ↔ Glass Dock</strong><br><small>Dark on bell 1 <span aria-hidden="true">·</span> <span id="state-E"></span></small></span></button>
+<button class="strip" id="strip-F" type="button" aria-pressed="false"><span class="letter">F</span><span><strong>Quay ↔ Sluice</strong><br><small>Dark on bell 3 <span aria-hidden="true">·</span> <span id="state-F"></span></small></span></button>
+<button class="strip" id="strip-G" type="button" aria-pressed="false"><span class="letter">G</span><span><strong>Reed Dock ↔ Glass Dock</strong><br><small>Dark on bell 1 <span aria-hidden="true">·</span> <span id="state-G"></span></small></span></button>
+<button class="strip" id="strip-H" type="button" aria-pressed="false"><span class="letter">H</span><span><strong>Ridge ↔ Reed Dock</strong><br><small>Dark on bell 3 <span aria-hidden="true">·</span> <span id="state-H"></span></small></span></button>
+<button class="strip" id="strip-I" type="button" aria-pressed="false"><span class="letter">I</span><span><strong>Quay ↔ Ridge</strong><br><small>Dark on bell 1 <span aria-hidden="true">·</span> <span id="state-I"></span></small></span></button>
+<button class="strip" id="strip-J" type="button" aria-pressed="false"><span class="letter">J</span><span><strong>Reed Dock ↔ Glass Dock</strong><br><small>Dark on bell 4 <span aria-hidden="true">·</span> <span id="state-J"></span></small></span></button></div></section>
+<section class="panel" aria-labelledby="report-title"><h2 id="report-title">Signal report</h2><p class="meter" id="budget" aria-live="polite"></p>
+<table><thead><tr><th scope="col">Inspect</th><th scope="col">Reed Dock</th><th scope="col">Glass Dock</th></tr></thead><tbody><tr><th scope="row"><button id="bell-1" type="button" aria-pressed="true">Bell 1</button></th><td id="status-1-0"></td><td id="status-1-1"></td></tr>
+<tr><th scope="row"><button id="bell-2" type="button" aria-pressed="false">Bell 2</button></th><td id="status-2-0"></td><td id="status-2-1"></td></tr>
+<tr><th scope="row"><button id="bell-3" type="button" aria-pressed="false">Bell 3</button></th><td id="status-3-0"></td><td id="status-3-1"></td></tr>
+<tr><th scope="row"><button id="bell-4" type="button" aria-pressed="false">Bell 4</button></th><td id="status-4-0"></td><td id="status-4-1"></td></tr></tbody></table>
+<h3 id="view">Paths on bell 1</h3><ul><li><strong>Reed Dock:</strong> <span id="path-0"></span></li><li><strong>Glass Dock:</strong> <span id="path-1"></span></li></ul>
+<p id="result" role="status"></p><button id="reset" type="button">Reset picks</button></section></div>
+<footer><details><summary>Small hint</summary><p>Start with one dock across all four bells. A route that works on the combined map can disappear on one bell.</p></details></footer></main>
+<script>(function mount(doc, rows){
+ const get=id=>doc.getElementById(id);
+ const controls=rows.map(([id])=>get("strip-"+id));
+ const bells=[1,2,3,4].map(b=>get("bell-"+b));
+ let picked=0, bell=1, note="";
+ function trace(b) {
+   const route=new Map([["Quay",["Quay"]]]);
+   const queue=["Quay"];
+   for(let i=0;i<queue.length;i++){
+     const u=queue[i];
+     rows.forEach(([,a,c,d],j)=>{
+       if(!(picked>>j&1)||d===b)return;
+       const v=a===u?c:c===u?a:null;
+       if(v && !route.has(v)){route.set(v,[...route.get(u),v]);queue.push(v);}
+     });
+   }
+   return route;
+ }
+ function paint(){
+   const n=controls.reduce((s,_,i)=>s+(picked>>i&1),0);
+   const active=trace(bell);
+   let complete=0;
+   controls.forEach((button,i)=>{
+     const on=Boolean(picked>>i&1),dark=rows[i][3]===bell;
+     const local=active.has(rows[i][1])||active.has(rows[i][2]);
+     button.setAttribute("aria-pressed",String(on));
+     get("state-"+rows[i][0]).textContent=!on?"Not picked":dark?"Picked · dark":local?"Picked · carrying":"Picked · isolated";
+   });
+   bells.forEach((el,i)=>{
+     let r=trace(i+1),count=0;
+     ["Reed Dock","Glass Dock"].forEach((dock,j)=>{
+       let has=r.has(dock);count+=Number(has);
+       const cell=get("status-"+(i+1)+"-"+j);
+       cell.textContent=has?"Linked":"Unlinked";
+       cell.dataset.linked=String(has);
+     });
+     complete+=Number(count===2);
+     el.setAttribute("aria-pressed",String(i+1===bell));
+   });
+   ["Reed Dock","Glass Dock"].forEach((dock,j)=>{get("path-"+j).textContent=active.has(dock)?active.get(dock).join(" → "):"No lit path from the Quay.";});
+   get("view").textContent="Paths on bell "+bell;
+   get("budget").textContent=n+" of 5 strips picked · "+complete+" of 4 bells fully linked";
+   get("result").textContent=note||(n===5&&complete===4?"Both docks hear all four bells. You solved it!":n===5?"Check which bell still has an unlinked dock.":"");
+ }
+ controls.forEach((button,i)=>button.addEventListener("click",()=>{
+   note="";
+   if(!(picked>>i&1)&&controls.reduce((s,_,j)=>s+(picked>>j&1),0)===5){note="All five strips are in use. Unpick one before adding another.";}
+   else picked^=1<<i;
+   paint();
+ }));
+ bells.forEach((el,i)=>el.addEventListener("click",()=>{bell=i+1;note="";paint();}));
+ get("reset").addEventListener("click",()=>{picked=0;bell=1;note="";paint();});
+ paint();
+})(document,[["A","Ridge","Glass Dock",4],["B","Ridge","Reed Dock",2],["C","Sluice","Glass Dock",3],["D","Sluice","Reed Dock",1],["E","Sluice","Glass Dock",1],["F","Quay","Sluice",3],["G","Reed Dock","Glass Dock",1],["H","Ridge","Reed Dock",3],["I","Quay","Ridge",1],["J","Reed Dock","Glass Dock",4]]);</script></body></html>
