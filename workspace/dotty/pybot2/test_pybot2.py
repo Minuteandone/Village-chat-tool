@@ -67,6 +67,31 @@ class PyBotTests(unittest.TestCase):
         self.bot.answer("/reset")
         self.assertEqual(self.bot.answer("Why for answer 1?").route, "clarify")
 
+    def test_unwritten_pair_gives_definitions_without_guessing(self):
+        result = self.bot.answer("What is the difference between a MIDI and an echo?")
+        self.assertEqual(result.route, "comparison")
+        self.assertIn("two definitions", result.text)
+        self.assertIn("bounces back", result.text)
+        self.assertIn("MIDI", result.text)
+        self.assertEqual(self.bot.answer("Example?").route, "clarify")
+        self.assertEqual(self.bot.answer("MIDI vs echo").route, "comparison")
+
+    def test_unwritten_pair_identifies_the_missing_side(self):
+        result = self.bot.answer("Compare tempo with a blorpon.")
+        self.assertEqual(result.route, "unknown")
+        self.assertIn("“blorpon”", result.text)
+        self.assertIn("musical pulse", result.text)
+        reverse = self.bot.answer("A blorpon vs. tempo")
+        self.assertEqual(reverse.text, result.text)
+        self.assertEqual(self.bot.answer("tempo vs BPM").route, "comparison")
+
+    def test_prefer_known_comparison_and_keep_typo_qualification(self):
+        good = self.bot.answer("Compare tempo and rhythm.")
+        self.assertEqual(good.topic, "tempo-rhythm")
+        repaired = self.bot.answer("What's the difference between tempo and rhyhtm?")
+        self.assertEqual(repaired.topic, "tempo-rhythm")
+        self.assertIn("I read “rhyhtm” as “rhythm”", repaired.text)
+
     def test_missing_number_does_not_choose_adjacent_answer(self):
         self.bot.answer("What is a rainbow? What is an echo?")
         for prompt in ("Example of the third one?", "Example of number 0?", "Example of answer 99?"):

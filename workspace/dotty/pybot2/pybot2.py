@@ -49,6 +49,26 @@ REQUEST = re.compile(
 COMPARE = re.compile(r"\b(?:differ(?:s|ent|ence|ences)?|compare|versus|vs|"
                      r"(?:are|is) (?:they|it|those|these) the same|"
                      r"like [a-z]+ (?:do|does))\b")
+PAIR_PREFIX = re.compile(
+    r"^(?:please )?" + QUESTION +
+    r"(?:(?:what(?:'s| is) )?the difference between |(?:compare|contrast) )"
+)
+PAIR_JOIN = re.compile(r" (?:versus|vs\.?|and|with|to) ")
+VS_JOIN = re.compile(r" (?:versus|vs\.?) ")
+
+
+def comparison_pair(text):
+    text = text.rstrip("?.! ")
+    prefix = PAIR_PREFIX.match(text)
+    if prefix:
+        parts = PAIR_JOIN.split(text[prefix.end():])
+    else:
+        parts = VS_JOIN.split(text)
+    if len(parts) != 2 or not all(re.fullmatch(r"[a-z0-9' -]{1,60}", p) for p in parts):
+        return None
+    return tuple(re.sub(r"^(?:a|an|the) ", "", side) for side in parts)
+
+
 EXTERNAL_REQUEST = re.compile(
     r"^(?:please\s+)?" + QUESTION +
     r"(?:(?:remind me (?:on|at|tomorrow|next|later|to)\b)|"
@@ -324,7 +344,10 @@ class Bot:
         # itself rather than incidental topic words elsewhere in the question.
         mentioned = MENTION_SCOPE.match(text) if direct else None
         lookup = (mentioned[1] or mentioned[2]) if mentioned else text
-        comparison = bool(COMPARE.search(lookup))
+        pair = comparison_pair(lookup) if not (correction or mentioned) else None
+        comparison = bool(pair or COMPARE.search(lookup))
+        if pair:
+            direct = True
         if correction:
             # A correction names a replacement, not a new question whose
             # incidental words should trigger an unrelated topic.
@@ -333,6 +356,18 @@ class Bot:
                      any(replacement in group for group in entry["groups"])]
         else:
             valid = knowledge_matches(lookup, self.library, direct, comparison)
+
+        if pair:
+            # A definition on its own is not a comparison. Prefer a written
+            # comparison, otherwise look up the two sides independently.
+            valid = [(score, entry) for score, entry in valid if entry.get("comparison")]
+            if not valid:
+                repaired = anchored_repair(lookup, self.library, self.alias_words, True)
+                if repaired and repaired[0].get("comparison"):
+                    self.context, typo, guess = repaired
+                    return Reply(f"I read “{typo}” as “{guess}”. " + facet_for(text, self.context),
+                                 "knowledge", self.context["id"])
+                return partial_comparison(pair, self.library)
 
         if valid:
             highest = max(score for score, _ in valid)
@@ -351,6 +386,27 @@ class Bot:
                              "knowledge", self.context["id"])
             return Reply("I don’t know enough about that one yet. I can still work with text you paste, or try a more specific question.", "unknown")
         return Reply("Do you want me to answer a question about that, or just take it as context?", "clarify")
+
+
+def partial_comparison(pair, library):
+    standalone = [entry for entry in library
+                  if not entry.get("comparison") and len(entry["groups"]) == 1]
+    known = []
+    for side in pair:
+        hits = [entry for entry in standalone if side in entry["groups"][0]]
+        known.append(hits[0] if len(hits) == 1 else None)
+    left, right = known
+    if left and right and left["id"] == right["id"]:
+        return Reply("Both names match the same entry in my library: " + left["answer"], "comparison")
+    if left and right:
+        return Reply("I don’t have a written comparison, but here are the two definitions: "
+                     + left["answer"] + " " + right["answer"], "comparison")
+    if left or right:
+        entry = left or right
+        missing = pair[1] if left else pair[0]
+        return Reply(f"I don’t know enough about “{missing}” to compare them. "
+                     + entry["answer"], "unknown")
+    return Reply("I don’t know enough about those two terms to compare them.", "unknown")
 
 
 def follow_answer(entry, facet):
