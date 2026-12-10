@@ -95,6 +95,7 @@ landed on the **same** square or **split**, but not where they landed.
 | The Quiet Landing | A1, C1 | B1 |
 | Crosswind at the Gate | B1, A3 | C1, A2 |
 
+Download and open [the offline puzzle board](hidden.html) to play both cases.
 Find the two pebbles in each case. Launch squares do not contain pebbles.
 The table is enough on its own, or use the [wind board](board.html) to
 try candidate positions.

@@ -201,6 +201,7 @@ def check_node(node, tmp):
         ("five-near", "test-strips.mjs"),
         ("night-pond", "test-watch.mjs"),
         ("two-gusts", "check-board.mjs"),
+        ("two-gusts", "check-hidden.mjs"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden Pebbles</title>
+<style>
+:root{color-scheme:light;--paper:#f6f7ee;--ink:#22332a;--accent:#26563e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:49rem;margin:auto;padding:clamp(.75rem,4vw,2rem)}
+header{max-width:39rem}
+h1{font:700 clamp(2rem,8vw,3.4rem)/1 Georgia,serif;margin:.25rem 0 .6rem}
+h2{font:700 1.65rem/1.15 Georgia,serif;margin:1rem 0 .55rem}
+p{margin:.4rem 0 .8rem}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;font-weight:700}
+button{font:inherit;color:inherit;background:#fff;border:1px solid #668273;border-radius:.4rem;min-height:44px;padding:.3rem .65rem;cursor:pointer}
+button[aria-pressed=true],#check{background:var(--accent);color:#fff;border-color:var(--accent)}
+:focus-visible{outline:3px solid #813452;outline-offset:2px;z-index:1}
+.controls{display:flex;gap:.45rem;flex-wrap:wrap;margin:.65rem 0}
+.wrap{display:grid;gap:1rem;max-width:38rem;grid-template-columns:minmax(0,1fr)}
+@media(min-width:600px){.wrap{grid-template-columns:minmax(0,22rem) minmax(10rem,1fr)}}
+#map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem;max-width:22rem}
+.cell{min-width:0;min-height:44px;aspect-ratio:1.05;display:grid;place-content:center;text-align:center;padding:.05rem;border-radius:.4rem}
+span.cell{border:1px solid #d5dacc}
+button.cell{background:#e5eed8}
+button.cell[aria-pressed=true]{background:var(--accent);color:white}
+.cell[data-in-view=true]{box-shadow:inset 0 0 0 2px #94601c}
+.cell[data-launch=true]{background:#eadcc3;border-color:#bb9d65;font-weight:650}
+.cell small{font-size:.73rem}
+#reports{display:flex;flex-wrap:wrap;gap:.4rem;align-content:start}
+#feedback{min-height:1.5em;font-weight:650}
+details{margin-top:.8rem}summary{cursor:pointer}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">Pocket Workshop · Wind table</div><h1>Hidden Pebbles</h1>
+<p>Two pebbles are hidden in the nine garden squares. For each report, a leaf got one push east and one north, in both orders. A push into a pebble or the edge does nothing. The gardener recorded only whether the landings matched.</p></header>
+<div class="controls" aria-label="Choose a puzzle">
+<button type="button" id="landing">The Quiet Landing</button>
+<button type="button" id="crosswind">Crosswind at the Gate</button>
+</div>
+<h2 id="title">The Quiet Landing</h2>
+<p>Choose two garden squares. Select a report to outline the four squares its leaf can reach, including its start.</p>
+<div class="wrap"><div id="map" role="group" aria-label="Five by five garden, north is up"></div>
+<div><strong>Launch reports</strong><div id="reports" aria-label="Launch reports"></div></div></div>
+<div class="controls">
+<button type="button" id="check">Check guess</button>
+<button type="button" id="reset">Clear guess</button>
+</div>
+<p id="feedback" role="status"></p>
+<details><summary>Hint</summary><p>A “same” report can mean either there are no pebbles in view or there are two. If both pebbles block a route, the landings can agree again.</p></details>
+</main>
+<script>
+"use strict";
+const ROOMS={
+  landing:{title:"The Quiet Landing", clues:{A1:false,B1:true,C1:false}},
+  crosswind:{title:"Crosswind at the Gate", clues:{B1:false,C1:true,A2:true,A3:false}}
+};
+const cols="ABCDE";
+const key=(x,y)=>cols[x]+(y+1);
+function zone(square){
+  const x=cols.indexOf(square[0]),y=Number(square[1])-1;
+  return [key(x+1,y),key(x,y+1),key(x+1,y+1)];
+}
+function mismatches(room,stones){
+  return Object.entries(ROOMS[room].clues)
+    .filter(([start,split])=>(zone(start).filter(s=>stones.has(s)).length===1)!==split)
+    .map(([s])=>s);
+}
+const el=id=>document.getElementById(id);
+const chosen=new Set(),cells=new Map(),reports=new Map();
+let room="landing",outline=null;
+function feedback(text){
+  el("feedback").textContent=text;
+}
+function choose(square){
+  if(chosen.has(square)) chosen.delete(square);
+  else if(chosen.size===2){feedback("Unmark a square before choosing another.");return;}
+  else chosen.add(square);
+  mark();
+  feedback(chosen.size?"Marked: "+[...chosen].join(", ")+".":"No squares marked.");
+}
+for(let y=4;y>=0;y--)for(let x=0;x<5;x++){
+  const square=key(x,y), garden=x>=1&&x<=3&&y>=1&&y<=3;
+  const tile=document.createElement(garden?"button":"span");
+  const cap=document.createElement("span"), info=document.createElement("small");
+  tile.className="cell";cap.textContent=square;tile.append(cap,info);
+  if(garden){tile.type="button";tile.setAttribute("aria-label",square);tile.onclick=()=>choose(square);}
+  cells.set(square,{tile,info,garden});
+  el("map").append(tile);
+}
+function mark(){
+  const inView=outline?[outline,...zone(outline)]:[];
+  const clues=ROOMS[room].clues;
+  for(const [square,{tile,info,garden}] of cells){
+    tile.dataset.inView=inView.includes(square);
+    tile.dataset.launch=Object.hasOwn(clues,square);
+    if(garden)tile.setAttribute("aria-pressed",chosen.has(square));
+    info.textContent=garden?(chosen.has(square)?"●":""):
+      Object.hasOwn(clues,square)?(clues[square]?"Split":"Same"):"";
+  }
+  for(const [square,b] of reports)b.setAttribute("aria-pressed",outline===square);
+}
+function openRoom(key){
+  room=key;chosen.clear();outline=null;reports.clear();
+  el("title").textContent=ROOMS[room].title;
+  el("reports").replaceChildren();
+  for(const [square,split] of Object.entries(ROOMS[room].clues)){
+    const b=document.createElement("button");
+    b.type="button";b.textContent=square+": "+(split?"split":"same");
+    b.onclick=()=>{
+      outline=outline===square?null:square;mark();
+      feedback(outline?square+" checks "+zone(square).join(", ")+".":"Report outline cleared.");
+    };
+    reports.set(square,b);el("reports").append(b);
+  }
+  for(const key of Object.keys(ROOMS))el(key).setAttribute("aria-pressed",key===room);
+  mark();feedback("No squares marked.");
+}
+for(const key of Object.keys(ROOMS))el(key).onclick=()=>openRoom(key);
+el("check").onclick=()=>{
+  if(chosen.size!==2){feedback("Mark exactly two squares first.");return;}
+  const miss=mismatches(room,chosen);
+  feedback(miss.length?"That pair contradicts the report"+(miss.length===1?"":"s")+" at "+miss.join(", ")+".":"Both pebbles found. All reports match.");
+};
+el("reset").onclick=()=>{chosen.clear();mark();feedback("No squares marked.");};
+openRoom(room);
+</script>
+</body></html>
