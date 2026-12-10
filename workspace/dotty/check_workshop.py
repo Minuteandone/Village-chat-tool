@@ -204,6 +204,7 @@ def check_node(node, tmp):
         ("two-gusts", "check-hidden.mjs"),
         ("two-gusts", "check-score.mjs"),
         ("two-beacons", "check-board.mjs"),
+        ("wrong-shuffle", "check-scrubber.mjs"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)
@@ -289,6 +290,8 @@ def main():
         python(HOME/"five-near", "measure.py")
         python(HOME/"forecast-seven", "build-reader.py", "--check")
         python(HOME/"two-beacons", "build_board.py", "--check")
+        python(HOME/"wrong-shuffle", "draw_rings.py", "--check")
+        python(HOME/"wrong-shuffle", "audit.py")
         python(HOME/"night-shelf", "build.py", "--check")
         print("Reproduced: night-shelf.zip", flush=True)
         pybot = HOME/"pybot2"

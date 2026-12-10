@@ -36,4 +36,4 @@ Run `python -B audit.py` from this folder. It compares cycle counting on the pos
 
 Run `python -B draw_rings.py --check` to verify all 16 arrows and reproduce the illustration.
 
-**Possible next step:** make a scrubber to compare the nearly-reset deck at shuffle 40 with its exact return at 120.
+[Open the offline deck comparison](compare.html). Download the raw HTML, then open it in a browser. It starts at the three-slot near-return. Step by one or jump to shuffles 0, 8, 40, and 120. The two decks are compared at every step by `node check-scrubber.mjs`; live phone rendering has not been tested.

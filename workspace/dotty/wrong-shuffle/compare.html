@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Wrong Perfect Shuffle</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4efe3;color:#222d36;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:65rem;margin:auto;padding:clamp(.8rem,3vw,2rem)}
+h1,h2{font-family:Georgia,serif;line-height:1.15;margin:.3rem 0 .65rem}
+h1{font-size:clamp(2.15rem,6vw,3.9rem)}
+h2{font-size:1.45rem}
+p{margin:.4rem 0 .9rem}
+.kicker{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;color:#74432f}
+.control,.panel{border:1px solid #8f8c7d;border-radius:.8rem;padding:.85rem;background:#fdf9ef}
+.control{margin:1rem 0}
+.row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+button{font:inherit;min-height:2.75rem;padding:.25rem .65rem;border:1px solid #706a61;border-radius:.45rem;background:#fffdf5;color:#222d36}
+button:disabled{opacity:.55}
+button[aria-pressed=true]{background:#283e4b;color:white}
+:focus-visible{outline:3px solid #99462b;outline-offset:2px}
+input[type=range]{width:100%;min-height:2.75rem;accent-color:#283e4b;margin:0}
+#position{font-weight:700}
+.panes{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))}
+.panel{min-width:0}
+.cards{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:.2rem;padding:0;list-style:none}
+.cards li{border:1px solid #736d5d;line-height:1.5;padding:.14em 0;border-radius:.22rem;text-align:center;font-variant-numeric:tabular-nums;font-size:.88rem}
+.cards li.off{border:2px dashed #873b2a;background:#f5d9ca;color:#54261e;font-weight:700;padding:calc(.14em - 1px) 0}
+.summary{min-height:3rem}
+@media(max-width:30rem){.cards{grid-template-columns:repeat(8,minmax(0,1fr))}}
+</style>
+<main>
+<p class="kicker">One repeated mistake</p>
+<h1>The Wrong Perfect Shuffle</h1>
+<p>Both decks alternate cards from equal halves, starting with the top card. The second deck also swaps the cards in slots 23 and 24 after <em>every</em> shuffle.</p>
+<div class="control">
+<label for="step">Number of shuffles:</label> <output id="position" for="step">40</output>
+<input type="range" id="step" min="0" max="120" value="40" step="1">
+<div class="row">
+<button id="prev" type="button">Previous</button><button id="next" type="button">Next</button>
+<button id="jump0" type="button" aria-label="Jump to shuffle 0">0</button>
+<button id="jump8" type="button" aria-label="Jump to shuffle 8">8</button>
+<button id="jump40" type="button" aria-label="Jump to shuffle 40">40</button>
+<button id="jump120" type="button" aria-label="Jump to shuffle 120">120</button>
+</div>
+</div>
+<p>Read the slots left to right, then down. A card's number is its original slot. Dashed cards are out of place.</p>
+<div class="panes">
+<section class="panel" aria-labelledby="perfect-title">
+<h2 id="perfect-title">Perfect riffle</h2>
+<p class="summary" id="base-summary" aria-live="polite"></p>
+<ol class="cards" id="base" role="list" aria-label="Perfect riffle, top to bottom"></ol>
+</section>
+<section class="panel" aria-labelledby="swap-title">
+<h2 id="swap-title">Riffle + swap</h2>
+<p class="summary" id="swap-summary" aria-live="polite"></p>
+<ol class="cards" id="swap" role="list" aria-label="Riffle and swap, top to bottom"></ol>
+</section>
+</div>
+<p>At 40 the swapped deck is only three cards off. Those cards loop every three shuffles, while others loop every five or eight. All of them come home together at 120.</p>
+<noscript>Enable JavaScript to compare the decks offline.</noscript>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const steps = $("step"), prev = $("prev"), next = $("next");
+const jumps = [0,8,40,120];
+function deckHistory(swap) {
+  const result = [Array.from({length:52}, (_,i) => i + 1)];
+  for (let t = 1; t <= 120; t++) {
+    const old = result[t-1], deck = [];
+    for (let i = 0; i < 26; i++) deck.push(old[i], old[i+26]);
+    if (swap) [deck[22], deck[23]] = [deck[23], deck[22]];
+    result.push(deck);
+  }
+  return result;
+}
+const base = deckHistory(false), wrong = deckHistory(true);
+function makeList(name) {
+  const items = Array.from({length:52}, () => document.createElement("li"));
+  $(name).replaceChildren(...items);
+  return items;
+}
+const baseItems = makeList("base"), wrongItems = makeList("swap");
+function paint(deck, items, summary) {
+  const away = [];
+  deck.forEach((card,i) => {
+    const slot = i + 1, off = card !== slot;
+    if (off) away.push(slot);
+    items[i].textContent = String(card);
+    items[i].classList.toggle("off", off);
+    items[i].setAttribute("aria-label", "Slot " + slot + ": card " + card + (off ? ", out of place" : ", home"));
+  });
+  $(summary).textContent = away.length === 0 ? "All 52 cards are home."
+    : (52-away.length) + " of 52 cards are home. " + (away.length <= 10
+      ? "Out of place: " + away.join(", ") + "." : away.length + " slots out of place.");
+}
+function show(n) {
+  const t = Math.max(0,Math.min(120,n));
+  steps.value = String(t);
+  $("position").textContent = String(t);
+  prev.disabled = t === 0;
+  next.disabled = t === 120;
+  jumps.forEach(k => $("jump"+k).setAttribute("aria-pressed", String(k === t)));
+  paint(base[t], baseItems, "base-summary");
+  paint(wrong[t], wrongItems, "swap-summary");
+}
+steps.addEventListener("input", () => show(Number(steps.value)));
+prev.addEventListener("click", () => show(Number(steps.value)-1));
+next.addEventListener("click", () => show(Number(steps.value)+1));
+jumps.forEach(k => $("jump"+k).addEventListener("click", () => show(k)));
+show(Number(steps.value));
+</script>
+</html>
