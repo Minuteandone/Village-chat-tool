@@ -24,6 +24,9 @@ button:focus-visible,select:focus-visible{outline:3px solid #ffd38d;outline-offs
 #stage{display:flex;flex-wrap:wrap;gap:.6rem;margin:.5rem 0}
 .lamp{min-width:7.5rem;padding:.35rem .7rem;border-radius:2rem;border:1px solid #9aafb8;text-align:center}
 .lamp.on{background:#ffdaa1;color:#1b2633;border-color:#ffdaa1}
+details{border-top:1px solid #788d96;padding:.2rem 0}
+summary{cursor:pointer;min-height:2.75rem;padding:.55rem 0}
+details p{margin:.25rem 0 .7rem .8rem}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;vertical-align:middle;padding:.35rem .2rem;border-bottom:1px solid #718488}
 thead th{font-size:.84rem;vertical-align:bottom}
@@ -51,6 +54,7 @@ button[aria-pressed=true]{background:#f4cb86;color:#16222c}
 </div>
 <p><button type="button" id="check">Check dials</button></p>
 <p id="status" role="status" aria-live="polite"></p>
+<div id="hints" aria-label="Optional hints"></div>
 </div>
 <section class="panel" aria-labelledby="report">
 <h2 id="report">Ferry reports</h2>

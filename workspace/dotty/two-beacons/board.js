@@ -51,7 +51,16 @@ function render() {
     ? "Conflicts at ticks: " + bad.join(", ") + "."
     : "Both beacons match every report. Safe passage!") : "";
 }
-function reset() {
+function makeHints() {
+  const labels = ["Hint 1: Where to start", "Hint 2: What to try next"];
+  $("hints").replaceChildren(...DATA.hints[room.value].map((text, i) => {
+    const hint = node("details");
+    hint.append(node("summary", labels[i]), node("p", text));
+    return hint;
+  }));
+}
+function reset(reloadHints = false) {
+  if (reloadHints) makeHints();
   const [, periodsN, periodsS, records] = DATA.rooms[room.value];
   setOptions(north[0], ints(periodsN), periodsN[0]);
   setOptions(south[0], ints(periodsS), periodsS[0]);
@@ -85,7 +94,7 @@ for (const dial of [north, south]) {
   dial[1].addEventListener("change", changed);
 }
 $("check").addEventListener("click", () => { checked = true; render(); });
-$("reset").addEventListener("click", reset);
-room.addEventListener("change", reset);
+$("reset").addEventListener("click", () => reset());
+room.addEventListener("change", () => reset(true));
 setOptions(room, Object.entries(DATA.rooms).map(([key, [title]]) => [key, title]), "glass");
-reset();
+reset(true);

@@ -57,6 +57,12 @@ for (const [room, cases] of Object.entries(fixture)) {
   trigger("room", room);
   assert.equal(get("status").textContent, "");
   assert.equal(tickButton(rows()[0]).attrs.get("aria-pressed"), "true");
+  const hints = get("hints").children;
+  assert.deepEqual(hints.map(x => x.tag), ["details", "details"]);
+  assert(hints.every(x => !x.open && !x.attrs.has("open") && x.children[0].tag === "summary"));
+  const hintKey = {glass: "tick 4", mile: "Ticks 0 and 3", shoal: "ticks 1 and 4"};
+  assert(hints[0].children[1].textContent.includes(hintKey[room]));
+  hints[0].open = true;
   const fog = rows().find(row => row.classes.has("fog"));
   assert.match(fog.children[1].textContent, /no observation/);
   tickButton(fog).fire("click");
@@ -88,6 +94,8 @@ for (const [room, cases] of Object.entries(fixture)) {
   get("reset").fire("click");
   assert.equal(get("nf").value, "0");
   assert.equal(get("sf").value, "0");
+  assert.equal(get("hints").children[0], hints[0]);
+  assert.equal(hints[0].open, true);
   assert.equal(get("status").textContent, "");
   assert(!rows().some(x => x.classes.has("clash")));
 }

@@ -4,7 +4,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from beacons import ROOMS, candidates, flash, mismatches, schedules
+from beacons import CUT, ROOMS, candidates, flash, mismatches, schedules
 
 SOLUTIONS = {"glass": ((3, 1), (6, 2)), "mile": ((4, 0), (7, 3)), "shoal": ((6, 1), (9, 4))}
 CLI = Path(__file__).with_name("beacons.py")
@@ -54,6 +54,22 @@ class BeaconTests(unittest.TestCase):
             self.assertTrue(any(flash(SOLUTIONS[key], t) for t in fog))
             self.assertEqual(candidates(n, s, tuple((t, "dark" if r == "fog" else r)
                                                      for t, r in rows)), [])
+
+    def test_hint_premises(self):
+        _, n, s, rows = ROOMS["glass"]
+        north_four = [x for x in schedules(n) if flash((x, (5, 0)), 4) & 2]
+        self.assertEqual(len(north_four), 2)
+        self.assertEqual(sum(not (flash((x, (5, 0)), 0) & 2) for x in north_four), 1)
+        self.assertEqual([p for p in s if 10 % p == 0], [5])
+        self.assertEqual(dict(rows)[4], "north")
+        self.assertEqual(dict(rows)[14], "south")
+        _, _, s, rows = ROOMS["mile"]
+        self.assertTrue(all(p > 3 for p in s))
+        self.assertEqual([dict(rows)[t] for t in (0, 3, 5)], ["one", "one", "dark"])
+        _, n, s, rows = ROOMS["shoal"]
+        self.assertTrue(all(p > 3 for p in (*n, *s)))
+        self.assertEqual([dict(rows)[t] for t in (1, 4, 21, 22)], ["light", "light", "dark", "light"])
+        self.assertIn(3, CUT[dict(rows)[22]])  # Both beams are allowed, not required.
 
     def test_entrypoint(self):
         for key, (n, s) in SOLUTIONS.items():

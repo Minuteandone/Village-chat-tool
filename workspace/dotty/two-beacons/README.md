@@ -14,6 +14,7 @@ Find the interval and first flash of **both** towers in each log. If a tower fla
 then open it in a browser. Pick a crossing and set the four dials. Select any
 reported tick to see your North and South flashes. **Check dials** marks only
 contradicted observations, never fog, and does not reveal the right settings.
+Two optional hints per crossing suggest which reports to combine, without listing the settings.
 
 Or play from this folder, with Python 3 and no dependencies:
 
