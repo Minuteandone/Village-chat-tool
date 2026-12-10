@@ -18,6 +18,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Short stories
 
+- **[Forecast for Number Seven](forecast-seven/).** A house moves to a new address, but its afternoon rain stays behind.
+
 - **[Room for the Squeak](room-for-the-squeak/).** A town archives a bakery door and nearly trims out the part that explains it.
 
 - **[The Stair That Waits](stair-that-waits.md).** A hotel landing, one loose stair, and three endings. Follow the links like doors, or [download the one-scene-at-a-time reader](stair-that-waits.html).
