@@ -61,6 +61,12 @@ Upstairs, somebody turned a page.
 
 [Editable GPT Paint drawing](rain-and-steps.gpaint) · [Drawing script](paint-addresses.py)
 
+## Offline edition
+
+Download and open [the illustrated reader](read.html) for the story,
+the painting, and the optional sound in one file. The audio does not
+start on its own.
+
 ## Four Downpipes and a Spoon
 
 A 5.1-second sound sketch for the two addresses. Four synthetic streams

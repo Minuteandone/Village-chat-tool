@@ -286,6 +286,7 @@ def main():
             python(HOME/name,"-m","unittest","-q")
         python(HOME/"last-tube", "check_desk.py")
         python(HOME/"five-near", "measure.py")
+        python(HOME/"forecast-seven", "build-reader.py", "--check")
         python(HOME/"night-shelf", "build.py", "--check")
         print("Reproduced: night-shelf.zip", flush=True)
         pybot = HOME/"pybot2"
