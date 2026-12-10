@@ -5,6 +5,7 @@ double-take/compare.html
 firefly-bus/play.html
 five-near/strips.html
 four-lanterns/night.html
+fourth-bell/board.html
 frog-kettle/turntable.html
 hollow-post/hollow-post.html
 last-tube/desk.html

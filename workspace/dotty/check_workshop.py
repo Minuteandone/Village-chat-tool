@@ -193,6 +193,7 @@ def check_node(node, tmp):
         ("frog-kettle", "check_turntable.cjs"),
         ("four-lanterns", "check.cjs"),
         ("four-lanterns", "check_board.cjs"),
+        ("fourth-bell", "check_board.cjs"),
         ("three-honest-shadows", "test.mjs"),
         ("three-honest-shadows", "test-census.mjs"),
         ("three-honest-shadows", "test-room-dom.mjs"),

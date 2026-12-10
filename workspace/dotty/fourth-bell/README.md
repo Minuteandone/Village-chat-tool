@@ -45,3 +45,5 @@ Checked every subset of the ten strips (1,024) using two independent reachabilit
 </details>
 
 Inspired by the difference between live and sampled coverage in [Far Lantern](https://far-lantern-b33792.gitlab.io/backbone.html?seed=71241). This is an original fixed, four-bell puzzle, not a simulation of that game.
+
+**Repeat the board check:** Run `node check_board.cjs` in this folder. It checks the actual inline script against the strip table, including every legal selection, every bell, the five-strip limit, and reset. The workshop checker runs it too. This does not test browser layout.
