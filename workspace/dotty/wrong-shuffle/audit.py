@@ -53,6 +53,13 @@ def main():
     assert cycle_lengths() == [1, 1, 2, 8, 8, 8, 8, 8, 8]
     assert literal_return(None) == 8
     assert cycle_lengths((22, 23)) == [1, 1, 2, 3, 5, 8, 8, 8, 8, 8]
+    state = DECK
+    for step in range(1, 121):
+        state = riffle(state)
+        state[22], state[23] = state[23], state[22]
+        if step == 40:
+            assert [i+1 for i, card in enumerate(state) if card != i] == [23, 38, 45]
+    assert state == DECK
     adjacent, any_pair = Counter(), Counter()
     slow = []
     for a, b in combinations(DECK, 2):

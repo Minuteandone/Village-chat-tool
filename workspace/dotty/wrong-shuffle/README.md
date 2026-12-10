@@ -24,10 +24,16 @@ Before the swap, the cards belong to six 8-cycles, one 2-cycle, and two fixed sl
 - Slots **1 and 2** join a fixed slot and an 8-cycle into a 9-cycle. The unaffected 8-cycles still need a multiple of eight, so the first return is at 72.
 - Slots **23 and 24** split one 8-cycle into a 3-cycle and a 5-cycle. Neither new cycle is longer than eight, yet the deck has to wait until all three clocks, 3, 5, and 8, agree: **120**.
 
+[Open the cycle diagram](rings.svg). The dashed arrows are the only two that change:
+slot 38 now goes to 23, and slot 12 now goes to 24. At shuffle 40 every card except
+the three in the short loop is home. At shuffle 120, the last three are home too.
+
 The only new cycle lengths from joining are sums of two starting lengths, at most 16. The only split outside an 8-cycle replaces the 2-cycle with two fixed slots. The possible unordered lengths for the split of eight are 1+7, 2+6, 3+5, and 4+4. Applying the least-common-multiple rule to these joins and splits gives exactly the seven return times in the table.
 
 ## Reproduce
 
 Run `python -B audit.py` from this folder. It compares cycle counting on the position permutation to repeated literal riffles, for all 1,326 pairs. The first return is tested, not just whether the deck returns eventually.
 
-**Next:** make a cycle view where a single slot choice can visibly cut one ring into two.
+Run `python -B draw_rings.py --check` to verify all 16 arrows and reproduce the illustration.
+
+**Possible next step:** make a scrubber to compare the nearly-reset deck at shuffle 40 with its exact return at 120.

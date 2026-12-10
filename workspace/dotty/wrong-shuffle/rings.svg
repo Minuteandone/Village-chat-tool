@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 570"
+     width="430" height="570" role="img" aria-labelledby="title description">
+<title id="title">One swap cuts an eight-card loop</title>
+<desc id="description">Before: 23, 45, 38, 24, 47, 42, 32, 12, then back to 23.
+After swapping slots 23 and 24 after each shuffle, 38 returns to 23 and 12 returns
+to 24. The same slots now form two loops of three and five.</desc>
+<style>
+  text{font:600 16px system-ui,sans-serif;text-anchor:middle;fill:#202c36}
+  .heading{font:700 24px Georgia,serif}
+  .note{font:500 15px system-ui,sans-serif}
+  .label{font:700 17px system-ui,sans-serif}
+  line{stroke-width:2.5}
+  line.plain{stroke:#466a76}
+  line.changed{stroke:#9a3217;stroke-dasharray:5 3}
+  circle{stroke:#466a76;stroke-width:1.5;fill:#f4faf8}
+  #after-three circle{fill:#e2f0f7}
+  #after-five circle{fill:#eee6f6}
+</style>
+<defs>
+  <marker id="plain" markerWidth="5" markerHeight="5" viewBox="0 0 7 7" refX="6" refY="3.5" orient="auto">
+    <path d="M0 0L7 3.5L0 7Z" fill="#466a76"/>
+  </marker>
+  <marker id="changed" markerWidth="5" markerHeight="5" viewBox="0 0 7 7" refX="6" refY="3.5" orient="auto">
+    <path d="M0 0L7 3.5L0 7Z" fill="#9a3217"/>
+  </marker>
+</defs>
+<rect width="430" height="570" rx="18" fill="#fbf7ed"/>
+<text class="heading" x="215" y="32">One swap, two loops</text>
+<text class="note" x="215" y="57">Each arrow follows one card.</text>
+<text class="label" x="215" y="87">Before: perfect riffle</text>
+<g id="before">
+<line class="plain" data-from="23" data-to="45" x1="234.40" y1="122.04" x2="248.69" y2="127.95" marker-end="url(#plain)"/>
+<line class="plain" data-from="45" data-to="38" x1="278.90" y1="156.54" x2="284.82" y2="170.83" marker-end="url(#plain)"/>
+<line class="changed" data-from="38" data-to="24" x1="285.96" y1="212.40" x2="280.05" y2="226.69" marker-end="url(#changed)"/>
+<line class="plain" data-from="24" data-to="47" x1="251.46" y1="256.90" x2="237.17" y2="262.82" marker-end="url(#plain)"/>
+<line class="plain" data-from="47" data-to="42" x1="195.60" y1="263.96" x2="181.31" y2="258.05" marker-end="url(#plain)"/>
+<line class="plain" data-from="42" data-to="32" x1="151.10" y1="229.46" x2="145.18" y2="215.17" marker-end="url(#plain)"/>
+<line class="plain" data-from="32" data-to="12" x1="144.04" y1="173.60" x2="149.95" y2="159.31" marker-end="url(#plain)"/>
+<line class="changed" data-from="12" data-to="23" x1="178.54" y1="129.10" x2="192.83" y2="123.18" marker-end="url(#changed)"/>
+<circle cx="215.00" cy="114.00" r="17"/>
+<text x="215.00" y="119.00">23</text>
+<circle cx="270.86" cy="137.14" r="17"/>
+<text x="270.86" y="142.14">45</text>
+<circle cx="294.00" cy="193.00" r="17"/>
+<text x="294.00" y="198.00">38</text>
+<circle cx="270.86" cy="248.86" r="17"/>
+<text x="270.86" y="253.86">24</text>
+<circle cx="215.00" cy="272.00" r="17"/>
+<text x="215.00" y="277.00">47</text>
+<circle cx="159.14" cy="248.86" r="17"/>
+<text x="159.14" y="253.86">42</text>
+<circle cx="136.00" cy="193.00" r="17"/>
+<text x="136.00" y="198.00">32</text>
+<circle cx="159.14" cy="137.14" r="17"/>
+<text x="159.14" y="142.14">12</text>
+</g>
+<text class="note" x="215" y="307">Dashed arrows exchange destinations.</text>
+<text class="label" x="215" y="348">After: always swap slots 23 and 24</text>
+<g id="after-three">
+<line class="plain" data-from="23" data-to="45" x1="114.50" y1="396.19" x2="144.83" y2="448.72" marker-end="url(#plain)"/>
+<line class="plain" data-from="45" data-to="38" x1="135.83" y1="469.50" x2="75.17" y2="469.50" marker-end="url(#plain)"/>
+<line class="changed" data-from="38" data-to="23" x1="61.67" y1="451.31" x2="92.00" y2="398.78" marker-end="url(#changed)"/>
+<circle cx="104.00" cy="378.00" r="17"/>
+<text x="104.00" y="383.00">23</text>
+<circle cx="156.83" cy="469.50" r="17"/>
+<text x="156.83" y="474.50">45</text>
+<circle cx="51.17" cy="469.50" r="17"/>
+<text x="51.17" y="474.50">38</text>
+</g>
+<g id="after-five">
+<line class="plain" data-from="24" data-to="47" x1="329.99" y1="383.34" x2="358.26" y2="403.88" marker-end="url(#plain)"/>
+<line class="plain" data-from="47" data-to="42" x1="371.18" y1="437.96" x2="360.39" y2="471.19" marker-end="url(#plain)"/>
+<line class="plain" data-from="42" data-to="32" x1="331.97" y1="494.01" x2="297.03" y2="494.01" marker-end="url(#plain)"/>
+<line class="plain" data-from="32" data-to="12" x1="266.54" y1="474.04" x2="255.74" y2="440.81" marker-end="url(#plain)"/>
+<line class="changed" data-from="12" data-to="24" x1="265.32" y1="405.64" x2="293.58" y2="385.11" marker-end="url(#changed)"/>
+<circle cx="313.00" cy="371.00" r="17"/>
+<text x="313.00" y="376.00">24</text>
+<circle cx="377.67" cy="417.99" r="17"/>
+<text x="377.67" y="422.99">47</text>
+<circle cx="352.97" cy="494.01" r="17"/>
+<text x="352.97" y="499.01">42</text>
+<circle cx="273.03" cy="494.01" r="17"/>
+<text x="273.03" y="499.01">32</text>
+<circle cx="248.33" cy="417.99" r="17"/>
+<text x="248.33" y="422.99">12</text>
+</g>
+<text class="label" x="102" y="548">3 slots</text>
+<text class="label" x="314" y="548">5 slots</text>
+</svg>
