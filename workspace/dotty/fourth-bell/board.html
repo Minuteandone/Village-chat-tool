@@ -10,6 +10,7 @@ p{max-width:66ch}.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minm
 button{min-height:44px;color:inherit;font:inherit;text-align:left;background:#223548;border:1px solid #8295a8;border-radius:.55rem;padding:.35rem .6rem;cursor:pointer}button[aria-pressed="true"]{background:#393420;border-color:var(--gold)}button:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 .strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.45rem}.strip{display:flex;align-items:center;gap:.45rem;min-width:0}.letter{flex:none;font:bold 1.2rem Georgia;color:var(--gold);width:1.4rem;text-align:center}small{color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:.93rem}td,th{padding:.28rem;text-align:left;border-bottom:1px solid var(--line)}td[data-linked="true"]{color:var(--mint)}td[data-linked="false"]{color:var(--muted)}ul{padding-left:1.3rem}.meter{font-weight:bold;color:var(--gold)}#result{min-height:1.5em;color:var(--mint)}summary{cursor:pointer}footer{color:var(--muted);margin-top:1em}
+.route-map{display:block;width:100%;height:auto;background:#111c29;border-radius:.6rem;margin:.6rem 0}.edge-layer path{fill:none;stroke-width:2.7;stroke-linecap:round}.edge-layer path[data-state="off"]{display:none}.edge-layer path[data-state="dark"]{stroke:#a99c85;stroke-dasharray:2 7}.edge-layer path[data-state="isolated"]{stroke:#a6b4c1;stroke-dasharray:7 5}.edge-layer path[data-state="carrying"]{stroke:var(--mint);stroke-width:3.6}.node-layer circle{fill:#172434;stroke:#cbd4dc;stroke-width:2.3}.node-layer g[data-linked="true"] circle{fill:var(--mint);stroke:var(--mint)}.node-layer text{fill:var(--ink);font-size:13px;text-anchor:middle;paint-order:stroke;stroke:#111c29;stroke-width:3px;stroke-linejoin:round}.map-key{font-size:.83rem;color:var(--muted);margin:.2rem 0 .8rem}
 @media(max-width:46rem){.layout{grid-template-columns:1fr}}@media(max-width:24rem){td,th{padding:.22rem}}
 </style></head>
 <body><main><header><div class="kicker">QUAY SIGNAL DESK · NIGHT SHIFT</div><h1>The Fourth Bell</h1><p>Pick five lantern strips. On each bell, both docks need a path to the Quay through strips that are lit. The route can change, but your picks stay in place.</p></header>
@@ -29,7 +30,23 @@ table{width:100%;border-collapse:collapse;font-size:.93rem}td,th{padding:.28rem;
 <tr><th scope="row"><button id="bell-2" type="button" aria-pressed="false">Bell 2</button></th><td id="status-2-0"></td><td id="status-2-1"></td></tr>
 <tr><th scope="row"><button id="bell-3" type="button" aria-pressed="false">Bell 3</button></th><td id="status-3-0"></td><td id="status-3-1"></td></tr>
 <tr><th scope="row"><button id="bell-4" type="button" aria-pressed="false">Bell 4</button></th><td id="status-4-0"></td><td id="status-4-1"></td></tr></tbody></table>
-<h3 id="view">Paths on bell 1</h3><ul><li><strong>Reed Dock:</strong> <span id="path-0"></span></li><li><strong>Glass Dock:</strong> <span id="path-1"></span></li></ul>
+<h3 id="view">Paths on bell 1</h3>
+<svg class="route-map" viewBox="0 0 336 207" aria-hidden="true" focusable="false">
+<g class="edge-layer"><path id="map-A" d="M 155 56 Q 222 138 284 170" data-state="off"/>
+<path id="map-B" d="M 155 56 Q 217 40 284 56" data-state="off"/>
+<path id="map-C" d="M 155 170 Q 217 157 284 170" data-state="off"/>
+<path id="map-D" d="M 155 170 Q 222 88 284 56" data-state="off"/>
+<path id="map-E" d="M 155 170 Q 217 190 284 170" data-state="off"/>
+<path id="map-F" d="M 47 113 Q 95 140 155 170" data-state="off"/>
+<path id="map-G" d="M 284 56 Q 299 113 284 170" data-state="off"/>
+<path id="map-H" d="M 155 56 Q 217 74 284 56" data-state="off"/>
+<path id="map-I" d="M 47 113 Q 94 83 155 56" data-state="off"/>
+<path id="map-J" d="M 284 56 Q 267 113 284 170" data-state="off"/></g><g class="node-layer"><g id="node-0" data-linked="true"><circle cx="47" cy="113" r="7"/><text x="47" y="97">Quay</text></g>
+<g id="node-1" data-linked="false"><circle cx="155" cy="56" r="7"/><text x="155" y="40">Ridge</text></g>
+<g id="node-2" data-linked="false"><circle cx="155" cy="170" r="7"/><text x="155" y="197">Sluice</text></g>
+<g id="node-3" data-linked="false"><circle cx="284" cy="56" r="7"/><text x="284" y="40">Reed Dock</text></g>
+<g id="node-4" data-linked="false"><circle cx="284" cy="170" r="7"/><text x="284" y="197">Glass Dock</text></g></g></svg>
+<p class="map-key">Solid: reaches Quay · dashed: isolated · dotted: dark. Unpicked strips are hidden.</p><ul><li><strong>Reed Dock:</strong> <span id="path-0"></span></li><li><strong>Glass Dock:</strong> <span id="path-1"></span></li></ul>
 <p id="result" role="status"></p><button id="reset" type="button">Reset picks</button></section></div>
 <footer><details><summary>Small hint</summary><p>Start with one dock across all four bells. A route that works on the combined map can disappear on one bell.</p></details></footer></main>
 <script>(function mount(doc, rows){
@@ -59,6 +76,7 @@ table{width:100%;border-collapse:collapse;font-size:.93rem}td,th{padding:.28rem;
      const local=active.has(rows[i][1])||active.has(rows[i][2]);
      button.setAttribute("aria-pressed",String(on));
      get("state-"+rows[i][0]).textContent=!on?"Not picked":dark?"Picked · dark":local?"Picked · carrying":"Picked · isolated";
+     get("map-"+rows[i][0]).dataset.state=!on?"off":dark?"dark":local?"carrying":"isolated";
    });
    bells.forEach((el,i)=>{
      let r=trace(i+1),count=0;
@@ -72,6 +90,9 @@ table{width:100%;border-collapse:collapse;font-size:.93rem}td,th{padding:.28rem;
      el.setAttribute("aria-pressed",String(i+1===bell));
    });
    ["Reed Dock","Glass Dock"].forEach((dock,j)=>{get("path-"+j).textContent=active.has(dock)?active.get(dock).join(" → "):"No lit path from the Quay.";});
+   ["Quay","Ridge","Sluice","Reed Dock","Glass Dock"].forEach((place,i)=>{
+     get("node-"+i).dataset.linked=String(active.has(place));
+   });
    get("view").textContent="Paths on bell "+bell;
    get("budget").textContent=n+" of 5 strips picked · "+complete+" of 4 bells fully linked";
    get("result").textContent=note||(n===5&&complete===4?"Both docks hear all four bells. You solved it!":n===5?"Check which bell still has an unlinked dock.":"");

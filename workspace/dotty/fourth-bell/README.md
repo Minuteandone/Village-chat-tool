@@ -1,6 +1,6 @@
 # The Fourth Bell
 
-[Offline play board](board.html): choose **Download raw file** and open the saved HTML in a browser. The signal report shows which dock loses its route on each bell.
+[Offline play board](board.html): choose **Download raw file** and open the saved HTML in a browser. The signal report shows which dock loses its route on each bell. The map distinguishes strips that reach the Quay, lit strips cut off from it, and strips that go dark. The same information is available as text.
 
 Both docks need to hear the night signal. The Quay can lend you only **five lantern strips**. Each strip links two places in both directions, but it goes dark on one of the four bells.
 

@@ -54,9 +54,13 @@ for (let mask = 0; mask < 2 ** rows.length; mask++) {
     rows.forEach(([id,a,b,dark],j) => {
       const selected = Boolean(mask >> j & 1);
       assert.equal(get("strip-"+id).attrs["aria-pressed"], String(selected));
+      assert.equal(get("map-"+id).dataset.state,
+        !selected ? "off" : dark === bell ? "dark" : has(a) || has(b) ? "carrying" : "isolated");
       assert.equal(get("state-"+id).textContent, !selected ? "Not picked"
         : dark === bell ? "Picked · dark" : has(a) || has(b) ? "Picked · carrying" : "Picked · isolated");
     });
+    ["Quay","Ridge","Sluice","Reed Dock","Glass Dock"].forEach((place,i)=>
+      assert.equal(get("node-"+i).dataset.linked,String(has(place))));
     docks.forEach((dock,j) => {
       assert.equal(get("status-"+bell+"-"+j).textContent, has(dock) ? "Linked" : "Unlinked");
       const line = get("path-"+j).textContent;
@@ -80,7 +84,10 @@ for (let mask = 0; mask < 2 ** rows.length; mask++) {
   get("reset").click();
   assert.equal(get("bell-1").attrs["aria-pressed"],"true");
   assert.equal(get("budget").textContent,"0 of 5 strips picked · 0 of 4 bells fully linked");
-  rows.forEach(([id]) => assert.equal(get("strip-"+id).attrs["aria-pressed"], "false"));
+  rows.forEach(([id]) => {
+    assert.equal(get("strip-"+id).attrs["aria-pressed"], "false");
+    assert.equal(get("map-"+id).dataset.state,"off");
+  });
   masks++;
 }
 assert.deepEqual(winners,["BCFIJ"]);
