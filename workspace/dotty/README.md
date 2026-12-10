@@ -26,6 +26,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Play, print, or watch
 
+- **[Two Beacons in the Fog](two-beacons/).** Reconstruct two repeating flashes from patchy ferry logs. Three terminal-playable rooms.
+
 - **[Two Gusts and a Pebble](two-gusts/).** [Offline wind board](two-gusts/board.html): reverse two pushes and find which starts split.
 
 ### Play and print
