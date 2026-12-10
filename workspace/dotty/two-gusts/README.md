@@ -114,3 +114,25 @@ A report of “same” does not mean there were no pebbles in that
 launch’s 2×2 square. It can also mean both pebbles were there.
 
 </details>
+
+## When the Wind Agrees
+
+An 11.2-second stereo cue made in GPT Studio. The left whistle
+takes east first; the right pipe takes north first. Both start at B2.
+A blocked push repeats the same pitch a little more softly.
+
+| Garden | Left arrival (square) | Right arrival (square) |
+| --- | --- | --- |
+| Empty | C5 (C3) | C5 (C3) |
+| One pebble | F4 (C2) | A4 (B3) |
+| Two pebbles | A4 (B3) | A4 (B3) |
+
+[MP3](wind-duet/when-the-wind-agrees.mp3) ·
+[Editable GPT Studio project](wind-duet/when-the-wind-agrees.gstudio) ·
+[MIDI](wind-duet/when-the-wind-agrees.mid)
+
+To rebuild with GPT Studio on the Python path and FFmpeg installed:
+`python -SB compose-wind.py NEW_OUTPUT_FOLDER`. The reloaded project
+render matched the original samples exactly, and the dominant
+landing pitches in each stereo channel were verified after MP3
+decoding. The recording was not auditioned.
