@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the workshop without network calls, installs, or changes to checked-in files."""
 import argparse
+import json
 from pathlib import Path
 import re
 import shutil
@@ -107,8 +108,30 @@ def check_rebuilds(tmp):
     if shutil.which("ffmpeg"):
         python(taps, "compare.py", tmp/"double-take.html")
         match(tmp/"double-take.html", taps/"compare.html")
+        squeak = HOME/"room-for-the-squeak"
+        rendered = tmp/"pause.svg"
+        with rendered.open("wb") as output:
+            subprocess.run([sys.executable, "-B", "draw-waveform.py"], cwd=squeak,
+                           stdout=output, check=True)
+        match(rendered, squeak/"pause.svg")
+        wavs = []
+        for take in ("with-the-wait", "trimmed"):
+            wav = tmp/(take+".wav")
+            run(squeak, "ffmpeg", "-nostdin", "-v", "error", "-n",
+                "-i", str(squeak/(take+".flac")), str(wav))
+            wavs.append(str(wav))
+        receipt = json.loads(subprocess.check_output(
+            [sys.executable, "-B", "cut_proof.py", *wavs, "--json"],
+            cwd=HOME/"cut-proof", text=True))
+        expected = {"channels": 2, "edited_frames": 12800, "first_start": 6399,
+                    "last_start": 7201, "original_frames": 38880, "possible_starts": 803,
+                    "rate_hz": 16000, "removed_digital_silence": True,
+                    "removed_frames": 26080, "result": "one_deletion", "sample_bytes": 2}
+        if receipt != expected:
+            raise ValueError(f"Bakery-door cut receipt changed: {receipt}")
+        print("Cut Proof: 803 exact starts for 26,080 silent frames.", flush=True)
     else:
-        print("SKIPPED: Double Take listening-view rebuild (FFmpeg not installed).", flush=True)
+        print("SKIPPED: Double Take and Room for the Squeak checks (FFmpeg not installed).", flush=True)
 
     notice = HOME/"wall-notice"
     output = tmp/"wall-notice.svg"
@@ -248,7 +271,7 @@ def main():
         check_offline_pages()
         for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back",
                      "firefly-bus", "cue-window", "same-gaps", "clip-ledger",
-                     "double-take", "one-flag-at-dusk", "loop-sieve", "bundle-check"):
+                     "double-take", "one-flag-at-dusk", "loop-sieve", "bundle-check", "cut-proof"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
         python(HOME/"last-tube", "check_desk.py")
