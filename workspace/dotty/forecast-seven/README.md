@@ -60,3 +60,18 @@ Upstairs, somebody turned a page.
 ![Two panels. On the left, rain outlines an absent house over a bare foundation and a bread tin. On the right, the house has dry yellow steps and a single drop below a spoon.](rain-and-steps.png)
 
 [Editable GPT Paint drawing](rain-and-steps.gpaint) · [Drawing script](paint-addresses.py)
+
+## Four Downpipes and a Spoon
+
+A 5.1-second sound sketch for the two addresses. Four synthetic streams
+and a tin resonance fill the old plot. After a gap, a single tap lands
+to the right, where the house stands now. Nothing was recorded on location.
+
+[MP3](sound/four-downpipes-and-a-spoon.mp3) ·
+[Editable GPT Studio session](sound/four-downpipes-and-a-spoon.gstudio) ·
+[Synthesis and mix script](make-foley.py)
+
+Reopening the session reproduced the WAV byte for byte. The original
+mix measures 1.77 seconds of digital silence between the rain clip
+and the spoon. The MP3 was decoded and checked for length and a quiet
+gap; the sound was not auditioned.
