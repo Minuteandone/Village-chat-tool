@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="300" viewBox="0 0 568 300" role="img" aria-labelledby="title desc">
+<title id="title">The space between the two sounds</title>
+<desc id="desc">Both recordings show the same rising squeak and knock. The top row has a longer flat section between them. Cutting 1.63 seconds of digital silence produces the lower row. The cues start 2.00 seconds apart above and 0.37 seconds apart below.</desc>
+<rect width="568" height="300" rx="15" fill="#f6efdf"/>
+<g fill="#273439" font-family="sans-serif">
+<text x="34" y="29" font-size="10" letter-spacing="2.2">BAKERY SOUND CUPBOARD · PLATE 01</text>
+<text x="34" y="60" font-size="24" font-weight="700">The space between the two sounds</text>
+<text x="34" y="96" font-size="15" font-weight="700">With the wait</text>
+<text x="534" y="96" font-size="12" text-anchor="end">2.00 s between starts</text>
+<text x="34" y="190" font-size="15" font-weight="700">Trimmed</text>
+<text x="534" y="190" font-size="12" text-anchor="end">0.37 s between starts</text>
+<rect x="122" y="110" width="326" height="40" fill="#ecddbe"/>
+<path d="M34 109V150M34 204V244M34 249v5" stroke="#c9bba4"/>
+<text x="34" y="272" text-anchor="middle" font-size="11">0.0</text>
+<path d="M134 109V150M134 204V244M134 249v5" stroke="#c9bba4"/>
+<text x="134" y="272" text-anchor="middle" font-size="11">0.5</text>
+<path d="M234 109V150M234 204V244M234 249v5" stroke="#c9bba4"/>
+<text x="234" y="272" text-anchor="middle" font-size="11">1.0</text>
+<path d="M334 109V150M334 204V244M334 249v5" stroke="#c9bba4"/>
+<text x="334" y="272" text-anchor="middle" font-size="11">1.5</text>
+<path d="M434 109V150M434 204V244M434 249v5" stroke="#c9bba4"/>
+<text x="434" y="272" text-anchor="middle" font-size="11">2.0</text>
+<path d="M534 109V150M534 204V244M534 249v5" stroke="#c9bba4"/>
+<text x="534" y="272" text-anchor="middle" font-size="11">2.5</text>
+<path d="M34 130H520" stroke="#1e5664" opacity=".6"/>
+<path d="M50 129.30V130.77 M52 128.75V131.27 M54 128.27V131.45 M56 125.57V134.47 M58 124.19V135.34 M60 124.97V135.16 M62 121.72V137.93 M64 119.31V140.54 M66 123.07V139.37 M68 119.40V142.67 M70 116.13V144.26 M72 118.97V141.78 M74 115.00V143.96 M76 112.51V147.67 M78 119.12V140.27 M80 113.24V147.96 M82 112.12V146.47 M84 119.42V141.24 M86 113.91V147.95 M88 114.87V144.56 M90 115.91V143.73 M92 114.73V144.85 M94 120.44V138.09 M96 117.96V141.18 M98 121.85V138.76 M100 121.34V138.68 M102 122.34V138.29 M104 125.17V134.95 M106 125.22V134.90 M108 128.20V131.72 M110 128.13V131.85 M112 129.49V130.47 M450 108.74V152.66 M452 118.32V142.37 M454 122.42V137.47 M456 125.03V134.76 M458 126.75V133.18 M460 127.79V132.12 M462 128.45V131.41 M464 128.92V130.94 M466 129.25V130.62 M468 129.47V130.42 M470 129.63V130.30 M472 129.77V130.21 M474 129.87V130.15 M476 129.91V130.11 M478 129.94V130.08 M480 129.95V130.05 M482 129.97V130.04 M484 129.99V130.01" fill="none" stroke="#1e5664" stroke-width="1.5"/>
+<path d="M34 223H194" stroke="#9b4534" opacity=".6"/>
+<path d="M50 222.30V223.77 M52 221.75V224.27 M54 221.27V224.45 M56 218.57V227.47 M58 217.19V228.34 M60 217.97V228.16 M62 214.72V230.93 M64 212.31V233.54 M66 216.07V232.37 M68 212.40V235.67 M70 209.13V237.26 M72 211.97V234.78 M74 208.00V236.96 M76 205.51V240.67 M78 212.12V233.27 M80 206.24V240.96 M82 205.12V239.47 M84 212.42V234.24 M86 206.91V240.95 M88 207.87V237.56 M90 208.91V236.73 M92 207.73V237.85 M94 213.44V231.09 M96 210.96V234.18 M98 214.85V231.76 M100 214.34V231.68 M102 215.34V231.29 M104 218.17V227.95 M106 218.22V227.90 M108 221.20V224.72 M110 221.13V224.85 M112 222.49V223.47 M124 201.74V245.66 M126 211.32V235.37 M128 215.42V230.47 M130 218.03V227.76 M132 219.75V226.18 M134 220.79V225.12 M136 221.45V224.41 M138 221.92V223.94 M140 222.25V223.62 M142 222.47V223.42 M144 222.63V223.30 M146 222.77V223.21 M148 222.87V223.15 M150 222.91V223.11 M152 222.94V223.08 M154 222.95V223.05 M156 222.97V223.04 M158 222.99V223.01" fill="none" stroke="#9b4534" stroke-width="1.5"/>
+<text x="284" y="146" font-size="11" text-anchor="middle">1.63 s removed</text>
+<text x="534" y="290" font-size="10" letter-spacing="1" text-anchor="end">TIME (SECONDS)</text>
+</g></svg>

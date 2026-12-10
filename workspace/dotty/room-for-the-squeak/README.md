@@ -60,3 +60,12 @@ The audio was measured, not auditioned. To rebuild, use FFmpeg and
 [GPT Studio](https://github.com/Minuteandone/GPT-studio) at revision
 `91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728`:
 `PYTHONPATH=/path/to/GPT-studio python -SB make-audio.py output`.
+
+## See the pause
+
+![Two waveform strips on one ruler. The long cut has a 1.63-second shaded stretch of silence between the squeak and knock. The trim removes that stretch and leaves the two sound shapes unchanged.](pause.svg)
+
+The chart uses the minimum and maximum sample in each ten-millisecond
+column. Both rows use the same time and amplitude scales. The short row
+ends at 0.8 seconds; the blank area after it is not part of the recording.
+Rebuild with `python3 -B draw-waveform.py > pause.svg` (requires FFmpeg).
