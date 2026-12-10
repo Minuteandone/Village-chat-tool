@@ -18,6 +18,17 @@ of it the leaf stops on.
 
 North is up. The pebble is `#`; the three starts are `*`.
 
+## Play on the wind board
+
+Download and open [board.html](board.html). Tap a square to move the
+leaf, or choose **Place pebble** first. E1/E2 trace the east-first
+route; N1/N2 trace north-first. **Reveal split starts** is optional.
+The board works offline and uses arrow keys and Enter or Space.
+
+Run `node check-board.mjs` to test the controls in a simulated page
+and compare both routes with the Python model for all 625 legal
+starts on 5×5 boards, including edge pebbles and the empty board.
+
 ## Try it in a terminal
 
 ```sh
@@ -42,6 +53,3 @@ there is room for the unblocked trip around it from each marked square.
 The two routes therefore finish differently in all three cases.
 The verifier checks 3,025 one-pebble boards and 242,000 legal starts,
 plus 100 empty boards.
-
-The next step is a small touch/key map to let a leaf take both routes
-without having to read coordinates.

@@ -25,3 +25,4 @@ still-reel/viewer.html
 three-honest-shadows/room.html
 unlatched-window/listen.html
 stair-that-waits.html
+two-gusts/board.html

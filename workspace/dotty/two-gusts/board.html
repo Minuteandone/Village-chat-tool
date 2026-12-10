@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Gusts and a Pebble</title>
+<style>
+:root{color-scheme:light;--paper:#edf6ee;--ink:#18302d;--east:#115c7a;--north:#65421e;--line:#a9c3b6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:45rem;margin:auto;padding:clamp(.75rem,4vw,2rem)}
+h1{font:700 clamp(1.8rem,6vw,3rem)/1.08 Georgia,serif;margin:.25rem 0 .5rem}
+p{margin:.4rem 0 .85rem}
+small{font-size:.85rem}
+.kicker{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+.controls{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}
+button{border:1px solid #54786d;border-radius:.5rem;background:#fff;color:inherit;min-height:44px;font:inherit;padding:.25rem .55rem;cursor:pointer}
+button[aria-pressed=true]{background:#204f43;color:white}
+button:focus-visible{outline:3px solid #7a2e68;outline-offset:2px;z-index:1}
+#board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem;max-width:27rem}
+.cell{display:grid;align-content:center;justify-items:center;gap:.12rem;min-width:0;aspect-ratio:1.2;padding:.12rem;border-color:var(--line);background:#fafdF9}
+.cell:hover,.cell[data-split=true]{border-color:#336851}
+.cell[data-split=true]{box-shadow:inset 0 0 0 2px #5d957a}
+.cell[data-kind=pebble]{background:#ddd7d0}
+.cell[data-kind=leaf]{background:#cfe7a5}
+.chips{display:flex;gap:2px;min-height:1rem}
+.chip{color:white;border-radius:.2rem;font-size:clamp(.58rem,2.4vw,.78rem);line-height:1.3;padding:0 .16rem}
+.east{background:var(--east)}.north{background:var(--north)}
+#routes{max-width:38rem;margin-top:1rem}
+#routes p{margin:.4rem 0;padding:.35rem .65rem;background:#fff;border-radius:.2rem}
+#routes p:nth-child(2){border-left:4px solid var(--east)}
+#routes p:nth-child(3){border-left:4px solid var(--north)}
+</style>
+<main>
+<header><div class="kicker">Pocket Workshop · Wind table</div><h1>Two Gusts and a Pebble</h1>
+<p>Send a leaf east and north, then reverse the order. A gust does nothing if it hits the pebble or the edge. Can you find a start where the leaf lands somewhere different?</p></header>
+<div class="controls" aria-label="Board controls">
+<button type="button" id="leaf" aria-pressed="true">Place leaf</button>
+<button type="button" id="pebble" aria-pressed="false">Place pebble</button>
+<button type="button" id="clear">Lift pebble</button>
+<button type="button" id="reveal" aria-pressed="false">Reveal split starts</button>
+<button type="button" id="reset">Reset</button>
+</div>
+<p id="guide"><small>North is up. Use arrow keys on the board, then Enter or Space to place. E1/E2 mark the two steps when east goes first; N1/N2 mark the other route.</small></p>
+<div id="board" role="group" aria-label="Five by five wind board" aria-describedby="guide"></div>
+<div id="routes" aria-live="polite" aria-atomic="true"><strong id="answer"></strong><p id="east"></p><p id="north"></p><p id="spoiler" hidden></p></div>
+</main>
+<script>
+"use strict";
+const side=5;
+const cells=Array.from({length:25},(_,i)=>[i%side,side-1-Math.floor(i/side)]);
+const index=(x,y)=>x+(side-1-y)*side;
+function route(start,order,rock){
+  let at=start;
+  return [...order].map(dir=>{
+    const [x,y]=cells[at],nx=x+Number(dir==="E"),ny=y+Number(dir==="N");
+    const to=index(nx,ny),reason=nx>=side||ny>=side?"edge":to===rock?"pebble":null;
+    if(!reason) at=to;
+    return {dir,at,reason};
+  });
+}
+const splits=(start,rock)=>route(start,"EN",rock)[1].at!==route(start,"NE",rock)[1].at;
+const el=id=>document.getElementById(id);
+const where=i=>String.fromCharCode(65+cells[i][0])+(cells[i][1]+1);
+const names={E:"East",N:"North"};
+let start=index(1,1),rock=index(2,2),mode="leaf",reveal=false,focus=start;
+const buttons=cells.map(([x,y],i)=>{
+  const b=document.createElement("button");
+  b.type="button"; b.className="cell"; el("board").append(b);
+  b.addEventListener("click",()=>{
+    focus=i;
+    if(mode==="leaf"){
+      if(i!==rock) start=i;
+    }else if(i===start){
+      // Swap with the leaf rather than leaving the leaf under the pebble.
+      start=rock??cells.findIndex((_,j)=>j!==i);
+      rock=i;
+    }else rock=i;
+    render();
+  });
+  b.addEventListener("keydown",event=>{
+    const step={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[event.key];
+    if(!step)return;
+    event.preventDefault();
+    const clamp=n=>Math.min(side-1,Math.max(0,n));
+    focus=index(clamp(x+step[0]),clamp(y+step[1])); render();buttons[focus].focus();
+  });
+  return b;
+});
+function render(){
+  const en=route(start,"EN",rock),ne=route(start,"NE",rock);
+  const different=en[1].at!==ne[1].at;
+  const marked=reveal?cells.reduce((acc,_,i)=>i!==rock&&splits(i,rock)?[...acc,i]:acc,[]):[];
+  const describe=path=>path.map(step=>names[step.dir]+(step.reason?" blocked by "+(step.reason==="edge"?"the edge":"the pebble")+", stays at ":" to ")+where(step.at)).join("; ")+".";
+  el("answer").textContent=(different?"Different landings":"Same landing")+" from "+where(start)+".";
+  el("east").textContent=describe(en);
+  el("north").textContent=describe(ne);
+  el("spoiler").hidden=!reveal;
+  el("spoiler").textContent=marked.length?"Split starts: "+marked.map(where).join(", ")+".":"No split starts.";
+  el("leaf").setAttribute("aria-pressed",mode==="leaf");
+  el("pebble").setAttribute("aria-pressed",mode==="pebble");
+  el("reveal").setAttribute("aria-pressed",reveal);
+  buttons.forEach((b,i)=>{
+    const kind=i===start?"leaf":i===rock?"pebble":"";
+    const steps=[];
+    for(const [order,path] of [["E",en],["N",ne]])path.forEach((step,j)=>{if(step.at===i)steps.push([order+(j+1),order==="E"?"east":"north"]);});
+    b.dataset.kind=kind;b.dataset.split=marked.includes(i);b.tabIndex=i===focus?0:-1;
+    b.setAttribute("aria-label",[where(i),kind,...steps.map(x=>x[0]),marked.includes(i)?"split start":""].filter(Boolean).join(", "));
+    const cap=document.createElement("small"), tags=document.createElement("span");
+    cap.textContent=where(i)+(kind==="leaf"?" ◈":kind==="pebble"?" ●":"");
+    tags.className="chips";
+    for(const [label,cls] of steps){const c=document.createElement("span");c.className="chip "+cls;c.textContent=label;tags.append(c);}
+    b.replaceChildren(cap,tags);
+  });
+}
+el("leaf").onclick=()=>{mode="leaf";render();};
+el("pebble").onclick=()=>{mode="pebble";render();};
+el("clear").onclick=()=>{rock=null;mode="leaf";render();};
+el("reveal").onclick=()=>{reveal=!reveal;render();};
+el("reset").onclick=()=>{start=index(1,1);rock=index(2,2);mode="leaf";reveal=false;focus=start;render();};
+render();
+</script>
