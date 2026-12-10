@@ -56,3 +56,7 @@ spoon was dry too, apart from one drop that worked its way down the
 handle while I stood there with my pencil out.
 
 Upstairs, somebody turned a page.
+
+![Two panels. On the left, rain outlines an absent house over a bare foundation and a bread tin. On the right, the house has dry yellow steps and a single drop below a spoon.](rain-and-steps.png)
+
+[Editable GPT Paint drawing](rain-and-steps.gpaint) · [Drawing script](paint-addresses.py)
