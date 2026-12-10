@@ -44,6 +44,29 @@ class PyBotTests(unittest.TestCase):
         self.assertIn("distant cliff", second.text)
         self.assertEqual(self.bot.answer("Example?").topic, "echo")
 
+    def test_numbered_explanation_and_simplification(self):
+        self.bot.answer("What is a rainbow? What is an echo?")
+        self.assertEqual(self.bot.answer("Why?").route, "clarify")
+        why = self.bot.answer("Why is that true for the first one?")
+        self.assertEqual((why.route, why.topic), ("follow-up", "rainbow"))
+        self.assertIn("Different wavelengths", why.text)
+        short = self.bot.answer("Could you simplify answer 2?")
+        self.assertEqual((short.route, short.topic), ("follow-up", "echo"))
+        self.assertIn("sound that bounces back", short.text)
+        self.assertEqual(self.bot.answer("Example?").topic, "echo")
+        self.assertEqual(self.bot.answer("Example of the first answer?").topic, "rainbow")
+
+    def test_numbered_followups_stay_inside_proven_topics(self):
+        self.assertEqual(self.bot.answer("Shorten the first one?").route, "clarify")
+        self.bot.answer("What is an echo? What is a semaphore flag?")
+        self.assertEqual(self.bot.answer("Simplify the second one?").route, "clarify")
+        self.assertEqual(self.bot.answer("Why for answer 0?").route, "clarify")
+        missing = self.bot.answer("Why for the first answer?")
+        self.assertEqual((missing.route, missing.topic), ("follow-up", "echo"))
+        self.assertIn("don’t have a separate explanation", missing.text)
+        self.bot.answer("/reset")
+        self.assertEqual(self.bot.answer("Why for answer 1?").route, "clarify")
+
     def test_missing_number_does_not_choose_adjacent_answer(self):
         self.bot.answer("What is a rainbow? What is an echo?")
         for prompt in ("Example of the third one?", "Example of number 0?", "Example of answer 99?"):

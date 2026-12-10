@@ -109,10 +109,15 @@ FOLLOW = {
 }
 
 
-NUMBERED_EXAMPLE = re.compile(
-    r"(?:please )?" + QUESTION + r"(?:give (?:me )?an example|example) of "
-    r"(?:(?:the )?(first|second|third)(?: one| answer)?|(?:answer|number) ([0-9]{1,2}))[?.! ]*"
-)
+ANSWER_NUMBER = r"(?:(?:the )?(first|second|third)(?: one| answer)?|(?:answer|number) ([0-9]{1,2}))"
+NUMBERED_FOLLOW = {
+    facet: re.compile(r"(?:please )?" + prefix + ANSWER_NUMBER + r"[?.! ]*")
+    for facet, prefix in {
+        "example": QUESTION + r"(?:give (?:me )?an example|example) of ",
+        "short": QUESTION + r"(?:simplify|shorten|rephrase) ",
+        "why": r"(?:why (?:is that true )?for|how come for) ",
+    }.items()
+}
 ORDINAL_INDEX = {"first": 0, "second": 1, "third": 2}
 
 
@@ -208,17 +213,19 @@ class Bot:
 
         numbered = self.numbered_context
         self.numbered_context = ()
-        if m := NUMBERED_EXAMPLE.fullmatch(text):
+        for facet, pattern in NUMBERED_FOLLOW.items():
+            m = pattern.fullmatch(text)
+            if not m:
+                continue
             self.numbered_context = numbered
             index = ORDINAL_INDEX[m[1]] if m[1] else int(m[2]) - 1
             if not numbered or not 0 <= index < len(numbered):
                 return Reply("Which answer did you mean? I don’t have that numbered answer in context.", "clarify")
             entry = numbered[index]
             if entry is None:
-                return Reply("That answer didn’t establish a topic I can give an example for.", "clarify")
+                return Reply("That answer didn’t establish a topic I can follow up on.", "clarify")
             self.context = entry
-            return Reply(entry.get("example") or "I don’t have a separate example for that yet.",
-                         "follow-up", entry["id"])
+            return follow_answer(entry, facet)
 
         if _allow_multi and not text.startswith(("bio:", "summarise:", "summarize:")):
             questions = separate_questions(raw)
@@ -273,12 +280,7 @@ class Bot:
                 self.numbered_context = numbered
                 if not self.context:
                     return Reply("Which topic did you mean?", "clarify")
-                entry = self.context
-                answer = entry.get(facet)
-                if not answer and facet == "short":
-                    answer = sentences(entry["answer"])[0]
-                return Reply(answer or f"I don’t have a separate {facet if facet == 'example' else 'explanation'} for that yet.",
-                             "follow-up", entry["id"])
+                return follow_answer(self.context, facet)
 
         self.context = None
         conversion = convert(text)
@@ -349,6 +351,15 @@ class Bot:
                              "knowledge", self.context["id"])
             return Reply("I don’t know enough about that one yet. I can still work with text you paste, or try a more specific question.", "unknown")
         return Reply("Do you want me to answer a question about that, or just take it as context?", "clarify")
+
+
+def follow_answer(entry, facet):
+    answer = entry.get(facet)
+    if not answer and facet == "short":
+        answer = sentences(entry["answer"])[0]
+    label = "example" if facet == "example" else "explanation"
+    return Reply(answer or f"I don’t have a separate {label} for that yet.",
+                 "follow-up", entry["id"])
 
 
 def separate_questions(text):
