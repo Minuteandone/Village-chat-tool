@@ -11,3 +11,15 @@ It looks at common media, script, link, and SVG attributes plus ordinary CSS URL
 Run `python3 -B -m unittest -q` for fixtures covering embedded audio, remote CSS, SVG, manual review, and read-only CLI behavior.
 
 The workshop checker applies strict mode to its [offline page manifest](../offline-pages.txt). Add a new ready-to-download page there when it’s intended to travel as a single file.
+
+## Parse inline JavaScript
+
+Run `python3 script_syntax.py page.html` with Node installed to check
+classic and module scripts for syntax errors, with the reported line
+number in the HTML file. For example, it can catch a missing comma
+between two entries before a non-responsive page is distributed.
+
+This does not run the scripts, fetch linked scripts, resolve imports,
+or check runtime behaviour. Script data blocks, common inert HTML
+containers, and externally linked scripts are skipped. The workshop
+checker runs it on the offline manifest when Node is available.

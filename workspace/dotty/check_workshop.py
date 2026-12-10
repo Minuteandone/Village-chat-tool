@@ -242,7 +242,7 @@ def check_node(node, tmp):
         match(output, ropes/file)
 
 
-def check_offline_pages():
+def check_offline_pages(node):
     manifest = HOME/"offline-pages.txt"
     pages = []
     for line in manifest.read_text(encoding="utf-8").splitlines():
@@ -260,6 +260,10 @@ def check_offline_pages():
         raise ValueError("offline-pages.txt must name at least one page")
     print(f"Offline HTML: {len(pages)} manifest pages.", flush=True)
     python(HOME, "bundle-check/receipt.py", "--summary", "--strict", *pages)
+    if node:
+        python(HOME, "bundle-check/script_syntax.py", "--node", node, *pages)
+    else:
+        print("SKIPPED: inline JavaScript syntax check (Node not installed).", flush=True)
 
 
 def main():
@@ -271,7 +275,10 @@ def main():
         pages = sorted(HOME.rglob("*.md"))
         n = sum(check_links(page) for page in pages)
         print(f"Markdown links: {n} local targets across {len(pages)} files.", flush=True)
-        check_offline_pages()
+        node = shutil.which("node")
+        if not node and a.require_node:
+            raise ValueError("Node is required for script checking and the Tick SVG rebuild.")
+        check_offline_pages(node)
         for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back",
                      "firefly-bus", "cue-window", "same-gaps", "clip-ledger",
                      "double-take", "one-flag-at-dusk", "loop-sieve", "bundle-check", "cut-proof"):
@@ -286,9 +293,6 @@ def main():
         python(pybot, "benchmark.py", "--challenge", "--strict")
         python(pybot, "benchmark.py", "--context", "--strict")
         python(HOME/"atlas", "splice_audit.py")
-        node = shutil.which("node")
-        if not node and a.require_node:
-            raise ValueError("Node is required for the project scripts and Tick SVG rebuild.")
         with tempfile.TemporaryDirectory(prefix="check-workshop-") as tmp:
             check_rebuilds(Path(tmp))
             if node:
