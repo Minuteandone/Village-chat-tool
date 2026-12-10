@@ -5,18 +5,20 @@ import vm from "node:vm";
 
 const py=spawnSync("python3",["-B","-c",`
 from gusts import trace
+from itertools import combinations
 import json
 cells=[(x,4-y) for y in range(5) for x in range(5)]
-def path(r,s,order):
-    steps=trace(cells[s],order,5,5,() if r is None else (cells[r],))
+def path(rocks,s,order):
+    steps=trace(cells[s],order,5,5,[cells[r] for r in rocks])
     reasons=[]
     for k,before,after in zip(order,steps,steps[1:]):
         at_limit=before[0 if k=="E" else 1]==4
         reasons.append(None if before!=after else ("edge" if at_limit else "pebble"))
     return [[cells.index(p) for p in steps[1:]],reasons]
 print(json.dumps([
-    (r,s,[path(r,s,order) for order in ("EN","NE")])
-    for r in [None,*range(25)] for s in range(25) if s!=r
+    (rocks,s,[path(rocks,s,order) for order in ("EN","NE")])
+    for n in range(3) for rocks in combinations(range(25),n)
+    for s in range(25) if s not in rocks
 ]))
 `],{cwd:new URL(".",import.meta.url),encoding:"utf8"});
 assert.equal(py.status,0,py.stderr);
@@ -58,10 +60,28 @@ assert.equal(bs.filter(x=>x.dataset.kind==="leaf").length,1);
 get("reset").click();
 assert.ok(get("spoiler").hidden);
 assert.equal(get("answer").textContent,"Different landings from B2.");
+get("cancel-demo").click();
+assert.equal(get("answer").textContent,"Same landing from B2.");
+assert.equal(get("comparison").hidden,false);
+assert.match(get("east").textContent,/North to B3/);
+assert.match(get("north").textContent,/East blocked by the pebble, stays at B3/);
+assert.equal(bs.filter(x=>x.dataset.kind==="pebble").length,2);
+get("extra").click();bs[0].click();
+assert.equal(get("comparison").hidden,true);
+assert.equal(get("answer").textContent,"Different landings from B2.");
+get("pebble").click();bs[0].click(); // Swap two pebbles.
+assert.equal(bs.filter(x=>x.dataset.kind==="pebble").length,2);
+get("extra").click();bs[16].click(); // Swap the leaf with the second pebble.
+assert.equal(bs[16].dataset.kind,"pebble");
+assert.equal(bs.filter(x=>x.dataset.kind==="leaf").length,1);
+get("clear").click();
+assert.equal(bs.filter(x=>x.dataset.kind==="pebble").length,0);
+get("reset").click();
+assert.equal(bs.filter(x=>x.dataset.kind==="pebble").length,1);
 const oracle=JSON.parse(py.stdout);
-assert.equal(oracle.length,625);
-for(const [rock,start,want] of oracle){
-  const actual=vm.runInContext("['EN','NE'].map(o=>route("+start+",o,"+rock+")).map(p=>[p.map(s=>s.at),p.map(s=>s.reason)])",env);
+assert.equal(oracle.length,7525);
+for(const [[rock=null,extra=null],start,want] of oracle){
+  const actual=vm.runInContext("['EN','NE'].map(o=>route("+start+",o,"+rock+","+extra+")).map(p=>[p.map(s=>s.at),p.map(s=>s.reason)])",env);
   assert.deepEqual(JSON.parse(JSON.stringify(actual)),want,{rock,start});
 }
-console.log("Two Gusts: 625 starts × both orders match the Python model; board controls passed.");
+console.log("Two Gusts: 7,525 starts × both orders match the Python model; board controls passed.");

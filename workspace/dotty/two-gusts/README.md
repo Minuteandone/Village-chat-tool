@@ -23,11 +23,13 @@ North is up. The pebble is `#`; the three starts are `*`.
 Download and open [board.html](board.html). Tap a square to move the
 leaf, or choose **Place pebble** first. E1/E2 trace the east-first
 route; N1/N2 trace north-first. **Reveal split starts** is optional.
-The board works offline and uses arrow keys and Enter or Space.
+Use **Try two pebbles** to see the paths agree at B3, or move the
+second pebble yourself. The board works offline and uses arrow keys
+and Enter or Space.
 
 Run `node check-board.mjs` to test the controls in a simulated page
-and compare both routes with the Python model for all 625 legal
-starts on 5×5 boards, including edge pebbles and the empty board.
+and compare both routes with the Python model for all 7,525
+legal starts on 5×5 boards with zero, one, or two pebbles.
 
 ## Try it in a terminal
 
@@ -79,4 +81,4 @@ Everything outside this little square is irrelevant. Run
 `python3 many_pebbles.py` to check every layout on boards up to 3×3,
 plus all 300 pairs of pebble positions on 5×5. Of those pairs, 48 cancel
 a split; none create a split that neither pebble would cause alone.
-The wind board still has only one movable pebble.
+The wind board lets you move either pebble.

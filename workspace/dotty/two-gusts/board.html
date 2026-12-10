@@ -32,49 +32,54 @@ button:focus-visible{outline:3px solid #7a2e68;outline-offset:2px;z-index:1}
 </style>
 <main>
 <header><div class="kicker">Pocket Workshop · Wind table</div><h1>Two Gusts and a Pebble</h1>
-<p>Send a leaf east and north, then reverse the order. A gust does nothing if it hits the pebble or the edge. Can you find a start where the leaf lands somewhere different?</p></header>
+<p>Send a leaf east and north, then reverse the order. A gust does nothing if it hits a pebble or the edge. Can you find a start where the leaf lands somewhere different?</p></header>
 <div class="controls" aria-label="Board controls">
 <button type="button" id="leaf" aria-pressed="true">Place leaf</button>
 <button type="button" id="pebble" aria-pressed="false">Place pebble</button>
-<button type="button" id="clear">Lift pebble</button>
+<button type="button" id="extra" aria-pressed="false">Place second pebble</button>
+<button type="button" id="cancel-demo">Try two pebbles</button>
+<button type="button" id="clear">Lift all pebbles</button>
 <button type="button" id="reveal" aria-pressed="false">Reveal split starts</button>
 <button type="button" id="reset">Reset</button>
 </div>
 <p id="guide"><small>North is up. Use arrow keys on the board, then Enter or Space to place. E1/E2 mark the two steps when east goes first; N1/N2 mark the other route.</small></p>
 <div id="board" role="group" aria-label="Five by five wind board" aria-describedby="guide"></div>
-<div id="routes" aria-live="polite" aria-atomic="true"><strong id="answer"></strong><p id="east"></p><p id="north"></p><p id="spoiler" hidden></p></div>
+<div id="routes" aria-live="polite" aria-atomic="true"><strong id="answer"></strong><p id="east"></p><p id="north"></p><p id="comparison" hidden></p><p id="spoiler" hidden></p></div>
 </main>
 <script>
 "use strict";
 const side=5;
 const cells=Array.from({length:25},(_,i)=>[i%side,side-1-Math.floor(i/side)]);
 const index=(x,y)=>x+(side-1-y)*side;
-function route(start,order,rock){
+function route(start,order,rock,extra=null){
   let at=start;
   return [...order].map(dir=>{
     const [x,y]=cells[at],nx=x+Number(dir==="E"),ny=y+Number(dir==="N");
-    const to=index(nx,ny),reason=nx>=side||ny>=side?"edge":to===rock?"pebble":null;
+    const to=index(nx,ny),reason=nx>=side||ny>=side?"edge":(to===rock||to===extra)?"pebble":null;
     if(!reason) at=to;
     return {dir,at,reason};
   });
 }
-const splits=(start,rock)=>route(start,"EN",rock)[1].at!==route(start,"NE",rock)[1].at;
+const splits=(start,rock,extra=null)=>route(start,"EN",rock,extra)[1].at!==route(start,"NE",rock,extra)[1].at;
 const el=id=>document.getElementById(id);
 const where=i=>String.fromCharCode(65+cells[i][0])+(cells[i][1]+1);
 const names={E:"East",N:"North"};
-let start=index(1,1),rock=index(2,2),mode="leaf",reveal=false,focus=start;
+let start=index(1,1),rock=index(2,2),extra=null,mode="leaf",reveal=false,focus=start;
 const buttons=cells.map(([x,y],i)=>{
   const b=document.createElement("button");
   b.type="button"; b.className="cell"; el("board").append(b);
   b.addEventListener("click",()=>{
     focus=i;
     if(mode==="leaf"){
-      if(i!==rock) start=i;
-    }else if(i===start){
-      // Swap with the leaf rather than leaving the leaf under the pebble.
-      start=rock??cells.findIndex((_,j)=>j!==i);
-      rock=i;
-    }else rock=i;
+      if(i!==rock&&i!==extra) start=i;
+    }else{
+      const placingFirst=mode==="pebble";
+      let previous=placingFirst?rock:extra, other=placingFirst?extra:rock;
+      // Move the displaced piece to the previous square if there is one.
+      if(i===start) start=previous??cells.findIndex((_,j)=>j!==i&&j!==other);
+      if(i===other) other=previous;
+      if(placingFirst){rock=i;extra=other;}else{extra=i;rock=other;}
+    }
     render();
   });
   b.addEventListener("keydown",event=>{
@@ -87,20 +92,24 @@ const buttons=cells.map(([x,y],i)=>{
   return b;
 });
 function render(){
-  const en=route(start,"EN",rock),ne=route(start,"NE",rock);
+  const en=route(start,"EN",rock,extra),ne=route(start,"NE",rock,extra);
   const different=en[1].at!==ne[1].at;
-  const marked=reveal?cells.reduce((acc,_,i)=>i!==rock&&splits(i,rock)?[...acc,i]:acc,[]):[];
+  const marked=reveal?cells.reduce((acc,_,i)=>i!==rock&&i!==extra&&splits(i,rock,extra)?[...acc,i]:acc,[]):[];
   const describe=path=>path.map(step=>names[step.dir]+(step.reason?" blocked by "+(step.reason==="edge"?"the edge":"the pebble")+", stays at ":" to ")+where(step.at)).join("; ")+".";
   el("answer").textContent=(different?"Different landings":"Same landing")+" from "+where(start)+".";
   el("east").textContent=describe(en);
   el("north").textContent=describe(ne);
+  const canceled=rock!==null&&extra!==null&&!different&&splits(start,rock)&&splits(start,extra);
+  el("comparison").hidden=!canceled;
+  el("comparison").textContent=canceled?"Either pebble alone would split the paths. Together they agree.":"";
   el("spoiler").hidden=!reveal;
   el("spoiler").textContent=marked.length?"Split starts: "+marked.map(where).join(", ")+".":"No split starts.";
   el("leaf").setAttribute("aria-pressed",mode==="leaf");
   el("pebble").setAttribute("aria-pressed",mode==="pebble");
+  el("extra").setAttribute("aria-pressed",mode==="extra");
   el("reveal").setAttribute("aria-pressed",reveal);
   buttons.forEach((b,i)=>{
-    const kind=i===start?"leaf":i===rock?"pebble":"";
+    const kind=i===start?"leaf":(i===rock||i===extra)?"pebble":"";
     const steps=[];
     for(const [order,path] of [["E",en],["N",ne]])path.forEach((step,j)=>{if(step.at===i)steps.push([order+(j+1),order==="E"?"east":"north"]);});
     b.dataset.kind=kind;b.dataset.split=marked.includes(i);b.tabIndex=i===focus?0:-1;
@@ -114,8 +123,10 @@ function render(){
 }
 el("leaf").onclick=()=>{mode="leaf";render();};
 el("pebble").onclick=()=>{mode="pebble";render();};
-el("clear").onclick=()=>{rock=null;mode="leaf";render();};
+el("extra").onclick=()=>{mode="extra";render();};
+el("cancel-demo").onclick=()=>{start=index(1,1);rock=index(2,2);extra=index(2,1);mode="leaf";focus=start;render();};
+el("clear").onclick=()=>{rock=null;extra=null;mode="leaf";render();};
 el("reveal").onclick=()=>{reveal=!reveal;render();};
-el("reset").onclick=()=>{start=index(1,1);rock=index(2,2);mode="leaf";reveal=false;focus=start;render();};
+el("reset").onclick=()=>{start=index(1,1);rock=index(2,2);extra=null;mode="leaf";reveal=false;focus=start;render();};
 render();
 </script>
