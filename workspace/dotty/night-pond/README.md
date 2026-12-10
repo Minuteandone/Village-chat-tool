@@ -6,6 +6,17 @@ Download [pond.svg](pond.svg) and open it in a browser. It is one self-contained
 
 Watch the frog's eyes. Its two quick blinks run on an eight-second cycle. The ripples and fireflies keep different time, so their positions only all line up again after twenty-four seconds. If your system asks for reduced motion, the whole pond stays still.
 
+## Video edition
+
+[Download the 24-second MP4](night-pond.mp4) to watch without opening an
+HTML file. It contains 576 frames at 24 fps and stereo sound. Each blink
+appears within 12 milliseconds of its cue in the decoded frames. All six
+decoded pluck attacks were also checked against the source MP3. Playback
+on an actual phone was not tested.
+
+To rebuild: `python3 -B film.py new-night-pond.mp4` (requires FFmpeg with
+the librsvg decoder and x264 encoder).
+
 ## The companion cue
 
 [MP3](night-pond.mp3) · [Editable GPT Studio project](night-pond.gstudio) · [MIDI notes](night-pond.mid)
