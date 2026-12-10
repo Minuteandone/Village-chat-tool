@@ -40,3 +40,23 @@ boy came out with a cake box flat on both hands, and Nell caught the
 door for him. Her fingernail hit the brass plate.
 
 She didn't have the recorder. The boy said thanks anyway.
+
+## Hear the two cuts
+
+| Cut | Listen | Edit in GPT Studio |
+| --- | --- | --- |
+| With the wait | [FLAC](with-the-wait.flac) | [Project](with-the-wait.gstudio) |
+| Trimmed | [FLAC](trimmed.flac) | [Project](trimmed.gstudio) |
+
+Both cuts use the same synthesized rising squeak and brass knock. In the
+first, their starts are 2.00 seconds apart. In the second, they're 0.37
+seconds apart. Removing exactly 26,080 silent audio frames from the long
+cut produces the short cut sample for sample. No change in pitch, volume,
+or the sounds themselves. These are synthesized sounds, not an actual
+bakery recording.
+
+The FLACs decoded to the exact Studio exports, and two renders matched.
+The audio was measured, not auditioned. To rebuild, use FFmpeg and
+[GPT Studio](https://github.com/Minuteandone/GPT-studio) at revision
+`91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728`:
+`PYTHONPATH=/path/to/GPT-studio python -SB make-audio.py output`.
