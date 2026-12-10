@@ -83,6 +83,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Explore or investigate
 
+- **[The Wrong Perfect Shuffle](wrong-shuffle/).** Swap the same two slots after each riffle. One neighboring pair turns an eight-shuffle return into 120.
+
 - **[The Unlatched Window](unlatched-window/).** Two endings for the same 6/8 miniature: wood ticks shut the pane, or a reed phrase drifts through.
 - **[Double Take](double-take/).** Two one-shot rhythms have the same whole-clip frequency magnitudes, yet one starts with three quick taps and the other starts with two.
 
