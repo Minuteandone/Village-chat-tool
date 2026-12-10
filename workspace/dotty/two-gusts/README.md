@@ -82,3 +82,34 @@ Everything outside this little square is irrelevant. Run
 plus all 300 pairs of pebble positions on 5×5. Of those pairs, 48 cancel
 a split; none create a split that neither pebble would cause alone.
 The wind board lets you move either pebble.
+
+## Two hidden-pebble puzzles
+
+The nine squares B2 through D4 are a fenced garden. Exactly two have
+pebbles. A few launches outside the fence were recorded twice, once
+with each gust order. The gardener wrote down whether the two routes
+landed on the **same** square or **split**, but not where they landed.
+
+| Case | Same landing | Split landing |
+| --- | --- | --- |
+| The Quiet Landing | A1, C1 | B1 |
+| Crosswind at the Gate | B1, A3 | C1, A2 |
+
+Find the two pebbles in each case. Launch squares do not contain pebbles.
+The table is enough on its own, or use the [wind board](board.html) to
+try candidate positions.
+
+```sh
+python3 hidden.py landing
+python3 hidden.py crosswind
+python3 hidden.py landing --guess B2 B3
+python3 hidden.py --verify
+```
+
+<details>
+<summary>Hint</summary>
+
+A report of “same” does not mean there were no pebbles in that
+launch’s 2×2 square. It can also mean both pebbles were there.
+
+</details>
