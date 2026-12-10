@@ -127,6 +127,9 @@ A blocked push repeats the same pitch a little more softly.
 | One pebble | F4 (C2) | A4 (B3) |
 | Two pebbles | A4 (B3) | A4 (B3) |
 
+Download and open [the offline score player](wind-duet/score.html) to
+follow the pitches. Its three buttons jump straight to each landing.
+
 [MP3](wind-duet/when-the-wind-agrees.mp3) ·
 [Editable GPT Studio project](wind-duet/when-the-wind-agrees.gstudio) ·
 [MIDI](wind-duet/when-the-wind-agrees.mid)

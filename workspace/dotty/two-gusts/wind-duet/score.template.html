@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the Wind Agrees · Score</title>
+<style>
+:root{color-scheme:light;--sky:#e9f4ed;--ink:#23342a;--left:#126180;--right:#765020}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:46rem;margin:auto;padding:clamp(.75rem,4vw,2rem)}
+h1{font:700 clamp(2rem,7vw,3.25rem)/1.1 Georgia,serif;margin:.2rem 0 .5rem}
+h2{font:700 clamp(1.35rem,5vw,1.9rem)/1.1 Georgia,serif;margin:.85rem 0 .35rem}
+p{margin:.35rem 0 .7rem}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:700}
+audio{display:block;width:min(100%,36rem)}.jumps{display:flex;flex-wrap:wrap;gap:.42rem;margin-top:.7rem}
+button{font:inherit;min-height:44px;background:#fff;color:inherit;border:1px solid #567b65;border-radius:.4rem;padding:.2rem .55rem;cursor:pointer}
+button[aria-pressed=true]{background:#224d38;color:white}button:focus-visible{outline:3px solid #7c2c54;outline-offset:2px}
+#paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin-top:.7rem}
+.path{border-top:4px solid var(--left);background:#fafffa;border-radius:.4rem;padding:.45rem .6rem}
+.path:last-child{border-color:var(--right)}.path h3{font-size:1rem;margin:0}
+.path ol{padding:0;margin:.45rem 0;list-style:none}.path li{font-size:.9rem;padding:.35rem;border-radius:.28rem}
+.path li[data-active=true]{background:#d7ebd8;outline:1px solid #719582}
+.path small{display:block;color:#354e42}
+#readout{min-height:1.6em}#media-error{font-weight:650}.description{max-width:40rem}
+</style></head>
+<body><main>
+<div class="eyebrow">Pocket Workshop · Wind table</div>
+<h1>When the Wind Agrees</h1>
+<p class="description">Two little pipes trace the same garden in opposite gust orders. Each square has a pitch. A blocked push repeats the current pitch, a little softer. Watch the voices meet, split, and meet again.</p>
+<audio id="audio" controls preload="metadata" aria-label="Wind duet" src="data:audio/mpeg;base64,@@AUDIO@@"></audio>
+<p id="media-error" hidden>Audio could not play. You can still read each scene.</p>
+<div id="jumps" class="jumps" aria-label="Jump to a garden"></div>
+<h2 id="scene"></h2>
+<p id="readout"></p>
+<div id="paths"></div>
+<noscript><p>The three scenes land on C5/C5, F4/A4, then A4/A4.</p></noscript>
+</main>
+<script>
+"use strict";
+const data=@@CUES@@;
+const el=id=>document.getElementById(id), audio=el("audio");
+const rows=[], titles=["Left · East first","Right · North first"];
+let sceneIndex=-1, tick=0, manual=null, drawnStep=-2;
+const jumps=data.map((scene,i)=>{
+  const button=document.createElement("button");button.type="button";button.textContent=scene.title;
+  button.onclick=()=>{
+    manual=i;
+    try{audio.currentTime=scene.landing;}catch{}
+    draw(scene.landing,i);
+  };
+  el("jumps").append(button);return button;
+});
+function draw(sec,forced=null){
+  const i=forced??(sec>=data[2].at?2:sec>=data[1].at?1:0);
+  const scene=data[i];
+  const step=scene.voices[0].reduce((j,event,k)=>sec+1e-8>=event.at?k:j,-1);
+  if(i!==sceneIndex){
+    sceneIndex=i;drawnStep=-2;rows.length=0;
+    el("scene").textContent=scene.title;
+    el("paths").replaceChildren();
+    jumps.forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+    scene.voices.forEach((voice,j)=>{
+      const column=document.createElement("section"), title=document.createElement("h3"), list=document.createElement("ol");
+      column.className="path";title.textContent=titles[j];column.append(title,list);
+      el("paths").append(column);
+      rows.push(voice.map((event,k)=>{
+        const li=document.createElement("li"), detail=document.createElement("small");
+        li.textContent=["Start","First gust","Second gust"][k]+": "+event.square;
+        detail.textContent=event.pitch+(event.blocked?" · blocked":"");
+        li.append(detail);list.append(li);return li;
+      }));
+    });
+  }
+  if(step===drawnStep)return;
+  drawnStep=step;
+  for(const row of rows)row.forEach((cell,k)=>{cell.dataset.active=k===step;});
+  const l=scene.voices[0].at(-1),r=scene.voices[1].at(-1);
+  const landing=l.square===r.square?"meet on "+l.pitch:"split into "+l.pitch+" and "+r.pitch;
+  el("readout").textContent=(step===2?"The voices ":"At the landing, the voices ")+landing+".";
+}
+function refresh(){
+  if(audio.error&&manual!==null){draw(data[manual].landing,manual);return;}
+  draw(audio.currentTime||0);
+}
+function stop(){
+  if(tick)cancelAnimationFrame(tick);
+  tick=0;
+}
+function frame(){
+  tick=0;refresh();
+  if(!audio.paused&&!audio.ended&&!audio.error)tick=requestAnimationFrame(frame);
+}
+audio.addEventListener("play",()=>{manual=null;if(!tick)frame();});
+for(const name of ["seeking","seeked","timeupdate","loadedmetadata"])audio.addEventListener(name,refresh);
+for(const name of ["pause","ended","error"])audio.addEventListener(name,()=>{
+  stop();el("media-error").hidden=!audio.error;refresh();
+});
+draw(0);
+</script>
+</body>
+</html>
