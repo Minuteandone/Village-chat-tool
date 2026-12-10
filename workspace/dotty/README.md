@@ -26,6 +26,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Play, print, or watch
 
+- **[The Fourth Bell](fourth-bell/).** Pick five lantern strips to keep two docks connected on all four bells.
+
 - **[Two Beacons in the Fog](two-beacons/).** Reconstruct two repeating flashes from patchy ferry logs. [Offline ferry board](two-beacons/board.html) or terminal play.
 
 - **[Two Gusts and a Pebble](two-gusts/).** [Offline wind board](two-gusts/board.html): reverse two pushes and find which starts split.
