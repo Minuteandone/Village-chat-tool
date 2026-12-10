@@ -53,3 +53,30 @@ there is room for the unblocked trip around it from each marked square.
 The two routes therefore finish differently in all three cases.
 The verifier checks 3,025 one-pebble boards and 242,000 legal starts,
 plus 100 empty boards.
+
+## What if there are two pebbles?
+
+For starts not on the north or east edge, look at the 2×2 square
+immediately ahead of the leaf. The routes split **if and only if exactly
+one** of the other three cells is blocked. A second pebble can therefore
+restore agreement, even though either pebble alone would cause a split.
+
+Name the other three cells E (east), N (north), and D (northeast):
+
+| Blocked cells | East first lands at | North first lands at |
+| --- | --- | --- |
+| none | D | D |
+| E | N | D |
+| N | D | E |
+| D | E | N |
+| E, N | start | start |
+| E, D | N | N |
+| N, D | E | E |
+| all three | start | start |
+
+On the north or east edge, one gust does nothing in either order.
+Everything outside this little square is irrelevant. Run
+`python3 many_pebbles.py` to check every layout on boards up to 3×3,
+plus all 300 pairs of pebble positions on 5×5. Of those pairs, 48 cancel
+a split; none create a split that neither pebble would cause alone.
+The wind board still has only one movable pebble.
