@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two Beacons in the Fog</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111e2b;color:#edf1ed;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:47rem;margin:auto;padding:clamp(1rem,4vw,2rem)}
+h1,h2{line-height:1.12;margin:.2em 0 .5em;font-family:Georgia,serif}
+h1{font-size:clamp(2.4rem,7vw,4.2rem);max-width:11ch}
+h2{font-size:1.6rem}
+p{margin:.6rem 0 1rem}
+.kicker{letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;color:#f5ce8d}
+.panel{background:#1b2e3d;border:1px solid #788d96;border-radius:1rem;padding:1rem;margin:1rem 0}
+.controls,.dialrow{display:flex;gap:.6rem 1rem;flex-wrap:wrap;align-items:end}
+.dialrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+fieldset{min-width:0;border:1px solid #95a4aa;border-radius:.7rem}
+label{display:inline-grid;gap:.2rem;font-size:.9rem}
+button,select{font:inherit;min-height:2.75rem;padding:.25rem .6rem;color:#f9f2e3;background:#253d4e;border:1px solid #a8bec3;border-radius:.5rem}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #ffd38d;outline-offset:2px}
+#check{background:#f4cb86;color:#1b2633;font-weight:700}
+#stage{display:flex;flex-wrap:wrap;gap:.6rem;margin:.5rem 0}
+.lamp{min-width:7.5rem;padding:.35rem .7rem;border-radius:2rem;border:1px solid #9aafb8;text-align:center}
+.lamp.on{background:#ffdaa1;color:#1b2633;border-color:#ffdaa1}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:middle;padding:.35rem .2rem;border-bottom:1px solid #718488}
+thead th{font-size:.84rem;vertical-align:bottom}
+td:nth-child(2){width:51%}
+tr.fog{background:repeating-linear-gradient(135deg,#344a59,#344a59 5px,#283e4d 5px,#283e4d 10px)}
+tr.clash td:last-child{color:#ffd0af;font-weight:700}
+button[aria-pressed=true]{background:#f4cb86;color:#16222c}
+#status{min-height:1.5em;margin-bottom:0}
+</style>
+<main>
+<p class="kicker">Ferry log · Night crossing</p>
+<h1>Two Beacons in the Fog</h1>
+<p>Set both towers’ repeating flashes to match the ferry’s notes. A clear report of darkness means neither tower lit. Fog means nobody could tell.</p>
+<div class="panel">
+<div class="controls">
+<label>Crossing <select id="room"></select></label>
+<button type="button" id="reset">Reset dials</button>
+</div>
+<p>A tower set to a period of 5 and a first flash of 2 lights at ticks 2, 7, 12, and so on.</p>
+<div class="dialrow">
+<fieldset><legend>North tower</legend><label>Period <select id="np"></select></label>
+<label>First flash <select id="nf"></select></label></fieldset>
+<fieldset><legend>South tower</legend><label>Period <select id="sp"></select></label>
+<label>First flash <select id="sf"></select></label></fieldset>
+</div>
+<p><button type="button" id="check">Check dials</button></p>
+<p id="status" role="status" aria-live="polite"></p>
+</div>
+<section class="panel" aria-labelledby="report">
+<h2 id="report">Ferry reports</h2>
+<p>Choose a tick to see the lights your dials predict. Blank stretches between reports are unobserved too.</p>
+<div id="preview" aria-live="polite"><strong id="tick-label"></strong>
+<div id="stage"><span id="north-lamp" class="lamp"></span><span id="south-lamp" class="lamp"></span></div></div>
+<table>
+<thead><tr><th scope="col">Tick</th><th scope="col">Ferry saw</th><th scope="col">Dials predict</th></tr></thead>
+<tbody id="reports"></tbody>
+</table>
+</section>
+<noscript>This offline game needs JavaScript to run.</noscript>
+</main>
+<script>
+"use strict";
+const DATA = {"cut": {"dark": [0], "north": [2], "south": [1], "one": [1, 2], "light": [1, 2, 3], "fog": [0, 1, 2, 3]}, "label": {"dark": "clear sky, neither lit", "north": "North only", "south": "South only", "one": "exactly one beam, unknown tower", "light": "light visible; one or both beams", "fog": "fog, no observation"}, "rooms": {"glass": ["Glass Point", [3, 4], [5, 6], [[0, "dark"], [1, "fog"], [2, "fog"], [4, "north"], [14, "south"]]], "mile": ["The Narrow Mile", [3, 4, 5], [6, 7, 8], [[0, "one"], [1, "dark"], [3, "one"], [4, "fog"], [5, "dark"], [8, "fog"], [17, "one"]]], "shoal": ["Unmarked Shoal", [4, 5, 6], [7, 8, 9], [[0, "dark"], [1, "light"], [4, "light"], [7, "fog"], [13, "fog"], [21, "dark"], [22, "light"], [34, "dark"]]]}};
+const $ = (id) => document.getElementById(id);
+const node = (tag, label = "") => {
+  const el = document.createElement(tag);
+  el.textContent = label;
+  return el;
+};
+const names = ["neither", "South only", "North only", "both"];
+const north = [$("np"), $("nf")], south = [$("sp"), $("sf")];
+const room = $("room"), list = $("reports"), feedback = $("status");
+let cards, selected, checked;
+
+function setOptions(select, values, desired) {
+  select.replaceChildren(...values.map(([value, label]) => {
+    const option = node("option", label);
+    option.value = value;
+    return option;
+  }));
+  select.value = values.some(([value]) => String(value) === String(desired))
+    ? String(desired) : String(values[0][0]);
+}
+function ints(values) {
+  return values.map(v => [v, String(v)]);
+}
+function phase(dial, desired) {
+  setOptions(dial[1], ints(Array.from({length: +dial[0].value}, (_, i) => i)), desired);
+}
+function flash(tick) {
+  return 2 * (tick % +north[0].value === +north[1].value)
+      + (tick % +south[0].value === +south[1].value);
+}
+function render() {
+  const tick = cards[selected].tick;
+  const active = flash(tick);
+  $("tick-label").textContent = "At tick " + tick;
+  [["north-lamp", "North", 2], ["south-lamp", "South", 1]].forEach(([id, name, bit]) => {
+    const on = Boolean(active & bit);
+    $(id).classList.toggle("on", on);
+    $(id).textContent = name + (on ? " lit" : " dark");
+  });
+  const bad = [];
+  cards.forEach(({tick, code, row, button, prediction}, i) => {
+    const value = flash(tick);
+    const conflict = !DATA.cut[code].includes(value);
+    if (conflict) bad.push(tick);
+    button.setAttribute("aria-pressed", String(i === selected));
+    prediction.textContent = names[value] + (checked && conflict ? " · conflicts" : "");
+    row.classList.toggle("clash", checked && conflict);
+  });
+  feedback.textContent = checked ? (bad.length
+    ? "Conflicts at ticks: " + bad.join(", ") + "."
+    : "Both beacons match every report. Safe passage!") : "";
+}
+function reset() {
+  const [, periodsN, periodsS, records] = DATA.rooms[room.value];
+  setOptions(north[0], ints(periodsN), periodsN[0]);
+  setOptions(south[0], ints(periodsS), periodsS[0]);
+  phase(north, 0);
+  phase(south, 0);
+  selected = 0;
+  checked = false;
+  cards = records.map(([tick, code], i) => {
+    const row = node("tr");
+    row.classList.toggle("fog", code === "fog");
+    const tickCell = node("th");
+    tickCell.scope = "row";
+    const button = node("button", String(tick));
+    button.type = "button";
+    button.setAttribute("aria-label", "Tick " + tick);
+    button.addEventListener("click", () => { selected = i; render(); });
+    tickCell.append(button);
+    const prediction = node("td");
+    row.append(tickCell, node("td", DATA.label[code]), prediction);
+    return {row, button, prediction, tick, code};
+  });
+  list.replaceChildren(...cards.map(x => x.row));
+  render();
+}
+function changed() {
+  checked = false;
+  render();
+}
+for (const dial of [north, south]) {
+  dial[0].addEventListener("change", () => { phase(dial, dial[1].value); changed(); });
+  dial[1].addEventListener("change", changed);
+}
+$("check").addEventListener("click", () => { checked = true; render(); });
+$("reset").addEventListener("click", reset);
+room.addEventListener("change", reset);
+setOptions(room, Object.entries(DATA.rooms).map(([key, [title]]) => [key, title]), "glass");
+reset();
+</script>
+</html>

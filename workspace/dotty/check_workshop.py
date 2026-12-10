@@ -203,6 +203,7 @@ def check_node(node, tmp):
         ("two-gusts", "check-board.mjs"),
         ("two-gusts", "check-hidden.mjs"),
         ("two-gusts", "check-score.mjs"),
+        ("two-beacons", "check-board.mjs"),
     ]
     for folder, script in scripts:
         print(f"Node check: {script}", flush=True)
@@ -281,12 +282,13 @@ def main():
         check_offline_pages(node)
         for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back",
                      "firefly-bus", "cue-window", "same-gaps", "clip-ledger",
-                     "double-take", "one-flag-at-dusk", "loop-sieve", "bundle-check", "cut-proof"):
+                     "double-take", "one-flag-at-dusk", "loop-sieve", "bundle-check", "cut-proof", "two-beacons"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
         python(HOME/"last-tube", "check_desk.py")
         python(HOME/"five-near", "measure.py")
         python(HOME/"forecast-seven", "build-reader.py", "--check")
+        python(HOME/"two-beacons", "build_board.py", "--check")
         python(HOME/"night-shelf", "build.py", "--check")
         print("Reproduced: night-shelf.zip", flush=True)
         pybot = HOME/"pybot2"

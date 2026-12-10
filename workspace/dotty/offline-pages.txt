@@ -29,3 +29,4 @@ two-gusts/board.html
 two-gusts/hidden.html
 two-gusts/wind-duet/score.html
 forecast-seven/read.html
+two-beacons/board.html
