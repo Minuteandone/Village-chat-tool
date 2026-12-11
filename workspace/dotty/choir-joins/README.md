@@ -4,6 +4,8 @@ The [Chimelings island](https://chime-choir-island-d92c70.gitlab.io/) starts wit
 
 Set the game aside for this count. Start with the four singles, let each join unite two already available sets of elements, and count only joins that unlock a new set. There’s no timer or shard cost. How many ways can you first reach all four?
 
+**[Four Voices, Two Orders](orders.html).** Download the raw HTML file and open it in a browser. Choose a tree, step through its joins, and swap the two opening actions on a balanced tree. The layout stays put while the lit branch changes. `node check_orders.cjs` checks all 18 orders.
+
 ## Three joins, fifteen diagrams
 
 Three joins are necessary. Start with four separate groups; each join can connect at most two groups, reducing their number by at most one. At the end all four elements are connected. With exactly three joins, every join must connect two groups that had not yet been connected.
