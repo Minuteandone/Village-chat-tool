@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the workshop without network calls, installs, or changes to checked-in files."""
 import argparse
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -104,6 +105,14 @@ def check_rebuilds(tmp):
     python(harbor, "make_map.py", tmp/"harbor.html")
     match(tmp/"harbor.html", harbor/"harbor.html")
 
+    antenna = HOME/"antenna-weather"
+    if importlib.util.find_spec("PIL") is not None:
+        python(antenna, "check_desk_pixels.py")
+        python(antenna, "build_desk.py", tmp/"antenna-desk.html")
+        match(tmp/"antenna-desk.html", antenna/"desk.html")
+    else:
+        print("SKIPPED: Antenna Weather pixel checks and rebuild (Pillow not installed).", flush=True)
+
     taps = HOME/"double-take"
     if shutil.which("ffmpeg"):
         python(taps, "compare.py", tmp/"double-take.html")
@@ -203,6 +212,7 @@ def check_node(node, tmp):
         ("wet-corners", "check_scan.cjs"),
         ("borrowed-window", "check_listener.cjs"),
         ("gull-uncredited", "check_player.cjs"),
+        ("antenna-weather", "check_desk.cjs"),
         ("the-gap", "check_reader.cjs"),
         ("choir-joins", "check.cjs"),
         ("choir-joins", "check_orders.cjs"),
