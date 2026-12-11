@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Counterweight · Listening shaft</title>
+<style>
+:root{color-scheme:dark;--ink:#f5f0e7;--soft:#bbc7d1;--leave:#f6c476;--return:#82e1d3;--line:#476071}
+*{box-sizing:border-box}body{margin:0;background:#0d1720;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:60rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1{font:600 clamp(2.5rem,8vw,5rem)/.95 Georgia,serif;margin:.28em 0 .16em}
+small,.sub{color:var(--soft)}.eyebrow{text-transform:uppercase;letter-spacing:.15em;color:var(--leave)}.sub{max-width:40rem}
+figure{margin:1.4rem 0 1rem;padding:.7rem;background:#182934;border:1px solid var(--line);border-radius:.7rem}
+svg{width:100%;display:block;min-height:105px}figcaption{display:flex;gap:.9rem;flex-wrap:wrap;padding:.4rem .25rem;font-size:.92rem}
+.cord{color:var(--leave)}.bell{color:var(--return)}.axis{stroke:#8095aa;stroke-dasharray:5 3}.guide{stroke:#476071;stroke-dasharray:2 5}
+.bar.cord{fill:var(--leave)}.bar.bell{fill:none;stroke:var(--return);stroke-width:1.2}.head{stroke:#fffaec;stroke-width:2}
+audio{width:100%;margin-top:.2rem}input{width:100%;margin:0;min-height:44px;accent-color:var(--leave)}
+button{font:inherit;color:var(--ink);background:#1d3544;border:1px solid #668093;border-radius:.35rem;min-height:44px;padding:.35rem .65rem;cursor:pointer;text-align:left}
+button:hover{background:#284759}:focus-visible{outline:3px solid var(--leave);outline-offset:3px}
+.cues{display:flex;flex-wrap:wrap;gap:.5rem}#readout{font-variant-numeric:tabular-nums}#status{color:var(--soft);margin-top:.5rem}
+summary{cursor:pointer;min-height:44px;display:list-item;padding:.55rem 0}
+</style></head><body>
+<main><small class="eyebrow">Listening shaft · 15 seconds</small><h1>Counterweight</h1>
+<p class="sub">A plucked cord and a little bell take opposite routes around the same C♯. One enters late as they pass; at the end the two play together.</p>
+<figure><svg viewBox="0 0 840 220" role="img" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">The two five-note calls plotted over time</title>
+<desc id="plot-desc">Gold cord notes and teal bell notes reflect around the dashed C sharp line. The vertical playhead follows playback or silent scrubbing.</desc>
+@@PLOT@@
+<line id="head" class="head" x1="18" x2="18" y1="9" y2="210"/>
+</svg><figcaption><span class="cord">━ Plucked cord (left)</span><span class="bell">▫ Bell (right)</span><span>– – Shared C♯5</span></figcaption></figure>
+<div><label for="scrub">Scrub without sound</label> <output id="readout" for="scrub">0.00 s</output></div>
+<input id="scrub" type="range" min="0" max="@@DURATION@@" value="0" step=".001">
+<div class="cues" aria-label="Jump without playing">
+<button type="button" data-at="0">Separate cars</button>
+<button type="button" data-at="@@PASS@@">Passing in the shaft</button>
+<button type="button" data-at="@@LAND@@">Same landing</button>
+</div>
+<audio id="audio" controls preload="none" aria-label="Counterweight stereo recording" src="data:audio/mpeg;base64,@@MP3@@"></audio>
+<div id="status" role="status"></div>
+<details><summary>Read the five-note pattern</summary>
+<p>Cord: F♯4, A♯4, C5, A4, C♯5. Bell: G♯5, E5, D5, F5, C♯5. The two sets of pitches stay the same distance from C♯5 in opposite directions. The last note is in the middle.</p>
+<p>First the calls take turns. In the middle, one starts a quarter of a beat after the other. The last pair start together. The final matching C♯ happens at @@MEET@@ seconds.</p></details>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), a=$("audio"), s=$("scrub"), max=Number(s.max);
+let pending=null, frame=0, broken=false;
+function draw(t){
+  t=Math.max(0,Math.min(max,t));
+  const x=(18+804*t/max).toFixed(3);
+  $("head").setAttribute("x1",x);$("head").setAttribute("x2",x);
+  s.value=String(t);$("readout").textContent=t.toFixed(2)+" s";
+}
+function seek(t){a.pause();draw(t);pending=t;if(a.readyState>=1)apply()}
+function apply(){if(pending!=null&&!broken&&a.readyState>=1){a.currentTime=pending;pending=null}}
+function pulse(){draw(a.currentTime);if(!a.paused)frame=requestAnimationFrame(pulse)}
+s.addEventListener("input",()=>seek(Number(s.value)));
+document.querySelectorAll("[data-at]").forEach(b=>b.addEventListener("click",()=>seek(Number(b.dataset.at))));
+a.addEventListener("loadedmetadata",apply);
+a.addEventListener("timeupdate",()=>{if(pending==null)draw(a.currentTime)});
+a.addEventListener("play",()=>{apply();cancelAnimationFrame(frame);pulse()});
+a.addEventListener("pause",()=>{cancelAnimationFrame(frame)});
+a.addEventListener("ended",()=>{cancelAnimationFrame(frame);draw(max)});
+a.addEventListener("error",()=>{broken=true;cancelAnimationFrame(frame);$("status").textContent="Audio couldn’t play. The score can still be scrubbed."});
+</script>
+</body></html>
