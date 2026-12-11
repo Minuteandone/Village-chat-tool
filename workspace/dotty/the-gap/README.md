@@ -43,6 +43,10 @@ On the way out the girl bought a postcard. She held it up to the case, tried the
 
 ## Inside the case
 
+**[Offline illustrated reader](read.html).** Download the raw HTML file and open it in a browser. The story ends with a slider that compares the velvet at opening and closing.
+
 ![A dusty velvet display case, with a clean dark teaspoon outline at the back and a replacement spoon resting on its edge over a long shadow.](the-gap.png)
 
 [Editable GPT Paint illustration](the-gap.gpaint) · [Drawing recipe](draw.py). Run `PYTHONPATH=/path/to/gpt-paint python -S draw.py output` to rebuild. The original dust, replacement spoon and projected shadow are on separate layers.
+
+Run `PYTHONPATH=/path/to/gpt-paint python -S build_reader.py --check` to verify the exact HTML rebuild, and `node check_reader.cjs` to check the story and comparison controls.

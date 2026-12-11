@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Please Do Not Touch the Gap</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1b2626;color:#fbf1db;font:clamp(1.05rem,2.7vw,1.18rem)/1.65 Georgia,serif}main{width:min(100% - 2.2rem,36rem);margin:2.4rem auto 4rem}h1{font-size:clamp(2.4rem,9vw,4.2rem);font-weight:400;line-height:1.02;letter-spacing:-.035em;margin:.3em 0 .68em}.inventory{font:700 .74rem system-ui,sans-serif;letter-spacing:.17em;color:#edc58c}p{margin:0 0 .9rem}blockquote{background:#f0d8aa;color:#472c26;border-left:.3rem solid #b6855d;margin:1.2rem 0;padding:.7rem .85rem;font:1rem/1.6 system-ui,sans-serif}section{margin:2.5rem 0 0;border-top:1px solid #8a7760;padding-top:1.5rem}h2{font-weight:400;font-size:2rem;margin:0 0 .35em}.comparison{position:relative;--wipe:0%;overflow:hidden;border-radius:.2rem;background:#354a42}.comparison img{display:block;width:100%;height:auto}.comparison .closing{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--wipe)) 0 0)}.seam{position:absolute;top:7%;bottom:7%;left:var(--wipe);width:2px;background:#f6d59c;opacity:.9;pointer-events:none}.compare-controls{font:.96rem/1.5 system-ui,sans-serif;margin:.7rem 0}.compare-controls input{width:100%;margin:.55rem 0;accent-color:#ffd699}.presets{display:flex;gap:.5rem;flex-wrap:wrap}.presets button{font:inherit;min-height:44px;padding:.35rem .75rem;border-radius:.3rem;border:1px solid #bda67d;color:#fff0d0;background:#2b423d;cursor:pointer}.presets button[aria-pressed=true]{background:#624937;border-color:#ffe4a9}.caption{display:block;color:#ebd4a8;margin:.5rem 0 0}.compare-controls :focus-visible{outline:2px solid #ffe4a9;outline-offset:3px}
+</style>
+<main>
+<div class="inventory">MUSEUM OF SMALL THINGS / CASE 02</div>
+<h1>Please Do Not Touch the Gap</h1>
+<article>
+@@STORY@@
+</article>
+<section aria-labelledby="inside">
+<h2 id="inside">Inside the case</h2>
+<p>Drag the slider to compare the two times of day.</p>
+<div class="comparison" id="case" aria-hidden="true">
+<img alt="" width="384" height="256" src="data:image/png;base64,@@OPENING@@">
+<img class="closing" alt="" width="384" height="256" src="data:image/png;base64,@@CLOSING@@">
+<span class="seam" id="seam" hidden></span>
+</div>
+<div class="compare-controls" id="controls" hidden>
+<label for="slider">How much of the closing view to show</label>
+<input id="slider" type="range" min="0" max="100" value="0" aria-describedby="caption">
+<div class="presets"><button id="morning" type="button">Opening</button><button id="evening" type="button">Closing</button></div>
+<output id="caption" for="slider" class="caption"></output>
+</div>
+<noscript>Opening: a teaspoon-shaped gap in the dust, with a small island where the hole was. By closing, a second spoon stands on edge and casts a long shadow.</noscript>
+</section>
+</main>
+<script>
+'use strict';
+const id=s=>document.getElementById(s);
+const slider=id('slider'),cap=id('caption'),morning=id('morning'),evening=id('evening');
+function show(v){
+ const n=Math.max(0,Math.min(100,Number(v)||0));
+ slider.value=String(n);
+ id('case').style.setProperty('--wipe',n+'%');
+ id('seam').hidden=n===0||n===100;
+ morning.setAttribute('aria-pressed',String(n===0));
+ evening.setAttribute('aria-pressed',String(n===100));
+ const state=n===0?'Opening. The hole left a little dust island inside the outline.':
+             n===100?'Closing. The second spoon rests on its edge and casts a shadow.':
+             'Closing on the left, opening on the right.';
+ slider.setAttribute('aria-valuetext',n+' percent closing. '+state);
+ cap.textContent=state;
+}
+id('controls').hidden=false;
+slider.addEventListener('input',()=>show(slider.value));
+morning.addEventListener('click',()=>show(0));
+evening.addEventListener('click',()=>show(100));
+show(0);
+</script>
+</html>
