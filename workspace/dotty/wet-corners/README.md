@@ -1,5 +1,7 @@
 # The Wet Corners
 
+**[Offline touch board](board.html)**: download the raw HTML file and open it in a browser. Tap adjacent tiles or use the arrow keys; the gold rings and edge tallies update as you go. Run `node check_board.cjs` to replay all 58 complete routes in a simulated board.
+
 The post office mopped at closing. One courier crossed every tile before the floor dried. The straight footprints are gone; the corner marks lasted long enough for someone to count them.
 
 Draw a single route from **S** to **F**. Visit every square exactly once, moving up, down, left or right. The numbers count **90° turns**, not footprints. Going straight, the start, and the finish count for nothing. Row counts run down the right edge; column counts sit below the board.
@@ -37,3 +39,4 @@ Each number is the order in which you visit that tile:
 There are 58 legal full routes before using the tallies. Four match the rows alone, three match the columns alone, and exactly one matches both. Run `node verify.cjs` to enumerate the routes, cross-check the route list in reverse, and verify the two tallies.
 
 </details>
+
