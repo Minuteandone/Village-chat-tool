@@ -18,6 +18,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Short stories
 
+- **[One Gull, Uncredited](gull-uncredited/).** The ferry replaces one announcement and accidentally changes the passengers’ timing.
+
 - **[Forecast for Number Seven](forecast-seven/).** A house moves to a new address, but its afternoon rain stays behind. [Offline illustrated reader](forecast-seven/read.html).
 
 - **[Room for the Squeak](room-for-the-squeak/).** A town archives a bakery door and nearly trims out the part that explains it.
