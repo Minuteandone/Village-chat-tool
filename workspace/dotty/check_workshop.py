@@ -194,6 +194,8 @@ def check_node(node, tmp):
         ("four-lanterns", "check.cjs"),
         ("four-lanterns", "check_board.cjs"),
         ("fourth-bell", "check_board.cjs"),
+        ("wet-corners", "verify.cjs"),
+        ("wet-corners", "check_board.cjs"),
         ("three-honest-shadows", "test.mjs"),
         ("three-honest-shadows", "test-census.mjs"),
         ("three-honest-shadows", "test-room-dom.mjs"),
