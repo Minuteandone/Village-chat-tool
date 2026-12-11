@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Borrowed Window · Listening room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111721;color:#f4eee5;font:16px/1.5 system-ui,sans-serif}main{max-width:42rem;width:calc(100% - 2rem);margin:2rem auto 4rem}.stamp{color:#b6cdf0;letter-spacing:.18em;font-size:.78rem;font-weight:700}h1{font-size:clamp(2.3rem,8vw,4rem);font-family:Georgia,serif;font-weight:400;line-height:1.05;margin:.25em 0}.intro{max-width:48ch;color:#d6d6de}
+.house{margin:1.4rem 0 .3rem;display:flex;gap:clamp(1.2rem,12vw,5rem);justify-content:center;padding:1.4rem;background:repeating-linear-gradient(0deg,#182131,#182131 27px,#202c3d 28px,#182131 29px);border:1px solid #39465b;border-radius:.65rem}.pair{text-align:center;font-size:.87rem}.window{width:clamp(3.4rem,20vw,7rem);aspect-ratio:3/4;border:.25rem solid #817775;border-radius:50% 50% .15rem .15rem;background:linear-gradient(0deg,#17233a,#273047);position:relative;overflow:hidden;box-shadow:0 .27rem #4c4851}.window:before,.window:after{content:"";position:absolute;background:#817775}.window:before{left:calc(50% - 1px);height:100%;width:2px}.window:after{top:48%;width:100%;left:0;height:2px}#left[data-lit=true]{background:linear-gradient(0deg,#efa054,#ffe3a1);box-shadow:0 0 1.4rem #eab45d87}#right[data-lit=true]{background:linear-gradient(0deg,#5cadf0,#c7eaff);box-shadow:0 0 1.4rem #8dc2ff87}
+#phrase{font-size:.83rem;letter-spacing:.11em;color:#baccec;font-weight:650}#cue{min-height:1.6rem;margin:.1rem 0 1rem}audio{width:100%;display:block;margin:.8rem 0}.score{height:5rem;background:#192536;position:relative;overflow:hidden;border:1px solid #47576e;border-radius:.35rem;margin-bottom:.45rem;background-image:linear-gradient(to bottom,#41506955 1px,transparent 1px);background-size:100% 20%}.event{position:absolute;border-radius:2px;height:.32rem;opacity:.76;min-width:2px}.event[data-side="0"]{background:#ffc37d}.event[data-side="1"]{background:#9ccfff}.event[data-active=true]{opacity:1;outline:1px solid white}.divider,.playhead{position:absolute;top:0;bottom:0;background:#4d5b71;width:1px}.playhead{background:#fff3d3;z-index:2}.jumps{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}.jumps button{min-height:44px;border:1px solid #7084a1;background:#25364d;color:inherit;border-radius:.4rem;padding:.35rem .66rem;font:inherit;cursor:pointer}.jumps button[aria-pressed=true]{background:#344d6c;border-color:#b9d8f6}input{width:100%;margin:.45rem 0;accent-color:#c2ddff}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffcb85;outline-offset:2px}details{margin-top:1.25rem;color:#d6d6de}summary{cursor:pointer}#notice{color:#ffd5a2;margin:.2rem 0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<main><div class="stamp">AFTER HOURS / LISTENING ROOM</div>
+<h1>Borrowed Window</h1>
+<p class="intro">The same eleven notes move from the amber window to the blue one. On the third pass, the windows take turns, one note at a time.</p>
+<div class="house" aria-hidden="true"><div class="pair"><div class="window" id="left"></div>Amber · left</div><div class="pair"><div class="window" id="right"></div>Blue · right</div></div>
+<div id="phrase"></div><p id="cue"></p>
+<audio controls preload="metadata" id="audio" aria-label="Borrowed Window recording" src="data:audio/mpeg;base64,@@AUDIO@@"></audio>
+<p id="notice" role="status" hidden></p>
+<div class="score" id="score" aria-hidden="true"></div>
+<label for="time">Scrub the score <span id="clock"></span></label>
+<input type="range" id="time" min="0" max="@@LENGTH@@" value="0" step=".001" aria-describedby="instructions">
+<div class="jumps" aria-label="Jump to a phrase"><button id="jump0" type="button">1 · Left</button><button id="jump1" type="button">2 · Right</button><button id="jump2" type="button">3 · Alternate</button></div>
+<details><summary>What to listen for</summary><p id="instructions">Press Play to hear the stereo mix. You can also drag the slider or jump to a phrase without playing audio. Each lit window shows which instrument is holding the current melody note; the chords underneath don’t light either window.</p></details>
+<noscript>The recording can play without JavaScript; the lights and score controls need it.</noscript></main>
+<script>
+'use strict';
+const config=@@CONFIG@@, phrases=['1 · Amber window','2 · Blue window','3 · One note each'];
+const id=k=>document.getElementById(k);
+const audio=id('audio'),slider=id('time'),score=id('score'),notice=id('notice');
+const boxes=[id('left'),id('right')], jumps=[id('jump0'),id('jump1'),id('jump2')];
+const rows=['Amber (left)','Blue (right)'];
+const pct=t=>100*t/config.length+'%';
+const add=(type,t)=>{
+ const e=document.createElement('span');e.className=type;e.style.left=pct(t);score.append(e);return e;
+};
+for(const t of config.starts.slice(1))add('divider',t);
+const notes=config.events.map(([at,duration,midi,pitch,side])=>{
+ const el=add('event',at);el.style.top=(84-7.4*(midi-74))+'%';el.style.width=pct(duration);el.dataset.side=String(side);return el;
+});
+const head=add('playhead',0);
+let requested=null, failed=false, frame=0, shown=0;
+function draw(value){
+ const t=Math.max(0,Math.min(config.length,Number(value)||0));shown=t;
+ const phase=t>=config.starts[2]?2:t>=config.starts[1]?1:0;
+ const i=config.events.findIndex(n=>t>=n[0]&&t<n[0]+n[1]);
+ const note=config.events[i];
+ boxes.forEach((box,k)=>box.dataset.lit=String(!!note&&note[4]===k)); 
+ notes.forEach((el,k)=>el.dataset.active=String(k===i));
+ jumps.forEach((el,k)=>el.setAttribute('aria-pressed',String(phase===k)));
+ id('phrase').textContent=phrases[phase];
+ id('cue').textContent=note?rows[note[4]]+' · '+note[3]:'Melody resting';
+ const stamp=t.toFixed(2)+' s';
+ id('clock').textContent='· '+stamp;slider.value=String(t);
+ slider.setAttribute('aria-valuetext',stamp+', '+phrases[phase]+', '+id('cue').textContent);
+ head.style.left=pct(t);
+}
+function jump(t){
+ draw(t);requested=shown;
+ if(!failed&&audio.readyState>0){audio.currentTime=requested;requested=null;}
+}
+function sync(){if(!failed&&requested===null)draw(audio.currentTime);}
+function stop(){if(frame)cancelAnimationFrame(frame);frame=0;}
+function tick(){frame=0;sync();if(!audio.paused&&!audio.ended&&!failed)frame=requestAnimationFrame(tick);}
+slider.addEventListener('input',()=>jump(Number(slider.value)));
+jumps.forEach((b,i)=>b.addEventListener('click',()=>jump(config.starts[i])));
+audio.addEventListener('loadedmetadata',()=>{if(requested!==null)jump(requested);else sync();});
+for(const event of ['seeked','timeupdate','seeking'])audio.addEventListener(event,sync);
+audio.addEventListener('play',()=>{stop();tick();});
+for(const event of ['pause','ended'])audio.addEventListener(event,()=>{stop();sync();});
+audio.addEventListener('error',()=>{stop();failed=true;notice.hidden=false;notice.textContent='This browser couldn’t play the recording. The silent score still works.';});
+draw(0);
+</script>
+</html>
