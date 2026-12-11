@@ -4,6 +4,8 @@
 
 No. For a simple route on a rectangular grid, the turn tiles and the two endpoints determine every edge, even if the route does not visit every tile.
 
+**[Follow the Wet Marks](scan.html)** is a standalone offline exhibit. Download the raw HTML file and open it in a browser. Step through the rows and columns on four examples, including a forced extra loop and a line that can’t finish. `node check_scan.cjs` checks every step in simulated DOM.
+
 ## Draw the horizontals
 
 Scan a row from left to right with the pencil up. At each turn tile, swap pencil state: start drawing if it was up, stop if it was down. A turn has exactly one horizontal edge, so it must be the start or end of a horizontal stroke. A straight tile either carries two horizontal edges or carries none, so it never changes the pencil state.
