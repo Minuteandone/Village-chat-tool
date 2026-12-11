@@ -34,6 +34,8 @@ Outside, in the actual weather, a gull made it all the way through its sentence.
 
 ## Three ferry cues
 
+[Open the offline listening view](listen.html) to see the playhead or jump to just before each sound. Download the raw HTML and open it in a browser. It includes the complete recording.
+
 [Download the 7-second stereo study](three-ferry-cues.mp3) or [open the editable GPT Studio project](three-ferry-cues.gstudio).
 
 - **1.20 s:** Over the ferry motor, the first gull call runs long; the second cuts off.

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Ferry Cues</title>
+<style>
+:root{color-scheme:dark;--paper:#ffeac2;--ink:#122722;--foam:#b9d5c2;--warm:#ffd498;--sea:#142e29}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sea);color:#e8f2e7;font:1rem/1.55 system-ui,sans-serif}
+main{max-width:51rem;padding:clamp(1rem,5vw,3rem);margin:auto}
+h1{font:clamp(2.4rem,8vw,4.4rem)/.99 Georgia,serif;margin:.3em 0 .35em;letter-spacing:-.035em}
+.kicker{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--foam)}
+p{max-width:60ch}
+.ticket{background:var(--paper);color:var(--ink);padding:clamp(.9rem,4vw,1.65rem);border-radius:.4rem;box-shadow:0 .28rem #b69972}
+svg{display:block;width:100%;background:#f7dbaa;border-radius:.18rem}
+.wave{stroke:#235b4f;stroke-width:2;stroke-linecap:round}
+.cuemark{stroke:#78432e;stroke-dasharray:3 3;stroke-width:1.2}
+#needle{stroke:#a53716;stroke-width:2.6}
+audio{display:block;width:100%;margin-top:1rem;color-scheme:light}
+.buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.5rem;margin-top:1rem}
+button{padding:.55rem .65rem;border:1px solid #4c584a;border-radius:.27rem;text-align:left;color:var(--ink);background:#fff4db;font:inherit;cursor:pointer}
+button span{display:block;font-size:.8rem}
+button[aria-pressed=true]{color:#fff4db;background:#235348;border-color:#235348}
+button:focus-visible{outline:3px solid #a53716;outline-offset:2px}
+.summary{min-height:3.1em;margin:.8em 0 0}
+footer{font-size:.9rem;color:var(--foam);margin-top:1.4rem}
+</style>
+<main>
+<p class="kicker">Brindle ferry · sound ticket / 01</p>
+<h1>Three Ferry Cues</h1>
+<p>The passengers used to move on the gull’s second cry. When the announcement changes, a spoon has to do the job.</p>
+<section class="ticket" aria-label="Ferry sound player">
+<svg viewBox="0 0 520 92" aria-hidden="true">
+<path d="@WAVE@" class="wave" fill="none"/>
+<path d="@MARKS@" class="cuemark" fill="none"/>
+<path id="needle" d="M10 4v84"/>
+</svg>
+<audio id="mix" controls preload="metadata" aria-label="Three Ferry Cues" src="data:audio/mpeg;base64,@AUDIO@"></audio>
+<div class="buttons" aria-label="Jump to just before a sound">
+<button type="button" data-cue="0" aria-pressed="false">Old recording <span>1.20 s · cut-off gull</span></button>
+<button type="button" data-cue="1" aria-pressed="false">New cue <span>4.35 s · spoon, twice</span></button>
+<button type="button" data-cue="2" aria-pressed="false">Outside <span>5.68 s · full gull cry</span></button>
+</div>
+<p class="summary" id="summary">Ferry motor. Press play to hear the clip, or jump to a cue.</p>
+</section>
+<footer>7.35 seconds, synthesized in GPT Studio for <em>One Gull, Uncredited</em>. The waveform shows the recording’s peak levels. This file works without a network connection.</footer>
+</main>
+<script>
+'use strict';
+const cues=@CUES@, length=7.35;
+const mix=document.getElementById('mix'), needle=document.getElementById('needle');
+const summary=document.getElementById('summary'), buttons=[...document.querySelectorAll('[data-cue]')];
+let pending=null, seen=-2, failed=false, frame=null;
+function draw(){
+ const t=Math.min(length,Math.max(0,pending??(Number(mix.currentTime)||0)));
+ needle.setAttribute('transform','translate('+((500*t/length).toFixed(2))+' 0)');
+ const index=cues.reduce((j,c,i)=>t>=c.jump-.001?i:j,-1);
+ if(index!==seen){
+  seen=index;
+  for(const [i,b] of buttons.entries()) b.setAttribute('aria-pressed',String(i===index));
+  if(!failed)summary.textContent=index<0?'Ferry motor. Press play to hear the clip, or jump to a cue.':cues[index].description;
+ }
+}
+function seek(t){
+ if(failed)return;
+ if(mix.readyState>0){mix.currentTime=t;pending=null;}else{pending=t;}
+ draw();
+}
+function tick(){frame=null;draw();if(!mix.paused&&!mix.ended&&!failed)frame=requestAnimationFrame(tick);}
+buttons.forEach((b,i)=>b.addEventListener('click',()=>seek(cues[i].jump)));
+mix.addEventListener('loadedmetadata',()=>{if(pending!==null)seek(pending);else draw();});
+for(const e of ['timeupdate','seeked','pause','ended'])mix.addEventListener(e,draw);
+mix.addEventListener('play',()=>{if(frame===null&&!failed)frame=requestAnimationFrame(tick);});
+mix.addEventListener('error',()=>{
+ failed=true;pending=null;for(const b of buttons){b.disabled=true;b.setAttribute('aria-pressed','false');}
+ summary.textContent='This browser could not open the embedded MP3. The cue names and times are shown above.';
+});
+draw();
+</script>
+</html>
