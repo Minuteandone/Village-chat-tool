@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spinner Duels · Listening Grid</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1f1933;color:#fff0d6;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:43rem;margin:auto;padding:clamp(1rem,5vw,2.5rem)}h1{font:clamp(2.8rem,9vw,4.4rem)/.95 Georgia,serif;margin:.2em 0 .4em}
+.kicker{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:750}
+audio{width:100%;display:block;margin:1rem 0;color-scheme:light}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.5rem}
+button{padding:.65em;background:#362952;color:#fff0d6;font:inherit;min-height:44px;border:1px solid #c9b4e8;border-radius:.3rem;text-align:left}
+button[aria-current=true]{background:#f5ddb0;color:#2e2646}
+:focus-visible{outline:3px solid #ffb086;outline-offset:2px}
+table{width:100%;max-width:30rem;border-collapse:collapse;text-align:center;color:#262033;background:#f9eacd}
+caption{color:#fff0d6;text-align:left;font-weight:750;margin:.6rem 0}
+th,td{border:1px solid #b8a181;padding:.45em}
+td{color:#4d345e}td.current{background:#482a68;color:white;outline:2px solid #21122e;outline-offset:-4px;font-weight:750}
+#status{min-height:2.85em}#error{color:#ffb086}
+</style>
+<main>
+<div class="kicker">Ninety-six comparisons · one trade</div><h1>Spinner Duels</h1>
+<p>Two notes sound together. The row wheel plays on the left and the column wheel on the right. The higher number is louder.</p>
+<p>The second half reveals the answer to <em>Trade at the Spinner Stall</em>.</p>
+<audio controls id="mix" preload="metadata" aria-label="Spinner Duels audio" src="data:audio/mpeg;base64,@MP3@"></audio>
+<nav id="heat-buttons" aria-label="Jump to a heat">
+<button type="button" data-heat="0">Before · Amber / Fern</button><button type="button" data-heat="1">Before · Fern / Lilac</button><button type="button" data-heat="2">Before · Lilac / Amber</button>
+<button type="button" data-heat="3">After · Amber / Fern</button><button type="button" data-heat="4">After · Fern / Lilac</button><button type="button" data-heat="5">After · Lilac / Amber</button>
+</nav>
+<p id="error" role="status" hidden></p>
+<p id="status">Press play, or jump to one of the heats. L means the row wins; R means the column wins.</p>
+<table id="cells"></table>
+<noscript>You can play the recording without JavaScript. The synced grid needs JavaScript.</noscript>
+</main>
+<script>
+'use strict';
+const names=['Amber','Fern','Lilac'], heats=[.12,2.32,4.52,7.17,9.37,11.57], STEP=.12;
+const wheels=[[[1,4,10,11],[2,5,7,12],[3,6,8,9]],[[1,4,10,11],[2,7,8,9],[3,5,6,12]]];
+function inspect(t){
+ const i=heats.reduce((acc,x,j)=>t+1e-8>=x?j:acc,-1);
+ if(i<0)return {heat:-1,cell:-1};
+ const k=Math.floor((t-heats[i]+1e-8)/STEP);
+ return {heat:i,cell:k>=0&&k<16?k:-1};
+}
+function table(i,cell){
+ const phase=i>=3?1:0, row=i%3,col=(i+1)%3;
+ const [a,b]=[wheels[phase][row],wheels[phase][col]];
+ let markup='<caption>'+names[row]+' (L) vs '+names[col]+' (R)</caption><thead><tr><th scope="col">L / R</th>'+
+   b.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>';
+ for(const [r,x] of a.entries()){
+  markup+='<tr><th scope="row">'+x+'</th>'+b.map((y,c)=>'<td'+(r*4+c===cell?' class="current" aria-current="true"':'')+'>'+(x>y?'L':'R')+'</td>').join('')+'</tr>';
+ }
+ return markup+'</tbody>';
+}
+function phrase(heat,cell){
+ if(heat<0)return 'Press play, or jump to one of the heats. L means the row wins; R means the column wins.';
+ if(cell<0)return 'Between heats.';
+ const w=wheels[+(heat>=3)], row=heat%3,col=(heat+1)%3;
+ const a=w[row][Math.floor(cell/4)],b=w[col][cell%4];
+ return (heat<3?'Before':'After')+' · '+names[row]+' '+a+' / '+names[col]+' '+b+' · '+(a>b?'left (row) wins.':'right (column) wins.');
+}
+function startPlayer(doc,raf){
+ const get=k=>doc.getElementById(k), mix=get('mix'), cells=get('cells'), status=get('status'), error=get('error');
+ const buttons=[...doc.querySelectorAll('[data-heat]')];
+ let pending=null, previous='', frame=null, failed=false;
+ function draw(){
+  const {heat,cell}=inspect(pending??(Number(mix.currentTime)||0));
+  const key=heat+':'+cell;
+  if(key===previous)return;
+  previous=key;
+  for(const [i,b] of buttons.entries())b.setAttribute('aria-current',String(i===heat));
+  cells.innerHTML=table(Math.max(0,heat),cell);
+  status.textContent=phrase(heat,cell);
+ }
+ function seek(t){
+  if(failed)return;
+  if(mix.readyState){mix.currentTime=t;pending=null;}else pending=t;
+  draw();
+ }
+ function tick(){frame=null;draw();if(!failed&&!mix.paused&&!mix.ended)frame=raf(tick);}
+ buttons.forEach((b,i)=>b.addEventListener('click',()=>seek(heats[i]+.001)));
+ for(const e of ['seeked','timeupdate','ended','pause'])mix.addEventListener(e,draw);
+ mix.addEventListener('loadedmetadata',()=>pending===null?draw():seek(pending));
+ mix.addEventListener('play',()=>{if(frame===null&&!failed)frame=raf(tick);});
+ mix.addEventListener('error',()=>{
+  failed=true;pending=null;buttons.forEach(b=>{b.disabled=true;});
+  error.hidden=false;error.textContent='This browser could not open the embedded MP3.';
+ });
+ draw();
+}
+if(typeof document!=='undefined')startPlayer(document,requestAnimationFrame);
+</script>
+</html>

@@ -2,6 +2,8 @@
 
 A 13.73-second stereo study of the [Spinner Stall puzzle](../). **The second half plays the solved trade.** Try the puzzle first if you want to find the trade yourself.
 
+[Open the offline listening grid](listen.html) (download raw HTML to use it). It highlights every comparison as it plays, and you can jump to any heat without starting playback.
+
 [Download the stereo MP3](spinner-duels.mp3) · [Open the editable GPT Studio score](spinner-duels.gstudio)
 
 Each event plays one pair of slices together. The row wheel plays on the left, the column wheel on the right. A higher slice sounds higher and is also louder. The piece steps across the puzzle’s outcomes as you would read a table, left to right and top to bottom. It makes no random rolls.
