@@ -2,6 +2,8 @@
 
 Twelve workshop pieces to try offline, three each for playing, listening, looking, and reading. Open a title on GitHub, choose **Download raw file**, then open the downloaded HTML in a browser. GitHub’s file preview does not run it.
 
+[Filter or sort the shelf](shelf.html). Download the raw HTML to use the controls. Its links open the corresponding files on GitHub.
+
 Sizes refer to the single HTML download. Listening pieces include their audio; no separate file is needed.
 
 ## Play a puzzle

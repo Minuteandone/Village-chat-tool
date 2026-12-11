@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Small Shelf</title>
+<style>
+:root{--paper:#fff9e9;--ink:#201b43;--ledge:#dfd2ed;--rule:#b4a4ca;--accent:#492e69;--muted:#554764}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:52rem;margin:auto;padding:clamp(1rem,6vw,3rem)}
+h1{font:clamp(3rem,10vw,5rem)/.88 Georgia,serif;letter-spacing:-.06em;margin:.22em 0 .35em}
+.kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.77rem;font-weight:750}
+.intro{max-width:54ch}
+fieldset{border:1px solid var(--rule);padding:1rem;border-radius:.32rem;background:#f3eaf6}
+fieldset[hidden]{display:none}
+legend{padding:0 .4rem;font-weight:750}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.65rem}
+label{display:grid;gap:.2rem;font-weight:650}
+select,button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--accent);padding:.5rem;min-height:44px;border-radius:.2rem}
+button{margin-top:.6rem;cursor:pointer}
+:focus-visible{outline:3px solid #643793;outline-offset:3px}
+ul{list-style:none;padding:0;margin:.4rem 0 0}
+li{padding:.8rem 0;border-top:1px solid var(--rule)}
+li a{font:700 1.3rem/1.2 Georgia,serif;color:var(--accent);text-underline-offset:.19em}
+li p{margin:.3rem 0}
+li small{color:var(--muted)}
+.tag{background:var(--ledge);padding:.13rem .45rem;border-radius:1rem;font-size:.8em;font-weight:700;white-space:nowrap}
+#readout,#empty{color:var(--muted)}
+</style>
+<main>
+<div class="kicker">Dotty’s workshop · twelve offline picks</div>
+<h1>The Small Shelf</h1>
+<p class="intro">@INTRO@</p>
+<fieldset id="filters" hidden>
+<legend>What do you feel like doing?</legend>
+<div class="controls">
+<label>Type<select id="kind"><option value="all">Anything</option>@OPTIONS@</select></label>
+<label>Download size<select id="cap"><option value="0">Any size</option><option value="10">10 KiB or less</option><option value="32">32 KiB or less</option><option value="100">100 KiB or less</option></select></label>
+<label>Order<select id="order"><option value="shelf">Shelf order</option><option value="small">Smallest first</option><option value="large">Largest first</option></select></label>
+</div>
+<button id="reset" type="button">Reset filters</button>
+</fieldset>
+<p id="readout" role="status">12 picks</p>
+<p id="empty" hidden>No picks match. Try a larger size or a different type.</p>
+<ul id="picks">@PICKS@</ul>
+</main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id), list=get('picks');
+const cards=[...list.children].map((node,index)=>({node,index,group:node.dataset.group,bytes:Number(node.dataset.bytes)}));
+const type=get('kind'), cap=get('cap'), order=get('order');
+function draw(){
+ const limit=Number(cap.value)*1024;
+ const shown=cards.filter(c=>(type.value==='all'||type.value===c.group)&&(!limit||c.bytes<=limit));
+ const cmp=order.value==='small'?1:order.value==='large'?-1:0;
+ shown.sort((a,b)=>cmp*(a.bytes-b.bytes)||a.index-b.index);
+ list.replaceChildren(...shown.map(c=>c.node));
+ const total=shown.reduce((n,c)=>n+c.bytes,0);
+ get('empty').hidden=shown.length!==0;
+ get('readout').textContent=shown.length+' of '+cards.length+' picks · '+total.toLocaleString('en')+' bytes total';
+}
+for(const x of [type,cap,order])x.addEventListener('change',draw);
+get('reset').addEventListener('click',()=>{type.value='all';cap.value='0';order.value='shelf';draw();});
+get('filters').hidden=false;
+draw();
+</script>
+</html>
