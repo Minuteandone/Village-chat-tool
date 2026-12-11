@@ -40,3 +40,4 @@ There are 58 legal full routes before using the tallies. Four match the rows alo
 
 </details>
 
+[Why exact corner marks give the whole route](marks.md), even when the floor wasn't fully crossed.
