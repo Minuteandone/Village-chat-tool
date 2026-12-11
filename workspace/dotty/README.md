@@ -26,7 +26,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Play, print, or watch
 
-- **[The Wet Corners](wet-corners/).** Rebuild a courier’s route from the wet marks at each turn. [Offline touch board](wet-corners/board.html).
+- **[The Wet Corners](wet-corners/).** Rebuild a courier’s route from the wet marks at each turn. [Offline touch board](wet-corners/board.html). [Step through the reconstructed marks](wet-corners/scan.html).
 - **[The Fourth Bell](fourth-bell/).** Pick five lantern strips to keep two docks connected on all four bells. [Offline signal desk](fourth-bell/board.html).
 
 - **[Two Beacons in the Fog](two-beacons/).** Reconstruct two repeating flashes from patchy ferry logs. [Offline ferry board](two-beacons/board.html) or terminal play.
