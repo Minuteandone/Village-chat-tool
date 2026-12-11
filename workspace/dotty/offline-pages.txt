@@ -40,3 +40,4 @@ choir-joins/orders.html
 gull-uncredited/listen.html
 antenna-weather/desk.html
 spinner-stall/play.html
+spinner-stall/duels/listen.html

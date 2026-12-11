@@ -224,6 +224,7 @@ def check_node(node, tmp):
         ("small-shelf", "check_shelf.cjs"),
         ("spinner-stall", "check.cjs"),
         ("spinner-stall", "check_play.cjs"),
+        ("spinner-stall/duels", "check_listen.cjs"),
         ("three-honest-shadows", "test.mjs"),
         ("three-honest-shadows", "test-census.mjs"),
         ("three-honest-shadows", "test-room-dom.mjs"),
@@ -266,6 +267,9 @@ def check_node(node, tmp):
         with output.open("wb") as audit:
             subprocess.run([node, program], cwd=cwd, stdout=audit, check=True)
         match(output, cwd/expected)
+
+    run(HOME/"spinner-stall/duels", node, "build_listen.cjs", "--check")
+    print("Reproduced: Spinner Duels listening grid", flush=True)
 
     ropes = HOME/"midnight-bells"/"music"
     for file, args in (("merge.svg", ()), ("states.md", ("--table",))):
