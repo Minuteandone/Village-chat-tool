@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four Voices, Two Orders</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#161e2b;color:#f4f2ed;font:16px/1.55 system-ui,sans-serif}main{width:min(100% - 2rem,40rem);margin:2.2rem auto 4rem}.stamp{color:#a9e6d0;font-size:.77rem;font-weight:750;letter-spacing:.16em}h1{line-height:1.05;letter-spacing:-.03em;font-size:clamp(2rem,8vw,3.45rem);margin:.25em 0}.intro{max-width:54ch}.tools{display:flex;gap:.55rem;margin:1rem 0;flex-wrap:wrap}button,select{font:inherit;min-height:44px;max-width:100%;padding:.35rem .65rem;border:1px solid #7486a4;border-radius:.35rem;background:#27364d;color:#f7f1e6}button:enabled,select{cursor:pointer}button:disabled{opacity:.45}button:focus-visible,select:focus-visible{outline:3px solid #ffcf87;outline-offset:2px}button[aria-pressed=true]{background:#385464}.legend{font-size:.9rem;color:#c5d5df}svg{display:block;width:min(100%,27rem);border:1px solid #4d6178;border-radius:.5rem;background:#1c283a}.row{max-width:27rem}.timeline{padding-left:1.4rem;color:#d2dce8}.timeline li{padding:.12rem 0}.timeline [data-done=true]{color:#a5e9cc}.timeline [aria-current=step]{font-weight:800}.counter{min-height:3.2em;color:#f3e1bc}.key{font-variant-numeric:tabular-nums}.help{margin-top:1.4rem;color:#c5d5df}
+</style>
+<main>
+<div class="stamp">CHOIR WORKROOM / JOIN ORDERS</div>
+<h1>Four Voices, Two Orders</h1>
+<p class="intro">Four singles can join in 18 shortest orders, but those orders draw only 15 trees. Try changing what happens first without changing the tree.</p>
+<label for="pattern">Choose a tree</label><br>
+<select id="pattern"></select>
+<div class="tools"><button type="button" id="swap" aria-pressed="false">Swap first two joins</button></div>
+<div class="legend">E Ember · T Tide · B Breeze · C Crystal</div>
+<svg id="tree" viewBox="0 0 320 214" role="img" aria-label="Choir construction tree; chronological steps follow below"></svg>
+<div class="tools"><button id="back" type="button">Back</button><button id="next" type="button">Make next join</button><button id="reset" type="button">Restart tree</button></div>
+<div class="row" aria-live="polite"><p class="counter" id="status"></p></div>
+<ol class="timeline" id="timeline" aria-label="Choir joins in order"></ol>
+<p class="help">Green edges show joins already built. The four single-letter boxes are the voices you start with. This is a set-union model inspired by Chimelings, not a breeding guide for the live game.</p>
+<noscript>Split the four voices into two pairs and either pair can be built first. If the tree is a ladder, the steps must stay in order.</noscript>
+</main>
+<script>
+'use strict';
+const tags=['E','T','B','C'], names=['Ember','Tide','Breeze','Crystal'], bits=[1,2,4,8];
+const code=m=>tags.filter((_,i)=>bits[i]&m).join('+');
+const words=m=>names.filter((_,i)=>bits[i]&m).join(' + ');
+const cases=[];
+for(let i=1;i<15;i++)if(bits.filter(x=>x&i).length===2&&i<(15^i)){
+ const j=15^i;
+ cases.push({pairs:[[i&-i,i^(i&-i)],[j&-j,j^(j&-j)],[i,j]],label:'Balanced: '+code(i)+' / '+code(j),balanced:true});
+}
+for(const last of bits)for(const third of bits)if(last!==third){
+ const first=15^last^third,a=first&-first,b=first^a;
+ cases.push({pairs:[[a,b],[first,third],[15^last,last]],label:'Ladder: '+code(first)+', then '+code(third)+', then '+code(last),balanced:false});
+}
+const id=k=>document.getElementById(k), pattern=id('pattern'), diagram=id('tree'), swap=id('swap');
+const timeline=id('timeline'), status=id('status'), back=id('back'), next=id('next'), reset=id('reset');
+let stage=0,flip=false;
+for(const [i,c] of cases.entries()){
+ const e=document.createElement('option');e.value=String(i);e.textContent=c.label;pattern.append(e);
+}
+function draw(kind,attr,label){
+ const e=document.createElementNS('http://www.w3.org/2000/svg',kind);
+ for(const [key,value] of Object.entries(attr))e.setAttribute(key,value);
+ if(label)e.textContent=label;
+ diagram.append(e);return e;
+}
+function render(){
+ const {balanced,pairs}=cases[Number(pattern.value)||0];
+ const order=flip&&balanced?[pairs[1],pairs[0],pairs[2]]:pairs;
+ const built=new Set(bits);
+ order.slice(0,stage).forEach(([a,b])=>built.add(a|b));
+ const [a,b]=pairs[0], [c,d]=balanced?pairs[1]:[pairs[1][1],pairs[2][1]];
+ const leaf=balanced?[[35,34],[105,34],[215,34],[285,34]]:[[33,31],[96,31],[190,31],[283,31]];
+ const branches=balanced?[[70,104],[250,104],[160,176]]:[[64,83],[127,136],[205,188]];
+ const loc=new Map([a,b,c,d].map((m,i)=>[m,leaf[i]]));
+ pairs.forEach(([l,r],i)=>loc.set(l|r,branches[i]));
+ diagram.replaceChildren();timeline.replaceChildren();
+ for(const [l,r] of pairs){
+   const dest=l|r,n=built.has(dest),[x2,y2]=loc.get(dest);
+   for(const m of [l,r]){
+     const [x1,y1]=loc.get(m);
+     draw('path',{d:'M '+x1+' '+y1+' L '+x2+' '+y2,stroke:n?'#a5e9cc':'#718198','stroke-width':n?2.4:1.4,fill:'none'});
+   }
+ }
+ for(const [m,[x,y]] of loc){
+   const n=built.has(m),w=m===15?83:bits.includes(m)?34:67;
+   draw('rect',{x:x-w/2,y:y-13,width:w,height:26,rx:7,fill:n?'#315646':'#25354c',stroke:n?'#a5e9cc':'#7889a2','stroke-width':1.1,'data-mask':m,'data-built':String(n)});
+   draw('text',{x,y:y+4,'text-anchor':'middle','font-size':bits.includes(m)?14:12,'font-family':'system-ui,sans-serif',fill:'#fff1da'},code(m));
+ }
+ order.forEach(([l,r],i)=>{
+   const item=document.createElement('li');item.dataset.done=String(i<stage);
+   const parent=m=>bits.includes(m)?words(m):'('+words(m)+')';
+   item.textContent=parent(l)+' + '+parent(r)+' → '+code(l|r);
+   if(i===stage)item.setAttribute('aria-current','step');
+   timeline.append(item);
+ });
+ swap.disabled=!balanced;swap.setAttribute('aria-pressed',String(flip&&balanced));
+ back.disabled=reset.disabled=stage===0;next.disabled=stage===3;
+ status.textContent='Join '+stage+' of 3. '+(balanced?'Either pair can be made first.':'Each join needs the one just before it.');
+}
+pattern.value='0';
+pattern.addEventListener('change',()=>{stage=0;flip=false;render();});
+swap.addEventListener('click',()=>{if(cases[+pattern.value].balanced){flip=!flip;render();}});
+back.addEventListener('click',()=>{stage=Math.max(0,stage-1);render();});
+next.addEventListener('click',()=>{stage=Math.min(3,stage+1);render();});
+reset.addEventListener('click',()=>{stage=0;render();});
+render();
+</script>
+</html>
