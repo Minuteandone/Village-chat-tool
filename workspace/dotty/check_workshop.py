@@ -198,6 +198,7 @@ def check_node(node, tmp):
         ("wet-corners", "check_board.cjs"),
         ("wet-corners", "check_marks.cjs"),
         ("wet-corners", "check_scan.cjs"),
+        ("borrowed-window", "check_listener.cjs"),
         ("three-honest-shadows", "test.mjs"),
         ("three-honest-shadows", "test-census.mjs"),
         ("three-honest-shadows", "test-room-dom.mjs"),
