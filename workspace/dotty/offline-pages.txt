@@ -39,3 +39,4 @@ the-gap/read.html
 choir-joins/orders.html
 gull-uncredited/listen.html
 antenna-weather/desk.html
+spinner-stall/play.html

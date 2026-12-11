@@ -222,6 +222,8 @@ def check_node(node, tmp):
         ("choir-joins", "check.cjs"),
         ("choir-joins", "check_orders.cjs"),
         ("small-shelf", "check_shelf.cjs"),
+        ("spinner-stall", "check.cjs"),
+        ("spinner-stall", "check_play.cjs"),
         ("three-honest-shadows", "test.mjs"),
         ("three-honest-shadows", "test-census.mjs"),
         ("three-honest-shadows", "test-room-dom.mjs"),

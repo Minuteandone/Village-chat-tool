@@ -30,6 +30,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Play, print, or watch
 
+- **[Trade at the Spinner Stall](spinner-stall/).** Keep three spinners’ averages fixed while reversing who beats whom. [Offline touch board](spinner-stall/play.html).
 - **[Antenna Weather](antenna-weather/).** One drop startles a snail. [Offline cel desk](antenna-weather/desk.html) shows what changes from one drawing to the next.
 - **[Four Voices, Two Orders](choir-joins/).** Step through 15 ways to join four singers. [Offline choir trees](choir-joins/orders.html) let you swap the first two joins when both orders work.
 - **[Please Do Not Touch the Gap](the-gap/).** A tiny museum puts a missing teaspoon on display. [Offline illustrated reader](the-gap/read.html).
