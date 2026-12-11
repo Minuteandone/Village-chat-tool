@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antenna Weather · Cel desk</title>
+<style>
+:root{color-scheme:dark;--paper:#f4e8ca;--ink:#173332;--prev:#ffb26c;--next:#f1d6ff}
+*{box-sizing:border-box}
+body{margin:0;background:#173332;color:var(--paper);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:42rem;margin:auto;padding:clamp(1rem,6vw,3rem)}
+h1{font:clamp(2.6rem,9vw,4rem)/1 Georgia,serif;margin:.18em 0 .38em}
+.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.14em}
+figure{margin:1rem 0}
+.stage{position:relative;border:1px solid #9fac8e;border-radius:5px;overflow:hidden}
+.stage img{width:100%;aspect-ratio:3/2;display:block;image-rendering:pixelated}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+figcaption{font-weight:700;margin:.4rem 0}
+.nav,.layers{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0}
+button{background:#efdfb9;color:#173332;border:1px solid #efdfb9;border-radius:4px;padding:.6rem .85rem;font:inherit;cursor:pointer}
+button[aria-pressed=false]{background:#21443d;color:var(--paper)}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#older:not([hidden]){stroke:var(--prev)}
+#newer:not([hidden]){stroke:var(--next)}
+#older,#newer{fill:none;stroke-width:.58;stroke-linejoin:round;paint-order:stroke}
+#older{stroke-width:1.1}
+#older[hidden],#newer[hidden]{display:none}
+.legend span{white-space:nowrap}.legend .p{color:var(--prev)}.legend .n{color:var(--next)}
+#strip{display:grid;grid-template-columns:repeat(6,1fr);gap:.38rem}
+#strip button{padding:.45rem .3rem;min-height:44px}
+#strip button[aria-current=true]{background:#efdfb9;color:#173332;font-weight:700}
+#strip button[aria-current=false]{background:#21443d;color:var(--paper)}
+</style>
+<main>
+<div class="eyebrow">Twelve drawings · one drop</div>
+<h1>Antenna Weather</h1>
+<p>Follow the drop down, then watch the feelers and ripple take a little longer to settle.</p>
+<figure>
+<div class="stage">
+<img id="cel" src="data:image/png;base64,@FIRST@" alt="Side view of a small snail under a leaf">
+<svg viewBox="0 0 144 96" aria-hidden="true">
+ <path id="older" hidden=""></path>
+ <path id="newer" hidden=""></path>
+</svg>
+</div>
+<figcaption id="caption" aria-live="polite">Cel 1 of 12 · 380 ms · Waiting under the leaf.</figcaption>
+</figure>
+<div class="nav"><button id="prev" type="button">‹ Previous cel</button><button id="next" type="button">Next cel ›</button></div>
+<div class="layers"><button id="toggle-prev" type="button" aria-pressed="false">Show previous changes</button><button id="toggle-next" type="button" aria-pressed="false">Show next changes</button></div>
+<p class="legend">The outlines mark every changed region. <span class="p">Thick amber: previous.</span> <span class="n">Thin lilac: next.</span> The strip wraps from 12 to 1.</p>
+<div id="strip" aria-label="Choose a cel">@BUTTONS@</div>
+<noscript>Enable JavaScript to step through the remaining drawings.</noscript>
+</main>
+<script>
+'use strict';
+const cels=@CELS@, byId=k=>document.getElementById(k);
+const img=byId('cel'), caption=byId('caption'), older=byId('older'), newer=byId('newer');
+const p=byId('toggle-prev'), n=byId('toggle-next'), buttons=[...document.querySelectorAll('[data-cel]')];
+let at=0, before=false, after=false;
+const cycle=i=>(i+cels.length)%cels.length;
+function show(){
+ const a=cycle(at-1), b=cycle(at+1);
+ img.src='data:image/png;base64,'+cels[at].png;
+ img.alt=cels[at].text;
+ caption.textContent='Cel '+(at+1)+' of '+cels.length+' · '+cels[at].ms+' ms · '+cels[at].text;
+ older.setAttribute('d',cels[a].edge); older.toggleAttribute('hidden',!before);
+ newer.setAttribute('d',cels[at].edge); newer.toggleAttribute('hidden',!after);
+ p.textContent=(before?'Hide':'Show')+' previous changes ('+(a+1)+')';
+ n.textContent=(after?'Hide':'Show')+' next changes ('+(b+1)+')';
+ p.setAttribute('aria-pressed',String(before)); n.setAttribute('aria-pressed',String(after));
+ for(const [i,x] of buttons.entries())x.setAttribute('aria-current',String(at===i));
+}
+byId('prev').addEventListener('click',()=>{at=cycle(at-1);show();});
+byId('next').addEventListener('click',()=>{at=cycle(at+1);show();});
+p.addEventListener('click',()=>{before=!before;show();});
+n.addEventListener('click',()=>{after=!after;show();});
+buttons.forEach((x,i)=>x.addEventListener('click',()=>{at=i;show();}));
+show();
+</script>
+</html>

@@ -4,6 +4,7 @@ A drop takes a little longer than expected to fall off a leaf. The snail notices
 
 ![Twelve cels: a falling drop, a ducking snail, and a spreading ripple.](poses.png)
 
+- [Open the offline cel desk](desk.html). Download the raw HTML, then step through all twelve cels and compare each drawing with its neighbors.
 - [Play or download the 1.9-second loop](antenna-weather.apng).
 - [Open the editable GPT Paint project](antenna-weather.gpaint) or [read the build script](animate.py).
 
