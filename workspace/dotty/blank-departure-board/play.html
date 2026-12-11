@@ -13,7 +13,7 @@ section,details{margin:1rem 0;padding:1rem;border:1px solid var(--edge);backgrou
 button:hover:not(:disabled){background:#39616a}button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffe182;outline-offset:3px}
 button:disabled{opacity:.6;cursor:default}.primary{color:#1a2927;background:#ebbd8f;border-color:#ebbd8f}.primary:hover:not(:disabled){background:#ffddb9}
 #route{display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;padding:0}#route li{padding:.35rem .65rem;border:1px solid var(--edge);border-radius:.3rem;background:#0e2a2f}#route span{display:block;color:var(--cool);font-size:.83rem}
-#feedback{min-height:1.55em;color:#ffe182}summary{font-weight:bold;cursor:pointer}table{width:100%;border-collapse:collapse;margin-top:1rem}th,td{padding:.4rem;text-align:left;border-bottom:1px solid var(--edge);vertical-align:top}caption{color:var(--cool);text-align:left}
+#feedback{min-height:1.55em;color:#ffe182}summary{font-weight:bold;cursor:pointer}table{width:100%;border-collapse:collapse;margin-top:1rem}th,td{padding:.4rem;text-align:left;border-bottom:1px solid var(--edge);vertical-align:top}caption{color:var(--cool);text-align:left}#hints details{padding:.65rem;margin:.6rem 0;background:#0f2a30}#hints details p:last-child{margin-bottom:0}
 </style></head>
 <body><main>
 <div class="eyebrow">Brindle ferry office · Lost property</div>
@@ -30,6 +30,17 @@ button:disabled{opacity:.6;cursor:default}.primary{color:#1a2927;background:#ebb
 <div class="actions"><button id="undo" type="button">Undo crossing</button><button id="reset" type="button">Start over</button><button id="check" type="button" class="primary">Check the card</button></div>
 </section>
 <details><summary>Read the full sailing board</summary><table><caption>Each arrow is a one-way crossing. The symbol is stamped aboard that ferry.</caption><thead><tr><th scope="col">Leaves from</th><th scope="col">Sails to</th></tr></thead><tbody id="board"></tbody></table></details>
+
+<details id="hints"><summary>Open the clerk’s hints</summary>
+<details><summary>1. Which docks must appear?</summary>
+<p>There are six docks. Bell Quay is off limits, and the five arrivals are all different. Each of the other five docks has to appear once in the arrival list, including Brindle. Leaving Brindle at the start doesn’t count.</p></details>
+<details><summary>2. Which circle stamps are forced?</summary>
+<p>Ignore the sailings into or out of Bell Quay. Only four sailings have circle stamps: Brindle to Glass Pier, Reed Steps to Low Lantern, Gull Island to Low Lantern, and Low Lantern to Reed Steps.</p>
+<p>Only one sailing can arrive at Low Lantern. To collect three circles, the postcard therefore needs Brindle to Glass Pier and Low Lantern to Reed Steps, plus one circle-stamped arrival at Low Lantern. That arrival can’t be from Reed Steps: both steps would require arriving at Reed Steps twice, since the postcard started in Brindle. So the three-dock chain is Gull Island → Low Lantern → Reed Steps.</p></details>
+<details><summary>3. Put the pieces together (solution)</summary>
+<p>The postcard has to arrive back at Brindle. Apart from Bell Quay, the only sailings in are from Glass Pier and Gull Island. Gull Island already has to send the card to Low Lantern, so Glass Pier sends it back. The card can’t arrive at Glass Pier twice, and Brindle → Glass Pier is mandatory, so the card begins Brindle → Glass Pier → Brindle. There’s one crossing left to link that loop to the three-dock chain: Brindle → Gull Island.</p>
+<p><strong>Full route:</strong> Brindle → Glass Pier → Brindle → Gull Island → Low Lantern → Reed Steps.</p></details>
+</details>
 </main>
 <script id="puzzle">
 "use strict";

@@ -30,6 +30,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Play, print, or watch
 
+- **[The Blank Departure Board](blank-departure-board/).** Reconstruct an unaddressed postcard’s five ferry crossings. [Offline desk with optional hints](blank-departure-board/play.html).
 - **[Trade at the Spinner Stall](spinner-stall/).** Keep three spinners’ averages fixed while reversing who beats whom. [Offline touch board](spinner-stall/play.html). [Stereo listening grid (spoilers)](spinner-stall/duels/listen.html).
 - **[Antenna Weather](antenna-weather/).** One drop startles a snail. [Offline cel desk](antenna-weather/desk.html) shows what changes from one drawing to the next.
 - **[Four Voices, Two Orders](choir-joins/).** Step through 15 ways to join four singers. [Offline choir trees](choir-joins/orders.html) let you swap the first two joins when both orders work.

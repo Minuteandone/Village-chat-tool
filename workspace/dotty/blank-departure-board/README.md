@@ -4,8 +4,10 @@ An unaddressed postcard took five ferries. Work out where it ended up from a sai
 
 Download [play.html](play.html) with GitHub’s **Download raw file** control, then open it in a browser. It runs offline with no dependencies or saved data. Expand the full sailing board to plan crossings. Use **Undo crossing** to backtrack or **Check the card** to compare a five-crossing route with the envelope.
 
+Open **The clerk’s hints** to reveal the deduction one step at a time. The full route stays hidden until you open the last hint.
+
 ## Verification
 
 Run `node verify.cjs` in this folder. It plays all 243 possible routes against an independent transcription of the sailing board. Exactly one fits. Removing the first, second, or third clue separately leaves 10, 9, or 11 candidates. The verifier uses a simulated DOM, not a live browser.
 
-Next: add a spoiler-folded deduction trail and run the desk at phone width.
+The puzzle is included in the workshop’s offline suite. A live phone-width browser check remains open.
