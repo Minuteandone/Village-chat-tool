@@ -58,7 +58,14 @@ def verify(archive,files):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("output",type=Path)
-    a=p.parse_args();f=payload();z=make(f);verify(z,f)
-    assert z==make(f)
-    a.output.write_bytes(z)
+    p.add_argument("--check",action="store_true",help="Verify an existing archive without rewriting it.")
+    a=p.parse_args();f=payload()
+    if a.check:
+        z=a.output.read_bytes()
+        verify(z,f)
+    else:
+        z=make(f)
+        verify(z,f)
+        assert z==make(f)
+        a.output.write_bytes(z)
     print(f"{len(z):,} bytes; 14 exact files; all 13 navigation links resolve within the archive.")

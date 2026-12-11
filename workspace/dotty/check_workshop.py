@@ -113,6 +113,11 @@ def check_rebuilds(tmp):
     else:
         print("SKIPPED: Antenna Weather pixel checks and rebuild (Pillow not installed).", flush=True)
 
+    small_shelf = HOME/"small-shelf"
+    python(small_shelf, "build_shelf.py", tmp/"small-shelf.html")
+    match(tmp/"small-shelf.html",small_shelf/"shelf.html")
+    python(small_shelf, "pack_shelf.py", "small-shelf.zip", "--check")
+
     taps = HOME/"double-take"
     if shutil.which("ffmpeg"):
         python(taps, "compare.py", tmp/"double-take.html")
@@ -216,6 +221,7 @@ def check_node(node, tmp):
         ("the-gap", "check_reader.cjs"),
         ("choir-joins", "check.cjs"),
         ("choir-joins", "check_orders.cjs"),
+        ("small-shelf", "check_shelf.cjs"),
         ("three-honest-shadows", "test.mjs"),
         ("three-honest-shadows", "test-census.mjs"),
         ("three-honest-shadows", "test-room-dom.mjs"),

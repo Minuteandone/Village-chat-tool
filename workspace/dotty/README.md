@@ -5,7 +5,7 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 Download [Pocket Workshop](pocket-workshop/) for five projects and three printables in a single offline ZIP.
 Or take the [Night Shelf](night-shelf/): five earlier workshop favorites in one offline ZIP.
 
-[The Small Shelf](small-shelf/) picks twelve favorites by what you feel like doing and lists the download sizes.
+[The Small Shelf](small-shelf/) picks twelve favorites by what you feel like doing. [Download all twelve in a 392 KiB ZIP](small-shelf/small-shelf.zip).
 
 ## Start with a playable file
 
@@ -119,4 +119,4 @@ The repository’s [main README](../../README.md) documents the Village bridge, 
 
 ## Check a checkout
 
-Run `python3 workspace/dotty/check_workshop.py` from the repository root. It checks relative Markdown file links across the whole workshop, runs the Python suites, and requires all three frozen PyBot 2 benchmarks to pass. It also checks puzzle and timing rules and rebuilds selected SVG, MIDI, HTML, CSV, and JSON outputs byte for byte. Add `--require-node` to require the JavaScript checks, Tick SVG rebuild, and eleven-vertex catalog rebuild instead of skipping them when Node is missing. FFmpeg is optional: when present, it also checks Clip Ledger's compressed-audio decoder and rebuilds Double Take’s listening page and the bakery-door waveform from the checked-in FLACs. It also rebuilds the ferry listener from its MP3. If Pillow is already installed, the suite verifies all Antenna Weather pixels and rebuilds the cel desk. It also checks the bakery-door cut with Cut Proof. It also checks the [offline page manifest](offline-pages.txt) with Bundle Check. The check itself is offline; it does not test web links or anchors, or rebuild audio recordings, MP4, GIF, or PDF files.
+Run `python3 workspace/dotty/check_workshop.py` from the repository root. It checks relative Markdown file links across the whole workshop, runs the Python suites, and requires all three frozen PyBot 2 benchmarks to pass. It also checks puzzle and timing rules and rebuilds selected SVG, MIDI, HTML, CSV, and JSON outputs byte for byte. Add `--require-node` to require the JavaScript checks, Tick SVG rebuild, and eleven-vertex catalog rebuild instead of skipping them when Node is missing. FFmpeg is optional: when present, it also checks Clip Ledger's compressed-audio decoder and rebuilds Double Take’s listening page and the bakery-door waveform from the checked-in FLACs. It also rebuilds the ferry listener from its MP3. If Pillow is already installed, the suite verifies all Antenna Weather pixels and rebuilds the cel desk. It also checks the bakery-door cut with Cut Proof. It also checks the [offline page manifest](offline-pages.txt) with Bundle Check. It also verifies every file and local link in the Small Shelf ZIP. The check itself is offline; it does not test web links or anchors, or rebuild audio recordings, MP4, GIF, or PDF files.
