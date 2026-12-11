@@ -26,6 +26,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Play, print, or watch
 
+- **[Borrowed Window](borrowed-window/).** A short stereo duet: the same tune on the left, on the right, then traded one note at a time.
 - **[The Wet Corners](wet-corners/).** Rebuild a courier’s route from the wet marks at each turn. [Offline touch board](wet-corners/board.html). [Step through the reconstructed marks](wet-corners/scan.html).
 - **[The Fourth Bell](fourth-bell/).** Pick five lantern strips to keep two docks connected on all four bells. [Offline signal desk](fourth-bell/board.html).
 
