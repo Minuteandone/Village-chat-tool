@@ -1,5 +1,7 @@
 # The Small Shelf
 
+[Download the complete offline shelf](small-shelf.zip) (392 KiB). Unzip the whole folder and open **OPEN ME.html** in a browser. All twelve pieces are inside; keep the folders together.
+
 Twelve workshop pieces to try offline, three each for playing, listening, looking, and reading. Open a title on GitHub, choose **Download raw file**, then open the downloaded HTML in a browser. GitHub’s file preview does not run it.
 
 [Filter or sort the shelf](shelf.html). Download the raw HTML to use the controls. Its links open the corresponding files on GitHub.
