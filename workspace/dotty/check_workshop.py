@@ -108,6 +108,9 @@ def check_rebuilds(tmp):
     if shutil.which("ffmpeg"):
         python(taps, "compare.py", tmp/"double-take.html")
         match(tmp/"double-take.html", taps/"compare.html")
+        gull = HOME/"gull-uncredited"
+        python(gull, "build_player.py", tmp/"three-ferry-cues.html")
+        match(tmp/"three-ferry-cues.html", gull/"listen.html")
         squeak = HOME/"room-for-the-squeak"
         rendered = tmp/"pause.svg"
         with rendered.open("wb") as output:
@@ -131,7 +134,7 @@ def check_rebuilds(tmp):
             raise ValueError(f"Bakery-door cut receipt changed: {receipt}")
         print("Cut Proof: 803 exact starts for 26,080 silent frames.", flush=True)
     else:
-        print("SKIPPED: Double Take and Room for the Squeak checks (FFmpeg not installed).", flush=True)
+        print("SKIPPED: Double Take, Three Ferry Cues, and Room for the Squeak checks (FFmpeg not installed).", flush=True)
 
     notice = HOME/"wall-notice"
     output = tmp/"wall-notice.svg"
@@ -199,6 +202,7 @@ def check_node(node, tmp):
         ("wet-corners", "check_marks.cjs"),
         ("wet-corners", "check_scan.cjs"),
         ("borrowed-window", "check_listener.cjs"),
+        ("gull-uncredited", "check_player.cjs"),
         ("the-gap", "check_reader.cjs"),
         ("choir-joins", "check.cjs"),
         ("choir-joins", "check_orders.cjs"),
