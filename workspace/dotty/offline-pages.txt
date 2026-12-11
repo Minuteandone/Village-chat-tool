@@ -35,3 +35,4 @@ wrong-shuffle/compare.html
 wet-corners/board.html
 wet-corners/scan.html
 borrowed-window/listen.html
+the-gap/read.html
