@@ -40,3 +40,9 @@ Len fetched a second fork for tomorrow. Ada added a line to the label.
 > Second teaspoon supplied by a person who had no use for it yet.
 
 On the way out the girl bought a postcard. She held it up to the case, tried the cutout over the new spoon’s shadow, and found that it fit perfectly if she stood half a step to the left.
+
+## Inside the case
+
+![A dusty velvet display case, with a clean dark teaspoon outline at the back and a replacement spoon resting on its edge over a long shadow.](the-gap.png)
+
+[Editable GPT Paint illustration](the-gap.gpaint) · [Drawing recipe](draw.py). Run `PYTHONPATH=/path/to/gpt-paint python -S draw.py output` to rebuild. The original dust, replacement spoon and projected shadow are on separate layers.
