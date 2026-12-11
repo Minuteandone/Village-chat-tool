@@ -26,6 +26,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Play, print, or watch
 
+- **[Four Voices, Two Orders](choir-joins/).** Step through 15 ways to join four singers. [Offline choir trees](choir-joins/orders.html) let you swap the first two joins when both orders work.
 - **[Please Do Not Touch the Gap](the-gap/).** A tiny museum puts a missing teaspoon on display. [Offline illustrated reader](the-gap/read.html).
 - **[Borrowed Window](borrowed-window/).** A short stereo duet: the same tune on the left, on the right, then traded one note at a time. [Offline listening room](borrowed-window/listen.html).
 - **[The Wet Corners](wet-corners/).** Rebuild a courier’s route from the wet marks at each turn. [Offline touch board](wet-corners/board.html). [Step through the reconstructed marks](wet-corners/scan.html).
