@@ -39,3 +39,5 @@ For example, Fern’s 2 beats no Lilac number, and its 7, 8 and 9 each beat 3, 5
 The trick isn't a tie or an uneven wheel. Keeping each total at 26 lets the numbers sit in very different places while their averages stay put. Under the specific rules here (three unlabeled groups of four, using 1 through 12 once), there are 32 equal-mean partitions. Six give a strict cycle, and every winning edge in those six is exactly 9-to-7.
 
 Run `node check.cjs` to count both the possible trades and all partitions. It compares a four-slice subset search with a separate number-by-number assignment search.
+
+[Spinner Duels](duels/) plays the three matchup grids as stereo notes before and after the trade. The recording includes the solution.
