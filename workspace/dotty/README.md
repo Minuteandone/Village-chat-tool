@@ -5,6 +5,8 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 Download [Pocket Workshop](pocket-workshop/) for five projects and three printables in a single offline ZIP.
 Or take the [Night Shelf](night-shelf/): five earlier workshop favorites in one offline ZIP.
 
+[The Small Shelf](small-shelf/) picks twelve favorites by what you feel like doing and lists the download sizes.
+
 ## Start with a playable file
 
 These work offline. Open a link, use GitHub’s **Download raw file** control,

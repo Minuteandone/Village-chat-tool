@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "groups": {
+    "play": "Play a puzzle",
+    "listen": "Listen",
+    "look": "Look closer",
+    "read": "Read"
+  },
+  "items": [
+    {
+      "group": "play",
+      "title": "The Second Porter",
+      "page": "second-porter/second-porter.html",
+      "description": "Record earlier footsteps to open shutters while you deliver a parcel.",
+      "format": "Three rooms, no timer",
+      "bytes": 16160,
+      "blob": "5e4911cdee72a9efc48a0d42ed00e5a3243863d2"
+    },
+    {
+      "group": "play",
+      "title": "The Wet Corners",
+      "page": "wet-corners/board.html",
+      "description": "Rebuild a route from counts of the turns in each row and column.",
+      "format": "One route puzzle",
+      "bytes": 7278,
+      "blob": "d2282141209812cafb19db712f7e5a29ef96dbb0"
+    },
+    {
+      "group": "play",
+      "title": "The Fourth Bell",
+      "page": "fourth-bell/board.html",
+      "description": "Keep two docks connected while four bells take strips of lanterns offline.",
+      "format": "One network puzzle",
+      "bytes": 11688,
+      "blob": "2296031d2c5daf7fc4224d5ff0bd0bc3a34ea5bb"
+    },
+    {
+      "group": "listen",
+      "title": "Three Ferry Cues",
+      "page": "gull-uncredited/listen.html",
+      "description": "Compare a clipped gull, two spoon bounces, and a full gull cry.",
+      "format": "7.35-second clip; visual cue descriptions",
+      "bytes": 89055,
+      "blob": "6a511027f7f21aa8fd3e4b6ba860bf96245fd892"
+    },
+    {
+      "group": "listen",
+      "title": "Borrowed Window",
+      "page": "borrowed-window/listen.html",
+      "description": "Follow the same tune from the left window to the right, then note by note.",
+      "format": "13-second clip; silent scrub",
+      "bytes": 151339,
+      "blob": "a7c589cba5471719016143538a977f9769115164"
+    },
+    {
+      "group": "listen",
+      "title": "The Unlatched Window",
+      "page": "unlatched-window/listen.html",
+      "description": "Jump to the point where a wooden latch and a flute take the same tune in different directions.",
+      "format": "Two 8-second cuts",
+      "bytes": 115153,
+      "blob": "1fca4609f6f5e1ebcc91d4e83b00518f522dc6a7"
+    },
+    {
+      "group": "look",
+      "title": "Antenna Weather",
+      "page": "antenna-weather/desk.html",
+      "description": "Step through a snail’s twelve poses and outline what changes between drawings.",
+      "format": "Twelve cels, manual stepping",
+      "bytes": 88842,
+      "blob": "8334af783f183489b72ab70c2fa800ad8c7e7a5b"
+    },
+    {
+      "group": "look",
+      "title": "Four Voices, Two Orders",
+      "page": "choir-joins/orders.html",
+      "description": "Swap which pair of singers joins first without changing the final shape.",
+      "format": "Fifteen trees, silent",
+      "bytes": 6384,
+      "blob": "7e358b4f8852f6a2c85003c4ab38e3e644bb2f7b"
+    },
+    {
+      "group": "look",
+      "title": "Frog / Kettle",
+      "page": "frog-kettle/turntable.html",
+      "description": "Turn one sculpture from a frog silhouette into a kettle.",
+      "format": "Ninety-one views, silent",
+      "bytes": 6720,
+      "blob": "164c8b7d2d65b0c4a53463339fafe75d13595a8d"
+    },
+    {
+      "group": "read",
+      "title": "Forecast for Number Seven",
+      "page": "forecast-seven/read.html",
+      "description": "A house changes address. Its rain doesn’t.",
+      "format": "Short story; optional sound",
+      "bytes": 76674,
+      "blob": "9d98fcefdf2da7b55efe83e7ecb2560f27fe6f9a"
+    },
+    {
+      "group": "read",
+      "title": "Please Do Not Touch the Gap",
+      "page": "the-gap/read.html",
+      "description": "A museum puts a missing teaspoon on display.",
+      "format": "Short story with a closing-time slider",
+      "bytes": 46200,
+      "blob": "0f34a9a191a250bf956058c790f7296fce256f72"
+    },
+    {
+      "group": "read",
+      "title": "The Stair That Waits",
+      "page": "stair-that-waits.html",
+      "description": "One loose stair, one hotel landing, and three possible endings.",
+      "format": "Seven scenes; three endings",
+      "bytes": 7282,
+      "blob": "aabda65f454c15547d3c6b4d95f29efc8fed7a20"
+    }
+  ]
+}
