@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Wet Corners</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#101c26;color:#edf7fa;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100% - 2rem,37rem);margin:2rem auto 3rem}.stamp{color:#9fe7db;font-size:.8rem;letter-spacing:.17em;font-weight:700}h1{font-size:clamp(2rem,8vw,3.4rem);line-height:1.05;margin:.35em 0}p{max-width:54ch}.grid{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,.8fr);max-width:28rem;margin:1.25rem 0 .5rem}
+.tile,.tally{min-width:0;aspect-ratio:1;display:grid;place-items:center}.tile{font:700 1rem system-ui;color:#f4fafd;border:1px solid #547686;background:#1c3340;margin:0;border-radius:0;cursor:pointer}.tile:hover{background:#284957}.tile.visited{background:#23424e}.tile.current{background:#387082}.tile:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ffd682;outline-offset:2px;z-index:3}.tile strong{z-index:2;text-shadow:0 1px 4px #061319,0 -1px 4px #061319;align-self:start;margin:.13rem .17rem;justify-self:start}.tally{font-size:clamp(.8rem,4vw,1.1rem);font-variant-numeric:tabular-nums;color:#c2dbe3}.tally[data-state=match]{color:#9fe7db;font-weight:750}.tally[data-state=over]{color:#ffce91;font-weight:750}
+.ink{position:absolute;top:0;left:0;width:86.2068966%;aspect-ratio:1;pointer-events:none;z-index:1}.ink polyline{fill:none;stroke:#9fe7db;stroke-width:.095;stroke-linecap:round;stroke-linejoin:round}.ink circle{fill:#10232a;stroke:#ffcd7e;stroke-width:.08}.tools{display:flex;gap:.65rem;flex-wrap:wrap}.tools button{font:inherit;background:#203e4b;color:inherit;border:1px solid #72949f;border-radius:.35rem;min-height:44px;padding:.35rem .9rem;cursor:pointer}.tools button:disabled{opacity:.5;cursor:default}#status{min-height:3em;color:#c8e9ee}small{color:#c2dbe3}details{margin-block:1rem}summary{cursor:pointer;width:fit-content}
+</style>
+<main>
+<div class="stamp">CLOSING SHIFT / FLOOR LOG</div>
+<h1>The Wet Corners</h1>
+<p>The straight footprints dried first. Only the courier’s turns are left.</p>
+<p>From <b>S</b>, visit every tile once and reach <b>F</b> last. Tap an adjacent tile or use arrow keys. Only a 90° turn adds a mark. Each edge tally shows <b>current / target</b>.</p>
+<div class="grid" id="board" role="group" aria-label="Five by five route board and turn tallies"></div>
+<small>Gold rings mark turns. The starting and finishing tiles never count.</small>
+<p id="status" aria-live="polite"></p>
+<div class="tools"><button type="button" id="undo">Undo</button><button type="button" id="reset">Start over</button></div>
+<details><summary>First clue</summary><p>Three outer corner tiles aren't endpoints. They have only two neighbors, so the route must turn on all three. That leaves just one straight tile allowed in the rightmost column.</p></details>
+<noscript>This board needs JavaScript. The written puzzle is in the accompanying README.</noscript>
+</main>
+<script>
+'use strict';
+const rows=[3,4,2,2,3], cols=[2,4,2,2,4], start=0, finish=22;
+const grid=document.getElementById('board'), status=document.getElementById('status');
+const undo=document.getElementById('undo'), reset=document.getElementById('reset');
+const tile=[], rsum=[], csum=[], ns='http://www.w3.org/2000/svg';
+let path=[start];
+function label(i){return 'Row '+(1+Math.floor(i/5))+', column '+(1+i%5);}
+function tally(group,i,target){
+  const el=document.createElement('span');
+  el.className='tally'; group[i]=el; grid.append(el);
+  el.title=target+' target turns';
+}
+for(let r=0;r<5;r++){
+  for(let c=0;c<5;c++){
+    const i=5*r+c, el=document.createElement('button');
+    el.type='button'; el.className='tile';
+    const tag=document.createElement('strong');
+    tag.textContent=i===start?'S':i===finish?'F':'';
+    el.append(tag); grid.append(el); tile.push(el);
+    el.addEventListener('click',()=>step(i));
+  }
+  tally(rsum,r,rows[r]);
+}
+for(let c=0;c<5;c++)tally(csum,c,cols[c]);
+const ink=document.createElementNS(ns,'svg');
+ink.setAttribute('class','ink'); ink.setAttribute('viewBox','0 0 5 5');
+ink.setAttribute('aria-hidden','true'); grid.append(ink);
+function summarize(){
+  const a=[0,0,0,0,0],b=[0,0,0,0,0], bends=[];
+  for(let k=1;k+1<path.length;k++){
+    const i=path[k];
+    if(Math.abs(i-path[k-1])!==Math.abs(path[k+1]-i)){
+      a[Math.floor(i/5)]++; b[i%5]++; bends.push(i);
+    }
+  }
+  return {a,b,bends};
+}
+function render(note){
+  const {a,b,bends}=summarize(), last=path.at(-1);
+  const wins=last===finish&&path.length===25&&a.every((v,i)=>v===rows[i])&&b.every((v,i)=>v===cols[i]);
+  for(let i=0;i<25;i++){
+    const k=path.indexOf(i);
+    tile[i].className='tile'+(k>=0?' visited':'')+(i===last?' current':'');
+    tile[i].setAttribute('aria-label',label(i)+(i===start?', start':i===finish?', finish':'')+(k>=0?', visit '+(k+1):'')+(bends.includes(i)?', turn':'')+(i===last?', current tile':''));
+  }
+  for(const [axis,values,targets,els] of [['Row',a,rows,rsum],['Column',b,cols,csum]]){
+    values.forEach((v,i)=>{
+      els[i].textContent=v+' / '+targets[i];
+      els[i].setAttribute('aria-label',axis+' '+(i+1)+': '+v+' of '+targets[i]+' turns');
+      els[i].dataset.state=v===targets[i]?'match':v>targets[i]?'over':'under';
+    });
+  }
+  const point=i=>[i%5+.5,Math.floor(i/5)+.5];
+  const line=document.createElementNS(ns,'polyline');
+  line.setAttribute('points',path.map(i=>point(i).join(',')).join(' '));
+  ink.replaceChildren(line);
+  for(const i of bends){
+    const [x,y]=point(i), dot=document.createElementNS(ns,'circle');
+    dot.setAttribute('cx',x); dot.setAttribute('cy',y); dot.setAttribute('r','.12'); ink.append(dot);
+  }
+  undo.disabled=reset.disabled=path.length===1;
+  const over=a.some((v,i)=>v>rows[i])||b.some((v,i)=>v>cols[i]);
+  status.textContent=note||(wins?'Delivered! Every turn tally matches.':last===finish?'All tiles visited, but some tallies don’t match. Undo to try another route.':path.length+' of 25 visited.'+(over?' At least one tally is over its target.':''));
+}
+function step(i){
+  const last=path.at(-1);
+  if(last===finish)return;
+  const distance=Math.abs(i%5-last%5)+Math.abs(Math.floor(i/5)-Math.floor(last/5));
+  if(i<0||i>=25||distance!==1){render('Move to a tile that shares an edge with your current tile.');return;}
+  if(path.includes(i)){render('That tile is already on the route. Use Undo to back up.');return;}
+  if(i===finish&&path.length!==24){render('Save F for the last move.');return;}
+  path.push(i);render();
+}
+undo.addEventListener('click',()=>{if(path.length>1){path.pop();render();}});
+reset.addEventListener('click',()=>{path=[start];render();});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+  if(e.target!==document.body&&!tile.includes(e.target))return;
+  e.preventDefault();
+  const last=path.at(-1), x=last%5, y=Math.floor(last/5);
+  const [dx,dy]={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(x+dx<0||x+dx>=5||y+dy<0||y+dy>=5)return;
+  const i=last+dx+5*dy;step(i);
+  if(path.at(-1)===i&&tile.includes(e.target))tile[i].focus();
+});
+render();
+</script>
+</html>
