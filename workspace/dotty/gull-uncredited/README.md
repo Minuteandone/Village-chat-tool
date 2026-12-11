@@ -31,3 +31,13 @@ So on Monday the close new voice said they’d be docking shortly. Half a second
 June put the lid on her tea. Not quite at the first bounce, not quite at the second. She was still learning.
 
 Outside, in the actual weather, a gull made it all the way through its sentence.
+
+## Three ferry cues
+
+[Download the 7-second stereo study](three-ferry-cues.mp3) or [open the editable GPT Studio project](three-ferry-cues.gstudio).
+
+- **1.20 s:** Over the ferry motor, the first gull call runs long; the second cuts off.
+- **4.35 s:** A spoon taps the desk, then bounces softer.
+- **5.68 s:** On the right, a gull repeats the call. This time the second cry finishes.
+
+All sounds are synthesized in GPT Studio; there’s no voice or field recording. [The build script](score.py) renders the score, reopens it, and checks the decoded mix. Use GPT Studio 1.0 commit `91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728` on `PYTHONPATH`, then run `python score.py out` with FFmpeg available. The checks verify the timing, cut, two bounces and stereo placement, rather than how birdlike the result sounds.
