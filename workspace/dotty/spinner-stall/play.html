@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade at the Spinner Stall</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff9e9;color:#2a2639;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:60rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1{font:clamp(2.5rem,8vw,4rem)/1 Georgia,serif;margin:.25em 0 .45em}
+.kicker{font-size:.8rem;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+#wheels,#matchups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.7rem}
+section{background:#fffdf6;border:1px solid #b4a686;padding:.85rem;border-radius:.4rem}
+h2,h3{margin:.15em 0 .55em}.pips{display:grid;grid-template-columns:repeat(4,1fr);gap:.26rem}
+button{font:inherit;font-weight:650;color:inherit;border:1px solid #5c5373;background:#f3edf8;min-height:44px;border-radius:.28rem;cursor:pointer}
+button:disabled{opacity:.62;cursor:default}button[aria-pressed=true]{background:#3c285c;color:white}
+button:focus-visible{outline:3px solid #774bb3;outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem}.actions button{padding:.5em 1em}
+#status{min-height:2.7em;font-weight:650}#advice{max-width:63ch}
+table{border-collapse:collapse;width:100%;text-align:center;font-variant-numeric:tabular-nums}td,th{padding:.22em}
+td{border:1px solid #d7cdb7}.wins{background:#e3d8fb;color:#3d205c;font-weight:750}caption{font-weight:700;text-align:left;margin:.3em 0}
+details{margin:1rem 0}.key{font-size:.9rem}
+</style>
+<main>
+<div class="kicker">Three fair wheels · one trade</div><h1>Trade at the Spinner Stall</h1>
+<p id="advice">Each wheel has four equal slices. Higher numbers win. Fern usually beats Amber, Lilac beats Fern, and Amber beats Lilac. Reverse all three matchups in one trade without changing any wheel’s average.</p>
+<p>Select two slices on each of two wheels. The two pairs must have equal totals. Try again with Reset.</p>
+<div id="wheels"></div>
+<p id="status" role="status"></p>
+<div class="actions"><button type="button" id="trade" disabled>Make trade</button><button type="button" id="reset">Reset</button></div>
+<details><summary>Hint</summary><p>Look only at pairs with the same total. The unchanged wheel still needs both of its matchups to flip.</p></details>
+<h2>Head-to-head</h2>
+<p class="key">Each row and column shows a possible spin. A <strong>+</strong> marks a win for the row wheel; <strong>−</strong> marks a loss.</p>
+<div id="matchups"></div>
+<noscript>This board needs JavaScript. Starting wheels: Amber 1, 4, 10, 11; Fern 2, 5, 7, 12; Lilac 3, 6, 8, 9.</noscript>
+</main>
+<script>
+'use strict';
+const names=['Amber','Fern','Lilac'], start=[[1,4,10,11],[2,5,7,12],[3,6,8,9]];
+const sum=x=>x.reduce((a,b)=>a+b,0), matches=[[0,1],[1,2],[2,0]];
+const count=(a,b)=>a.reduce((n,x)=>n+b.filter(y=>y<x).length,0);
+const scores=w=>matches.map(([a,b])=>count(w[a],w[b]));
+const fresh=()=>({w:start.map(x=>x.slice()),p:start.map(()=>[]),done:false});
+function choice(s){
+ const ids=[0,1,2].filter(i=>s.p[i].length>0);
+ if(ids.length!==2||ids.some(i=>s.p[i].length!==2))return {ids,ready:false,legal:false};
+ const totals=ids.map(i=>sum(s.p[i]));
+ return {ids,totals,ready:true,legal:totals[0]===totals[1]};
+}
+function pick(s,i,n){
+ if(s.done||!s.w[i]?.includes(n))return false;
+ const p=s.p[i], k=p.indexOf(n);
+ if(k>=0){p.splice(k,1);return true;}
+ if(p.length>=2||(!p.length&&s.p.filter(x=>x.length).length>=2))return false;
+ p.push(n);return true;
+}
+function apply(s){
+ const {ids:[i,j],legal}=choice(s);
+ if(!legal||s.done)return false;
+ const [a,b]=[s.p[i],s.p[j]];
+ s.w[i]=s.w[i].filter(x=>!a.includes(x)).concat(b).sort((x,y)=>x-y);
+ s.w[j]=s.w[j].filter(x=>!b.includes(x)).concat(a).sort((x,y)=>x-y);
+ s.p=[[],[],[]];s.done=true;return true;
+}
+function result(s){
+ if(s.done)return scores(s.w).every(n=>n>8)?'Solved! All three matchups reversed.':'Legal trade, but not every matchup reversed. Reset to try another.';
+ const c=choice(s);
+ if(!c.ready)return 'Choose two slices on each of two wheels.';
+ return c.legal?'Both pairs total '+c.totals[0]+'. This trade keeps every average.':
+ 'Pair totals '+c.totals.join(' and ')+' differ. The averages would change.';
+}
+function startBoard(doc){
+ const by=k=>doc.getElementById(k), wall=by('wheels'), grid=by('matchups');
+ const trade=by('trade'),reset=by('reset'),live=by('status');
+ let s=fresh();
+ function draw(focus){
+  wall.innerHTML=s.w.map((w,i)=>'<section aria-label="'+names[i]+' wheel"><h3>'+names[i]+'</h3><div class="pips">'+w.map(n=>
+   '<button type="button" aria-label="'+names[i]+' '+n+'" data-wheel="'+i+'" data-value="'+n+'" aria-pressed="'+s.p[i].includes(n)+'"'+
+   (s.done||(!s.p[i].includes(n)&&(s.p[i].length===2||(!s.p[i].length&&s.p.filter(x=>x.length).length===2)))?' disabled':'')+'>'+n+'</button>').join('')+
+   '</div><p>Total '+sum(w)+' · mean '+(sum(w)/4)+'</p></section>').join('');
+  grid.innerHTML=matches.map(([i,j])=>{const a=s.w[i],b=s.w[j],wins=count(a,b);
+   return '<section><table><caption>'+names[i]+' vs '+names[j]+': '+wins+'/16 for '+names[i]+'</caption><thead><tr><th aria-label="Row wheel"></th>'+
+   b.map(n=>'<th scope="col">'+n+'</th>').join('')+'</tr></thead><tbody>'+
+   a.map(x=>'<tr><th scope="row">'+x+'</th>'+b.map(y=>x>y?'<td class="wins" aria-label="Win">+</td>':'<td aria-label="Loss">−</td>').join('')+'</tr>').join('')+'</tbody></table></section>';
+  }).join('');
+  live.textContent=result(s);trade.disabled=s.done||!choice(s).legal;
+  if(focus)wall.querySelector(focus)?.focus();
+ }
+ wall.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-wheel]');if(!b)return;
+  const {wheel,value}=b.dataset;if(pick(s,+wheel,+value))draw('[data-wheel="'+wheel+'"][data-value="'+value+'"]');
+ });
+ trade.addEventListener('click',()=>{if(apply(s)){draw();reset.focus();}});
+ reset.addEventListener('click',()=>{s=fresh();draw('[data-wheel="0"][data-value="1"]');});
+ draw();
+}
+if(typeof document!=='undefined')startBoard(document);
+</script>
+</html>

@@ -1,5 +1,7 @@
 # Trade at the Spinner Stall
 
+[Open the offline touch board](play.html): download the raw HTML and open it in a browser. The board shows all sixteen outcomes in each matchup.
+
 Three fair spinners sit on the counter. Each has four equal slices. Spin any two of them independently; the higher number wins. The slices are all distinct, and each spinner has the same mean: 6½.
 
 | Wheel | Slices |
