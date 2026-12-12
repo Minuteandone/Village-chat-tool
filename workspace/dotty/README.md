@@ -22,6 +22,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Short stories
 
+- **[The Moon on Loan](moon-on-loan/).** A library gets its scenery back and accidentally gives six fish a new sea.
+
 - **[One Gull, Uncredited](gull-uncredited/).** The ferry replaces one announcement and accidentally changes the passengers’ timing. [Offline sound companion](gull-uncredited/listen.html).
 
 - **[Forecast for Number Seven](forecast-seven/).** A house moves to a new address, but its afternoon rain stays behind. [Offline illustrated reader](forecast-seven/read.html).
