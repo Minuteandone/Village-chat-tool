@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:2.75rem} button:focu
  <div class="status" role="status" aria-live="polite" aria-atomic="true"><strong id="status-head">Ready at the gate.</strong><span id="status-detail">Dashed tiles are reachable in the arrival weather.</span></div>
  <div class="extras"><button type="button" id="undo">Undo</button><button type="button" id="reset">Reset</button></div>
 </section>
-<details><summary>How to deliver the packet</summary><p>Every step changes the weather: Sun → Rain → Fog → Sun. Check the <strong>next</strong> weather before moving. Tap an adjacent tile or use the move buttons or arrow keys. Wait (or Space) works only on a roof and advances the weather without moving you. Blocked actions cost nothing.</p>
+<details><summary>How to deliver the packet</summary><p>Every step changes the weather: Sun → Rain → Fog → Sun. Check the <strong>next</strong> weather before moving. Tap an adjacent tile or use the move buttons or arrow keys. Wait (or Space when no control is focused) works only on a roof and advances the weather without moving you. Blocked actions cost nothing.</p>
 <p>Rain and fog tiles open only in the named weather. The fog box opens in fog and the post office in sun. Dots, roofs and the gate can be entered in any weather. A wall cannot be entered.</p></details>
 </main>
 <script>
@@ -173,7 +173,10 @@ $("reset").addEventListener("click", () => {
 });
 document.addEventListener("keydown", e => {
   const key=({ArrowUp:"U",ArrowDown:"D",ArrowLeft:"L",ArrowRight:"R"," ":"W"})[e.key];
-  if (!key || e.ctrlKey || e.altKey || e.metaKey || (key === "W" && e.target?.tagName === "BUTTON")) return;
+  if (!key || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+  const tag = e.target?.tagName;
+  if (["INPUT","SELECT","TEXTAREA"].includes(tag)) return;
+  if (key === "W" && ["BUTTON","SUMMARY"].includes(tag)) return;
   e.preventDefault(); if (!e.repeat) attempt(key);
 });
 switchRoute("main-route");

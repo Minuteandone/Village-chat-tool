@@ -49,6 +49,17 @@ assert.match(board[12].attrs["aria-label"],/^A4.*you are here/);
 get("U").click(); assert.match(get("progress").textContent,/Turn 0/);
 board[13].click(); press("ArrowUp");
 assert.match(board[9].attrs["aria-label"],/^B3.*you are here/);
+// Focused controls must get their own Space action, not advance the weather.
+for (const tag of ["BUTTON", "SUMMARY", "INPUT", "SELECT", "TEXTAREA"]) {
+  let prevented=false;
+  document.handlers.keydown({key:" ",target:{tagName:tag},preventDefault(){prevented=true}});
+  assert.equal(prevented,false,"Space on "+tag+" must keep its native action");
+  assert.match(get("progress").textContent,/Turn 2/);
+}
+for (const extra of [{defaultPrevented:true}, {shiftKey:true}, {ctrlKey:true}]) {
+  document.handlers.keydown({key:" ",...extra,preventDefault(){assert.fail("should leave the event alone")}});
+  assert.match(get("progress").textContent,/Turn 2/);
+}
 document.handlers.keydown({key:" ",repeat:true,preventDefault(){}});
 assert.match(get("progress").textContent,/Turn 2/);
 press(" ");
