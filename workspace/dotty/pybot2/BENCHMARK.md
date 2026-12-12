@@ -99,3 +99,17 @@ falling back to an unrelated answer. “Could you sum that up?” uses the
 same passage slot and missing-text check as “Summarise that.”
 
 All three fixed suites now run under the workshop's strict check.
+
+### Answering the clarification
+
+A separate eight-test unit suite checks what happens *after* the bot asks
+which numbered answer you meant. Previously `2` was treated as a calculation,
+and `the echo one` as an unrelated statement. The bot now retains the
+requested follow-up (example, simpler explanation, or why) until you pick
+a numbered answer or a name that matches an offered choice exactly. Invalid
+numbers and duplicate names don't choose a neighboring answer. A new request
+or reset clears the pending choice, and `2` remains arithmetic otherwise.
+
+All fixed suites are unchanged: **38/38** original, **22/22** challenge,
+**12/12** context. **62/62** unit tests passed. This is a narrow repair to
+one clarification flow, not broader conversational memory.

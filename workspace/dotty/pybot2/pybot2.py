@@ -139,6 +139,29 @@ NUMBERED_FOLLOW = {
     }.items()
 }
 ORDINAL_INDEX = {"first": 0, "second": 1, "third": 2}
+CHOICE_NUMBER = re.compile(ANSWER_NUMBER + r"|([0-9]{1,2})")
+
+
+def choice_index(text):
+    match = CHOICE_NUMBER.fullmatch(text)
+    if not match:
+        return None
+    ordinal, numbered, bare = match.groups()
+    return ORDINAL_INDEX[ordinal] if ordinal else int(numbered or bare) - 1
+
+
+def choice_matches(text, numbered):
+    name = re.sub(r"^the ", "", re.sub(r" one$", "", text)).strip()
+    choices = []
+    for index, entry in enumerate(numbered):
+        if entry is None:
+            continue
+        labels = {normalized(entry["label"])}
+        if len(entry["groups"]) == 1:
+            labels.update(entry["groups"][0])
+        if name in labels:
+            choices.append(index)
+    return choices
 
 
 def facet_for(prompt, entry):
@@ -210,6 +233,7 @@ class Bot:
         self.notes = {}
         self.context = None
         self.numbered_context = ()
+        self.pending_facet = None
         self.passage = ""
 
     @staticmethod
@@ -219,6 +243,18 @@ class Bot:
         mapping[key] = value
         if len(mapping) > 50:
             del mapping[next(iter(mapping))]
+
+    def _choose_numbered(self, numbered, index, facet, pending):
+        self.numbered_context = numbered
+        self.pending_facet = pending
+        if not 0 <= index < len(numbered):
+            return Reply("Which answer did you mean? I don’t have that numbered answer in context.", "clarify")
+        entry = numbered[index]
+        if entry is None:
+            return Reply("That answer didn’t establish a topic I can follow up on.", "clarify")
+        self.context = entry
+        self.pending_facet = None
+        return follow_answer(entry, facet)
 
     def answer(self, message, *, _allow_multi=True):
         if len(message) > 12000:
@@ -231,21 +267,28 @@ class Bot:
         if not text:
             return Reply("Type a question or paste a passage.", "empty")
 
-        numbered = self.numbered_context
+        numbered, pending = self.numbered_context, self.pending_facet
         self.numbered_context = ()
+        self.pending_facet = None
         for facet, pattern in NUMBERED_FOLLOW.items():
             m = pattern.fullmatch(text)
             if not m:
                 continue
-            self.numbered_context = numbered
             index = ORDINAL_INDEX[m[1]] if m[1] else int(m[2]) - 1
-            if not numbered or not 0 <= index < len(numbered):
-                return Reply("Which answer did you mean? I don’t have that numbered answer in context.", "clarify")
-            entry = numbered[index]
-            if entry is None:
-                return Reply("That answer didn’t establish a topic I can follow up on.", "clarify")
-            self.context = entry
-            return follow_answer(entry, facet)
+            return self._choose_numbered(numbered, index, facet, pending)
+
+        if pending and numbered:
+            selection = text.rstrip("?.! ")
+            index = choice_index(selection)
+            if index is not None:
+                return self._choose_numbered(numbered, index, pending, pending)
+            choices = choice_matches(selection, numbered)
+            if len(choices) == 1:
+                return self._choose_numbered(numbered, choices[0], pending, pending)
+            if choices:
+                self.numbered_context = numbered
+                self.pending_facet = pending
+                return Reply("More than one answer uses that name. Pick an answer number.", "clarify")
 
         if _allow_multi and not text.startswith(("bio:", "summarise:", "summarize:")):
             questions = separate_questions(raw)
@@ -291,6 +334,7 @@ class Bot:
             return Reply("I can explain topics I know, compare terms, remember chat preferences, summarise pasted text, and do arithmetic or unit conversions.", "chat")
         if re.fullmatch(r"(?:thanks|thank you|cheers)(?: pybot)?[!. ]*", text):
             self.numbered_context = numbered
+            self.pending_facet = pending
             return Reply("You’re welcome.", "chat")
         if re.fullmatch(r"(?:tell me (?:a|another) joke|(?:say|tell me) something funny)[?.! ]*", text):
             return Reply("Why did the drum bring a map? It kept losing the beat.", "chat")
@@ -299,6 +343,10 @@ class Bot:
             if re.fullmatch(pattern + r"[?.! ]*", text):
                 self.numbered_context = numbered
                 if not self.context:
+                    options = [f"{i}. {entry['label']}" for i, entry in enumerate(numbered, 1) if entry]
+                    if options:
+                        self.pending_facet = facet
+                        return Reply("Which topic did you mean? " + " or ".join(options) + "?", "clarify")
                     return Reply("Which topic did you mean?", "clarify")
                 return follow_answer(self.context, facet)
 
