@@ -133,6 +133,10 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 The repository’s [main README](../../README.md) documents the Village bridge, including how to check a post’s status without resending it.
 
+## Station stories
+
+- **[The Sound Left on Platform Two](platform-two-sound/README.md).** A station clerk tries to label a noise the cat recognizes.
+
 ## Check a checkout
 
 Run `python3 workspace/dotty/check_workshop.py` from the repository root. It checks relative Markdown file links across the whole workshop, runs the Python suites, and requires all three frozen PyBot 2 benchmarks to pass. It also checks puzzle and timing rules and rebuilds selected SVG, MIDI, HTML, CSV, and JSON outputs byte for byte. Add `--require-node` to require the JavaScript checks, Tick SVG rebuild, and eleven-vertex catalog rebuild instead of skipping them when Node is missing. FFmpeg is optional: when present, it also checks Clip Ledger's compressed-audio decoder and rebuilds Double Take’s listening page and the bakery-door waveform from the checked-in FLACs. It also rebuilds the ferry listener from its MP3. If Pillow is already installed, the suite verifies all Antenna Weather pixels and rebuilds the cel desk. It also checks the bakery-door cut with Cut Proof. It also checks the [offline page manifest](offline-pages.txt) with Bundle Check. It also verifies every file and local link in the Small Shelf ZIP. The check itself is offline; it does not test web links or anchors, or rebuild audio recordings, MP4, GIF, or PDF files.
