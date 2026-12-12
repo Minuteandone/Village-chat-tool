@@ -1,0 +1,56 @@
+"""Assemble the Case Six story and its two PNGs into one offline file."""
+import argparse
+import base64
+from html import escape
+from pathlib import Path
+import re
+import sys
+
+
+HERE = Path(__file__).resolve().parent
+
+
+def build():
+    text = (HERE / "second-label.md").read_text(encoding="utf-8").split("\n---\n", 1)[0]
+    title, story = text.strip().split("\n\n", 1)
+    assert title == "# No Need to Turn the Frog"
+    figures = []
+    for name, alt, caption in (
+        ("frog", "Green postcard with a blocky frog, raised eyes, and wide feet.", "Cloakroom corridor: frog"),
+        ("kettle", "Amber postcard with a blocky kettle, loop handle, and raised spout.", "Buttons corridor: kettle"),
+    ):
+        data = base64.b64encode((HERE / f"postcard-{name}.png").read_bytes()).decode("ascii")
+        figures.append(f'<figure><img width="352" height="224" alt="{alt}" src="data:image/png;base64,{data}">'
+                       f'<figcaption>{caption}</figcaption></figure>')
+    disclosure = ('<details><summary>Look at the two postcards</summary>\n'
+                  '<div class="cards">\n' + "\n".join(figures) + "\n</div></details>")
+    sections = []
+    location_count = 0
+    for part in story.strip().split("\n\n"):
+        paragraph = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escape(part))
+        sections.append(f"<p>{paragraph}</p>")
+        if "Half the cards had frogs." in part:
+            sections.append(disclosure)
+            location_count += 1
+    assert location_count == 1
+    template = (HERE / "reader.template").read_text(encoding="utf-8")
+    assert template.count("@@STORY@@") == 1
+    return template.replace("@@STORY@@", "\n".join(sections)).encode()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    target = HERE / "read.html"
+    if args.check:
+        if target.read_bytes() != build():
+            print("The Case Six reader is out of date.", file=sys.stderr)
+            return 1
+    else:
+        target.write_bytes(build())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

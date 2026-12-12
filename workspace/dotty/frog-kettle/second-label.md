@@ -38,6 +38,8 @@ Len had. It was the one he'd kept for himself.
 
 The imaginary Case Six borrows its shape from [Frog / Kettle](README.md). Try [the offline turntable](turntable.html), and stop between the two named views.
 
+**[Offline illustrated reader](read.html).** Download the raw HTML and open it in a browser. Open the postcard carton when it appears in the story.
+
 ## The two postcards
 
 ![Green museum postcard with a square-tiled frog, two raised eyes, and broad feet](postcard-frog.png)

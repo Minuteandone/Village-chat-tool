@@ -338,6 +338,8 @@ def main():
         python(HOME/"moon-on-loan", "check_reader.py")
         python(HOME/"paired-post", "post.py", "--verify")
         python(HOME/"pocket-sounding", "cave.py", "--verify")
+        python(HOME/"frog-kettle", "build_case_reader.py", "--check")
+        python(HOME/"frog-kettle", "check_case_reader.py")
         python(HOME/"spill-receipt", "build_reader.py", "--check")
         python(HOME/"spill-receipt", "check_reader.py")
         python(HOME/"spill-receipt", "build_desk.py", "--check")

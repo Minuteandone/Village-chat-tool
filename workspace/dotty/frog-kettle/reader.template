@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No Need to Turn the Frog</title>
+<style>
+:root{color-scheme:light;background:#f7ecd3;color:#262d25;font:1.05rem/1.66 Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:47rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
+header{border-block:1px solid #675e44;padding:1.2rem 0;margin-bottom:1.75rem}
+h1{font-size:clamp(2rem,7vw,3.4rem);line-height:1.08;margin:.2rem 0}
+small,summary,figcaption{font-family:system-ui,sans-serif}
+small{letter-spacing:.08em}
+article>p{max-width:61ch}
+details{margin:1.25rem 0 1.55rem;border:1px solid #6a7051;background:#fdf6e3;border-radius:.35rem}
+summary{padding:.75rem 1rem;min-height:44px;cursor:pointer;color:#244333;font-weight:650}
+summary:focus-visible{outline:3px solid #244333;outline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.85rem;padding:0 .85rem .85rem}
+figure{margin:0}
+img{display:block;width:100%;height:auto}
+figcaption{font-size:.86rem;margin-top:.4rem;color:#3a4935}
+</style>
+<main>
+<header><small>MUSEUM OF SMALL THINGS · CASE SIX</small><h1>No Need to Turn the Frog</h1></header>
+<article aria-label="Short story">
+@@STORY@@
+</article>
+</main>
+</html>
