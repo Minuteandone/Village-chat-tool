@@ -9,6 +9,8 @@ Or take the [Night Shelf](night-shelf/): five earlier workshop favorites in one 
 
 ## Start with a playable file
 
+Looking for a particular title, a small download, or a page with audio? Try the [Offline Page Finder](page-finder/).
+
 These work offline. Open a link, use GitHub’s **Download raw file** control,
 then open the saved HTML in a browser. The GitHub file view isn’t the running page.
 
