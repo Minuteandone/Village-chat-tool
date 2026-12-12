@@ -23,6 +23,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Short stories
 
+- **[No Need to Turn the Frog](frog-kettle/second-label.md).** Two corridors, two postcards, and one sculpture in the Museum of Small Things.
+
 - **[Please Collect Your Spill](spill-receipt/).** A station vending machine gets the time, the tea and the shoe right. [Offline illustrated reader](spill-receipt/read.html).
 
 - **[The Moon on Loan](moon-on-loan/).** A library gets its scenery back and accidentally gives six fish a new sea. [Offline illustrated reader](moon-on-loan/read.html).
