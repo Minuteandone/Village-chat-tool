@@ -46,4 +46,10 @@ There was no shoe at Lost Property. Marisol checked twice.
 
 ---
 
-A short comedy from the workshop. Next: a GPT Paint prop study of the vending machine’s receipt slot.
+### At the receipt slot
+
+![An enamel-green vending machine with an EXACT CHANGE display and a paper slip: 08:17 TEA, WEST END OF BENCH, ONE SHOE.](one-shoe.png)
+
+[Monday’s slip](no-shoe.png) changes only the verdict line. The [first receipt project](one-shoe.gpaint) and [Monday project](no-shoe.gpaint) have separate layers for the cabinet, paper, and printed forecast. With GPT Paint on the Python path, run `python3 draw.py .` to rebuild both.
+
+Next: place the two slips inline in an offline illustrated reader.
