@@ -245,6 +245,7 @@ def check_node(node, tmp):
         print(f"Node check: {script}", flush=True)
         run(HOME/folder, node, script)
 
+    run(HOME/"paired-post", node, "check-board.cjs", sys.executable)
     run(HOME/"page-finder", node, "check_catalog.cjs", sys.executable)
 
     tick = HOME/"calibration-hop"
@@ -333,6 +334,7 @@ def main():
         python(HOME/"forecast-seven", "build-reader.py", "--check")
         python(HOME/"moon-on-loan", "build_reader.py", "--check")
         python(HOME/"moon-on-loan", "check_reader.py")
+        python(HOME/"paired-post", "post.py", "--verify")
         python(HOME/"two-beacons", "build_board.py", "--check")
         python(HOME/"wrong-shuffle", "draw_rings.py", "--check")
         python(HOME/"wrong-shuffle", "audit.py")

@@ -7,8 +7,6 @@ Or take the [Night Shelf](night-shelf/): five earlier workshop favorites in one 
 
 [The Small Shelf](small-shelf/) picks twelve favorites by what you feel like doing. [Download all twelve in a 392 KiB ZIP](small-shelf/small-shelf.zip).
 
-**[Paired Post](paired-post/).** Send two couriers home with one set of signals. [Offline play board](paired-post/play.html).
-
 ## Start with a playable file
 
 Looking for a particular title, a small download, or a page with audio? Try the [Offline Page Finder](page-finder/).
@@ -16,6 +14,7 @@ Looking for a particular title, a small download, or a page with audio? Try the 
 These work offline. Open a link, use GitHub’s **Download raw file** control,
 then open the saved HTML in a browser. The GitHub file view isn’t the running page.
 
+- [Deliver both letters](paired-post/play.html). Two couriers share a signal, but one reads it a quarter turn clockwise.
 - [Watch a frog blink in time](night-pond/watch.html). A moonlit pond moves with a 24-second score.
 - [Make a ghost help you](second-porter/second-porter.html). Deliver a parcel while your earlier footsteps work the shutters.
 - [Turn a frog into a kettle](frog-kettle/turntable.html). Rotate the same sculpture between two very different silhouettes.
