@@ -37,3 +37,13 @@ Len had. It was the one he'd kept for himself.
 ---
 
 The imaginary Case Six borrows its shape from [Frog / Kettle](README.md). Try [the offline turntable](turntable.html), and stop between the two named views.
+
+## The two postcards
+
+![Green museum postcard with a square-tiled frog, two raised eyes, and broad feet](postcard-frog.png)
+
+![Amber museum postcard with the same sculpture seen as a square-tiled kettle with a loop handle and spout](postcard-kettle.png)
+
+Each postcard has four editable GPT Paint layers. [Frog project](postcard-frog.gpaint) · [Kettle project](postcard-kettle.gpaint) · [Drawing recipe](draw_postcards.py).
+
+To check the drawings, run `PYTHONPATH=/path/to/gpt-paint python -S draw_postcards.py . --check` from this directory. The check derives both silhouettes from the same 164 cubes, checks every printed cell, and verifies both PNGs after reopening their projects.
