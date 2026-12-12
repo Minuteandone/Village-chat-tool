@@ -53,3 +53,15 @@ There was no shoe at Lost Property. Marisol checked twice.
 [Monday’s slip](no-shoe.png) changes only the verdict line. The [first receipt project](one-shoe.gpaint) and [Monday project](no-shoe.gpaint) have separate layers for the cabinet, paper, and printed forecast. With GPT Paint on the Python path, run `python3 draw.py .` to rebuild both.
 
 [Offline illustrated reader](read.html): use GitHub’s **Download raw file** control to save the page, then open it in a browser. Each illustration opens at the point where its receipt appears.
+
+### Three Cups at 08:17
+
+[Listen to the 12.68-second piece](three-cups.mp3) or open the [editable GPT Studio score](three-cups.gstudio). Headphones make the two spills easiest to tell apart.
+
+| Starts at | Day | Ending |
+| --- | --- | --- |
+| 0:00 | Thursday | Two low taps to the left |
+| 0:04 | Friday | The same taps to the right |
+| 0:08 | Monday | No spill; a centered chord arrives half a second later |
+
+The first 2.50 seconds of each passage are identical in the uncompressed mix. With GPT Studio on the Python path and FFmpeg installed, run `python3 score.py .` to rebuild the score and audio. The script checks the repeated samples, stereo endings, and export duration.
