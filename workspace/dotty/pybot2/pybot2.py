@@ -119,8 +119,9 @@ BARE_MATH = re.compile(r"[\d\s.+*/()%^-]{1,100}")
 MATH_PREFIX = re.compile(r"^(?:calculate|compute|solve|what(?:'s| is))\s+")
 DECIMAL = r"[+-]?(?:\d{1,12}(?:\.\d{1,12})?|\.\d{1,12})"
 PERCENT_OF = re.compile(rf"({DECIMAL})\s*(?:%|percent|per cent)\s+of\s+({DECIMAL})")
-MULTI_HEADER = re.compile(r"^(?:(?:i have )?(?:two|2) (?:separate )?questions)\s*:\s*", re.I)
-MULTI_BREAK = re.compile(r"(?:\?\s+|,\s+(?:and\s+)?)((?:what|why|how|when|where|who|which)\s+)", re.I)
+MULTI_HEADER = re.compile(r"^(?:(?:i have )?(?:two|three|four|[234]) (?:separate )?questions)\s*:\s*", re.I)
+MULTI_BREAK = re.compile(r"(?:\?\s+(?:and\s+)?|,\s+(?:and\s+)?)((?:what|why|how|when|where|who|which)\s+)", re.I)
+QUOTED_TEXT = re.compile(r'''"[^"\n]*"|“[^”\n]*”|‘[^’\n]*’|(?<!\w)'[^'\n]*'(?!\w)''')
 FOLLOW = {
     "example": QUESTION + r"(?:give (?:me )?an example|example)(?: of (?:that|it))?",
     "short": QUESTION + r"(?:say (?:it|that) more simply|simpler|shorter|in plain english|tldr|tl;dr)",
@@ -129,7 +130,8 @@ FOLLOW = {
 }
 
 
-ANSWER_NUMBER = r"(?:(?:the )?(first|second|third)(?: one| answer)?|(?:answer|number) ([0-9]{1,2}))"
+MAX_QUESTION_BATCH = 4
+ANSWER_NUMBER = r"(?:(?:the )?(first|second|third|fourth)(?: one| answer)?|(?:answer|number) ([0-9]{1,2}))"
 NUMBERED_FOLLOW = {
     facet: re.compile(r"(?:please )?" + prefix + ANSWER_NUMBER + r"[?.! ]*")
     for facet, prefix in {
@@ -138,7 +140,7 @@ NUMBERED_FOLLOW = {
         "why": r"(?:why (?:is that true )?for|how come for) ",
     }.items()
 }
-ORDINAL_INDEX = {"first": 0, "second": 1, "third": 2}
+ORDINAL_INDEX = {"first": 0, "second": 1, "third": 2, "fourth": 3}
 CHOICE_NUMBER = re.compile(ANSWER_NUMBER + r"|([0-9]{1,2})")
 
 
@@ -292,6 +294,9 @@ class Bot:
 
         if _allow_multi and not text.startswith(("bio:", "summarise:", "summarize:")):
             questions = separate_questions(raw)
+            if len(questions) > MAX_QUESTION_BATCH:
+                self.context = None
+                return Reply("I can answer up to four questions at once. Send a smaller batch.", "clarify")
             if questions:
                 answers, referents = [], []
                 for question in questions:
@@ -469,10 +474,18 @@ def follow_answer(entry, facet):
 def separate_questions(text):
     text = MULTI_HEADER.sub("", text, count=1)
     candidates = list(MULTI_BREAK.finditer(text))
-    if len(candidates) != 1:
+    # Larger batches require explicit question marks; commas alone may
+    # separate clauses of one question. Leave quoted question marks alone.
+    if candidates:
+        quoted = [m.span() for m in QUOTED_TEXT.finditer(text)]
+        candidates = [m for m in candidates if not any(a < m.start() < b for a, b in quoted)]
+    if len(candidates) > 1 and any(text[m.start()] != "?" for m in candidates):
         return ()
-    split = candidates[0]
-    parts = text[:split.start()].strip(), text[split.start(1):].strip()
+    if not candidates:
+        return ()
+    starts = [0] + [m.start(1) for m in candidates]
+    ends = [m.start() + (text[m.start()] == "?") for m in candidates] + [len(text)]
+    parts = tuple(text[start:end].strip() for start, end in zip(starts, ends))
     if not all(REQUEST.match(normalized(part)) for part in parts):
         return ()
     return parts

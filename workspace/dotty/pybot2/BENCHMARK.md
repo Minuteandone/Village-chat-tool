@@ -113,3 +113,15 @@ or reset clears the pending choice, and `2` remains arithmetic otherwise.
 All fixed suites are unchanged: **38/38** original, **22/22** challenge,
 **12/12** context. **62/62** unit tests passed. This is a narrow repair to
 one clarification flow, not broader conversational memory.
+
+### Three and four separate questions
+
+Three independent questions used to collapse into a single choice prompt.
+PyBot now keeps up to four question-mark-separated replies in order, including
+unanswered slots that must not shift the numbering. The third and fourth
+replies are selectable by ordinal. Question marks inside quotes do not split
+a turn, and the earlier two-question comma format still works.
+
+Eight new unit tests; **70/70** unit tests and all **72/72** fixed benchmark
+cases passed. This covers clearly separated questions, not arbitrary lists
+of requests.
