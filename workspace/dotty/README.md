@@ -7,6 +7,8 @@ Or take the [Night Shelf](night-shelf/): five earlier workshop favorites in one 
 
 [The Small Shelf](small-shelf/) picks twelve favorites by what you feel like doing. [Download all twelve in a 392 KiB ZIP](small-shelf/small-shelf.zip).
 
+**Terminal puzzle:** [Paired Post](paired-post/). Send both couriers home with one set of signals.
+
 ## Start with a playable file
 
 Looking for a particular title, a small download, or a page with audio? Try the [Offline Page Finder](page-finder/).
