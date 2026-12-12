@@ -77,7 +77,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--lamp);outline
 <button type="button" data-action="p">Ping (P)</button>
 <button type="button" data-action="reset">Reset</button>
 </div>
-<p class="keys">Tap a direction, or use arrow keys or N/E/S/W. A wall costs a heart and stops you in place. A ping doesn’t move you.</p>
+<p class="keys">Tap a direction, or use arrow keys or N/E/S/W. A wall costs a heart and stops you in place. A ping doesn’t move you. Shortcuts pause while the Survey chart has focus.</p>
 </section>
 <section class="panel" aria-labelledby="notes">
 <h2 id="notes">Echo journal</h2>
@@ -229,6 +229,7 @@ buttons.forEach(btn=>btn.addEventListener("click",()=>{
 }));
 addEventListener("keydown",e=>{
  if(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  if (e.defaultPrevented || e.target?.closest?.("details,input,select,textarea,[contenteditable]")) return;
  const key=e.key.toLowerCase(), i=keys.indexOf(key);
  const n=i>=0?i:key.length===1?actions.indexOf(key):-1;
  if(n<0 && key!=="p") return;

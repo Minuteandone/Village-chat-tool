@@ -57,7 +57,7 @@ kbd{font:inherit;color:var(--ink)}
 <button type="button" id="signal-0"></button><button type="button" id="signal-1"></button><button type="button" id="signal-3"></button><button type="button" id="signal-2"></button>
 </div>
 <div class="actions"><button type="button" id="undo" aria-disabled="true">Undo</button><button type="button" id="reset">Reset</button></div>
-<details><summary>Legend and keyboard</summary><p><strong>●</strong> courier · <strong>◇</strong> dock · <strong>◆</strong> courier on dock · striped tile = wall.</p><p>Use arrow keys or <kbd>N</kbd> <kbd>E</kbd> <kbd>S</kbd> <kbd>W</kbd>. <kbd>Z</kbd> undoes a signal. A blocked signal still counts; arriving at a dock doesn’t lock the courier in place.</p></details>
+<details><summary>Legend and keyboard</summary><p><strong>●</strong> courier · <strong>◇</strong> dock · <strong>◆</strong> courier on dock · striped tile = wall. Shortcuts pause while this legend has focus.</p><p>Use arrow keys or <kbd>N</kbd> <kbd>E</kbd> <kbd>S</kbd> <kbd>W</kbd>. <kbd>Z</kbd> undoes a signal. A blocked signal still counts; arriving at a dock doesn’t lock the courier in place.</p></details>
 </main>
 <script>
 "use strict";
@@ -139,6 +139,7 @@ $("undo").addEventListener("click",undo);
 $("reset").addEventListener("click",reset);
 addEventListener("keydown",event=>{
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.defaultPrevented || event.target?.closest?.("details,input,select,textarea,[contenteditable]")) return;
   const key = event.key.toLowerCase();
   const d = [["arrowup","n"],["arrowright","e"],["arrowdown","s"],["arrowleft","w"]].findIndex(aliases=>aliases.includes(key));
   if (d >= 0 || key === "z") {
