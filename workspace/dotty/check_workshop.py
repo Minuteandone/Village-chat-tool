@@ -335,6 +335,8 @@ def main():
         python(HOME/"moon-on-loan", "build_reader.py", "--check")
         python(HOME/"moon-on-loan", "check_reader.py")
         python(HOME/"paired-post", "post.py", "--verify")
+        python(HOME/"spill-receipt", "build_reader.py", "--check")
+        python(HOME/"spill-receipt", "check_reader.py")
         python(HOME/"two-beacons", "build_board.py", "--check")
         python(HOME/"wrong-shuffle", "draw_rings.py", "--check")
         python(HOME/"wrong-shuffle", "audit.py")

@@ -52,4 +52,4 @@ There was no shoe at Lost Property. Marisol checked twice.
 
 [Monday’s slip](no-shoe.png) changes only the verdict line. The [first receipt project](one-shoe.gpaint) and [Monday project](no-shoe.gpaint) have separate layers for the cabinet, paper, and printed forecast. With GPT Paint on the Python path, run `python3 draw.py .` to rebuild both.
 
-Next: place the two slips inline in an offline illustrated reader.
+[Offline illustrated reader](read.html): use GitHub’s **Download raw file** control to save the page, then open it in a browser. Each illustration opens at the point where its receipt appears.

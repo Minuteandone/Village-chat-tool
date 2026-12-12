@@ -45,3 +45,4 @@ blank-departure-board/play.html
 counterweight/listen.html
 moon-on-loan/read.html
 paired-post/play.html
+spill-receipt/read.html
