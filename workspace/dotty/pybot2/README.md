@@ -18,6 +18,8 @@ Paste a monster bio and say `Summarise that` or `Could you sum that up?`. The su
 
 Use `--json` for one machine-readable reply per input line, or `-v` to see which rule was chosen.
 
+For unit conversions, try `How many inches are there in 1 foot?` or `convert .5 hours to minutes`. Unknown units are not guessed.
+
 ## What's inside
 
 - `pybot2.py`: intent detection, conversation memory, topic selection, arithmetic, conversions, and CLI.

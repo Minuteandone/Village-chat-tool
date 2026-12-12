@@ -576,15 +576,27 @@ for dimension, name, factor, aliases in (
         UNITS[alias] = dimension, name, Fraction(factor)
 
 
+DIRECT_CONVERSION = re.compile(
+    rf"(?:(?:convert|what is|what's)\s+)?(?P<amount>{DECIMAL})"
+    r"\s*(?P<source>[a-z°]+)\s+(?:to|in|into)\s+(?P<target>[a-z°]+)[?.! ]*"
+)
+COUNT_CONVERSION = re.compile(
+    r"how many\s+(?P<target>[a-z°]+)\s+"
+    r"(?:(?:(?:are|is)(?:\s+there)?\s+)?in|is)\s+"
+    rf"(?P<amount>{DECIMAL})\s*(?P<source>[a-z°]+)[?.! ]*"
+)
+
+
 def convert(text):
-    m = re.fullmatch(r"(?:(?:convert|what is|what's)\s+)?([-+]?\d{1,12}(?:\.\d{1,12})?)"
-                     r"\s*([a-z°]+)\s+(?:to|in|into)\s+([a-z°]+)[?.! ]*", text)
-    if not m or m[2] not in UNITS or m[3] not in UNITS:
+    match = DIRECT_CONVERSION.fullmatch(text) or COUNT_CONVERSION.fullmatch(text)
+    if not match:
         return None
-    a, b = UNITS[m[2]], UNITS[m[3]]
+    a, b = UNITS.get(match["source"]), UNITS.get(match["target"])
+    if a is None or b is None:
+        return None
     if a[0] != b[0]:
         return "Those units measure different things, so they don’t convert directly."
-    value = Fraction(m[1])
+    value = Fraction(match["amount"])
     if a[0] != "temp":
         result = value * a[2] / b[2]
     elif a[1] == b[1]:

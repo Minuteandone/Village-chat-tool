@@ -148,3 +148,14 @@ limits are unchanged.
 
 Eight new tests; **86/86** unit tests and **72/72** fixed benchmark cases
 passed.
+
+### Unit conversions phrased as questions
+
+“How many inches are there in 1 foot?” now reaches the same converter
+as “convert 1 foot to inches.” Both forms accept values such as `.5`;
+the known unit list and conversion factors are unchanged. Unsupported
+units do not acquire guessed values, and incompatible units still get
+an explicit explanation.
+
+Nine new tests; **95/95** unit tests and **72/72** fixed benchmark cases
+passed.
