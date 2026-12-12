@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict"), fs=require("node:fs"), vm=require("node:vm"), path=require("node:path");
 const {execFileSync}=require("node:child_process");
 const html=fs.readFileSync(path.join(__dirname,"catalog.html"),"utf8");
-const fixture=JSON.parse(execFileSync("python3",["-B","-c",String.raw`
+const fixture=JSON.parse(execFileSync(process.argv[2] || "python3",["-B","-c",String.raw`
 import itertools,json
 from html.parser import HTMLParser
 from pathlib import Path

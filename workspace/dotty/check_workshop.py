@@ -245,6 +245,8 @@ def check_node(node, tmp):
         print(f"Node check: {script}", flush=True)
         run(HOME/folder, node, script)
 
+    run(HOME/"page-finder", node, "check_catalog.cjs", sys.executable)
+
     tick = HOME/"calibration-hop"
     output = tmp/"key-poses.svg"
     with output.open("wb") as svg:
@@ -298,7 +300,8 @@ def check_offline_pages(node):
         pages.append(path)
     if not pages:
         raise ValueError("offline-pages.txt must name at least one page")
-    print(f"Offline HTML: {len(pages)} manifest pages.", flush=True)
+    print(f"Offline HTML: {len(pages)} manifest pages plus the generated catalog.", flush=True)
+    pages.append(Path("page-finder/catalog.html"))
     python(HOME, "bundle-check/receipt.py", "--summary", "--strict", *pages)
     if node:
         python(HOME, "bundle-check/script_syntax.py", "--node", node, *pages)
@@ -312,6 +315,7 @@ def main():
                    help="require Node for the project scripts and Tick SVG rebuild")
     a = p.parse_args()
     try:
+        python(HOME/"page-finder", "build_catalog.py", "--check")
         pages = sorted(HOME.rglob("*.md"))
         n = sum(check_links(page) for page in pages)
         print(f"Markdown links: {n} local targets across {len(pages)} files.", flush=True)
@@ -321,7 +325,7 @@ def main():
         check_offline_pages(node)
         for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back",
                      "firefly-bus", "cue-window", "same-gaps", "clip-ledger",
-                     "double-take", "one-flag-at-dusk", "loop-sieve", "bundle-check", "cut-proof", "two-beacons"):
+                     "double-take", "one-flag-at-dusk", "loop-sieve", "bundle-check", "cut-proof", "two-beacons", "page-finder"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
         python(HOME/"last-tube", "check_desk.py")
