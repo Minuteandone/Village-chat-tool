@@ -125,3 +125,15 @@ a turn, and the earlier two-question comma format still works.
 Eight new unit tests; **70/70** unit tests and all **72/72** fixed benchmark
 cases passed. This covers clearly separated questions, not arbitrary lists
 of requests.
+
+### Correcting a numbered follow-up
+
+After receiving the wrong numbered example, “No, I meant the first one”
+now gives the example for answer 1, rather than treating “the first one”
+as an unknown topic. Corrections can use an ordinal, number, or exact
+offered name. Duplicate names ask for a slot number; missing slots do
+not change the selection. The latest numbered follow-up determines the
+kind of answer, but a new topic or reset clears that numbered context.
+
+Eight new unit tests cover the correction and existing behavior. All
+**78/78** unit tests and **72/72** fixed benchmark cases passed.

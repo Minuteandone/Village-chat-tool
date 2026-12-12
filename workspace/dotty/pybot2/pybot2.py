@@ -235,7 +235,8 @@ class Bot:
         self.notes = {}
         self.context = None
         self.numbered_context = ()
-        self.pending_facet = None
+        # The last requested facet of the numbered group, pending or answered.
+        self.numbered_facet = None
         self.passage = ""
 
     @staticmethod
@@ -246,16 +247,16 @@ class Bot:
         if len(mapping) > 50:
             del mapping[next(iter(mapping))]
 
-    def _choose_numbered(self, numbered, index, facet, pending):
+    def _choose_numbered(self, numbered, index, facet, previous_facet):
         self.numbered_context = numbered
-        self.pending_facet = pending
+        self.numbered_facet = previous_facet
         if not 0 <= index < len(numbered):
             return Reply("Which answer did you mean? I don’t have that numbered answer in context.", "clarify")
         entry = numbered[index]
         if entry is None:
             return Reply("That answer didn’t establish a topic I can follow up on.", "clarify")
         self.context = entry
-        self.pending_facet = None
+        self.numbered_facet = facet
         return follow_answer(entry, facet)
 
     def answer(self, message, *, _allow_multi=True):
@@ -269,27 +270,29 @@ class Bot:
         if not text:
             return Reply("Type a question or paste a passage.", "empty")
 
-        numbered, pending = self.numbered_context, self.pending_facet
+        numbered, previous_facet = self.numbered_context, self.numbered_facet
         self.numbered_context = ()
-        self.pending_facet = None
+        self.numbered_facet = None
         for facet, pattern in NUMBERED_FOLLOW.items():
             m = pattern.fullmatch(text)
             if not m:
                 continue
             index = ORDINAL_INDEX[m[1]] if m[1] else int(m[2]) - 1
-            return self._choose_numbered(numbered, index, facet, pending)
+            return self._choose_numbered(numbered, index, facet, previous_facet)
 
-        if pending and numbered:
-            selection = text.rstrip("?.! ")
+        correction = CORRECTION.fullmatch(text)
+        if previous_facet and numbered and (self.context is None or correction):
+            selection = correction[1] if correction else text.rstrip("?.! ")
             index = choice_index(selection)
             if index is not None:
-                return self._choose_numbered(numbered, index, pending, pending)
+                return self._choose_numbered(numbered, index, previous_facet, previous_facet)
             choices = choice_matches(selection, numbered)
             if len(choices) == 1:
-                return self._choose_numbered(numbered, choices[0], pending, pending)
+                return self._choose_numbered(numbered, choices[0], previous_facet, previous_facet)
             if choices:
                 self.numbered_context = numbered
-                self.pending_facet = pending
+                self.numbered_facet = previous_facet
+                self.context = None  # Wait for an unambiguous numbered choice.
                 return Reply("More than one answer uses that name. Pick an answer number.", "clarify")
 
         if _allow_multi and not text.startswith(("bio:", "summarise:", "summarize:")):
@@ -339,7 +342,7 @@ class Bot:
             return Reply("I can explain topics I know, compare terms, remember chat preferences, summarise pasted text, and do arithmetic or unit conversions.", "chat")
         if re.fullmatch(r"(?:thanks|thank you|cheers)(?: pybot)?[!. ]*", text):
             self.numbered_context = numbered
-            self.pending_facet = pending
+            self.numbered_facet = previous_facet
             return Reply("You’re welcome.", "chat")
         if re.fullmatch(r"(?:tell me (?:a|another) joke|(?:say|tell me) something funny)[?.! ]*", text):
             return Reply("Why did the drum bring a map? It kept losing the beat.", "chat")
@@ -350,9 +353,11 @@ class Bot:
                 if not self.context:
                     options = [f"{i}. {entry['label']}" for i, entry in enumerate(numbered, 1) if entry]
                     if options:
-                        self.pending_facet = facet
+                        self.numbered_facet = facet
                         return Reply("Which topic did you mean? " + " or ".join(options) + "?", "clarify")
                     return Reply("Which topic did you mean?", "clarify")
+                if numbered:
+                    self.numbered_facet = facet
                 return follow_answer(self.context, facet)
 
         self.context = None
@@ -372,7 +377,6 @@ class Bot:
                     return Reply("I couldn’t parse that as arithmetic. Try something like (7 + 5) * 3.", "clarify")
 
         chunks = sentences(text)
-        correction = CORRECTION.fullmatch(text)
         direct = bool(correction or text.endswith("?") or any(REQUEST.match(part) for part in chunks))
         if any(EXTERNAL_REQUEST.match(part) for part in chunks):
             return Reply("I don’t know how to do that here. I can’t set reminders or create media in this offline chat.", "unknown")
