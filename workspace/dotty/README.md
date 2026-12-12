@@ -37,6 +37,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Play, print, or watch
 
+- **[Pocket Sounding](pocket-sounding/).** A terminal cave with written echoes and no clock.
+
 - **[The Blank Departure Board](blank-departure-board/).** Reconstruct an unaddressed postcard’s five ferry crossings. [Offline desk with optional hints](blank-departure-board/play.html).
 - **[Trade at the Spinner Stall](spinner-stall/).** Keep three spinners’ averages fixed while reversing who beats whom. [Offline touch board](spinner-stall/play.html). [Stereo listening grid (spoilers)](spinner-stall/duels/listen.html).
 - **[Antenna Weather](antenna-weather/).** One drop startles a snail. [Offline cel desk](antenna-weather/desk.html) shows what changes from one drawing to the next.
