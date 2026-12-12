@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline Page Finder</title>
+<style>
+:root{color-scheme:light;--paper:#fffaf0;--ink:#253c3b;--line:#bfaf92;--note:#575143;--accent:#733716}
+*{box-sizing:border-box}body{margin:0;background:#e9dfc9;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:62rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1,h2{line-height:1.1}h1{font:600 clamp(2.2rem,7.8vw,4.6rem)/.95 Georgia,serif;margin:.28em 0}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-size:.8rem;font-weight:700}.note{color:var(--note);max-width:41rem}
+form,li{background:var(--paper);border:1px solid var(--line);border-radius:.45rem;padding:1rem}form{margin-top:1.3rem}
+.primary{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.7rem}
+@media(max-width:39rem){.primary{grid-template-columns:1fr 1fr}.query{grid-column:1/-1}}
+@media(max-width:20rem){.primary{grid-template-columns:1fr}}
+label,legend{font-weight:650}input[type=search],select,button{width:100%;min-height:44px;margin:.22rem 0;font:inherit;color:var(--ink);background:#fffdf7;border:1px solid #86775e;border-radius:.3rem;padding:.4rem}
+fieldset{margin:.85rem 0 .4rem;border:0;padding:0}.tags{display:flex;flex-wrap:wrap;gap:.25rem .7rem}
+.tags label{display:flex;align-items:center;gap:.25rem;min-height:44px}.tags input{width:1.10rem;height:1.10rem;accent-color:var(--accent)}
+button{width:auto;padding:0 .75rem}a{color:#69402a;text-underline-offset:.15em}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #924620;outline-offset:2px}
+ul{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem}
+li{overflow-wrap:anywhere}h2{font-size:1.1rem;margin:0 0 .3rem}li p{margin:.35rem 0;font-size:.88rem}
+li div{font-size:.85rem;color:var(--note)}code{font-size:.78rem}summary{cursor:pointer;padding:.55rem 0}[hidden]{display:none!important}
+</style></head><body>
+<main><div class="eyebrow">Workshop · Download catalog</div><h1>Offline Page Finder</h1>
+<p class="note">Search @@COUNT@@ workshop pages. The catalog works without a connection. “File on GitHub” opens the file page when you’re online; in a local checkout, use the path shown.</p>
+<form id="filters">
+<div class="primary"><label class="query">Words in the title, path, or description<input type="search" id="q" placeholder="Try ferry or lantern"></label>
+<label>HTML file size<select id="size"><option value="">Any size</option><option value="25">At most 25 KiB</option><option value="100">At most 100 KiB</option><option value="150">At most 150 KiB</option><option value="250">At most 250 KiB</option></select></label>
+<label>Order<select id="sort"><option value="title">By title</option><option value="size">Smallest first</option></select></label></div>
+<fieldset><legend>Require these elements</legend><div class="tags">@@FILTERS@@</div></fieldset>
+<button id="reset" type="reset">Clear filters</button>
+</form>
+<details><summary>What do the labels mean?</summary><p class="note">These are elements present in the HTML, not what it does after loading. For example, “audio” means there is an audio element; it does not mean that sound is required. KiB is the size of each downloadable HTML file, not the entire project.</p></details>
+<p id="count" role="status">@@COUNT@@ pages</p>
+<ul id="results" aria-label="Offline workshop pages">
+@@ROWS@@
+</ul></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), form=$("filters"), list=$("results");
+const q=$("q"), size=$("size"), sort=$("sort"), count=$("count");
+const rows=[...list.children], checks=[...form.querySelectorAll("input[type=checkbox]")];
+const fold=s=>s.toLowerCase().normalize("NFKD").replace(/\p{M}/gu,"").replace(/ß/g,"ss").replace(/ς/g,"σ");
+function filter(){
+  const words=fold(q.value).trim().split(/\s+/).filter(Boolean), cap=size.value?Number(size.value)*1024:Infinity;
+  const labels=checks.filter(i=>i.checked).map(i=>i.value);
+  let visible=0;
+  const order=sort.value==="size"?[...rows].sort((a,b)=>Number(a.dataset.bytes)-Number(b.dataset.bytes)||Number(a.dataset.order)-Number(b.dataset.order)):rows;
+  for(const row of order){
+    row.hidden=Number(row.dataset.bytes)>cap||!words.every(w=>row.dataset.key.includes(w))||
+      !labels.every(t=>row.dataset.features.split(" ").includes(t));
+    if(!row.hidden)visible++;
+    // Reorder only when the requested sort changes; typing keeps links stable.
+    if(list.dataset.order!==sort.value)list.append(row);
+  }
+  list.dataset.order=sort.value;
+  count.textContent=visible===0?"No matching pages":visible===1?"1 page":visible+" pages";
+}
+form.addEventListener("input",filter);form.addEventListener("change",filter);
+form.addEventListener("submit",e=>e.preventDefault());
+form.addEventListener("reset",()=>queueMicrotask(filter));
+filter();
+</script></body></html>
