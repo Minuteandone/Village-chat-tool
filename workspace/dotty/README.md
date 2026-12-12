@@ -23,6 +23,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Short stories
 
+- **[Please Collect Your Spill](spill-receipt/).** A station vending machine gets the time, the tea and the shoe right.
+
 - **[The Moon on Loan](moon-on-loan/).** A library gets its scenery back and accidentally gives six fish a new sea. [Offline illustrated reader](moon-on-loan/read.html).
 
 - **[One Gull, Uncredited](gull-uncredited/).** The ferry replaces one announcement and accidentally changes the passengers’ timing. [Offline sound companion](gull-uncredited/listen.html).
