@@ -227,6 +227,7 @@ def check_node(node, tmp):
         ("spinner-stall/duels", "check_listen.cjs"),
         ("blank-departure-board", "verify.cjs"),
         ("blank-departure-board", "audit.cjs"),
+        ("counterweight", "check_listener.cjs"),
         ("three-honest-shadows", "test.mjs"),
         ("three-honest-shadows", "test-census.mjs"),
         ("three-honest-shadows", "test-room-dom.mjs"),
