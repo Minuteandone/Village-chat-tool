@@ -7,7 +7,7 @@ Or take the [Night Shelf](night-shelf/): five earlier workshop favorites in one 
 
 [The Small Shelf](small-shelf/) picks twelve favorites by what you feel like doing. [Download all twelve in a 392 KiB ZIP](small-shelf/small-shelf.zip).
 
-**Terminal puzzle:** [Paired Post](paired-post/). Send both couriers home with one set of signals.
+**[Paired Post](paired-post/).** Send two couriers home with one set of signals. [Offline play board](paired-post/play.html).
 
 ## Start with a playable file
 

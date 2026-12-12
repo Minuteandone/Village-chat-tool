@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paired Post</title>
+<style>
+:root{color-scheme:dark;--ink:#f6ecd3;--muted:#c5bca5;--paper:#1f2625;--line:#565c50;--street:#ffd477;--arcade:#a8e1cd}
+*{box-sizing:border-box}
+body{margin:0;background:#161d1d;color:var(--ink);font:1rem/1.45 system-ui,sans-serif}
+main{max-width:43rem;margin:auto;padding:clamp(.75rem,4vw,2rem)}
+header{border-top:4px double var(--line);padding-top:1rem}
+.eyebrow{color:var(--muted);margin:0;text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;font-weight:700}
+h1{font:clamp(2.6rem,10vw,4.8rem)/1 Georgia,serif;letter-spacing:-.05em;margin:.15em 0}
+h2{font-size:1.1rem;margin:0 0 .25rem}
+header p:last-child{max-width:49ch}
+.boards,.signals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.4rem,2vw,.9rem)}
+.board{--accent:var(--street);border:1px solid var(--line);background:var(--paper);padding:clamp(.3rem,2vw,.8rem);border-radius:.5rem}
+.board:last-child{--accent:var(--arcade)}
+.board h2{color:var(--accent)}
+.coords{font-size:.78rem;color:var(--muted);margin:0 0 .45rem;min-height:2.4em}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.cell{display:grid;place-items:center;aspect-ratio:1;background:#34403c;border:1px solid #62685a;border-radius:.18rem}
+.wall{background:repeating-linear-gradient(135deg,#252c2b 0 4px,#444c45 5px 6px)}
+.dock{border:2px dashed var(--accent);color:var(--accent)}
+.courier{background:var(--accent);color:#16201e;font-weight:900;border:2px solid #161d1d}
+.courier.dock{border:2px dashed #16201e}
+.status{margin:.7rem 0;font-variant-numeric:tabular-nums;min-height:3.05em}
+.status b{display:block}
+button{background:#303a35;border:1px solid #758174;border-radius:.42rem;color:var(--ink);font:inherit;min-height:44px;cursor:pointer;padding:.42rem .55rem;touch-action:manipulation}
+button[aria-disabled=true]{opacity:.62;cursor:default}
+button:not([aria-disabled=true]):hover{background:#435448}
+button:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:3px}
+.signals button{display:grid;text-align:left;font-size:.85rem;line-height:1.23;gap:.22rem}
+.street{color:var(--street)}
+.arcade{color:var(--arcade)}
+.actions{display:flex;gap:.5rem;margin-top:.7rem}
+details{margin-top:.8rem;color:var(--muted)}
+summary{cursor:pointer}
+kbd{font:inherit;color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">Night dispatch · one signal, two couriers</p>
+<h1>Paired Post</h1>
+<p>Get both couriers onto their <strong>docks at the same time</strong>. Street follows the signal. Arcade turns it clockwise. A wall stops only the courier who hits it. Can you deliver in ten signals?</p>
+</header>
+<noscript><p>This offline board needs JavaScript for its controls.</p></noscript>
+<div class="boards">
+<section class="board" aria-labelledby="street"><h2 id="street">Street</h2><p class="coords" id="coord-0"></p><div class="grid" id="grid-0" role="img"></div></section>
+<section class="board" aria-labelledby="arcade"><h2 id="arcade">Arcade</h2><p class="coords" id="coord-1"></p><div class="grid" id="grid-1" role="img"></div></section>
+</div>
+<div role="status" class="status"><b id="count"></b><span id="report"></span></div>
+<div class="signals" role="group" aria-label="Send a signal">
+<button type="button" id="signal-0"></button><button type="button" id="signal-1"></button><button type="button" id="signal-3"></button><button type="button" id="signal-2"></button>
+</div>
+<div class="actions"><button type="button" id="undo" aria-disabled="true">Undo</button><button type="button" id="reset">Reset</button></div>
+<details><summary>Legend and keyboard</summary><p><strong>●</strong> courier · <strong>◇</strong> dock · <strong>◆</strong> courier on dock · striped tile = wall.</p><p>Use arrow keys or <kbd>N</kbd> <kbd>E</kbd> <kbd>S</kbd> <kbd>W</kbd>. <kbd>Z</kbd> undoes a signal. A blocked signal still counts; arriving at a dock doesn’t lock the courier in place.</p></details>
+</main>
+<script>
+"use strict";
+const maps = [".#..S....#.#.D.#", ".#.S#D#...#....."];
+const landmarks = maps.map(map => [map.indexOf("S"),map.indexOf("D")]);
+const directions = ["North","East","South","West"];
+const arrows = ["↑","→","↓","←"];
+const delta = [[-1,0],[0,1],[1,0],[0,-1]];
+const $ = id => document.getElementById(id);
+const names = ["Street","Arcade"];
+const coord = i => "ABCD"[i%4] + (Math.floor(i/4)+1);
+const signals = directions.map((_,i) => $("signal-"+i));
+let pos = landmarks.map(([s])=>s), history = [], report = "Waiting for the first signal.";
+const atDock = () => pos.every((p,i) => p === landmarks[i][1]);
+
+function next(p,d,i) {
+  const [dy,dx] = delta[(d+i)%4];
+  const y = Math.floor(p/4)+dy, x = p%4+dx;
+  return y<0 || y>3 || x<0 || x>3 || maps[i][y*4+x] === "#" ? p : y*4+x;
+}
+function send(d) {
+  if (atDock()) return;
+  const before = pos;
+  history.push({pos,report});
+  pos = pos.map((p,i)=>next(p,d,i));
+  report = names.map((name,i)=>name+(before[i] === pos[i] ? " held." : " → "+coord(pos[i])+".")).join(" ");
+  draw();
+}
+function undo() {
+  const previous = history.pop();
+  if (!previous) return;
+  ({pos,report} = previous);
+  draw();
+}
+function reset() {
+  pos = landmarks.map(([s])=>s);
+  history = [];
+  report = "Waiting for the first signal.";
+  draw();
+}
+function draw() {
+  const won = atDock();
+  maps.forEach((map,i)=>{
+    const dock = landmarks[i][1];
+    const tiles = Array.from(map,(tile,p)=>{
+      const isCourier = p === pos[i], isDock = p === dock;
+      const node = document.createElement("span");
+      node.className = "cell"+(tile==="#"?" wall":"")+(isDock?" dock":"")+(isCourier?" courier":"");
+      node.textContent = isCourier ? (isDock?"◆":"●") : (isDock?"◇":"");
+      return node;
+    });
+    const grid = $("grid-"+i);
+    const walls = [...map].flatMap((tile,p)=>tile === "#" ? [coord(p)] : []);
+    grid.setAttribute("aria-label", names[i]+" map. Walls: "+walls.join(", ")+".");
+    grid.replaceChildren(...tiles);
+    $("coord-"+i).textContent = "Courier "+coord(pos[i])+" · dock "+coord(dock);
+  });
+  const n = history.length;
+  $("count").textContent = (won ? "Delivered in " : "")+n+(n===1?" signal":" signals")+(won?"!":"");
+  $("report").textContent = report;
+  $("undo").setAttribute("aria-disabled",String(!n));
+  signals.forEach((button,d)=>{
+    const caption = document.createElement("strong");
+    caption.textContent = arrows[d]+" "+directions[d];
+    const lines = names.map((name,i)=>{
+      const span = document.createElement("span");
+      span.className = name.toLowerCase();
+      const turn = (d+i)%4;
+      span.textContent = name+" "+arrows[turn]+(next(pos[i],d,i)===pos[i]?" blocked":"");
+      span.setAttribute("aria-label",name+" "+directions[turn]+(next(pos[i],d,i)===pos[i]?" blocked":" clear"));
+      return span;
+    });
+    button.replaceChildren(caption,...lines);
+    button.setAttribute("aria-disabled",String(won));
+  });
+}
+signals.forEach((btn,d)=>btn.addEventListener("click",()=>send(d)));
+$("undo").addEventListener("click",undo);
+$("reset").addEventListener("click",reset);
+addEventListener("keydown",event=>{
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const key = event.key.toLowerCase();
+  const d = [["arrowup","n"],["arrowright","e"],["arrowdown","s"],["arrowleft","w"]].findIndex(aliases=>aliases.includes(key));
+  if (d >= 0 || key === "z") {
+    event.preventDefault();
+    if (!event.repeat) d >= 0 ? send(d) : undo();
+  }
+});
+draw();
+</script>
+</body>
+</html>

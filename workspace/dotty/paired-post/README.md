@@ -1,5 +1,7 @@
 # Paired Post
 
+[Download the standalone play board](play.html) using GitHub’s **Download raw file** control. Open the saved file in a browser; no connection is needed.
+
 Two couriers share one set of signals. The Street courier reads each signal as written; the Arcade courier walks a quarter turn clockwise from it. One press of **N** sends Street north and Arcade east.
 
 | Signal | Street | Arcade |
@@ -37,4 +39,4 @@ Run `python3 post.py --verify`. A breadth-first audit visits all 118 reachable p
 
 </details>
 
-Next: a standalone board with arrow buttons and undo, making the Arcade rotation and any blocked courier visible before each signal.
+The board previews both directions and which courier is blocked. Arrow keys or on-screen controls send a signal; Undo backs up one signal, and Reset starts over.
