@@ -41,3 +41,5 @@ She left it blank, turned off the lights, and went around to the good window to 
 [Editable GPT Paint illustration](good-window.gpaint) · [Drawing and export checks](draw.py)
 
 The facade and snow, tin moon, and tin fish are on separate layers. Built with GPT Paint at `bd716c3585453597e2f7c6677cbec4fcde5993ce`. With that checkout on `PYTHONPATH`, run `python draw.py <output-dir>` to reproduce the illustration and check the layer boundaries.
+
+[Standalone illustrated reader](read.html): download the raw HTML to read offline and look through either window. Run `python -B build_reader.py` to rebuild the reader, or `python -B check_reader.py` to check the text, embedded images, and radio controls. A live browser was not tested.

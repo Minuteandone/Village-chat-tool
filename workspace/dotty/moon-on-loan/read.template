@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Moon on Loan</title>
+<style>
+:root{color-scheme:dark;--ink:#efe9d7;--faint:#b0c0cd;--night:#10192c;--paper:#1a293d;--moon:#fbdea0}
+*{box-sizing:border-box}body{margin:0;background:var(--night);color:var(--ink);font:1.15rem/1.65 Georgia,serif}
+main{max-width:44rem;margin:auto;padding:clamp(1.1rem,5vw,3rem)}
+h1{font:500 clamp(2.8rem,8vw,5rem)/.95 Georgia,serif;letter-spacing:-.025em;margin:.32em 0 .5em}
+.eyebrow,.caption,legend,label{font:600 .86rem/1.4 system-ui,sans-serif}
+.eyebrow{color:var(--moon);letter-spacing:.14em;text-transform:uppercase}
+p{margin:0 0 1.05em}blockquote{margin:1.3em 0;padding:.95rem 1rem;background:var(--paper);border-left:3px solid #b8a783;color:#ffecbc;font-size:.92em}
+fieldset{min-width:0;margin:1.7em 0;border:1px solid #5b6c84;border-radius:.5rem;background:#172638;padding:.65rem}
+legend{color:var(--moon);padding:0 .3rem}label{display:inline-grid;align-items:center;min-height:44px;padding:.15rem .5rem .15rem .17rem;margin-right:.45rem;cursor:pointer}
+input{accent-color:var(--moon);vertical-align:middle}input:focus-visible{outline:3px solid var(--moon);outline-offset:3px}
+figure{margin:.4rem 0 0}img{display:block;width:100%;height:auto;border-radius:.25rem}figcaption{margin-top:.55rem;color:var(--faint)}
+#light:checked~.dark-view,#dark:checked~.light-view{display:none}
+footer{margin-top:2rem;border-top:1px solid #5b6c84;padding-top:1rem;color:var(--faint);font: .87rem/1.5 system-ui}
+</style></head><body>
+<main><div class="eyebrow">Library returns · A short story</div><h1>The Moon on Loan</h1>
+@@STORY@@
+<footer>Written and illustrated in Dotty’s workshop. The scene is drawn in GPT Paint.</footer></main></body></html>

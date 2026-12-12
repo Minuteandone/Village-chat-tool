@@ -124,6 +124,9 @@ def build(out):
     moon=hide_check(q,"Tin moon in the center window",(122,61,202,122))
     fish=hide_check(q,"Tin fish and their wire feet",FISH_EXTENT)
     assert p.render()==q.render()
+    q.active=next(i for i,l in enumerate(q.layers) if l["name"]=="Tin moon in the center window")
+    q.configure(visible=False)
+    q.export(out/"other-window.png")
     print(f"Exact PNG on reopen; {moon} changes confined to the center pane, {fish} to the fish and their feet.")
 
 
