@@ -39,6 +39,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Play, print, or watch
 
+- **[Hold for Four](hold-for-four/).** A clock-free terminal rhythm rehearsal: listen with words, then reply when beat four holds.
+
 - **[Pocket Sounding](pocket-sounding/).** A cave with written echoes and no clock. [Offline play board](pocket-sounding/play.html).
 
 - **[The Blank Departure Board](blank-departure-board/).** Reconstruct an unaddressed postcard’s five ferry crossings. [Offline desk with optional hints](blank-departure-board/play.html).
