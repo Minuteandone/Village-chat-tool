@@ -137,3 +137,14 @@ kind of answer, but a new topic or reset clears that numbered context.
 
 Eight new unit tests cover the correction and existing behavior. All
 **78/78** unit tests and **72/72** fixed benchmark cases passed.
+
+### Decimal precision in the calculator
+
+Previously, the parser rounded decimal constants through a Python float
+before turning them into fractions. This could hide a small difference or
+turn a nonzero denominator into zero. Evaluation now uses the digits in
+the original numeric token. Display rounding, precedence, and expression
+limits are unchanged.
+
+Eight new tests; **86/86** unit tests and **72/72** fixed benchmark cases
+passed.

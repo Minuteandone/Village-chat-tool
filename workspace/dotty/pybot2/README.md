@@ -2,6 +2,8 @@
 
 A from-scratch rule-based chatbot inspired by [Hugging Face’s PyBot](https://github.com/huggingface/pybot). This edition replaces the earlier wrapper: it contains no upstream code and doesn't need the original bot installed. Runs on Python 3.8+ with only the standard library. No training, API, network, or model.
 
+The calculator keeps decimal input exact during arithmetic; displayed non-integer results are rounded to ten significant digits.
+
 ## Run
 
 Open this folder in a terminal and run `python pybot2.py`. For a single question:

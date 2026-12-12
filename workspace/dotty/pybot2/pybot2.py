@@ -525,13 +525,15 @@ OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
 def arithmetic(expr):
     if not BARE_MATH.fullmatch(expr):
         raise ValueError("not a math expression")
-    tree = ast.parse(expr.replace("^", "**").strip(), mode="eval")
+    source = expr.replace("^", "**").strip()
+    tree = ast.parse(source, mode="eval")
     if sum(1 for _ in ast.walk(tree)) > 64:
         raise ValueError("too complex")
 
     def visit(node):
         if isinstance(node, ast.Constant) and type(node.value) in (int, float):
-            x = Fraction(str(node.value))
+            # AST float values already lose digits; read the original token.
+            x = Fraction(ast.get_source_segment(source, node))
         elif isinstance(node, ast.UnaryOp) and type(node.op) in (ast.UAdd, ast.USub):
             value = visit(node.operand)
             x = -value if isinstance(node.op, ast.USub) else value
