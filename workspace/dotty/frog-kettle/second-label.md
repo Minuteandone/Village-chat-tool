@@ -49,3 +49,7 @@ The imaginary Case Six borrows its shape from [Frog / Kettle](README.md). Try [t
 Each postcard has four editable GPT Paint layers. [Frog project](postcard-frog.gpaint) · [Kettle project](postcard-kettle.gpaint) · [Drawing recipe](draw_postcards.py).
 
 To check the drawings, run `PYTHONPATH=/path/to/gpt-paint python -S draw_postcards.py . --check` from this directory. The check derives both silhouettes from the same 164 cubes, checks every printed cell, and verifies both PNGs after reopening their projects.
+
+## The picture Len kept
+
+The offline reader leaves this until the last line. It shows the same sculpture at 45°, under the last light from Ada’s desk. [PNG](after-closing.png) · [Editable GPT Paint project](after-closing.gpaint) · [Recipe](draw_between.py). To verify and rebuild, use `PYTHONPATH=/path/to/gpt-paint python -S draw_between.py --check` with Node available.

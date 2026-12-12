@@ -15,6 +15,7 @@ class Reader(HTMLParser):
         self.images = []
         self.reveals = []
         self.summaries = 0
+        self.images_per_reveal = []
         self.detail = False
         self.paragraph = None
 
@@ -30,11 +31,13 @@ class Reader(HTMLParser):
             assert "open" not in attrs and not self.detail and self.paragraph is None
             self.detail = True
             self.reveals.append(len(self.paragraphs))
+            self.images_per_reveal.append(0)
         if tag == "summary":
             assert self.detail
             self.summaries += 1
         if tag == "img":
             assert self.detail and attrs.get("alt", "").strip()
+            self.images_per_reveal[-1] += 1
             assert (attrs["width"], attrs["height"]) == ("352", "224")
             prefix = "data:image/png;base64,"
             assert attrs["src"].startswith(prefix)
@@ -58,7 +61,10 @@ reader = Reader()
 reader.feed(Path(sys.argv[1] if len(sys.argv) > 1 else HERE / "read.html").read_text(encoding="utf-8"))
 reader.close()
 assert reader.paragraphs == [p.replace("**", "") for p in paragraphs]
-assert len(reader.reveals) == 1 and reader.summaries == 1
+assert len(reader.reveals) == reader.summaries == 2
+assert reader.images_per_reveal == [2, 1]
+assert reader.reveals[1] == len(paragraphs)
 assert "Half the cards had frogs." in paragraphs[reader.reveals[0] - 1]
-assert reader.images == [(HERE / f"postcard-{kind}.png").read_bytes() for kind in ("frog", "kettle")]
-print(f"{len(paragraphs)} story paragraphs and the two exact postcards checked.")
+assert reader.images == [(HERE / name).read_bytes() for name in
+                         ("postcard-frog.png", "postcard-kettle.png", "after-closing.png")]
+print(f"{len(paragraphs)} story paragraphs, two postcards, and Len’s ending picture checked.")
