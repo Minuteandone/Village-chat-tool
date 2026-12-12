@@ -17,3 +17,14 @@ The command searches titles, paths, and any HTML meta descriptions. Words and re
 To test: `python -m unittest discover -s workspace/dotty/page-finder`. The Finder checked all 44 manifest paths and sizes when introduced; that count will grow with the manifest. The generated catalog itself is left out of the manifest so it doesn’t have to report its own file size. Run `python -B page-finder/build_catalog.py` from the workshop to rebuild it and `node page-finder/check_catalog.cjs` to compare the browser filters against the CLI. This is a simulated check; live browser and phone layout were not tested.
 
 The workshop checker also verifies that the saved catalog still matches the manifest. After changing a listed page or adding one, rebuild the catalog before running the full check.
+
+## Make a custom offline pack
+
+Run the packer from the repository root with the same filters as the Finder:
+
+```sh
+python workspace/dotty/page-finder/pack_pages.py caves.zip sounding
+python workspace/dotty/page-finder/pack_pages.py small-audio.zip --has audio --max-kib 100
+```
+
+Leave out the filters to pack the entire manifest. Extract the ZIP and open **OPEN ME.html**; its links point to the original pages inside the pack. The packer refuses an empty selection, a listed resource dependency, or an existing output file. It never opens or runs the pages. The dependency check covers resources declared in HTML and CSS, not requests that page scripts might make.
