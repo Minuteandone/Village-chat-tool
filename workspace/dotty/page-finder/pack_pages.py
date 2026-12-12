@@ -60,17 +60,38 @@ def archive(files):
     return buffer.getvalue()
 
 
+def pick(rows, paths):
+    """Resolve only exact manifest paths, preserving the requested reading order."""
+    by_path = {row.path: row for row in rows}
+    seen = set()
+    chosen = []
+    for path in paths:
+        if path in seen:
+            raise ValueError(f"page requested twice: {path!r}")
+        if path not in by_path:
+            raise ValueError(f"not in the offline manifest: {path!r}")
+        seen.add(path)
+        chosen.append(by_path[path])
+    return chosen
+
+
 def main(argv=None, *, root=WORKSHOP):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new ZIP path; existing files are never replaced")
     parser.add_argument("words", nargs="*", help="all words or quoted phrases must match")
+    parser.add_argument("--page", action="append", default=[], metavar="PATH",
+                        help="exact Finder path; repeat to set page order instead of filtering")
     parser.add_argument("--has", choices=FEATURES, action="append", default=[])
     parser.add_argument("--max-kib", type=int, help="maximum source size per page, in KiB")
     args = parser.parse_intermixed_args(argv)
     if args.max_kib is not None and args.max_kib < 0:
         parser.error("--max-kib must not be negative")
+    if args.page and (args.words or args.has or args.max_kib is not None):
+        parser.error("--page cannot be combined with search words or filters")
     try:
-        files = payload(root, select(catalog(root), args.words, args.has, args.max_kib))
+        rows = catalog(root)
+        rows = pick(rows, args.page) if args.page else select(rows, args.words, args.has, args.max_kib)
+        files = payload(root, rows)
         result = archive(files)
         with args.output.open("xb") as out:
             out.write(result)

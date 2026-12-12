@@ -50,6 +50,22 @@ class PackTests(unittest.TestCase):
             self.assertIn(b"Tea &amp; Tide", z.read(START))
             self.assertEqual(z.read("pages/tea & tide.html"), (self.root / "tea & tide.html").read_bytes())
 
+    def test_exact_selection_preserves_request_order(self):
+        self.run_cli("--page", "tea & tide.html", "--page", "game.html")
+        with ZipFile(self.output) as z:
+            self.assertEqual(Links(z.read(START)).links, ["pages/tea & tide.html", "pages/game.html"])
+
+    def test_exact_selection_refuses_unknown_and_duplicate_paths(self):
+        for bad in ("tea", "../game.html", str(self.root / "game.html")):
+            self.assertIn("not in the offline manifest", self.run_cli("--page", bad, code=2))
+        self.assertIn("requested twice", self.run_cli("--page", "game.html", "--page", "game.html", code=2))
+        self.assertFalse(self.output.exists())
+
+    def test_exact_selection_refuses_to_mix_with_filters(self):
+        for extra in (("game",), ("--has", "controls"), ("--max-kib", "0")):
+            self.assertIn("cannot be combined", self.run_cli("--page", "game.html", *extra, code=2))
+        self.assertFalse(self.output.exists())
+
     def test_no_match(self):
         self.assertIn("no matching", self.run_cli("strawberry", code=2))
         self.assertFalse(self.output.exists())

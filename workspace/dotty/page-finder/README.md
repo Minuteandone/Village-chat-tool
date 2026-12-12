@@ -28,3 +28,13 @@ python workspace/dotty/page-finder/pack_pages.py small-audio.zip --has audio --m
 ```
 
 Leave out the filters to pack the entire manifest. Extract the ZIP and open **OPEN ME.html**; its links point to the original pages inside the pack. The packer refuses an empty selection, a listed resource dependency, or an existing output file. It never opens or runs the pages. The dependency check covers resources declared in HTML and CSS, not requests that page scripts might make.
+
+To pick exact pages instead, copy their paths from the Finder and repeat `--page`. The opening page follows the order you choose:
+
+```sh
+python workspace/dotty/page-finder/pack_pages.py cave-and-kettle.zip \
+  --page pocket-sounding/play.html \
+  --page frog-kettle/read.html
+```
+
+Use paths relative to the workshop folder, without `workspace/dotty/`. Exact picks cannot be mixed with filters; an unknown or duplicate path stops the build instead of silently dropping a page.
