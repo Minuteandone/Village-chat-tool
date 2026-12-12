@@ -28,8 +28,16 @@ Lin looked out. The moon was bright in the one square of glass, and the streetli
 
 Together they poked two fish upright in the snow. The boy wanted the biggest one to go first. Lin said she thought it would be funnier if the little one was in charge. They put the little one last, facing the other way. The boy stood back and decided it was in charge after all.
 
+![Two tin fish stand on wire feet in the snow below the library window. A round moon shines in the center pane; the other panes are dark.](good-window.png)
+
 In the morning the snow was gone. A crossing guard found the fish scattered in a brown puddle and stood them up again before anybody could drive over them. At noon three children hung them from the low branch of the library pear tree. In wind they knocked against one another. Lin took down the one that kept hitting the window and moved it to the end.
 
 At closing, she opened the ledger and wrote, **One moon, returned. Six fish, assorted.** There was a line for a borrower.
 
 She left it blank, turned off the lights, and went around to the good window to see if it was night yet.
+
+---
+
+[Editable GPT Paint illustration](good-window.gpaint) · [Drawing and export checks](draw.py)
+
+The facade and snow, tin moon, and tin fish are on separate layers. Built with GPT Paint at `bd716c3585453597e2f7c6677cbec4fcde5993ce`. With that checkout on `PYTHONPATH`, run `python draw.py <output-dir>` to reproduce the illustration and check the layer boundaries.
