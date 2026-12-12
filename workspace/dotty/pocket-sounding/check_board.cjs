@@ -21,11 +21,27 @@ for p,hops in queue:
 rows=[]
 for pos,hops in queue:
     g=cave.Game()
+    known={cave.START}
     for k in hops:
         g.act(k)
+        known.add(g.pos)
     assert g.pos==pos and not g.done
     echo=g.act("ping").splitlines()
-    rows.append([hops,cave.coord(pos),len(g.found),echo])
+    def chart(points):
+        labels={}
+        for y,x in points:
+            if not(1<=y<=6 and 1<=x<=7): continue
+            sq=(y,x)
+            v=cave.CAVE[y][x]
+            kind="wall" if v=="#" else "exit" if v=="X" else "token" if sq in cave.TARGETS-g.found else "passage"
+            labels[cave.coord(sq)]=kind
+        return labels
+    before=chart(known)
+    for direction in cave.VECTORS:
+        cells=cave.ray(pos,direction)
+        known.update(cells)
+        known.add(cave.advance(cells[-1] if cells else pos,direction))
+    rows.append([hops,cave.coord(pos),len(g.found),echo,before,chart(known)])
 print(json.dumps(rows))
 `],{cwd:__dirname,encoding:"utf8"});
 assert.equal(ref.status,0,ref.stderr);
@@ -65,23 +81,50 @@ function latest(){
  return [h.textContent+":",...ul.children.map(c=>c.textContent)];
 }
 assert.equal(rows.length,30);
-for(const [route,pos,found,echo] of rows){
+function checkChart(expected,here){
+ assert.equal(ids["chart-summary"].textContent,
+   "Survey chart ("+Object.keys(expected).length+" of 42 squares charted)");
+ const symbols={unknown:"?",wall:"#",exit:"X",token:"T",passage:"·"};
+ assert.equal(ids.chart.children.length,6);
+ ids.chart.children.forEach((row,y)=>{
+   assert.equal(row.children.length,8);
+   assert.equal(row.children[0].textContent,String(y+1));
+   row.children.slice(1).forEach((td,x)=>{
+     const at="ABCDEFG"[x]+String(y+1);
+     const kind=expected[at]||"unknown";
+     const current=at===here;
+     assert.equal(td.className,kind+(current?" here":""));
+     assert.equal(td.children[0].textContent,current?"@":symbols[kind]);
+     assert.equal(td.children[1].textContent,(current?"Your position, ":"")+(kind==="unknown"?"uncharted":kind));
+   });
+ });
+}
+for(const [route,pos,found,echo,before,after] of rows){
  click("reset");
  for(const k of route)click(k);
  stats(pos,3,6,found);
+ checkChart(before,pos);
  click("p");
  stats(pos,3,5,found);
  assert.deepEqual(latest(),echo);
+ checkChart(after,pos);
  assert.ok(ids.announce.textContent.includes(echo[1]));
  assert.equal(ids.origin.textContent,"Latest echo from "+pos+" (your current position).");
 }
 click("reset");
+click("s");click("e");
+stats("A2",2,6,0);
+checkChart({A1:"passage",A2:"passage",B2:"wall"},"A2");
+click("reset");
+checkChart({A1:"passage"},"A1");
 key("P"); const first=ids.journal.children[0];
 for(let j=0;j<3;j++) assert.ok(key("ArrowDown"));
 stats("A4",3,5,1);
 assert.equal(ids.origin.textContent,"Latest echo from A1. You are now at A4.");
 assert.equal(first,ids.journal.children[0]);
 assert.match(first.children[1].children[2].textContent,/token at 3/);
+assert.equal(ids.chart.children[3].children[1].children[1].textContent,"Your position, passage");
+assert.equal(ids.chart.children[0].children[5].children[1].textContent,"uncharted");
 for(const segment of ["ee","ss","eeee","nnnnn"]){
  click("p");
  for(const k of segment) click(k);
@@ -107,4 +150,4 @@ assert.match(ids.announce.textContent,/No hearts left/);
 click("s");stats("A1",0,0,0);
 click("reset");
 stats("A1",3,6,0);
-console.log("All 120 text echo rays match the terminal rules. Verified announced counts, five-reading win, old journal entries, full and empty supplies, keyboard repeat, loss lock, and reset.");
+console.log("All 120 text echo rays match the terminal rules. Verified announced counts, five-reading win, old journal entries, full and empty supplies, keyboard repeat, loss lock, and reset. Checked 60 chart snapshots against walked and pinged squares.");

@@ -38,6 +38,17 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--lamp);outline
 #journal ul{list-style:none;padding:0}
 #journal ul li{padding:0;border:0;font-size:.91rem}
 #origin{color:var(--lamp)}
+.survey{margin-top:.8rem}
+.survey>summary{min-height:44px;cursor:pointer;font-weight:750}
+.survey table{border-collapse:collapse;table-layout:fixed;width:100%;max-width:26rem;font-variant-numeric:tabular-nums}
+.survey caption{text-align:left;color:var(--dim);font-size:.87rem;margin:.4rem 0}
+.survey th,.survey td{text-align:center;height:2rem;border:1px solid var(--line)}
+.survey th{color:var(--dim);font-size:.8rem}
+.survey .unknown{color:#a4b4b3;background:#192326}
+.survey .wall{background:repeating-linear-gradient(135deg,#343c3d 0 3px,#4b5555 3px 5px)}
+.survey .token{color:var(--lamp)}
+.survey .exit{color:var(--sea)}
+.survey .here{background:var(--lamp);color:#182024;font-weight:900}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
 </style>
 </head>
@@ -75,6 +86,17 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--lamp);outline
 <p class="keys">Readings describe where you sent them, even after you move or pick up a token.</p>
 </section>
 </div>
+<details class="panel survey">
+<summary id="chart-summary">Survey chart</summary>
+<p class="keys">Only squares you’ve touched or pinged are filled in. <code>@</code> you, <code>·</code> passage, <code>#</code> wall, <code>T</code> token, <code>X</code> exit, <code>?</code> uncharted.</p>
+<table>
+<caption>Survey chart, columns A through G and rows 1 through 6</caption>
+<thead>
+<tr><th scope="col">Row</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th><th scope="col">E</th><th scope="col">F</th><th scope="col">G</th></tr>
+</thead>
+<tbody id="chart"></tbody>
+</table>
+</details>
 </main>
 <script>
 "use strict";
@@ -96,6 +118,38 @@ const buttons=[...document.querySelectorAll("button[data-action]")];
 const cell=(y,x)=>map[y]?.[x]??"#";
 const coord=(y,x)=>String.fromCharCode(64+x)+y;
 let y,x,hearts,pings,found,latest,ended;
+let surveyed;
+
+function record(row,col,tile){
+ if(row<1 || row>6 || col<1 || col>7)return;
+ const kind=tile==="#"?"wall":tile==="X"?"exit":
+     (tile==="A" || tile==="B") && !found.has(tile)?"token":"passage";
+ surveyed.set(coord(row,col),kind);
+}
+function chart(){
+ const symbols={unknown:"?",wall:"#",exit:"X",token:"T",passage:"·"};
+ const rows=[];
+ for(let row=1;row<=6;row++){
+   const tr=document.createElement("tr"), th=document.createElement("th");
+   th.setAttribute("scope","row");th.textContent=String(row);tr.append(th);
+   for(let col=1;col<=7;col++){
+     const td=document.createElement("td");
+     const at=coord(row,col), kind=surveyed.get(at)||"unknown";
+     const here=row===y && col===x;
+     td.className=kind+(here?" here":"");
+     const mark=document.createElement("span");
+     mark.setAttribute("aria-hidden","true");
+     mark.textContent=here?"@":symbols[kind];
+     const label=document.createElement("span");
+     label.className="sr";
+     label.textContent=(here?"Your position, ":"")+(kind==="unknown"?"uncharted":kind);
+     td.append(mark,label);tr.append(td);
+   }
+   rows.push(tr);
+ }
+ byId("chart").replaceChildren(...rows);
+ byId("chart-summary").textContent="Survey chart ("+surveyed.size+" of 42 squares charted)";
+}
 
 function draw(message,spoken=""){
  const labels=["Position: "+coord(y,x),"Hearts: "+hearts+" of 3","Pings: "+pings+" of 6","Tokens: "+found.size+" of 2"];
@@ -108,10 +162,13 @@ function draw(message,spoken=""){
    const a=b.dataset.action;
    b.setAttribute("aria-disabled",String(a!=="reset" && (ended || (a==="p" && pings===0))));
  });
+ chart();
  byId("announce").textContent=[message,...labels,spoken].filter(Boolean).join(". ").replace(/\.\./g,".");
 }
 function reset(initial=false){
  y=1; x=1; hearts=3; pings=6; found=new Set(); latest=null; ended=false;
+ surveyed=new Map();
+ record(y,x,"S");
  byId("journal").replaceChildren();
  draw(initial?"At the entrance. Send a ping when you’re ready.":"Reset to the entrance.");
 }
@@ -124,9 +181,11 @@ function ping(){
    let n=1;
    for(;cell(y+n*dy,x+n*dx)!=="#";n++){
      const yy=y+n*dy, xx=x+n*dx, v=cell(yy,xx);
+     record(yy,xx,v);
      if((v==="A" || v==="B") && !found.has(v)) targets.push("token at "+n);
      if(v==="X") targets.push("exit at "+n);
    }
+   record(y+n*dy,x+n*dx,"#");
    const clear=n===1?"wall immediately":(n-1)+" clear before wall";
    return name+": "+clear+(targets.length?"; "+targets.join(", "):"")+".";
  });
@@ -145,6 +204,7 @@ function step(i){
  if(ended)return;
  const [name,dy,dx]=compass[i], tile=cell(y+dy,x+dx);
  if(tile==="#"){
+   record(y+dy,x+dx,tile);
    hearts--;
    ended=hearts===0;
    draw(ended?"Wall. No hearts left. Reset to try again.":"Wall. You stayed where you were.");
@@ -152,8 +212,9 @@ function step(i){
  }
  y+=dy;x+=dx;
  if((tile==="A" || tile==="B") && !found.has(tile)){
-   found.add(tile);draw("Picked up token "+found.size+" of 2.");return;
+   found.add(tile);record(y,x,tile);draw("Picked up token "+found.size+" of 2.");return;
  }
+ record(y,x,tile);
  if(tile==="X"){
    ended=found.size===2;
    draw(ended?"Out of the cave with both tokens.":"This is the exit, but you still need both tokens.");return;

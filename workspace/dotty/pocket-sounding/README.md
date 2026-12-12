@@ -19,4 +19,4 @@ Ping at the start, then take three steps south. Ping again before each remaining
 
 </details>
 
-The browser board keeps the same text readings and exact resource counts. It announces changes and never relies on sound or color alone. Live screen-reader behavior has not been tested.
+The browser board keeps the same text readings and exact resource counts. The optional survey chart fills only the squares you step on or hear, plus the first wall an echo reaches. It never fills a square behind a wall, and picking up a token clears its marker without changing old receipts. It announces changes and never relies on sound or color alone. Live screen-reader behavior has not been tested.
