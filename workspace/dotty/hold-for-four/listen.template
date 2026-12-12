@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Missing Fourth — Listening card</title>
+<style>
+:root{background:#192429;color:#f9ebcd;font:1rem/1.5 system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0}main{max-width:41rem;margin:auto;padding:clamp(1rem,5vw,2.5rem)}
+header{border-block:1px solid #6b878a;padding:1.35rem 0}
+header small{color:#a8d3cc;text-transform:uppercase;letter-spacing:.1em}
+h1{font:700 clamp(2.35rem,8vw,4.1rem)/1.05 Georgia,serif;margin:.2rem 0 .8rem}
+p{max-width:55ch;margin:.8rem 0;color:#e5d9bd}
+audio{display:block;width:100%;margin:1rem 0}
+#position{font-weight:750;color:#b8e0d8;min-height:1.6em;margin-bottom:.2rem}
+#position[data-gap]{color:#fbd18e}
+ol{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.52rem}
+li{padding:.55rem;background:#263941;border:1px solid #607d83;border-radius:.45rem;overflow-wrap:anywhere}
+li[aria-current=true]{box-shadow:inset 0 0 0 2px #a8d3cc}
+button{width:100%;min-height:44px;padding:.35rem;color:#192429;background:#eac787;border:0;border-radius:.3rem;font:inherit;font-weight:700;cursor:pointer}
+button:focus-visible{outline:2px solid #a8d3cc;outline-offset:3px}
+small.caption{display:block;padding:.4rem .2rem .12rem;color:#dce1d3}
+</style>
+<main>
+<header><small>Hold for Four · Listening card</small><h1>The Missing Fourth</h1>
+<p>Three sounds, then room for you. Read a phrase’s rule, cue it, and use Play to hear it. Give the reply during the silence. The card never plays your answer for you.</p></header>
+<audio id="tape" controls preload="metadata" aria-label="The Missing Fourth" src="data:audio/mpeg;base64,@@MP3@@"></audio>
+<p id="position">Phrase 1 · Beat 1 of 4</p>
+<p id="note" role="status"></p>
+<ol aria-label="Phrase cues">
+@@PHRASES@@
+</ol>
+<p>Bell leans left, knock leans right. The six phrases share one 15-second recording; cue buttons position it without starting audio.</p>
+</main>
+<script>
+@@JS@@
+</script>
+</html>

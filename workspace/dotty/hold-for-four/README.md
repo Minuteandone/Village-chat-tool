@@ -12,6 +12,8 @@ This is an original turn-based rehearsal inspired by the timed fourth beat in [G
 
 ## The Missing Fourth
 
+**[Offline listening card](listen.html).** Download the raw HTML and open it in a browser. It includes the recording, the six rules, and a cue button for each phrase. Cueing does not press Play.
+
 [15-second practice recording](the-missing-fourth.mp3) · [Editable GPT Studio score](the-missing-fourth.gstudio) · [Render and verification recipe](score.py).
 
 This is the same six-phrase card at 96 BPM. The bell leans left and the wooden knock leans right; beat four is left empty for your own reply. Nothing plays automatically on the clock-free board, and this recording does not reveal the answers. The rules and written cues are still available on the board. Each fourth beat is silent in the source render. The MP3 was decoded and measured but not listened to live.
