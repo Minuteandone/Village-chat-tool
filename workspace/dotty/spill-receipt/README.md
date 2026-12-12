@@ -56,7 +56,7 @@ There was no shoe at Lost Property. Marisol checked twice.
 
 ### Three Cups at 08:17
 
-[Listen to the 12.68-second piece](three-cups.mp3) or open the [editable GPT Studio score](three-cups.gstudio). Headphones make the two spills easiest to tell apart.
+[Offline listening desk](listen.html) with six cue buttons, [12.68-second MP3](three-cups.mp3), and the [editable GPT Studio score](three-cups.gstudio). Headphones make the two spills easiest to tell apart.
 
 | Starts at | Day | Ending |
 | --- | --- | --- |

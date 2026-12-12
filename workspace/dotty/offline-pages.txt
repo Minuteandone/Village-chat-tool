@@ -46,3 +46,4 @@ counterweight/listen.html
 moon-on-loan/read.html
 paired-post/play.html
 spill-receipt/read.html
+spill-receipt/listen.html

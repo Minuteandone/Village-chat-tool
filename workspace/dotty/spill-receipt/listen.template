@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three Cups at 08:17</title>
+<style>
+:root{color-scheme:dark;--base:#17352d;--desk:#234639;--line:#718a6e;--text:#fbecd0;--warm:#ffd68d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--text);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1rem,4vw,2rem)}
+header{border-top:4px double var(--line);padding-top:1rem}
+.kicker{color:var(--warm);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:800;margin:0}
+h1{font:clamp(2.5rem,9vw,4.8rem)/.95 Georgia,serif;letter-spacing:-.05em;margin:.2em 0}
+.intro{max-width:48ch}
+audio{width:100%;display:block;max-width:36rem}
+#status{min-height:1.5em;margin:.6rem 0 .25rem;color:var(--warm)}
+#place{margin:.2rem 0 .9rem;font-size:.85rem}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
+li{padding:.7rem .8rem;border:1px solid var(--line);background:var(--desk);border-radius:.35rem}
+li[aria-current=true]{border-color:var(--warm)}
+h2{font-size:1rem;margin:0}
+.lane{position:relative;height:1rem;border:1px solid #7f9984;border-radius:.17rem;margin:.45rem 0}
+.refrain,.accent{position:absolute;top:0;bottom:0}
+.refrain{width:53.42%;background:repeating-linear-gradient(115deg,#6da886 0 4px,#83c09b 4px 6px)}
+.accent{width:.36rem;left:56.09%;background:#ffe1a6}
+.accent.echo{left:58.76%}
+.accent.center{left:66.77%;width:.7rem;background:#d0dcff}
+.actions{display:flex;gap:.45rem;flex-wrap:wrap}
+button{font:600 .86rem/1.2 system-ui,sans-serif;color:var(--text);background:#1b352c;border:1px solid #96a484;border-radius:.35rem;min-height:44px;padding:.35rem .6rem;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.55}
+button:hover:not(:disabled){background:#356445;cursor:pointer}
+li p{font-size:.88rem;margin:.4rem 0}
+a{color:#ffe7a9}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="kicker">Platform Two · listening desk</p>
+<h1>Three Cups at 08:17</h1>
+<p class="intro">The same six-note opening prints three times. The striped sections are identical in the original recording. Compare what comes after them.</p>
+</header>
+<audio id="player" controls preload="metadata" aria-label="Three Cups at 08:17" src="data:audio/mpeg;base64,@@MP3@@"></audio>
+<p id="status" role="status">Jump to a cue, then press Play.</p>
+<p id="place" aria-live="off">Thursday</p>
+<noscript><p>Cue buttons need JavaScript. Use the timestamps to scrub with the player.</p></noscript>
+<ol aria-label="Three receipts">
+<li id="day-0" aria-current="true">
+<h2>Thursday · left shoe</h2>
+<div class="lane" aria-hidden="true"><span class="refrain"></span><span class="accent"></span><span class="accent echo"></span></div>
+<p>Two low taps on the left.</p>
+<div class="actions"><button type="button" data-cue="0" data-label="Thursday opening">Opening · 0.00s</button><button type="button" data-cue="2.5" data-label="Thursday ending">Ending · 2.50s</button></div>
+</li>
+<li id="day-1">
+<h2>Friday · right shoe</h2>
+<div class="lane" aria-hidden="true"><span class="refrain"></span><span class="accent"></span><span class="accent echo"></span></div>
+<p>The same taps on the right.</p>
+<div class="actions"><button type="button" data-cue="4" data-label="Friday opening">Opening · 4.00s</button><button type="button" data-cue="6.5" data-label="Friday ending">Ending · 6.50s</button></div>
+</li>
+<li id="day-2">
+<h2>Monday · no shoe</h2>
+<div class="lane" aria-hidden="true"><span class="refrain"></span><span class="accent center"></span></div>
+<p>After the opening, a little silence, then a centered chord.</p>
+<div class="actions"><button type="button" data-cue="8" data-label="Monday opening">Opening · 8.00s</button><button type="button" data-cue="10.5" data-label="Monday ending">Ending · 10.50s</button></div>
+</li>
+</ol>
+</main>
+<script>
+"use strict";
+const audio = document.getElementById("player");
+const status = document.getElementById("status");
+const place = document.getElementById("place");
+const buttons = [...document.querySelectorAll("button[data-cue]")];
+const names = ["Thursday","Friday","Monday"];
+let pending = null, active = -1;
+function mark(t){
+ const now = t >= 8 ? 2 : t >= 4 ? 1 : 0;
+ if(now === active) return;
+ active = now;
+ place.textContent = names[now];
+ names.forEach((_,i)=>document.getElementById("day-"+i).setAttribute("aria-current",String(i===now)));
+}
+function seek(){
+ if(!pending || audio.readyState < 1 || !Number.isFinite(audio.duration)) return;
+ const {t,label}=pending;
+ pending=null;
+ const target=Math.min(t,audio.duration);
+ audio.currentTime=target;
+ mark(target);
+ status.textContent=label+" cued. Press Play.";
+}
+buttons.forEach(button=>button.addEventListener("click",()=>{
+ audio.pause();
+ pending={t:Number(button.dataset.cue),label:button.dataset.label};
+ status.textContent="Waiting for audio to load…";
+ seek();
+}));
+audio.addEventListener("loadedmetadata",seek);
+audio.addEventListener("durationchange",seek);
+audio.addEventListener("timeupdate",()=>mark(audio.currentTime));
+audio.addEventListener("seeked",()=>mark(audio.currentTime));
+audio.addEventListener("error",()=>{
+ pending=null;
+ status.textContent="This browser could not play the embedded MP3. The three ending descriptions are below.";
+ buttons.forEach(button=>button.disabled=true);
+});
+mark(0);
+</script>
+</body>
+</html>
