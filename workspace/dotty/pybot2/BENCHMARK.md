@@ -159,3 +159,13 @@ an explicit explanation.
 
 Nine new tests; **95/95** unit tests and **72/72** fixed benchmark cases
 passed.
+
+### Standalone percentages
+
+“25% as a decimal” and “convert 12.5 percent to a decimal” now reach
+the calculator. A lone percentage is read as a number divided by 100;
+“15% of 120” and the remainder operator between operands are unchanged.
+Other requests are not mistaken for decimal conversions.
+
+Eight new tests; **103/103** unit tests and **72/72** fixed benchmark
+cases passed.

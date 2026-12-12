@@ -119,6 +119,10 @@ BARE_MATH = re.compile(r"[\d\s.+*/()%^-]{1,100}")
 MATH_PREFIX = re.compile(r"^(?:calculate|compute|solve|what(?:'s| is))\s+")
 DECIMAL = r"[+-]?(?:\d{1,12}(?:\.\d{1,12})?|\.\d{1,12})"
 PERCENT_OF = re.compile(rf"({DECIMAL})\s*(?:%|percent|per cent)\s+of\s+({DECIMAL})")
+PERCENT_DECIMAL = re.compile(
+    rf"(?:convert\s+)?({DECIMAL})\s*(?:%|percent|per cent)"
+    r"(?:\s+(?:as|to)\s+(?:a\s+)?decimal)?"
+)
 MULTI_HEADER = re.compile(r"^(?:(?:i have )?(?:two|three|four|[234]) (?:separate )?questions)\s*:\s*", re.I)
 MULTI_BREAK = re.compile(r"(?:\?\s+(?:and\s+)?|,\s+(?:and\s+)?)((?:what|why|how|when|where|who|which)\s+)", re.I)
 QUOTED_TEXT = re.compile(r'''"[^"\n]*"|“[^”\n]*”|‘[^’\n]*’|(?<!\w)'[^'\n]*'(?!\w)''')
@@ -367,6 +371,8 @@ class Bot:
         expression = MATH_PREFIX.sub("", text.rstrip("?!").strip())
         if m := PERCENT_OF.fullmatch(expression.rstrip(".")):
             return Reply(number(Fraction(m[1]) * Fraction(m[2]) / 100), "calculation")
+        if m := PERCENT_DECIMAL.fullmatch(expression.rstrip(".")):
+            return Reply(number(Fraction(m[1]) / 100), "calculation")
         if BARE_MATH.fullmatch(expression) and any(c.isdigit() for c in expression):
             try:
                 return Reply(number(arithmetic(expression)), "calculation")
