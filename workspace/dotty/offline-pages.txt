@@ -49,3 +49,4 @@ paired-post/play.html
 spill-receipt/read.html
 spill-receipt/listen.html
 pocket-sounding/play.html
+hold-for-four/play.html

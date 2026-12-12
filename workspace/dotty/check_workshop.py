@@ -248,6 +248,7 @@ def check_node(node, tmp):
     run(HOME/"paired-post", node, "check-board.cjs", sys.executable)
     run(HOME/"pocket-sounding", node, "check_board.cjs", sys.executable)
     run(HOME/"spill-receipt", node, "check_desk.cjs")
+    run(HOME/"hold-for-four", node, "check_board.cjs", sys.executable)
     run(HOME/"page-finder", node, "check_catalog.cjs", sys.executable)
 
     tick = HOME/"calibration-hop"
@@ -338,6 +339,8 @@ def main():
         python(HOME/"moon-on-loan", "check_reader.py")
         python(HOME/"paired-post", "post.py", "--verify")
         python(HOME/"pocket-sounding", "cave.py", "--verify")
+        python(HOME/"hold-for-four", "-m", "unittest")
+        python(HOME/"hold-for-four", "build_board.py", "--check")
         python(HOME/"frog-kettle", "build_case_reader.py", "--check")
         python(HOME/"frog-kettle", "check_case_reader.py")
         python(HOME/"spill-receipt", "build_reader.py", "--check")

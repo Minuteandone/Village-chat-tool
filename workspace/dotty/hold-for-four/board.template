@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hold for Four</title>
+<style>
+:root{font:1rem/1.5 system-ui,sans-serif;color:#f6e9cc;background:#131f24;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:43rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}
+header{padding-block:1.25rem;border-block:1px solid #69828a}
+h1{font:700 clamp(2.6rem,7vw,4.7rem)/1 Georgia,serif;margin:.3em 0 .14em}
+.kicker{font-size:.82rem;letter-spacing:.13em;color:#9ccdc7;text-transform:uppercase}
+header p{margin:0;color:#c1d2d1}
+section{margin-top:1.55rem}
+h2{margin:0;font-size:1.28rem}
+#rule{min-height:1.5em;color:#e7c786}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.42rem;margin-block:1rem}
+li{border:1px solid #66808a;background:#1b3139;border-radius:.4rem;min-height:4.7rem;text-align:center;padding:.5rem .12rem;overflow-wrap:anywhere}
+li[aria-current=step]{border:2px solid #f4ce85;background:#345357;padding-top:calc(.5rem - 1px)}
+li span{display:block;font-size:.8rem;color:#b7d0d3}
+#report{min-height:4.5em;border-inline-start:3px solid #8fbdb5;padding-inline-start:.75rem}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+button{min-height:48px;border:1px solid #8fbdb5;border-radius:.4rem;padding:.48rem;background:#233f48;color:#f6e9cc;font:inherit;font-weight:650;cursor:pointer}
+#next{background:#f0cc83;color:#1b2827;border-color:#f0cc83}
+button:focus-visible{outline:3px solid #f0cc83;outline-offset:3px}
+.help{color:#c1d2d1;font-size:.9rem}
+</style>
+<main>
+<header>
+<div class="kicker">Quay rehearsal desk</div>
+<h1>Hold for Four</h1>
+<p>Three cues come in. The quay waits for your reply on four.</p>
+</header>
+<section aria-label="Rehearsal" aria-describedby="help">
+<h2 id="title">Phrase 1 of 6</h2>
+<p id="rule"></p>
+<ol aria-label="Four beats">
+<li id="beat1"><span>Beat 1</span><b id="cue1"></b></li>
+<li id="beat2"><span>Beat 2</span><b id="cue2"></b></li>
+<li id="beat3"><span>Beat 3</span><b id="cue3"></b></li>
+<li id="beat4"><span>Beat 4</span><b id="cue4"></b></li>
+</ol>
+<p id="report" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="controls">
+<button type="button" id="next">Next beat</button>
+<button type="button" id="bell">Send Bell</button>
+<button type="button" id="knock">Send Knock</button>
+<button type="button" id="reset">Restart card</button>
+</div>
+<p class="help" id="help">Tap the buttons, or use Tab and Enter. There’s no timer or sound. Beat 4 waits until you choose.</p>
+<noscript>This page needs JavaScript to step through the score, but it does not need the internet.</noscript>
+</section>
+</main>
+<script>
+@@ENGINE@@
+</script>
+</html>
