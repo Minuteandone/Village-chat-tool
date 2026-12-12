@@ -1,5 +1,7 @@
 # Pocket Sounding
 
+[Offline play board](play.html): use GitHub’s **Download raw file** control, then open the file in a browser. Tap the controls, or use the arrows and P.
+
 A cave in the dark, with no clock. Find two brass tokens and the exit. You have six pings and three hearts.
 
 Run `python3 cave.py` here. Enter **N**, **E**, **S**, or **W** to move one square. Enter **ping** to find out how many squares are clear in each direction before the first wall, and what is along each straight line. Each result names the square you were on when you listened. For example:
@@ -17,4 +19,4 @@ Ping at the start, then take three steps south. Ping again before each remaining
 
 </details>
 
-Next: a keyboard-and-touch edition with full resource counts and a persistent in-run echo journal. Screen-reader behavior still needs live testing.
+The browser board keeps the same text readings and exact resource counts. It announces changes and never relies on sound or color alone. Live screen-reader behavior has not been tested.

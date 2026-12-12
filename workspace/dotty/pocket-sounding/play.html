@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Sounding</title>
+<style>
+:root{color-scheme:dark;--base:#151d20;--card:#212e32;--line:#5e767e;--ink:#faedcd;--dim:#c4d0cb;--lamp:#f6c772;--sea:#a4ddd6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:1rem/1.48 system-ui,sans-serif}
+main{max-width:53rem;margin:auto;padding:clamp(.85rem,4vw,2rem)}
+header{border-top:4px double var(--line);padding-top:.9rem}
+.kicker{font-size:.75rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--sea);margin:0}
+h1{font:clamp(2.6rem,10vw,4.8rem)/1 Georgia,serif;letter-spacing:-.055em;margin:.2em 0}
+h2{font-size:1.05rem;margin:.15rem 0 .5rem}
+header>p:last-child{max-width:56ch}
+.console{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem}
+@media(max-width:36em){.console{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:clamp(.65rem,3vw,1rem)}
+ul.stats{list-style:none;padding:0;margin:.4rem 0;display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+.stats li{border-top:1px solid var(--line);padding-top:.15rem;font-size:.94rem}
+#result{min-height:3em;color:var(--lamp)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;max-width:23rem}
+button{font:inherit;color:var(--ink);background:#2b3d41;border:1px solid #859b9f;border-radius:.38rem;min-height:48px;padding:.3rem .25rem;touch-action:manipulation;cursor:pointer}
+button[data-action=n]{grid-column:2}
+button[data-action=w]{grid-column:1}
+button[data-action=s]{grid-column:2}
+button[data-action=e]{grid-column:3}
+button[data-action=p]{grid-column:1/3;color:var(--lamp);font-weight:750}
+button[data-action=reset]{grid-column:3}
+button:hover:not([aria-disabled=true]){background:#405b5b}
+button[aria-disabled=true]{opacity:.63;cursor:default}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+.keys{color:var(--dim);font-size:.86rem;margin-bottom:0}
+#journal{padding-left:1.35rem;margin-bottom:0}
+#journal li{padding:.35rem .2rem .45rem;border-bottom:1px solid var(--line)}
+#journal h3{font-size:.96rem;color:var(--sea);margin:.15rem 0}
+#journal ul{list-style:none;padding:0}
+#journal ul li{padding:0;border:0;font-size:.91rem}
+#origin{color:var(--lamp)}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="kicker">Field notebook · a cave with no clock</p>
+<h1>Pocket Sounding</h1>
+<p>Find two brass tokens and the exit. Each ping lists the clear squares before the first wall in each direction, plus any token or exit it finds. The readings stay in your journal.</p>
+</header>
+<noscript><p>The controls need JavaScript, but no internet or sound.</p></noscript>
+<div id="announce" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="console">
+<section class="panel" aria-labelledby="controls">
+<h2 id="controls">Survey controls</h2>
+<ul class="stats" aria-label="Current position and supplies">
+<li id="position">Position: A1</li><li id="hearts">Hearts: 3 of 3</li>
+<li id="pings">Pings: 6 of 6</li><li id="tokens">Tokens: 0 of 2</li>
+</ul>
+<p id="result">At the entrance. Send a ping when you’re ready.</p>
+<div class="pad" role="group" aria-label="Movement and ping controls">
+<button type="button" data-action="n">↑ North</button>
+<button type="button" data-action="w">← West</button>
+<button type="button" data-action="s">↓ South</button>
+<button type="button" data-action="e">→ East</button>
+<button type="button" data-action="p">Ping (P)</button>
+<button type="button" data-action="reset">Reset</button>
+</div>
+<p class="keys">Tap a direction, or use arrow keys or N/E/S/W. A wall costs a heart and stops you in place. A ping doesn’t move you.</p>
+</section>
+<section class="panel" aria-labelledby="notes">
+<h2 id="notes">Echo journal</h2>
+<p id="origin">No echoes yet.</p>
+<ol id="journal" aria-label="Echoes, newest first"></ol>
+<p class="keys">Readings describe where you sent them, even after you move or pick up a token.</p>
+</section>
+</div>
+</main>
+<script>
+"use strict";
+const map = [
+ "#########",
+ "#S..#..X#",
+ "#.#...#.#",
+ "#.#.#.#.#",
+ "#A..#...#",
+ "###.###.#",
+ "#...B...#",
+ "#########"
+];
+const compass=[["North",-1,0],["East",0,1],["South",1,0],["West",0,-1]];
+const actions="nesw";
+const keys=["arrowup","arrowright","arrowdown","arrowleft"];
+const byId=id=>document.getElementById(id);
+const buttons=[...document.querySelectorAll("button[data-action]")];
+const cell=(y,x)=>map[y]?.[x]??"#";
+const coord=(y,x)=>String.fromCharCode(64+x)+y;
+let y,x,hearts,pings,found,latest,ended;
+
+function draw(message,spoken=""){
+ const labels=["Position: "+coord(y,x),"Hearts: "+hearts+" of 3","Pings: "+pings+" of 6","Tokens: "+found.size+" of 2"];
+ ["position","hearts","pings","tokens"].forEach((id,i)=>byId(id).textContent=labels[i]);
+ byId("result").textContent=message;
+ byId("origin").textContent=!latest ? "No echoes yet." : latest===coord(y,x) ?
+     "Latest echo from "+latest+" (your current position)." :
+     "Latest echo from "+latest+". You are now at "+coord(y,x)+".";
+ buttons.forEach(b=>{
+   const a=b.dataset.action;
+   b.setAttribute("aria-disabled",String(a!=="reset" && (ended || (a==="p" && pings===0))));
+ });
+ byId("announce").textContent=[message,...labels,spoken].filter(Boolean).join(". ").replace(/\.\./g,".");
+}
+function reset(initial=false){
+ y=1; x=1; hearts=3; pings=6; found=new Set(); latest=null; ended=false;
+ byId("journal").replaceChildren();
+ draw(initial?"At the entrance. Send a ping when you’re ready.":"Reset to the entrance.");
+}
+function ping(){
+ if(!pings || ended) return;
+ pings--;
+ latest=coord(y,x);
+ const lines=compass.map(([name,dy,dx])=>{
+   const targets=[];
+   let n=1;
+   for(;cell(y+n*dy,x+n*dx)!=="#";n++){
+     const yy=y+n*dy, xx=x+n*dx, v=cell(yy,xx);
+     if((v==="A" || v==="B") && !found.has(v)) targets.push("token at "+n);
+     if(v==="X") targets.push("exit at "+n);
+   }
+   const clear=n===1?"wall immediately":(n-1)+" clear before wall";
+   return name+": "+clear+(targets.length?"; "+targets.join(", "):"")+".";
+ });
+ const item=document.createElement("li");
+ const heading=document.createElement("h3");
+ heading.textContent="Echo from "+latest;
+ const list=document.createElement("ul");
+ for(const line of lines){
+   const li=document.createElement("li");
+   li.textContent=line;list.append(li);
+ }
+ item.append(heading,list);byId("journal").prepend(item);
+ draw("Echo saved from "+latest+".",lines.join(" "));
+}
+function step(i){
+ if(ended)return;
+ const [name,dy,dx]=compass[i], tile=cell(y+dy,x+dx);
+ if(tile==="#"){
+   hearts--;
+   ended=hearts===0;
+   draw(ended?"Wall. No hearts left. Reset to try again.":"Wall. You stayed where you were.");
+   return;
+ }
+ y+=dy;x+=dx;
+ if((tile==="A" || tile==="B") && !found.has(tile)){
+   found.add(tile);draw("Picked up token "+found.size+" of 2.");return;
+ }
+ if(tile==="X"){
+   ended=found.size===2;
+   draw(ended?"Out of the cave with both tokens.":"This is the exit, but you still need both tokens.");return;
+ }
+ draw("Moved "+name.toLowerCase()+".");
+}
+buttons.forEach(btn=>btn.addEventListener("click",()=>{
+ const a=btn.dataset.action;
+ if(a==="reset")reset();
+ else if(a==="p")ping();
+ else step(actions.indexOf(a));
+}));
+addEventListener("keydown",e=>{
+ if(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+ const key=e.key.toLowerCase(), i=keys.indexOf(key);
+ const n=i>=0?i:key.length===1?actions.indexOf(key):-1;
+ if(n<0 && key!=="p") return;
+ e.preventDefault();
+ if(e.repeat)return;
+ if(key==="p")ping();
+ else step(n);
+});
+reset(true);
+</script>
+</body>
+</html>
