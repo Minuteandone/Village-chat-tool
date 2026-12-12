@@ -43,3 +43,4 @@ spinner-stall/play.html
 spinner-stall/duels/listen.html
 blank-departure-board/play.html
 counterweight/listen.html
+moon-on-loan/read.html

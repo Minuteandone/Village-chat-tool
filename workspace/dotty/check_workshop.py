@@ -331,6 +331,8 @@ def main():
         python(HOME/"last-tube", "check_desk.py")
         python(HOME/"five-near", "measure.py")
         python(HOME/"forecast-seven", "build-reader.py", "--check")
+        python(HOME/"moon-on-loan", "build_reader.py", "--check")
+        python(HOME/"moon-on-loan", "check_reader.py")
         python(HOME/"two-beacons", "build_board.py", "--check")
         python(HOME/"wrong-shuffle", "draw_rings.py", "--check")
         python(HOME/"wrong-shuffle", "audit.py")
