@@ -157,6 +157,7 @@ def check_rebuilds(tmp):
 
 
 def check_node(node, tmp):
+    run(HOME/"log-window", node, "check_view.cjs")
     # These builders write into their own directory. Stage just their sources.
     for folder, engine in (("hollow-post", "core.js"), ("second-porter", "engine.js")):
         stage = tmp/folder

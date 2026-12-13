@@ -11,6 +11,7 @@ frog-kettle/read.html
 hollow-post/hollow-post.html
 last-tube/desk.html
 light-booth/play.html
+log-window/view.html
 loop-sieve/three-lamps.html
 lost-property/play.html
 midnight-bells/play.html

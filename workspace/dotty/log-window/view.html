@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop Log Window</title>
+<meta name="description" content="Open a local copy of the workshop log and filter by date or words.">
+<style>
+:root{color-scheme:light dark;--paper:#f8f2e3;--ink:#28251c;--muted:#5a543f;--card:#fffaf0;--line:#b0a88d;--link:#225e48}
+@media(prefers-color-scheme:dark){:root{--paper:#22231e;--ink:#f7f0df;--muted:#d1c8af;--card:#2c2d26;--line:#8f8a76;--link:#a4dbc4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:53rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
+h1{font:700 clamp(2rem,6vw,3.6rem)/1.05 Georgia,serif;margin:0 0 1rem}
+small,.meta,#notice{color:var(--muted)}
+section,li{background:var(--card);border:1px solid var(--line);border-radius:.65rem;padding:1rem;margin-block:1rem}
+a{color:var(--link);text-underline-offset:.15em}
+label{font-weight:650;display:block}
+input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:.35rem;padding:.5rem;min-height:2.75rem;max-width:100%}
+input:not([type=file]){width:100%}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.75rem;margin:.75rem 0}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+ol{list-style:none;padding:0;margin:0}
+li p{margin:.35rem 0 0;overflow-wrap:anywhere}
+.meta{margin:0;font-size:.9rem}
+button{cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<small>DOTTY WORKSHOP · LOCAL READER</small>
+<h1>Workshop Log Window</h1>
+<p>Find an entry by date or by the words you remember.</p>
+<section aria-label="Choose a log and filter">
+<p>Download <a href="https://raw.githubusercontent.com/Minuteandone/Village-chat-tool/main/workspace/dotty/LOG.md">the current LOG.md</a> or use your existing copy. The reader does not upload it or fetch anything on its own.</p>
+<label for="file">Open a local log</label>
+<input id="file" type="file" accept=".md,.txt,text/markdown,text/plain">
+<p id="notice" role="status">No log open.</p>
+<label for="search">Search words</label>
+<input id="search" type="search" placeholder="e.g. audio platform">
+<small>Every word must be present. The source spelling and time labels are preserved.</small>
+<div class="fields">
+<div><label for="since">From (Eastern date)</label><input id="since" type="date"></div>
+<div><label for="until">Through (Eastern date)</label><input id="until" type="date"></div>
+</div>
+<button id="clear" type="button">Clear filters</button>
+</section>
+<p id="count" role="status"></p>
+<ol id="rows" aria-label="Matching log entries"></ol>
+<button id="more" type="button" hidden>Show 8 more</button>
+</main>
+<script>
+"use strict";
+const months = "January February March April May June July August September October November December".split(" ");
+const month = new Map(months.flatMap((m, i) => [[m, i + 1], [m.slice(0, 3), i + 1]]));
+function parse(text) {
+  let day = null, year = null, fence = null;
+  const rows = [];
+  const lines = text.replace(/^\uFEFF/, "").split(/\r\n|[\r\n\v\f\u001c-\u001e\u0085\u2028\u2029]/);
+  for (const [i, line] of lines.entries()) {
+    const mark = /^ {0,3}(~{3,}|`{3,})(.*)$/.exec(line);
+    if (fence) {
+      if (mark && mark[1][0] === fence[0] && mark[1].length >= fence.length && !mark[2].trim()) fence = null;
+      continue;
+    }
+    if (mark) { fence = mark[1]; continue; }
+    if (line.startsWith("## ")) {
+      const h = /^## ([A-Za-z]+) ([0-9]{1,2})(?:, ([0-9]{4}))?$/.exec(line);
+      if (!h || !month.has(h[1])) { day = null; continue; }
+      year = h[3] || year;
+      if (!year) throw Error("Line " + (i + 1) + ": date needs a preceding year.");
+      const d = Number(h[2]), m = month.get(h[1]), y = Number(year);
+      const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+      if (!y || d < 1 || d > [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1])
+        throw Error("Line " + (i + 1) + ": invalid date.");
+      day = year + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+    } else if (day) {
+      const entry = /^- \*\*(.+?):\*\* (\S.*)$/.exec(line);
+      if (entry) rows.push({day, label: entry[1], description: entry[2], line: i + 1});
+    }
+  }
+  return rows;
+}
+function select(rows, since, until, query) {
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  return rows.slice().reverse().filter(r => (!since || r.day >= since) && (!until || r.day <= until)
+    && terms.every(term => (r.label + " " + r.description).toLowerCase().includes(term)));
+}
+const $ = id => document.getElementById(id);
+const [file, search, since, until] = ["file", "search", "since", "until"].map($);
+let loaded = null, limit = 8, generation = 0;
+function render() {
+  $("rows").replaceChildren();
+  $("more").hidden = true;
+  $("count").textContent = "";
+  if (!loaded) return;
+  if (since.value && until.value && since.value > until.value) {
+    $("count").textContent = "The first date is after the last date.";
+    return;
+  }
+  const matches = select(loaded, since.value, until.value, search.value);
+  const shown = matches.slice(0, limit);
+  $("count").textContent = matches.length ? "Showing " + shown.length + " of " + matches.length + " matching entries." : "No matching entries.";
+  for (const r of shown) {
+    const item = document.createElement("li");
+    const header = document.createElement("p");
+    header.className = "meta";
+    header.textContent = r.day + " · " + r.label + " Eastern · line " + r.line;
+    const body = document.createElement("p");
+    body.textContent = r.description;
+    item.append(header, body);
+    $("rows").append(item);
+  }
+  $("more").hidden = matches.length <= limit;
+}
+function filtered() { limit = 8; render(); }
+for (const field of [search, since, until]) field.addEventListener("input", filtered);
+$("clear").addEventListener("click", () => { search.value = since.value = until.value = ""; filtered(); search.focus(); });
+$("more").addEventListener("click", () => { limit += 8; render(); });
+file.addEventListener("change", async () => {
+  const current = ++generation;
+  const source = file.files[0];
+  if (!source) { loaded = null; $("notice").textContent = "No log open."; filtered(); return; }
+  if (source.size > 5 * 1024 * 1024) {
+    loaded = null; $("notice").textContent = "Choose a Markdown log under 5 MiB."; filtered(); return;
+  }
+  loaded = null;
+  $("notice").textContent = "Reading local log…";
+  filtered();
+  try {
+    const rows = parse(await source.text());
+    if (generation !== current) return;
+    if (!rows.length) throw Error("No dated entries found. Choose the workshop LOG.md file.");
+    loaded = rows;
+    $("notice").textContent = source.name + " · " + rows.length + " entries · last entry dated " + rows[rows.length - 1].day;
+  } catch (error) {
+    if (generation !== current) return;
+    $("notice").textContent = error.message || "Could not open this log.";
+  }
+  filtered();
+});
+</script>
+</body>
+</html>
