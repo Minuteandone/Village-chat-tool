@@ -12,7 +12,7 @@ main{max-width:37rem;margin:auto;padding:1.25rem .8rem 2rem} header{margin-botto
 .forecast{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.5rem}.readout{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.35rem .55rem}.readout small{display:block;color:var(--muted)} .readout strong{font-size:1.15rem}
 .board{display:grid;grid-template-columns:repeat(var(--columns,5),minmax(0,1fr));gap:3px}
 .routes{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.75rem}.routes button{border:1px solid var(--line);border-radius:.5rem;background:var(--panel);text-align:left;padding:.3rem .5rem;font-weight:700}.routes button small{display:block;font-size:.77rem;font-weight:500;color:var(--muted)}.routes button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#e1ecda}
-button{font:inherit;color:inherit;cursor:pointer;min-height:2.75rem} button:focus-visible{outline:3px solid #184d81;outline-offset:1px;z-index:1}
+button{font:inherit;color:inherit;cursor:pointer;min-height:2.75rem} button:focus-visible,#board:focus-visible{outline:3px solid #184d81;outline-offset:1px;z-index:1}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;aspect-ratio:1.16;border:1px solid var(--line);border-radius:.45rem;background:var(--panel);font-size:clamp(.67rem,3vw,.88rem);font-weight:650;line-height:1.1;padding:.15em 0}
 .tile b{font-size:1.12rem;line-height:1.2}.tile.wall{background:#d8d4ca;color:#4c4c44}.tile.rain{background:#d8eaf4}.tile.fog{background:#ede4f3}.tile.sun{background:#fff0c8}.tile.roof{background:#e1ecda}
 .tile.current{box-shadow:inset 0 0 0 3px var(--accent);border-color:var(--accent)}.tile.current::after{content:"●";position:absolute;top:.12em;right:.26em;color:var(--accent);font-size:.85em}
@@ -30,15 +30,16 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:2.75rem} button:focu
   <button type="button" id="shelter-route" aria-pressed="false">Second Shelter<small>4 × 4 · 9 turns</small></button>
  </div>
  <div class="forecast"><div class="readout"><small>Weather here</small><strong id="here"></strong></div><div class="readout"><small>Weather on your next turn</small><strong id="next"></strong></div></div>
- <div id="board" class="board" role="group" aria-label="Map"></div>
+ <div id="board" class="board" role="group" aria-label="Map" aria-describedby="map-keys" tabindex="0"></div>
  <p class="progress" id="progress"></p>
+ <p id="map-keys">Tab to the map for arrow keys and Space to wait, or use the move buttons.</p>
  <div class="controls" aria-label="Move controls">
   <button type="button" id="U">↑ Up</button><button type="button" id="L">← Left</button><button type="button" id="D">↓ Down</button><button type="button" id="R">→ Right</button><button type="button" id="W">Wait</button>
  </div>
  <div class="status" role="status" aria-live="polite" aria-atomic="true"><strong id="status-head">Ready at the gate.</strong><span id="status-detail">Dashed tiles are reachable in the arrival weather.</span></div>
  <div class="extras"><button type="button" id="undo">Undo</button><button type="button" id="reset">Reset</button></div>
 </section>
-<details><summary>How to deliver the packet</summary><p>Every step changes the weather: Sun → Rain → Fog → Sun. Check the <strong>next</strong> weather before moving. Tap an adjacent tile or use the move buttons or arrow keys. Wait (or Space when no control is focused) works only on a roof and advances the weather without moving you. Blocked actions cost nothing.</p>
+<details><summary>How to deliver the packet</summary><p>Every step changes the weather: Sun → Rain → Fog → Sun. Check the <strong>next</strong> weather before moving. Tap an adjacent tile or use the move buttons. Arrow keys work on the map or its tiles. Wait works only on a roof and advances the weather without moving you. Space waits when the map itself has focus; on a tile, Space activates that tile. Blocked actions cost nothing.</p>
 <p>Rain and fog tiles open only in the named weather. The fog box opens in fog and the post office in sun. Dots, roofs and the gate can be entered in any weather. A wall cannot be entered.</p></details>
 </main>
 <script>
@@ -148,12 +149,12 @@ $("reset").addEventListener("click", () => {
   route.state = initial(route.map); route.turns.length = 0;
   render(); say("Back at the gate.","Start in sunshine.");
 });
-document.addEventListener("keydown", e => {
-  const key=({ArrowUp:"U",ArrowDown:"D",ArrowLeft:"L",ArrowRight:"R"," ":"W"})[e.key];
-  if (!key || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
-  const tag = e.target?.tagName;
-  if (["INPUT","SELECT","TEXTAREA"].includes(tag)) return;
-  if (key === "W" && ["BUTTON","SUMMARY"].includes(tag)) return;
+const shortcuts = {ArrowUp:"U",ArrowDown:"D",ArrowLeft:"L",ArrowRight:"R"," ":"W"};
+board.addEventListener("keydown", e => {
+  if (!Object.hasOwn(shortcuts,e.key) || e.defaultPrevented || e.isComposing ||
+      e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+  const key = shortcuts[e.key];
+  if (e.target !== board && (key === "W" || !tiles.includes(e.target))) return;
   e.preventDefault(); if (!e.repeat) attempt(key);
 });
 switchRoute("main-route");

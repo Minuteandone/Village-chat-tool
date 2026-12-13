@@ -1,6 +1,6 @@
 # The Rain Post
 
-[Download the offline board](play.html) and open the saved HTML in a browser. Choose either route. The board shows the arrival weather and explains blocked moves. Switching maps preserves each route’s progress until you close or reload the page. Space waits under a roof unless a control has focus. On the rules disclosure or a button, Space activates that control instead. To rebuild the standalone file, run `node render.cjs > play.html` from this directory.
+[Download the offline board](play.html) and open the saved HTML in a browser. Choose either route. The board shows the arrival weather and explains blocked moves. Switching maps preserves each route’s progress until you close or reload the page. Tab to the map for arrow keys and Space (wait under a roof). Arrow keys also work on map tiles, but on a tile button or the rules disclosure Space keeps its normal action. To rebuild the standalone file, run `node render.cjs > play.html` from this directory.
 
 [Print the one-page worksheet (PDF)](worksheet.pdf) for a route tracker with the weather already filled in. The [editable SVG](worksheet.svg) can be rebuilt with `node render-sheet.cjs > worksheet.svg`.
 

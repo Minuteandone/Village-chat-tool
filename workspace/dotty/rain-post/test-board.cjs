@@ -16,15 +16,27 @@ const ids = new Map([...html.matchAll(/id="([^"]+)"/g)].map(([,id])=>[id,el()]))
 const get = id => ids.get(id);
 const document = {...el(),getElementById:get,createElement:tag=>el(tag.toUpperCase())};
 vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], {document});
-const press = key => {let used=false; document.handlers.keydown({key,preventDefault(){used=true}}); assert.ok(used);};
+const map = get("board");
+const deliverKey = (key,target=map,extra={}) => {
+  let used=false;
+  const event={key,target,preventDefault(){used=true;this.defaultPrevented=true;},...extra};
+  if (target===map || map.children.includes(target)) map.handlers.keydown?.(event);
+  document.handlers.keydown?.(event);
+  return used;
+};
+const press = (key,target) => assert.ok(deliverKey(key,target));
 const board = get("board").children;
 assert.equal(board.length,25);
+const help = {tagName:"SUMMARY"};
+assert.equal(deliverKey("ArrowRight",help),false,"Help focus must not move the courier");
+assert.equal(deliverKey("ArrowRight",get("shelter-route")),false);
+assert.match(get("progress").textContent,/Turn 0/);
 assert.match(get("here").textContent,/Sun/); assert.match(get("next").textContent,/Rain/);
 assert.match(board[21].attrs["aria-label"],/reachable/);
 get("U").click(); assert.match(get("status-detail").textContent,/needs fog; your next weather is rain/);
 assert.match(get("progress").textContent,/Turn 0/);
 get("W").click(); assert.match(get("status-detail").textContent,/only wait under a roof/);
-board[21].click(); press("ArrowUp"); get("R").click(); get("W").click();
+board[21].click(); press("ArrowUp",board[21]); get("R").click(); get("W").click();
 assert.match(get("status-head").textContent,/Waited under the roof/);
 assert.match(get("here").textContent,/Rain/);
 for(const a of "UUUL") get(a).click();
@@ -49,18 +61,16 @@ assert.match(board[12].attrs["aria-label"],/^A4.*you are here/);
 get("U").click(); assert.match(get("progress").textContent,/Turn 0/);
 board[13].click(); press("ArrowUp");
 assert.match(board[9].attrs["aria-label"],/^B3.*you are here/);
-// Focused controls must get their own Space action, not advance the weather.
-for (const tag of ["BUTTON", "SUMMARY", "INPUT", "SELECT", "TEXTAREA"]) {
-  let prevented=false;
-  document.handlers.keydown({key:" ",target:{tagName:tag},preventDefault(){prevented=true}});
-  assert.equal(prevented,false,"Space on "+tag+" must keep its native action");
+// Space on a tile or on unrelated controls must keep its native action.
+for (const target of [board[9],help,get("shelter-route"),{tagName:"INPUT"}]) {
+  assert.equal(deliverKey(" ",target),false);
   assert.match(get("progress").textContent,/Turn 2/);
 }
-for (const extra of [{defaultPrevented:true}, {shiftKey:true}, {ctrlKey:true}]) {
-  document.handlers.keydown({key:" ",...extra,preventDefault(){assert.fail("should leave the event alone")}});
+for (const extra of [{defaultPrevented:true}, {shiftKey:true}, {ctrlKey:true}, {isComposing:true}]) {
+  assert.equal(deliverKey(" ",map,extra),false);
   assert.match(get("progress").textContent,/Turn 2/);
 }
-document.handlers.keydown({key:" ",repeat:true,preventDefault(){}});
+deliverKey(" ",map,{repeat:true});
 assert.match(get("progress").textContent,/Turn 2/);
 press(" ");
 assert.match(get("here").textContent,/Sun/);
@@ -81,4 +91,4 @@ assert.match(get("status-detail").textContent,/shortest route/);
 get("undo").click(); assert.match(get("progress").textContent,/Turn 8.*Carrying/);
 get("shelter-route").click(); assert.match(get("progress").textContent,/Turn 8.*Carrying/);
 get("main-route").click(); assert.match(get("progress").textContent,/Turn 0.*No packet/);
-console.log("Offline board rebuilt exactly; input, blocked moves, and both wins verified. Switching routes preserves separate weather, packet and undo histories.");
+console.log("Offline board rebuilt exactly; map-scoped keyboard input, blocked moves, and both wins verified. Switching routes preserves separate weather, packet and undo histories.");
