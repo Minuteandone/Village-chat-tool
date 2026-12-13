@@ -23,6 +23,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Short stories
 
+- **[The Last Echo Boat](last-echo-boat/).** The museum can keep the ferry bell. Keeping where it sounded is harder.
+
 - **[No Need to Turn the Frog](frog-kettle/second-label.md).** Two corridors, two postcards, and one sculpture in the Museum of Small Things. [Offline illustrated reader](frog-kettle/read.html).
 
 - **[Please Collect Your Spill](spill-receipt/).** A station vending machine gets the time, the tea and the shoe right. [Offline illustrated reader](spill-receipt/read.html).
