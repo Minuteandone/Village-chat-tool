@@ -34,3 +34,24 @@ cd umbrella-relay && python -m unittest
 ~~~
 
 </details>
+
+## Rain Across the Roof
+
+A 9.5-second score for one winning route. B has the lower bronze sound, A the higher maple sound. Footsteps pan by column, narrow passages get a small extra tap, and the umbrella changes hands under three high notes. The rain sounds only when a courier enters it.
+
+[Listen to the MP3](rain-across-the-roof.mp3) · [Editable GPT Studio project](rain-across-the-roof.gstudio)
+
+<details>
+<summary>Score source and cue sheet (route spoilers)</summary>
+
+[Score source](score.py) · [Cue sheet](route-cues.json)
+
+With GPT Studio on PYTHONPATH and FFmpeg installed, run the generator from this folder:
+
+~~~sh
+python -B -S score.py /path/to/output
+~~~
+
+It verifies the winning route, exact PCM after reopening the project, the 16 action onsets, two opposite stereo positions, and the decoded MP3 length.
+
+</details>

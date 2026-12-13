@@ -1,0 +1,162 @@
+[
+  {
+    "action": "BS",
+    "seconds": 0.25,
+    "state": [
+      12,
+      17,
+      0
+    ],
+    "kind": "covered"
+  },
+  {
+    "action": "BS",
+    "seconds": 0.75,
+    "state": [
+      12,
+      23,
+      0
+    ],
+    "kind": "covered"
+  },
+  {
+    "action": "BW",
+    "seconds": 1.25,
+    "state": [
+      12,
+      22,
+      0
+    ],
+    "kind": "covered"
+  },
+  {
+    "action": "BW",
+    "seconds": 1.75,
+    "state": [
+      12,
+      21,
+      0
+    ],
+    "kind": "covered"
+  },
+  {
+    "action": "BN",
+    "seconds": 2.25,
+    "state": [
+      12,
+      15,
+      0
+    ],
+    "kind": "covered"
+  },
+  {
+    "action": "BW",
+    "seconds": 2.75,
+    "state": [
+      12,
+      14,
+      0
+    ],
+    "kind": "narrow"
+  },
+  {
+    "action": "BW",
+    "seconds": 3.25,
+    "state": [
+      12,
+      13,
+      0
+    ],
+    "kind": "covered"
+  },
+  {
+    "action": "P",
+    "seconds": 3.75,
+    "state": [
+      12,
+      13,
+      1
+    ],
+    "kind": "pass"
+  },
+  {
+    "action": "BN",
+    "seconds": 4.25,
+    "state": [
+      12,
+      7,
+      1
+    ],
+    "kind": "rain"
+  },
+  {
+    "action": "AE",
+    "seconds": 4.75,
+    "state": [
+      13,
+      7,
+      1
+    ],
+    "kind": "covered"
+  },
+  {
+    "action": "AE",
+    "seconds": 5.25,
+    "state": [
+      14,
+      7,
+      1
+    ],
+    "kind": "narrow"
+  },
+  {
+    "action": "AE",
+    "seconds": 5.75,
+    "state": [
+      15,
+      7,
+      1
+    ],
+    "kind": "covered"
+  },
+  {
+    "action": "AS",
+    "seconds": 6.25,
+    "state": [
+      21,
+      7,
+      1
+    ],
+    "kind": "covered"
+  },
+  {
+    "action": "AE",
+    "seconds": 6.75,
+    "state": [
+      22,
+      7,
+      1
+    ],
+    "kind": "covered"
+  },
+  {
+    "action": "AE",
+    "seconds": 7.25,
+    "state": [
+      23,
+      7,
+      1
+    ],
+    "kind": "covered"
+  },
+  {
+    "action": "BN",
+    "seconds": 7.75,
+    "state": [
+      23,
+      1,
+      1
+    ],
+    "kind": "covered"
+  }
+]
