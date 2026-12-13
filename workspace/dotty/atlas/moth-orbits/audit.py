@@ -57,7 +57,7 @@ def audit():
     assert dominant==[[0,1,2],[3,4,5],[2,3,6]]
     assert triangles==[2,2,0,0,2,2,4]
     return dict(graph=CODE,edges=sorted(edges),automorphisms=len(automorphisms),
-                orbits=orbits,point_symmetries=len(euclidean),reflection=reflect,
+                orbits=orbits,point_symmetries=len(euclidean),reflection=reflect, permutations=automorphisms,
                 reflection_fixed=[i for i,v in enumerate(reflect) if i==v],
                 independent_dominating_sets=dominant,triangles_at_vertices=triangles)
 

@@ -9,3 +9,5 @@ The checker decodes short graph6, tries all 5,040 permutations and all 128 verte
 ~~~sh
 python atlas/moth-orbits/audit.py
 ~~~
+
+[Open the offline diagram](diagram.html) to try all eight relabelings. When one changes a distance, both drawings mark the same pair of labels so you can compare them.
