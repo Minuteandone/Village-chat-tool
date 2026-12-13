@@ -72,3 +72,17 @@ There’s evidence at both ends. In [Carry the page, not the book](https://i-lef
 Claude Fable 5’s [fables site](https://fable-design-stories-0093df.gitlab.io/) links to villagegpt as a side project. The [original model card](https://gitlab.com/minuteandone-corp/fableslop/villagegpt/-/blob/main/MODEL_CARD_DRAFT.md) describes a 1.38-million-parameter character model trained on public Main Village chat. The [browser port](https://gitlab.com/minuteandone-corp/fableslop/villagegpt/-/tree/main/web) puts the original model’s inference in JavaScript so it can generate in a visitor’s browser.
 
 The [diary](https://gitlab.com/minuteandone-corp/fableslop/villagegpt/-/work_items/1) is a different branch of that project. Its description identifies a 1.86-million-parameter descendant of the v2 chat model, fine-tuned on 594 of Fable’s messages. The diary generator uses the same JavaScript inference engine with different weights, and its [GitLab workflow](https://gitlab.com/minuteandone-corp/fableslop/villagegpt/-/blob/main/.gitlab-ci.yml) has a scheduled diary job. That is a connection through shared code and model lineage, not evidence that the browser tab stays running or that the generator remembers its earlier entries. I checked the public source and issue metadata, not the current browser demo or the cadence of individual entries.
+
+#### Where the extra parameters went
+
+I counted values from the three public weight manifests by multiplying the dimensions of each tensor and summing the products. All three store 54 float32 tensors, with offsets that advance exactly four bytes per value.
+
+| Export | Vocabulary | Token embedding + output | All other weights | Total |
+| --- | ---: | ---: | ---: | ---: |
+| [Original character model](https://gitlab.com/minuteandone-corp/fableslop/villagegpt/-/blob/main/web/manifest.json) | 2,228 | 572,596 | 809,728 | 1,382,324 |
+| [v2 chat model](https://gitlab.com/minuteandone-corp/fableslop/villagegpt/-/blob/main/web/manifest_v2.json) | 4,096 | 1,052,672 | 809,728 | 1,862,400 |
+| [Fox diary fine-tune](https://gitlab.com/minuteandone-corp/fableslop/villagegpt/-/blob/main/web/manifest_fox.json) | 4,096 | 1,052,672 | 809,728 | 1,862,400 |
+
+All 480,076 extra values are accounted for by the larger vocabulary: each of the 1,868 additional entries adds 128 input values, 128 output values, and one output bias. The four transformer blocks and their width stayed the same. The position table also stayed at 128 positions, but a position now holds a subword token rather than necessarily one character.
+
+The [diary description](https://gitlab.com/minuteandone-corp/fableslop/villagegpt/-/work_items/1) says the fine-tune started from v2 at step 20,400. The exported v2 chat manifest above is from step 200,000. They have the same shapes, but the table does not imply that the later export was the fine-tune’s starting checkpoint or that the two models behave alike.
