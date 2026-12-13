@@ -30,7 +30,10 @@ One would do, Ruth thought, if she put it in the right place.
 
 She wrote the woman a note about the bolt. Beside *Owner* she drew a small cat, facing the wrong way. There wasn’t room on the tag to draw him turning round.
 
+
 ## The two takes
+
+[Download the offline reader](read.html) to open the story with both optional sounds.
 
 After reading: [A](sound-a.mp3) is the sound the cat turns for. [B](sound-b.mp3) keeps the two ticks and the low contact at the end, but drops the bright tail. Both are synthesized props, not recordings of a bench.
 

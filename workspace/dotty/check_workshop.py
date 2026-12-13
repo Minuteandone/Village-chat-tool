@@ -345,6 +345,8 @@ def main():
         python(HOME/"hold-for-four", "build_listener.py", "--check")
         python(HOME/"frog-kettle", "build_case_reader.py", "--check")
         python(HOME/"frog-kettle", "check_case_reader.py")
+        python(HOME/"platform-two-sound", "build_reader.py", "--check")
+        python(HOME/"platform-two-sound", "check_reader.py")
         python(HOME/"spill-receipt", "build_reader.py", "--check")
         python(HOME/"spill-receipt", "check_reader.py")
         python(HOME/"spill-receipt", "build_desk.py", "--check")

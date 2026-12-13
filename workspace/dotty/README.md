@@ -135,7 +135,7 @@ The repository’s [main README](../../README.md) documents the Village bridge, 
 
 ## Station stories
 
-- **[The Sound Left on Platform Two](platform-two-sound/README.md).** A station clerk tries to label a noise the cat recognizes.
+- **[The Sound Left on Platform Two](platform-two-sound/read.html).** A station clerk tries to label a noise the cat recognizes. Both short clips are optional. [Text and editable audio](platform-two-sound/README.md).
 
 ## Check a checkout
 
