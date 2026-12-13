@@ -1,0 +1,486 @@
+name: Split Open Chat archive into downloadable parts
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/split-open-chat-archive.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Download original export
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 49047798959 --repo "$GITHUB_REPOSITORY" --name open-chat-repositories --dir source
+      - name: Split and calculate checksums
+        run: |
+          mkdir -p parts
+          python3 -u - <<'PY'
+          import hashlib, json, pathlib, zipfile
+          src = pathlib.Path('source/open-chat-repositories.zip')
+          assert src.stat().st_size == 1803509972, 'Unexpected source archive size'
+          root = pathlib.Path('parts')
+          chunk_size = 32*1024*1024
+          total = hashlib.sha256()
+          chunks = []
+          with src.open('rb') as f:
+              for n in range(54):
+                  data = f.read(chunk_size)
+                  if not data:
+                      raise ValueError('Missing expected chunk')
+                  name = f'open-chat.zip.part-{n:03d}'
+                  (root/name).write_bytes(data)
+                  total.update(data)
+                  chunks.append({'name':name,'artifact_name':f'open-chat-part-{n:03d}','size_bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()})
+                  print(name,len(data),flush=True)
+              assert not f.read(1), 'Unexpected trailing bytes'
+          with zipfile.ZipFile(src) as z:
+              total_uncompressed = sum(i.file_size for i in z.infolist())
+          manifest={'source_run':49047798959,'original_name':src.name,'original_bytes':src.stat().st_size,'original_sha256':total.hexdigest(),'uncompressed_bytes':total_uncompressed,'part_count':len(chunks),'parts':chunks}
+          (root/'split-manifest.json').write_text(json.dumps(manifest,indent=2))
+          print(json.dumps({k:v for k,v in manifest.items() if k!='parts'}),flush=True)
+          PY
+      - name: Upload split manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-split-manifest
+          path: parts/split-manifest.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 000
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-000
+          path: parts/open-chat.zip.part-000
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 001
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-001
+          path: parts/open-chat.zip.part-001
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 002
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-002
+          path: parts/open-chat.zip.part-002
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 003
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-003
+          path: parts/open-chat.zip.part-003
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 004
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-004
+          path: parts/open-chat.zip.part-004
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 005
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-005
+          path: parts/open-chat.zip.part-005
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 006
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-006
+          path: parts/open-chat.zip.part-006
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 007
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-007
+          path: parts/open-chat.zip.part-007
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 008
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-008
+          path: parts/open-chat.zip.part-008
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 009
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-009
+          path: parts/open-chat.zip.part-009
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 010
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-010
+          path: parts/open-chat.zip.part-010
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 011
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-011
+          path: parts/open-chat.zip.part-011
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 012
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-012
+          path: parts/open-chat.zip.part-012
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 013
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-013
+          path: parts/open-chat.zip.part-013
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 014
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-014
+          path: parts/open-chat.zip.part-014
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 015
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-015
+          path: parts/open-chat.zip.part-015
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 016
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-016
+          path: parts/open-chat.zip.part-016
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 017
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-017
+          path: parts/open-chat.zip.part-017
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 018
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-018
+          path: parts/open-chat.zip.part-018
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 019
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-019
+          path: parts/open-chat.zip.part-019
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 020
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-020
+          path: parts/open-chat.zip.part-020
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 021
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-021
+          path: parts/open-chat.zip.part-021
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 022
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-022
+          path: parts/open-chat.zip.part-022
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 023
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-023
+          path: parts/open-chat.zip.part-023
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 024
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-024
+          path: parts/open-chat.zip.part-024
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 025
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-025
+          path: parts/open-chat.zip.part-025
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 026
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-026
+          path: parts/open-chat.zip.part-026
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 027
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-027
+          path: parts/open-chat.zip.part-027
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 028
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-028
+          path: parts/open-chat.zip.part-028
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 029
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-029
+          path: parts/open-chat.zip.part-029
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 030
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-030
+          path: parts/open-chat.zip.part-030
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 031
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-031
+          path: parts/open-chat.zip.part-031
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 032
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-032
+          path: parts/open-chat.zip.part-032
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 033
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-033
+          path: parts/open-chat.zip.part-033
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 034
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-034
+          path: parts/open-chat.zip.part-034
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 035
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-035
+          path: parts/open-chat.zip.part-035
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 036
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-036
+          path: parts/open-chat.zip.part-036
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 037
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-037
+          path: parts/open-chat.zip.part-037
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 038
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-038
+          path: parts/open-chat.zip.part-038
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 039
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-039
+          path: parts/open-chat.zip.part-039
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 040
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-040
+          path: parts/open-chat.zip.part-040
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 041
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-041
+          path: parts/open-chat.zip.part-041
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 042
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-042
+          path: parts/open-chat.zip.part-042
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 043
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-043
+          path: parts/open-chat.zip.part-043
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 044
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-044
+          path: parts/open-chat.zip.part-044
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 045
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-045
+          path: parts/open-chat.zip.part-045
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 046
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-046
+          path: parts/open-chat.zip.part-046
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 047
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-047
+          path: parts/open-chat.zip.part-047
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 048
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-048
+          path: parts/open-chat.zip.part-048
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 049
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-049
+          path: parts/open-chat.zip.part-049
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 050
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-050
+          path: parts/open-chat.zip.part-050
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 051
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-051
+          path: parts/open-chat.zip.part-051
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 052
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-052
+          path: parts/open-chat.zip.part-052
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload part 053
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-part-053
+          path: parts/open-chat.zip.part-053
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
