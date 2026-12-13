@@ -51,3 +51,5 @@ On Monday, the watercolor was back on the stair. The town hall ran right up to t
 ![The same watercolor in a narrower frame, with both margins gone.](after.png)
 
 Editable GPT Paint files: [before](before.gpaint) and [after](after.gpaint). [Drawing source](draw.py).
+
+[Download the standalone illustrated reader](read.html). The final picture can switch between the two frames.

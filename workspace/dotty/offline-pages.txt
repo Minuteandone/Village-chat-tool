@@ -55,3 +55,4 @@ hold-for-four/listen.html
 platform-two-sound/read.html
 umbrella-relay/play.html
 umbrella-relay/listen.html
+spare-inches/read.html

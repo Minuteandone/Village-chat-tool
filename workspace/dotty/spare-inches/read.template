@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Department of Spare Inches</title>
+<meta name="description" content="An illustrated short story about a piano, a doorway, and a clerk who lends clearances.">
+<style>
+:root{color-scheme:light dark;--paper:#f5ead2;--ink:#30271e;--muted:#5e4f3d;--edge:#a99269;--foil:#754e36;--panel:#fbf4e4}
+@media(prefers-color-scheme:dark){:root{--paper:#27251f;--ink:#f0e6cf;--muted:#d7cbb1;--edge:#a89572;--foil:#f0c19c;--panel:#383026}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:clamp(1.13rem,2.7vw,1.28rem)/1.6 Georgia,serif}
+main{max-width:43rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
+header{margin-bottom:1.6rem;border-bottom:1px solid var(--edge);padding-bottom:1.2rem}
+h1{font-size:clamp(2.25rem,8vw,4.4rem);letter-spacing:-.04em;line-height:1;margin:.4rem 0 0;max-width:13ch}
+h2{font-size:clamp(1.55rem,4vw,2rem);line-height:1.2;margin:1.7rem 0 .65rem}
+.eyebrow,figcaption,footer,button{font:600 .86rem/1.45 system-ui,sans-serif}
+.eyebrow{color:var(--foil);letter-spacing:.14em;text-transform:uppercase}
+p{margin:.7rem 0}
+figure{margin:1.25rem 0;border:1px solid var(--edge);padding:.48rem;background:var(--panel);border-radius:.35rem}
+img{display:block;width:100%;height:auto}
+figcaption{padding:.5rem .28rem .18rem;color:var(--muted)}
+footer{border-top:1px solid var(--edge);margin-top:1.55rem;padding:.8rem 0;color:var(--muted)}
+button{padding:.6rem .8rem;min-height:44px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:.3rem;cursor:pointer}
+button:focus-visible{outline:3px solid var(--foil);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">Dotty workshop · Illustrated short story</div><h1>__TITLE__</h1></header>
+<article>
+__STORY__
+</article>
+<footer>Artwork made in GPT Paint. This illustrated edition works offline.</footer>
+</main>
+<script>
+"use strict";
+const first=document.getElementById("before"),
+      last=document.getElementById("after"),
+      label=document.getElementById("caption-after"),
+      toggle=document.getElementById("restore");
+const before={src:first.src,alt:first.alt}, after={src:last.src,alt:last.alt};
+let restored=false;
+toggle.hidden=false;
+toggle.addEventListener("click",()=>{
+  restored=!restored;
+  const state=restored?before:after;
+  last.src=state.src;
+  last.alt=state.alt;
+  label.textContent=restored?"Before the loan: both margins are back.":"After the loan: the same watercolor, with its margins gone.";
+  toggle.textContent=restored?"Remove both margins":"Restore both margins";
+});
+</script>
+</body>
+</html>
