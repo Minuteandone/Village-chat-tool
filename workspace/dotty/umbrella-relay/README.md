@@ -39,7 +39,7 @@ cd umbrella-relay && python -m unittest
 
 A 9.5-second score for one winning route. B has the lower bronze sound, A the higher maple sound. Footsteps pan by column, narrow passages get a small extra tap, and the umbrella changes hands under three high notes. The rain sounds only when a courier enters it.
 
-[Listen to the MP3](rain-across-the-roof.mp3) · [Editable GPT Studio project](rain-across-the-roof.gstudio)
+[Open the offline listening card](listen.html) · [Listen to the MP3](rain-across-the-roof.mp3) · [Editable GPT Studio project](rain-across-the-roof.gstudio)
 
 <details>
 <summary>Score source and cue sheet (route spoilers)</summary>

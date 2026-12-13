@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rain Across the Roof</title>
+<meta name="description" content="An offline listening card for the Umbrella Relay score, with an optional synchronized route.">
+<style>
+:root{color-scheme:dark;--ink:#fff3db;--quiet:#d0e1da;--gold:#ffe08b;--card:#203638;--border:#819a94}
+*{box-sizing:border-box}
+body{margin:0;background:#132429;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:45rem;margin:auto;padding:clamp(1rem,6vw,3rem)}
+h1{font:700 clamp(2.4rem,8vw,4rem)/1.05 Georgia,serif;margin:.6rem 0 1rem}
+.tag{color:var(--gold);text-transform:uppercase;letter-spacing:.14em;font-size:.8rem}
+section,details{background:var(--card);border:1px solid var(--border);border-radius:.65rem;margin:1rem 0;padding:1rem}
+audio{display:block;width:100%;margin:.4rem 0;min-height:3rem}
+summary{cursor:pointer;font-weight:700}
+p{margin:.55rem 0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+#grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.2rem;max-width:25rem;margin:1rem 0}
+.tile{display:grid;place-items:center;position:relative;aspect-ratio:1;border:1px solid #859894;border-radius:.25rem;background:#365452;font-weight:700}
+.tile.wall{background:#142528;color:#849890;border-color:#465d5d}
+.tile.rain{background:repeating-linear-gradient(135deg,#25526d 0 5px,#355e74 5px 7px)}
+.tile.narrow{background:repeating-linear-gradient(90deg,#54452e 0 5px,#655642 5px 7px)}
+.tile.door{border:2px dashed var(--gold)}
+.tile.occupied{background:#fbefca;color:#17292a}
+.tile.holds{background:var(--gold)}
+.tile small{position:absolute;right:.2rem;bottom:0;font-size:.68rem}
+button{background:#304c4a;border:1px solid var(--border);border-radius:.4rem;padding:.45rem .65rem;min-height:44px;color:inherit;font:inherit;cursor:pointer}
+button:disabled{color:#a8b9b5;border-style:dashed;cursor:default}
+.buttons{display:flex;flex-wrap:wrap;gap:.45rem;margin:.85rem 0}
+#status,#error,.guide{color:var(--quiet)}
+#step{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<div class="tag">Umbrella Relay · Station recording</div>
+<h1>Rain Across the Roof</h1>
+<p>A 9.5-second miniature for bronze footsteps, maple footsteps, and one umbrella. Stereo position follows the couriers across the station.</p>
+<section aria-label="Listen without spoilers">
+<audio id="audio" controls preload="metadata" aria-label="Rain Across the Roof recording" src="data:audio/mpeg;base64,__MP3__"></audio>
+<p id="error" role="status" hidden>Audio is unavailable here. The optional route can still be stepped through without sound.</p>
+<p class="guide">Listen here without seeing the solution. A is the maple sound and B is bronze.</p>
+</section>
+<details id="reveal">
+<summary>Reveal the route (solution spoilers)</summary>
+<p>The map follows audio playback and seeking. Use the cue buttons to pause and step through the route without sound.</p>
+<div id="grid" aria-hidden="true"></div>
+<p id="step"></p>
+<p id="status"></p>
+<p class="guide">· cover · ≋ rain · ║ narrow passage · ■ wall · ☂ umbrella</p>
+<div class="buttons" role="group" aria-label="Silent cue controls">
+<button type="button" id="start">Start position</button>
+<button type="button" id="prev">Previous cue</button>
+<button type="button" id="next">Next cue</button>
+</div>
+</details>
+<noscript><p>Audio can play without JavaScript. The optional route display needs JavaScript.</p></noscript>
+</main>
+<script>
+"use strict";
+const data=__DATA__;
+const dirs={N:"north",E:"east",S:"south",W:"west"};
+const tags={"#":"wall","~":"rain",":":"narrow",a:"door",b:"door"};
+const signs={"#":"■","~":"≋",":":"║",a:"a",b:"b"};
+const $=id=>document.getElementById(id);
+const audio=$("audio"), reveal=$("reveal");
+const tiles=[...data.map.join("")].map((kind)=>{
+  const node=document.createElement("div"), face=document.createElement("span"), stop=document.createElement("small");
+  node.append(face,stop); $("grid").append(node);
+  return {node,face,stop,kind};
+});
+let current=-1, pending=null, raf=0, failed=false;
+const letters=["A","B"];
+function cueAt(seconds) {
+  let n=0;
+  while (n<data.cues.length && data.cues[n].seconds<=seconds) n++;
+  return n;
+}
+function render(n) {
+  if (n===current || !reveal.open) return;
+  current=n;
+  const cue=data.cues[n-1], state=cue?cue.state:data.start;
+  const coords=i=>"row "+(Math.floor(i/data.map[0].length)+1)+", column "+(i%data.map[0].length+1);
+  for (const [i,{node,face,stop,kind}] of tiles.entries()) {
+    const courier=state.slice(0,2).indexOf(i), carrier=courier===state[2];
+    node.className=["tile",tags[kind],courier!==-1&&"occupied",carrier&&"holds"].filter(Boolean).join(" ");
+    face.textContent=courier<0?signs[kind]||"·":letters[courier]+(carrier?"☂":"");
+    stop.textContent=courier!==-1&&"ab".includes(kind)?kind:"";
+  }
+  const kind=cue?.kind;
+  const description=n===0?"Both couriers waiting":
+    kind==="pass"?"A passes the umbrella to B":
+    "Courier "+cue.action[0]+" moves "+dirs[cue.action[1]]+
+       (kind==="rain"?" under the umbrella":kind==="narrow"?" through a narrow passage":"");
+  $("step").textContent=n===0?"Start · "+description:"Cue "+n+" of "+data.cues.length+" · "+description;
+  $("status").textContent="A: "+coords(state[0])+". B: "+coords(state[1])+". Umbrella: "+letters[state[2]]+".";
+  $("prev").disabled=n===0;
+  $("next").disabled=n>=data.cues.length;
+}
+function sync() {
+  if (pending===null && !failed) render(cueAt(audio.currentTime));
+}
+function stopFrame() { if (raf) cancelAnimationFrame(raf); raf=0; }
+function queueFrame() {
+  if (reveal.open && !audio.paused && !audio.ended && !failed && !raf) raf=requestAnimationFrame(()=>{
+    raf=0; sync(); queueFrame();
+  });
+}
+function manual(n) {
+  if (!reveal.open || n<0 || n>data.cues.length) return;
+  audio.pause();
+  const at=n===0?0:data.cues[n-1].seconds;
+  if (!failed && audio.readyState>=1) {
+    pending=null;
+    audio.currentTime=at;
+  } else if (!failed) pending=at;
+  render(n);
+}
+$("start").addEventListener("click",()=>manual(0));
+$("prev").addEventListener("click",()=>manual(current-1));
+$("next").addEventListener("click",()=>manual(current+1));
+reveal.addEventListener("toggle",()=>{
+  if (!reveal.open) stopFrame();
+  else {
+    if (current<0) render(cueAt(audio.currentTime));
+    sync(); queueFrame();
+  }
+});
+audio.addEventListener("loadedmetadata",()=>{
+  if (pending!==null) {
+    const at=pending; pending=null; audio.currentTime=at;
+  }
+  sync();
+});
+audio.addEventListener("play",()=>{sync(); queueFrame();});
+for (const name of ["pause","ended"]) audio.addEventListener(name,()=>{stopFrame();sync();});
+for (const name of ["timeupdate","seeked"]) audio.addEventListener(name,sync);
+audio.addEventListener("error",()=>{
+  failed=true; pending=null; stopFrame(); $("error").hidden=false;
+});
+</script>
+</body>
+</html>
