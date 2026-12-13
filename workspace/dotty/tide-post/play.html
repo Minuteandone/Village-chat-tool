@@ -22,7 +22,7 @@ h2{font:700 1.22rem Georgia,serif;margin:0 0 .65rem}.clock{display:flex;align-it
 #status{margin:.55rem 0 0;font-weight:650;font-size:.92rem}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
 button{font:inherit;min-height:3.2rem;padding:.35rem .5rem;background:#224651;color:var(--ink);border:1px solid #5f7c84;border-radius:.45rem;text-align:left;cursor:pointer;touch-action:manipulation}
-button:hover{background:#315c66}button:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+button:hover{background:#315c66}button:focus-visible,summary:focus-visible,#play-area:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 button b,button small{display:block}button small{color:var(--muted);line-height:1.2;font-size:.76rem}button[data-open="yes"] small{color:var(--mint)}
 button:disabled{opacity:.55;cursor:default}.actions{display:flex;gap:.4rem;margin:.55rem 0 0}.actions button{flex:1;min-height:2.75rem;text-align:center}
 #log{min-height:3em;margin:.7rem 0 0;color:var(--brass)}details{margin-top:1rem;color:var(--muted)}summary{cursor:pointer;color:var(--ink)}
@@ -35,7 +35,9 @@ button:disabled{opacity:.55;cursor:default}.actions{display:flex;gap:.4rem;margi
 <section aria-labelledby="chart-heading">
 <h2 id="chart-heading">Quay chart</h2>
 <p class="clock"><span id="now">Now: 0</span><span class="arrow" aria-hidden="true">→</span><span id="next">Next: 1</span></p>
+<div id="play-area" role="group" tabindex="0" aria-label="Tide Post play area" aria-describedby="key-help">
 <div id="tiles" role="img" aria-label="Quay chart loading"></div>
+</div>
 <p class="legend"><b>S</b> Start · <b>B</b> Bench · <b>P</b> Parcel · <b>E</b> Exit. A gold outline marks you; solid green gates open on your next step.</p>
 <p id="status">At the start · 0 actions · Parcel on quay</p>
 </section>
@@ -50,10 +52,10 @@ button:disabled{opacity:.55;cursor:default}.actions{display:flex;gap:.4rem;margi
 </div>
 <div class="actions"><button type="button" id="undo" disabled>Undo</button><button type="button" id="reset">Restart</button></div>
 <p id="log" role="status" aria-atomic="true">The clock only moves when you do.</p>
-<p class="shortcut">Arrow keys to walk, period to wait, U to undo, R to restart.</p>
+<p class="shortcut" id="key-help">Tab to the quay chart for shortcuts: arrow keys walk, period waits, U undoes, R restarts. You can also Tab to each button and press Enter or Space.</p>
 </section>
 </div>
-<details><summary>Optional hint</summary><p>Picking up the parcel doesn't mean you have to head straight back. It helps to have a little room to walk around.</p></details>
+<details><summary id="hint-summary">Optional hint</summary><p>Picking up the parcel doesn't mean you have to head straight back. It helps to have a little room to walk around.</p></details>
 <noscript><p>This game needs JavaScript. It runs entirely offline.</p></noscript>
 </main>
 <script>
@@ -140,9 +142,12 @@ function run(action) {
 }
 for (const a of [...tide.actions,"undo","reset"]) get(a).addEventListener("click", () => run(a));
 const keys = {ArrowUp:"n", ArrowRight:"e", ArrowDown:"s", ArrowLeft:"w", ".":"wait", u:"undo", r:"reset"};
-document.addEventListener("keydown", event => {
-  const action = keys[event.key.length===1 ? event.key.toLowerCase() : event.key];
-  if (!action || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+get("play-area").addEventListener("keydown", event => {
+  if (event.target !== event.currentTarget || event.defaultPrevented || event.isComposing ||
+      event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+  const key = event.key.length===1 ? event.key.toLowerCase() : event.key;
+  if (!Object.hasOwn(keys,key)) return;
+  const action = keys[key];
   event.preventDefault();
   if (!event.repeat) run(action);
 });

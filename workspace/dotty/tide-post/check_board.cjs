@@ -55,12 +55,22 @@ doc.getElementById = id => els[id];
 doc.createElement = () => new El();
 context.document=doc;
 vm.runInContext(scripts[1],context);
-const keyboard = (key,args={}) => {
+const chart = els["play-area"] || els.tiles;
+const hint = els["hint-summary"] || new El();
+const keyboard = (key,args={},target=chart) => {
   let prevented=false;
-  doc.events.keydown({key,preventDefault(){prevented=true;},...args});
+  const event={key,target,preventDefault(){this.defaultPrevented=true;prevented=true;},...args};
+  // Bubble through the target and document; chart contents also bubble through the chart.
+  const chain = target===els.tiles && target!==chart ? [target,chart,doc] : [target,doc];
+  for (const currentTarget of chain) currentTarget.events.keydown?.(Object.assign(event,{currentTarget}));
   return prevented;
 };
 assert.equal(els.tiles.children.length,30);
+assert.equal(keyboard("ArrowRight",{},hint),false,"Help focus must not walk");
+assert.equal(keyboard("Enter",{},hint),false);
+assert.equal(keyboard(" ",{},hint),false);
+assert.equal(keyboard("ArrowRight",{},els.undo),false);
+assert.match(els.status.textContent,/0 actions/);
 assert.match(els.tiles.attrs["aria-label"],/Row 1, column 1/);
 assert.equal(els.undo.disabled,true);
 assert.equal(els["hint-wait"].textContent,"Needs a bench");
@@ -68,6 +78,11 @@ els.wait.click();
 assert.match(els.log.textContent,/only wait on a bench/);
 assert.equal(els.now.textContent,"Now: 0");
 assert.equal(keyboard("ArrowRight",{ctrlKey:true}),false);
+assert.equal(keyboard("ArrowRight",{shiftKey:true}),false);
+assert.equal(keyboard("ArrowRight",{isComposing:true}),false);
+assert.equal(keyboard("ArrowRight",{defaultPrevented:true}),false);
+assert.equal(keyboard("constructor"),false);
+assert.equal(keyboard("ArrowRight",{},els.tiles),false);
 assert.equal(keyboard("ArrowRight",{repeat:true}),true);
 assert.match(els.status.textContent,/0 actions/);
 const keys = {n:"ArrowUp",e:"ArrowRight",s:"ArrowDown",w:"ArrowLeft",".":"."};
@@ -79,12 +94,20 @@ for (const [i,a] of [...route].entries()) {
   assert.equal(els.next.textContent,"Next: "+((i+2)%3));
   assert.equal(els.tiles.children.filter(e=>e.className.includes(" here")).length,1);
   assert.ok(els.tiles.children.every(e=>!e.className.includes(" open")||e.textContent===String((i+2)%3)));
-  if (i===2) assert.equal(els["hint-s"].textContent,"Needs tide 2");
+  if (i===2) {
+    assert.equal(els["hint-s"].textContent,"Needs tide 2");
+    assert.equal(keyboard(".",{},hint),false,"Help focus must not spend a wait");
+    assert.equal(keyboard("U",{},hint),false,"Help focus must not undo");
+    assert.equal(els.now.textContent,"Now: 0");
+    assert.match(els.status.textContent,/3 actions/);
+  }
   if (i===3) assert.equal(els["hint-s"].textContent,"Gate 2 open");
   if (i===10) assert.match(els.status.textContent,/Parcel held/);
 }
 assert.match(els.status.textContent,/22 actions · Delivered/);
 assert.match(els.log.textContent,/Parcel delivered!/);
+assert.equal(keyboard("R",{},hint),false,"Help focus must not reset a delivery");
+assert.match(els.status.textContent,/22 actions · Delivered/);
 els.n.click();
 assert.match(els.log.textContent,/Already delivered/);
 assert.match(els.status.textContent,/22 actions/);
@@ -92,7 +115,10 @@ keyboard("U");
 assert.match(els.status.textContent,/21 actions · Parcel held/);
 els.s.click();
 assert.match(els.status.textContent,/22 actions · Delivered/);
+assert.equal(keyboard("r"),true);
+assert.match(els.status.textContent,/0 actions · Parcel on quay/);
+els.e.click();
 els.reset.click();
 assert.match(els.status.textContent,/0 actions · Parcel on quay/);
 assert.equal(els.undo.disabled,true);
-console.log("Tide Post: all 325 transitions from 65 states match Python. Mixed button/keyboard run, phase previews, pick-up, delivery lock, undo and restart checked.");
+console.log("Tide Post: all 325 transitions from 65 states match Python. Mixed-input delivery, phase previews, help-focus isolation, undo and restart checked.");

@@ -18,7 +18,7 @@ bench (**B**), but you can walk back and forth on any legal route. Walls and
 rejected actions cost nothing. There is no real-time clock.
 
 For the [offline board](play.html), use GitHub’s **Download raw file** control,
-then open the saved HTML. Tap the move buttons or use the arrow keys. The
+then open the saved HTML. Tap the move buttons, or Tab to the quay chart to use the arrow keys. The
 board shows both the current and next tides, and it explains blocked moves.
 
 For the terminal version, run `python3 tide.py` in this folder. Use `n/e/s/w` to walk, `.` to wait,
@@ -45,4 +45,5 @@ on 65 reachable states. Four tests include an actual terminal session.
 
 The browser check compares all 325 action outcomes from the 65 reachable
 states against the terminal game, then plays an entire game with mixed buttons
-and keyboard events in a simulated DOM. Live phone layout was not tested.
+and keyboard events in a simulated DOM. It checks that keys on the optional
+hint cannot walk, wait, undo, or reset the game. Live phone layout was not tested.
