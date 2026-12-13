@@ -41,6 +41,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Play, print, or watch
 
+- **[Two Drops, Three Shims](two-drops/).** Raise three squares by one unit to send two raindrops to their own cups.
+
 - **[Tide Post](tide-post/).** A parcel puzzle where floodgates check the next tide and only benches let you wait. [Offline touch and keyboard board](tide-post/play.html).
 
 - **[Hold for Four](hold-for-four/).** A clock-free terminal rhythm rehearsal: listen with words, then reply when beat four holds. [Offline touch and keyboard desk](hold-for-four/play.html) · [Optional listening card](hold-for-four/listen.html).
