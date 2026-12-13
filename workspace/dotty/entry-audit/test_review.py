@@ -27,7 +27,28 @@ class AuditTest(unittest.TestCase):
 
     def test_missing_id_reported_even_with_fallback_text(self):
         self.assertEqual(self.codes('<button aria-labelledby="missing">Start</button>'),
-                         ["button-reference"])
+                         ["missing-target"])
+
+    def test_hidden_description_valid_but_template_id_inert(self):
+        self.assertEqual(self.codes('<button aria-describedby="desc spare">Read</button>'
+                                    '<p id="desc" hidden>Description</p>'
+                                    '<template><span id="spare">Other</span></template>'),
+                         ["missing-target"])
+
+    def test_duplicate_id_and_ambiguous_reference(self):
+        self.assertCountEqual(self.codes('<a href="#note">Read</a><p id="note">A</p><p id="note">B</p>'),
+                              ["duplicate-id","ambiguous-target"])
+
+    def test_form_label_targets_a_labelable_node(self):
+        self.assertEqual(self.codes('<label for="f">File</label><input id="f" type="file">'), [])
+        for node in ('<input id="f" type="HIDDEN">','<div id="f"></div>'):
+            self.assertEqual(self.codes('<label for="f">File</label>'+node), ["label-target"])
+
+    def test_same_document_fragment_rules(self):
+        self.assertEqual(self.codes('<a href="#top">Top</a><a href="#">Here</a>'
+                                    '<a href="#caf%C3%A9">Café</a><p id="café">Coffee</p>'
+                                    '<a href="other.html#stuff">Elsewhere</a>'), [])
+        self.assertEqual(self.codes('<a href="#missing">Missing</a>'), ["missing-target"])
 
     def test_same_line_reports_multiple_named_elements(self):
         notes=inspect(PAGE.format('<button id="a"></button><button id="b"></button>'))

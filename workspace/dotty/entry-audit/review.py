@@ -1,15 +1,18 @@
 """Report a small set of static entry-point checks for offline HTML pages."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+from urllib.parse import unquote
 import re
 
 HOME=Path(__file__).resolve().parent.parent
 VOID=set("area base br col embed hr img input link meta param source track wbr".split())
 INVISIBLE=set("script style template".split())
+LABELABLE=set("button input meter output progress select textarea".split())
+REFS=("aria-labelledby","aria-describedby","aria-controls")
 
 
 @dataclass(frozen=True,order=True)
@@ -29,7 +32,8 @@ class Review(HTMLParser):
         self.titles=[]
         self.headings=[]
         self.buttons=[]
-        self.ids=set()
+        self.ids=defaultdict(list)
+        self.references=[]
 
     def handle_starttag(self, tag, attrs):
         attrs={k:(v or "") for k,v in attrs}
@@ -38,9 +42,21 @@ class Review(HTMLParser):
         hidden=inert or any(h for _,h,_ in self.stack) or (
             "hidden" in attrs or attrs.get("aria-hidden","").lower()=="true")
         entry=None
-        if not inert:
-            if "id" in attrs:
-                self.ids.add(attrs["id"])
+        if not inert and tag not in INVISIBLE:
+            identity=attrs.get("id","")
+            if identity:
+                self.ids[identity].append((line,tag,attrs.get("type","").lower()))
+            # Referenced text can be hidden, but inert template content is not part of the document.
+            if not hidden:
+                name=tag+(" #"+identity if identity else "")
+                for key in REFS:
+                    for target in attrs.get(key,"").split():
+                        self.references.append((line,name,key,target))
+                if tag=="label" and attrs.get("for"):
+                    self.references.append((line,name,"for",attrs["for"]))
+                pointer=attrs.get("href","")
+                if tag=="a" and pointer.startswith("#") and len(pointer)>1:
+                    self.references.append((line,name,"href",unquote(pointer[1:])))
             if tag=="html":
                 self.lang=bool(attrs.get("lang","").strip())
             if tag=="meta" and attrs.get("name","").lower()=="viewport":
@@ -87,12 +103,27 @@ class Review(HTMLParser):
         for line,attrs,text in self.buttons:
             label="Button" + (" #"+attrs["id"] if attrs.get("id") else "")
             targets=attrs.get("aria-labelledby","").split()
-            missing=[value for value in targets if value not in self.ids]
-            if missing:
-                self.notes.append(Note(line,"button-reference",label+" label ID not found in source: "+", ".join(missing)))
-            if not ((targets and not missing) or "".join(text).strip() or
+            has_target=any(value in self.ids for value in targets)
+            if not (has_target or "".join(text).strip() or
                     attrs.get("aria-label","").strip() or attrs.get("title","").strip()):
                 self.notes.append(Note(line,"button-label",label+" has no name candidate in source; inspect its runtime name."))
+        for target,matches in self.ids.items():
+            if len(matches)>1:
+                self.notes.append(Note(matches[1][0],"duplicate-id",
+                                       f"ID #{target} occurs {len(matches)} times."))
+        for line,name,key,target in self.references:
+            matches=self.ids.get(target,[])
+            if not matches:
+                # HTML defines #top as a top-of-document link even with no matching ID.
+                if key=="href" and target.lower()=="top":
+                    continue
+                self.notes.append(Note(line,"missing-target",f"{name} {key} points to missing #{target}."))
+            elif len(matches)>1:
+                self.notes.append(Note(line,"ambiguous-target",f"{name} {key} points to non-unique #{target}."))
+            elif key=="for":
+                _,tag,kind=matches[0]
+                if tag not in LABELABLE or (tag=="input" and kind=="hidden"):
+                    self.notes.append(Note(line,"label-target",f"label for #{target} points to a non-labelable {tag}."))
         return sorted(set(self.notes))
 
 
