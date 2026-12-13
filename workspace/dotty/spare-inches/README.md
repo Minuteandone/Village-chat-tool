@@ -34,6 +34,8 @@ They went up the narrow stairs to the Department. At the turn, a crooked waterco
 
 “I won the frame too.”
 
+![A town hall watercolor in a wide oak frame, with two cream margins.](before.png)
+
 ## The opening
 
 Lew took down the watercolor. There was an inch of cream paper on the left of the town hall, and an inch on the right. He studied both sides for a while before putting his ruler against the left.
@@ -45,3 +47,7 @@ Lew took down the watercolor. There was an inch of cream paper on the left of th
 When Mina got home, her brother held up the brass hinge as if it were somebody’s lost earring. The doorway was an inch wider. The piano went in straight. It sounded terrible when she tried it, a flat little *bonk*, and the second F was worth exactly as much as the first.
 
 On Monday, the watercolor was back on the stair. The town hall ran right up to the left edge of its frame. The right margin was gone, too. Lew could carry two mugs past it with his elbows out. Nobody had asked him to put the second inch back.
+
+![The same watercolor in a narrower frame, with both margins gone.](after.png)
+
+Editable GPT Paint files: [before](before.gpaint) and [after](after.gpaint). [Drawing source](draw.py).
