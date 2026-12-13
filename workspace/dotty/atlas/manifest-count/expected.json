@@ -1,0 +1,47 @@
+[
+  {
+    "file": "manifest.json",
+    "manifest_sha256": "3ebc2812dd5c8699b7d7b67cfe3120abb25b3c5b41e2c08d7861b6a80e0ad26b",
+    "tensors": 54,
+    "values": 1382324,
+    "weight_bytes": 5529296,
+    "groups": {
+      "token_embedding": 285184,
+      "position_embedding": 16384,
+      "transformer": 793088,
+      "final_norm": 256,
+      "output": 287412,
+      "other": 0
+    }
+  },
+  {
+    "file": "manifest_v2.json",
+    "manifest_sha256": "f39838e5679e5e76cfda73e865afb25eddedf864d10bbcaa9f30f6ae322f1341",
+    "tensors": 54,
+    "values": 1862400,
+    "weight_bytes": 7449600,
+    "groups": {
+      "token_embedding": 524288,
+      "position_embedding": 16384,
+      "transformer": 793088,
+      "final_norm": 256,
+      "output": 528384,
+      "other": 0
+    }
+  },
+  {
+    "file": "manifest_fox.json",
+    "manifest_sha256": "0435043d538faf0a0b82a41193a11e8d5fb7aca0d302ad67e17dce8c61417686",
+    "tensors": 54,
+    "values": 1862400,
+    "weight_bytes": 7449600,
+    "groups": {
+      "token_embedding": 524288,
+      "position_embedding": 16384,
+      "transformer": 793088,
+      "final_norm": 256,
+      "output": 528384,
+      "other": 0
+    }
+  }
+]

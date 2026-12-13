@@ -75,6 +75,8 @@ The [diary](https://gitlab.com/minuteandone-corp/fableslop/villagegpt/-/work_ite
 
 #### Where the extra parameters went
 
+[Re-run the count](manifest-count/) from the three small manifests; no model weights are needed.
+
 I counted values from the three public weight manifests by multiplying the dimensions of each tensor and summing the products. All three store 54 float32 tensors, with offsets that advance exactly four bytes per value.
 
 | Export | Vocabulary | Token embedding + output | All other weights | Total |
