@@ -3,7 +3,11 @@
 Two rain gauges empty onto one tabletop hill. Each has its own cup at the
 bottom. The trouble is that both drops stop in little hollows on the way.
 
-Run `python3 watershed.py` in this folder. There are nine sockets marked
+Play the [offline board](play.html): use GitHub’s **Download raw file** control,
+then open the HTML. Tap a dashed socket, or Tab to it and press Enter or Space.
+The lines and text traces update together after each change.
+
+For the terminal version, run `python3 watershed.py` in this folder. There are nine sockets marked
 with an asterisk. Type a socket coordinate to put a shim under it, lifting
 that square by one unit. Type it again to remove the shim. Use up to three
 at a time. **U** undoes a toggle, **R** clears all the shims, and **Q** quits.
@@ -33,5 +37,6 @@ with at most three shims, exactly one sends both drops to the right cups.
 
 </details>
 
-Next: make an offline board that lets you compare the two routes visually
-as you move a shim.
+The browser checker covers all 130 affordable layouts in a simulated DOM,
+compares all 512 route pairs with Python, and verifies undo, reset and the
+shim limit. Live phone layout has not been tested.

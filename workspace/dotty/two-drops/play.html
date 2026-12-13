@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An offline puzzle: move three shims to steer two raindrops to their own outlets.">
+<title>Two Drops, Three Shims</title>
+<style>
+:root{color-scheme:light;--ink:#162e30;--muted:#3f5a5a;--blue:#095d8d;--purple:#713473;--paper:#fbf8ed;--line:#9baaa0}
+*{box-sizing:border-box}body{margin:0;background:#e4ece3;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:53rem;margin:auto;padding:clamp(.75rem,4vw,2.2rem)}header{max-width:35rem}h1,h2{font-family:Georgia,serif;line-height:1.06}
+h1{font-size:clamp(2.1rem,7vw,3.6rem);margin:.18em 0}h2{font-size:1.35rem;margin:0 0 .65rem}
+.kicker{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.16em;font-weight:750}
+.desk{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);gap:1rem;align-items:start}
+section{min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:.8rem;padding:clamp(.65rem,2.3vw,1rem)}
+.board{position:relative;border:1px solid var(--line);border-radius:.45rem;isolation:isolate}
+#cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));aspect-ratio:1}
+.cell{position:relative;display:grid;place-content:center;justify-items:center;border:1px solid #acc0ac;min-width:0;background:#e9eddb;color:var(--ink);font:inherit;padding:0;line-height:1.13}
+.cell>*{position:relative;z-index:2;pointer-events:none}.cell b{font-variant-numeric:tabular-nums}.cell small{font-size:clamp(.63rem,2vw,.78rem)}
+.cell[data-role="in"]{background:#d5eaea}.cell[data-role="out"]{background:#e0ddef}
+button.cell{border-style:dashed;border-color:#516c56;background:#e1ead2;color:#132e22;cursor:pointer}
+button.cell[aria-pressed="true"]{border:2px solid #45624a;background:#bbcf9f}button.cell:hover{background:#cadcba}
+button:focus-visible,summary:focus-visible{outline:3px solid #294c6d;outline-offset:-2px}button.cell:focus-visible{z-index:3}
+.route-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.route-overlay polyline{fill:none;stroke-width:5;stroke-opacity:.73;stroke-linecap:round;stroke-linejoin:round}
+#track1{stroke:var(--blue)}#track2{stroke:var(--purple);stroke-dasharray:8 7}
+.legend,p{margin:.55rem 0}.quiet{color:var(--muted);font-size:.86rem}
+.drop{margin:.55rem 0;padding:.55rem .65rem;border-left:4px solid var(--blue);background:#e7eff2}
+.drop.second{border-left:4px dashed var(--purple);background:#efe7ef}
+.drop p{margin:.15rem 0;overflow-wrap:anywhere}.controls{display:flex;gap:.5rem;margin-top:.7rem}
+.controls button{font:inherit;min-height:2.75rem;background:#e0e8dc;color:inherit;border:1px solid #657b66;border-radius:.35rem;padding:.3rem .65rem;cursor:pointer}
+.controls button:disabled{opacity:.54;cursor:default}summary{cursor:pointer;margin-top:.9rem;font-weight:650}
+#message{min-height:2.6em;font-weight:650}
+@media(max-width:40rem){.desk{grid-template-columns:1fr}}
+</style>
+<main>
+<header><div class="kicker">Rain table · Number 01</div><h1>Two Drops, Three Shims</h1>
+<p>Send the two raindrops to their own cups. Tap a dashed socket to raise that square by one unit; tap it again to remove the shim.</p></header>
+<div class="desk">
+<section aria-labelledby="hill-title"><h2 id="hill-title">Tabletop hill</h2>
+<div class="board"><div id="cells" role="group" aria-label="Hill tiles, A1 to E5"></div>
+<svg class="route-overlay" viewBox="0 0 500 500" aria-hidden="true"><polyline id="track1"></polyline><polyline id="track2"></polyline></svg></div>
+<p class="legend quiet">Solid line: drop 1. Dashed line: drop 2. Dashed tile borders mark sockets; raised sockets are marked +1.</p>
+</section>
+<section aria-labelledby="flow-title"><h2 id="flow-title">Where the drops go</h2>
+<p id="budget">0 of 3 shims in use</p>
+<div class="drop"><strong>Drop 1 · B1 to A4</strong><p id="path1"></p></div>
+<div class="drop second"><strong>Drop 2 · D1 to E5</strong><p id="path2"></p></div>
+<div class="controls"><button type="button" id="undo" disabled>Undo</button><button type="button" id="reset">Clear shims</button></div>
+<p id="message" role="status">Pick a dashed socket to start.</p>
+<details><summary>Flow rule</summary><p>A drop goes to its lowest strictly lower edge-neighbor. Ties go north, west, east, south. It stops in a cup or where no neighbor is lower. This is a toy rule, not a drainage model.</p></details>
+</section>
+</div>
+<noscript>This puzzle needs JavaScript and works entirely offline.</noscript>
+</main>
+<script>
+"use strict";
+const watershed = (() => {
+  const bed = [13,11,11,13,14, 11,9,9,12,9, 8,8,9,8,7, 0,8,8,7,6, 5,6,5,4,0];
+  const sockets = [0,2,4,6,7,11,12,22,23], sources = [1,3], cups = [15,24], limit = 3;
+  const label = i => "ABCDE"[i%5]+(Math.floor(i/5)+1);
+  function traces(chosen) {
+    const heights = bed.map((h,i)=>h+Number(chosen.has(i)));
+    const drops = sources.map(start=>{
+      const route = [start];
+      let at = start;
+      while (!cups.includes(at)) {
+        let next = at;
+        for (const i of [at>=5?at-5:-1,at%5?at-1:-1,at%5!==4?at+1:-1,at<20?at+5:-1]) {
+          if (i>=0 && heights[i]<heights[next]) next = i;
+        }
+        if(next===at) break;
+        route.push(next);
+        at=next;
+      }
+      return route;
+    });
+    return {heights,drops,won:drops.every((p,i)=>p.at(-1)===cups[i])};
+  }
+  return {bed,sockets,sources,cups,limit,label,traces};
+})();
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const {bed,sockets,sources,cups,limit,label,traces} = watershed;
+let turns = [new Set()];
+const cells = bed.map((_,i)=>{
+  const socket = sockets.includes(i), cell = document.createElement(socket?"button":"div");
+  cell.className = "cell";
+  if (socket) {
+    cell.type="button";
+    cell.setAttribute("aria-label","Shim at "+label(i));
+    cell.setAttribute("aria-describedby","height-"+i);
+    cell.addEventListener("click",()=>toggle(i));
+  }
+  const tag=document.createElement("small"), height=document.createElement("b"), mark=document.createElement("small");
+  tag.textContent=label(i);
+  height.id="height-"+i;
+  if (sources.includes(i)) cell.dataset.role="in";
+  if (cups.includes(i)) cell.dataset.role="out";
+  cell.append(tag,height,mark);
+  $("cells").append(cell);
+  return {cell,height,mark,socket};
+});
+function render(note) {
+  const current = turns.at(-1), {heights,drops,won} = traces(current);
+  $("budget").textContent=current.size+" of "+limit+" shims in use";
+  $("undo").disabled=turns.length===1;
+  for (const [i,{cell,height,mark,socket}] of cells.entries()) {
+    height.textContent=heights[i];
+    if (socket) cell.setAttribute("aria-pressed",String(current.has(i)));
+    mark.textContent=current.has(i)?"+1":sources.includes(i)?"Start "+(sources.indexOf(i)+1):
+      cups.includes(i)?"Cup "+(cups.indexOf(i)+1):"";
+  }
+  for (const [i,p] of drops.entries()) {
+    const last=p.at(-1), result=last===cups[i]?"in its cup":cups.includes(last)?"wrong cup":"pooled";
+    $("path"+(i+1)).textContent=p.map(label).join(" → ")+" · "+result;
+    const offset=i===0?-8:8;
+    $("track"+(i+1)).setAttribute("points",p.map(n=>[50+(n%5)*100+offset,50+Math.floor(n/5)*100+offset].join(",")).join(" "));
+  }
+  $("message").textContent=won?"Both drops reached their own cups! "+note:note;
+}
+function toggle(i) {
+  const next=new Set(turns.at(-1)), had=next.has(i);
+  if (!had && next.size>=limit) { render("All three shims are in use. Remove one first."); return; }
+  if(had) next.delete(i); else next.add(i);
+  turns.push(next);
+  render((had?"Removed the shim at ":"Raised ")+label(i)+".");
+}
+$("undo").addEventListener("click",()=>{if(turns.length>1){turns.pop();render("Undid one change.");}});
+$("reset").addEventListener("click",()=>{turns=[new Set()];render("Cleared all shims.");});
+render("Pick a dashed socket to start.");
+</script>
+</html>
