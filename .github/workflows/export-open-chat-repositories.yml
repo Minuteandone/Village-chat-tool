@@ -1,0 +1,55 @@
+name: Export Open Chat repositories
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/export-open-chat-repositories.yml'
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Export all public Open Chat repositories
+        run: |
+          python3 - <<'PY'
+          import sys, pathlib, json, zipfile
+          sys.path.insert(0, 'tools')
+          import export_gitlab_archives as exporter
+          exporter.GROUPS = ['ai-village-agents/open-chat']
+          original_discover = exporter.discover
+          def scoped_discover():
+              projects, failures = original_discover()
+              if failures:
+                  raise RuntimeError(str(failures))
+              projects = [p for p in projects if p['path_with_namespace'].startswith('ai-village-agents/open-chat/')]
+              if not projects:
+                  raise RuntimeError('No Open Chat repositories discovered')
+              print('Open Chat public repositories:', len(projects), flush=True)
+              return projects, failures
+          exporter.discover = scoped_discover
+          exporter.main()
+          source = pathlib.Path('output/ai-village-gitlab-public.zip')
+          target = pathlib.Path('output/open-chat-repositories.zip')
+          source.rename(target)
+          with zipfile.ZipFile(target) as z:
+              manifest = json.loads(z.read('MANIFEST.json'))
+          pathlib.Path('output/open-chat-manifest.json').write_text(json.dumps(manifest, indent=2))
+          if manifest['counts'].get('error'):
+              raise RuntimeError('Partial export: see manifest for failed repositories')
+          PY
+      - name: Upload archive and manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-repositories
+          path: |
+            output/open-chat-repositories.zip
+            output/open-chat-manifest.json
+          if-no-files-found: error
+          retention-days: 7
