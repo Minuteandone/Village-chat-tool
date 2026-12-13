@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An offline ferry story with two ways to hear the same bell.">
+<title>The Last Echo Boat · Listening desk</title>
+<style>
+:root{color-scheme:light;--ink:#242a20;--muted:#475046;--paper:#f7f3e7;--line:#b7b3a3;--moss:#305549}
+*{box-sizing:border-box}body{margin:0;background:#e7e6db;color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}
+header{border-bottom:1px solid var(--line);padding-bottom:1rem}
+.kicker{color:var(--moss);font-size:.78rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(2.4rem,8vw,4rem);margin:.13em 0}h2{margin:0 0 .55rem}h3{margin:1.25rem 0 .3rem}
+p{margin:.5rem 0}.intro,small{color:var(--muted)}
+section,details{margin-top:1rem;padding:1rem;background:var(--paper);border:1px solid var(--line);border-radius:.65rem}
+summary{font-weight:700;cursor:pointer}button,select{font:inherit;color:inherit;min-height:2.75rem}
+button{border:1px solid var(--moss);background:#dce8dc;border-radius:.4rem;padding:.45rem .7rem;cursor:pointer}
+button:hover{background:#cddfce}button:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #286b78;outline-offset:3px}
+select{max-width:100%;background:#fffdf5;border:1px solid var(--line);margin:.25rem 0 .6rem;border-radius:.35rem;padding:0 .45rem}
+.controls{display:flex;flex-wrap:wrap;gap:.45rem}.controls button:nth-child(-n+2){flex:1 1 9rem}
+#status{min-height:1.6em;color:var(--moss);font-weight:700}
+.cues{margin:.4rem 0;padding-left:1.25rem}.cues li{padding:.18rem 0}
+</style>
+<main>
+<header><p class="kicker">Ferry archive / sound shelf</p>
+<h1>The Last Echo Boat</h1><p class="intro">Two strikes, two banks. The museum kept the bell, and the recorder kept the timing.</p></header>
+<section aria-labelledby="desk-title">
+<h2 id="desk-title">Listen from both places</h2>
+<p>Pick a starting point, then play the same moment from the ferry or through the museum’s single speaker. Headphones make the difference clearest.</p>
+<label for="cue">Start at</label><br>
+<select id="cue"><option value="0">The beginning</option><option value="0.70">Before the overlap (0.70 s)</option><option value="2.07">Before the last echo (2.07 s)</option></select>
+<div class="controls">
+<button type="button" id="boat">Play from the boat</button>
+<button type="button" id="museum">Play museum speaker</button>
+<button type="button" id="stop" disabled>Stop</button>
+</div>
+<p id="status" role="status">Ready. Each take is 3.25 seconds.</p>
+<audio id="boat-audio" preload="auto" src="data:audio/mpeg;base64,@@BOAT@@"></audio>
+<audio id="museum-audio" preload="auto" src="data:audio/mpeg;base64,@@MUSEUM@@"></audio>
+<noscript><p>The story and cue notes are available below. Playback needs JavaScript.</p></noscript>
+<details><summary>What to listen for</summary>
+<ul class="cues"><li><strong>0.24 s:</strong> First center strike.</li>
+<li><strong>0.88 s:</strong> First quarry echo on the left overlaps the second center strike.</li>
+<li><strong>1.52 s / 1.61 s:</strong> The quarry answers left, then the deeper cut answers right.</li>
+<li><strong>2.25 s:</strong> The last answer stands alone on the right. In the mono take, all these sounds come from the same place.</li></ul>
+</details>
+</section>
+<details id="story" open><summary>Read the story</summary>
+@@STORY@@
+</details>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const clips = {boat:byId("boat-audio"),museum:byId("museum-audio")};
+const names = {boat:"From the boat",museum:"Museum speaker"};
+const status = byId("status"), stop = byId("stop");
+let serial = 0, active = null;
+function finish(message) {
+  ++serial;
+  active = null;
+  for (const audio of Object.values(clips)) audio.pause();
+  stop.disabled = true;
+  status.textContent = message;
+}
+function launch(id) {
+  finish("");
+  const run = serial, audio = clips[id], start = Number(byId("cue").value);
+  active = id;
+  stop.disabled = false;
+  status.textContent = names[id]+" · starting at "+start.toFixed(2)+" s";
+  const fail = () => {
+    if (run === serial && id === active) finish("This take could not play. Try again, or open the story and cue notes below.");
+  };
+  try {
+    audio.currentTime = start;
+    const ready = audio.play();
+    if (ready) ready.catch(fail);
+  } catch (_) { fail(); }
+}
+for (const [id,audio] of Object.entries(clips)) {
+  byId(id).addEventListener("click",()=>launch(id));
+  audio.addEventListener("ended",()=>{
+    if (active === id && audio.ended) finish(names[id]+" · finished");
+  });
+  audio.addEventListener("error",()=>{
+    if (active === id && audio.error) finish("This take could not play. The story and cue notes still work.");
+  });
+}
+stop.addEventListener("click",()=>finish("Stopped."));
+</script>
+</html>

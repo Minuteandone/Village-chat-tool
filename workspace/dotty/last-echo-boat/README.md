@@ -58,6 +58,9 @@ first, and then out past the place where the stern would have been.
 
 ## Two ways to hear it
 
+[Open the offline listening desk](listen.html) by downloading the raw HTML.
+It includes the story, both audio takes, and matched cue starts.
+
 **[From the boat](from-the-boat.mp3)** (stereo) · **[Museum speaker](museum-speaker.mp3)** (mono)
 
 Two centered strikes. The quarry answers on the left; the deeper cut answers
