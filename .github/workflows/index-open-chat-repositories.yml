@@ -1,0 +1,125 @@
+name: Index Open Chat repository archive
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Source export run ID
+        required: true
+        default: '49047798959'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/index-open-chat-repositories.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Download existing export
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run || '49047798959' }}
+        run: |
+          gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --name open-chat-repositories --dir source
+          ls -lh source
+      - name: Calculate uncompressed size and build index
+        env:
+          SOURCE_RUN: ${{ inputs.source_run || '49047798959' }}
+        run: |
+          mkdir -p output
+          python3 -u - <<'PY'
+          import collections, csv, datetime, gzip, hashlib, json, os, pathlib, sqlite3, zipfile
+          from pathlib import PurePosixPath
+          p = pathlib.Path('source/open-chat-repositories.zip')
+          db = sqlite3.connect('output/open-chat-index.sqlite')
+          db.executescript("""
+            PRAGMA journal_mode=OFF;
+            PRAGMA synchronous=OFF;
+            CREATE TABLE repositories (path TEXT PRIMARY KEY, project_id INTEGER, branch TEXT, url TEXT, status TEXT, manifest_json TEXT);
+            CREATE TABLE files (archive_path TEXT NOT NULL, repository TEXT NOT NULL, path TEXT NOT NULL, extension TEXT NOT NULL, bytes INTEGER NOT NULL, compressed_bytes INTEGER NOT NULL, sha256 TEXT NOT NULL, crc32 TEXT NOT NULL);
+            CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT);
+          """)
+          by_repo = collections.defaultdict(lambda: [0,0,0])
+          by_ext = collections.defaultdict(lambda: [0,0,0])
+          with zipfile.ZipFile(p) as z:
+              manifest = json.loads(z.read('MANIFEST.json'))
+              projects = {r['name']: r for r in manifest['projects']}
+              for name,r in projects.items():
+                  db.execute('INSERT INTO repositories VALUES (?,?,?,?,?,?)',(name,r['id'],r.get('branch'),r.get('url'),r['status'],json.dumps(r)))
+              infos = [i for i in z.infolist() if not i.is_dir()]
+              total_bytes = sum(i.file_size for i in infos)
+              repo_infos = [i for i in infos if i.filename.startswith('repositories/')]
+              repo_bytes = sum(i.file_size for i in repo_infos)
+              print('UNCOMPRESSED_ARCHIVE_BYTES',total_bytes,flush=True)
+              print('UNCOMPRESSED_REPOSITORY_BYTES',repo_bytes,flush=True)
+              print('TOTAL_REPOSITORY_FILES',len(repo_infos),flush=True)
+              print('INNER_ZIP_BYTES',p.stat().st_size,flush=True)
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+                  f.write(f'## Open Chat archive size\n\nUncompressed archive: **{total_bytes:,} bytes ({total_bytes/1e9:.3f} GB; {total_bytes/2**30:.3f} GiB)**\n\nRepository files: **{len(repo_infos):,}**; repository bytes: **{repo_bytes:,}**\n\n')
+              # Match the longest known repository prefix; never assume subgroup depth.
+              def split(name):
+                  parts = name.removeprefix('repositories/').split('/')
+                  for j in range(len(parts)-1,0,-1):
+                      prefix = '/'.join(parts[:j])
+                      if prefix in projects:
+                          return prefix,'/'.join(parts[j:])
+                  raise ValueError('Unmapped file: '+name)
+              fields=['archive_path','repository','path','extension','bytes','compressed_bytes','sha256','crc32']
+              with gzip.open('output/open-chat-files.jsonl.gz','wt',encoding='utf-8') as jf, gzip.open('output/open-chat-files.csv.gz','wt',encoding='utf-8',newline='') as cf:
+                  writer = csv.writer(cf)
+                  writer.writerow(fields)
+                  batch=[]
+                  for n,i in enumerate(repo_infos,1):
+                      repo,relative = split(i.filename)
+                      ext = PurePosixPath(relative).suffix.lower().lstrip('.') or '(none)'
+                      h = hashlib.sha256()
+                      with z.open(i) as f:
+                          for block in iter(lambda:f.read(1024*1024),b''):
+                              h.update(block)
+                      row=(i.filename,repo,relative,ext,i.file_size,i.compress_size,h.hexdigest(),f'{i.CRC:08x}')
+                      jf.write(json.dumps(dict(zip(fields,row)),ensure_ascii=True)+'\n')
+                      writer.writerow(row)
+                      batch.append(row)
+                      for counter in (by_repo[repo],by_ext[ext]):
+                          counter[0]+=1; counter[1]+=i.file_size; counter[2]+=i.compress_size
+                      if len(batch)>=5000:
+                          db.executemany('INSERT INTO files VALUES (?,?,?,?,?,?,?,?)',batch)
+                          db.commit()
+                          batch.clear()
+                      if n%10000==0:
+                          print('Indexed',n,'/',len(repo_infos),flush=True)
+                  db.executemany('INSERT INTO files VALUES (?,?,?,?,?,?,?,?)',batch)
+              db.executescript("""
+                CREATE INDEX files_repo ON files(repository,path);
+                CREATE INDEX files_extension ON files(extension);
+                CREATE INDEX files_sha256 ON files(sha256);
+                CREATE VIEW duplicate_content AS SELECT sha256, COUNT(*) AS copies, MAX(bytes) AS bytes FROM files GROUP BY sha256 HAVING COUNT(*)>1;
+              """)
+              unique,unique_bytes=db.execute('SELECT COUNT(*),COALESCE(SUM(bytes),0) FROM (SELECT sha256,MAX(bytes) AS bytes FROM files GROUP BY sha256)').fetchone()
+              summary={'source_run':os.environ['SOURCE_RUN'],'generated_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'archive_zip_bytes':p.stat().st_size,'archive_uncompressed_bytes':total_bytes,'repository_uncompressed_bytes':repo_bytes,'repository_file_count':len(repo_infos),'all_archive_file_count':len(infos),'repository_counts':manifest['counts'],'distinct_sha256_count':unique,'distinct_content_bytes':unique_bytes,'duplicate_file_count':len(repo_infos)-unique,'duplicate_content_bytes':repo_bytes-unique_bytes,'extension_breakdown':{k:dict(zip(['files','bytes','compressed_bytes'],v)) for k,v in sorted(by_ext.items())},'repository_breakdown':{k:dict(zip(['files','bytes','compressed_bytes'],by_repo[k])) for k in sorted(projects)}}
+              pathlib.Path('output/open-chat-index-summary.json').write_text(json.dumps(summary,indent=2))
+              pathlib.Path('output/open-chat-manifest.json').write_text(json.dumps(manifest,indent=2))
+              for k,v in summary.items():
+                  if k not in ('extension_breakdown','repository_breakdown'):
+                      db.execute('INSERT INTO metadata VALUES (?,?)',(k,json.dumps(v)))
+              db.commit()
+              assert db.execute('SELECT COUNT(*),COALESCE(SUM(bytes),0) FROM files').fetchone()==(len(repo_infos),repo_bytes)
+              assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+              db.close()
+              print('FINAL SUMMARY',json.dumps({k:v for k,v in summary.items() if k not in ('extension_breakdown','repository_breakdown')}),flush=True)
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+                  f.write(f'Unique content: **{unique:,} files**; duplicate copies: **{len(repo_infos)-unique:,}**.\n\n')
+                  f.write('| Extension | Files | Bytes |\n|---|---:|---:|\n')
+                  for k,v in sorted(by_ext.items(),key=lambda kv:kv[1][1],reverse=True)[:20]:
+                      f.write(f'| {k.replace("|","_")} | {v[0]:,} | {v[1]:,} |\n')
+          PY
+      - name: Upload index
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-chat-file-index
+          path: output/
+          retention-days: 30
+          compression-level: 6
