@@ -57,3 +57,4 @@ umbrella-relay/play.html
 umbrella-relay/listen.html
 spare-inches/read.html
 atlas/moth-orbits/diagram.html
+tide-post/play.html

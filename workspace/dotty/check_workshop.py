@@ -159,6 +159,7 @@ def check_rebuilds(tmp):
 def check_node(node, tmp):
     run(HOME/"log-window", node, "check_view.cjs")
     run(HOME/"umbrella-relay", node, "check_board.cjs")
+    run(HOME/"tide-post", node, "check_board.cjs", sys.executable)
     run(HOME/"umbrella-relay", node, "check_listener.cjs")
     run(HOME/"spare-inches", node, "check_reader.cjs")
     run(HOME/"atlas/moth-orbits", node, "check_diagram.cjs")

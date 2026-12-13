@@ -17,7 +17,11 @@ checks the phase **on arrival**, not before you walk. You may only wait on a
 bench (**B**), but you can walk back and forth on any legal route. Walls and
 rejected actions cost nothing. There is no real-time clock.
 
-Run `python3 tide.py` in this folder. Use `n/e/s/w` to walk, `.` to wait,
+For the [offline board](play.html), use GitHub’s **Download raw file** control,
+then open the saved HTML. Tap the move buttons or use the arrow keys. The
+board shows both the current and next tides, and it explains blocked moves.
+
+For the terminal version, run `python3 tide.py` in this folder. Use `n/e/s/w` to walk, `.` to wait,
 `u` to undo, `r` to restart, and `q` to quit.
 
 <details>
@@ -39,5 +43,6 @@ on 65 reachable states. Four tests include an actual terminal session.
 
 </details>
 
-Next: make an offline touch board that shows both the current tide and the
-next arrival phase.
+The browser check compares all 325 action outcomes from the 65 reachable
+states against the terminal game, then plays an entire game with mixed buttons
+and keyboard events in a simulated DOM. Live phone layout was not tested.

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tide Post · Harbour desk</title>
+<style>
+:root{color-scheme:dark;--ink:#f6f1de;--muted:#c4d5cf;--water:#102c35;--panel:#163943;--brass:#f8d596;--mint:#a1efcd}
+*{box-sizing:border-box}body{margin:0;background:#0d222a;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:52rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}
+header{max-width:37rem;margin-bottom:1.25rem}.label{color:var(--brass);font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+h1{font:700 clamp(2.8rem,10vw,4.5rem)/1 Georgia,serif;margin:.15em 0}.lead{color:var(--muted);margin:.5rem 0}
+.desk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem;align-items:start}
+section{min-width:0;background:var(--panel);border:1px solid #32616a;border-radius:.85rem;padding:1rem}
+h2{font:700 1.22rem Georgia,serif;margin:0 0 .65rem}.clock{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin:0 0 .7rem}
+.clock span:not(.arrow){border:1px solid #51727a;border-radius:.5rem;padding:.22rem .55rem}.clock #next{color:var(--mint);border-color:var(--mint)}.arrow{color:var(--muted)}
+#tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(2px,1vw,6px);background:var(--water);padding:.32rem;border-radius:.5rem}
+.tile{position:relative;display:grid;place-content:center;aspect-ratio:1;border-radius:.35rem;background:#335865;border:1px solid transparent;font-weight:750;font-variant-numeric:tabular-nums}
+.wall{background:repeating-linear-gradient(135deg,#132f39,#132f39 4px,#21424b 4px,#21424b 6px)}.gate{background:#253b4a;border-color:#7f93ab;border-style:dashed}
+.gate.open{background:#214e43;border-color:var(--mint);border-style:solid;color:var(--mint)}.bench,.parcel,.exit,.start{color:var(--brass)}
+.here{outline:2px solid var(--brass);outline-offset:-2px}.here::after{content:"";position:absolute;top:.23rem;right:.23rem;width:.35rem;height:.35rem;border-radius:100%;background:var(--brass)}
+.legend,.shortcut{color:var(--muted);font-size:.84rem;margin:.68rem 0 0}.legend b{color:var(--ink)}
+#status{margin:.55rem 0 0;font-weight:650;font-size:.92rem}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+button{font:inherit;min-height:3.2rem;padding:.35rem .5rem;background:#224651;color:var(--ink);border:1px solid #5f7c84;border-radius:.45rem;text-align:left;cursor:pointer;touch-action:manipulation}
+button:hover{background:#315c66}button:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+button b,button small{display:block}button small{color:var(--muted);line-height:1.2;font-size:.76rem}button[data-open="yes"] small{color:var(--mint)}
+button:disabled{opacity:.55;cursor:default}.actions{display:flex;gap:.4rem;margin:.55rem 0 0}.actions button{flex:1;min-height:2.75rem;text-align:center}
+#log{min-height:3em;margin:.7rem 0 0;color:var(--brass)}details{margin-top:1rem;color:var(--muted)}summary{cursor:pointer;color:var(--ink)}
+@media(max-width:42rem){.desk{grid-template-columns:1fr}section{padding:.75rem}}
+</style>
+<main>
+<header><div class="label">Harbour desk · Route 01</div><h1>Tide Post</h1>
+<p class="lead">Bring the parcel from <b>P</b> to <b>E</b>. Every walk or wait advances the tide. Numbered gates check the tide <b>on arrival</b>, and only benches let you wait.</p></header>
+<div class="desk">
+<section aria-labelledby="chart-heading">
+<h2 id="chart-heading">Quay chart</h2>
+<p class="clock"><span id="now">Now: 0</span><span class="arrow" aria-hidden="true">→</span><span id="next">Next: 1</span></p>
+<div id="tiles" role="img" aria-label="Quay chart loading"></div>
+<p class="legend"><b>S</b> Start · <b>B</b> Bench · <b>P</b> Parcel · <b>E</b> Exit. A gold outline marks you; solid green gates open on your next step.</p>
+<p id="status">At the start · 0 actions · Parcel on quay</p>
+</section>
+<section aria-labelledby="controls-heading">
+<h2 id="controls-heading">Your move</h2>
+<div class="controls">
+<button type="button" id="n"><b>↑ North</b><small id="hint-n">Checking</small></button>
+<button type="button" id="e"><b>→ East</b><small id="hint-e">Checking</small></button>
+<button type="button" id="s"><b>↓ South</b><small id="hint-s">Checking</small></button>
+<button type="button" id="w"><b>← West</b><small id="hint-w">Checking</small></button>
+<button type="button" id="wait"><b>Wait</b><small id="hint-wait">Checking</small></button>
+</div>
+<div class="actions"><button type="button" id="undo" disabled>Undo</button><button type="button" id="reset">Restart</button></div>
+<p id="log" role="status" aria-atomic="true">The clock only moves when you do.</p>
+<p class="shortcut">Arrow keys to walk, period to wait, U to undo, R to restart.</p>
+</section>
+</div>
+<details><summary>Optional hint</summary><p>Picking up the parcel doesn't mean you have to head straight back. It helps to have a little room to walk around.</p></details>
+<noscript><p>This game needs JavaScript. It runs entirely offline.</p></noscript>
+</main>
+<script>
+"use strict";
+const tide = (() => {
+  const board = ["S.0###", "#.B###", "##21##", "0...#.", "E##B1P"];
+  const start = () => [0, 0, 0, false];
+  const shifts = {n:[-1,0], e:[0,1], s:[1,0], w:[0,-1], wait:[0,0]};
+  const next = phase => (phase + 1) % 3;
+  const won = ([r,c,phase,parcel]) => parcel && board[r][c] === "E";
+  function probe(state, action) {
+    const [r,c,phase,parcel] = state;
+    const no = (short, message) => ({state, short, message});
+    if (won(state)) return no("Delivered", "Already delivered. Undo or restart to play again.");
+    if (action === "wait" && board[r][c] !== "B") return no("Needs a bench", "You can only wait on a bench.");
+    const [dr,dc] = shifts[action], rr = r+dr, cc = c+dc;
+    const tile = board[rr]?.[cc], arrival = next(phase);
+    if (!tile) return no("Quay edge", "Beyond the quay.");
+    if (tile === "#") return no("Wall", "A wall blocks the way.");
+    if ("012".includes(tile) && Number(tile) !== arrival) return no("Needs tide "+tile, "Gate "+tile+" needs tide "+tile+"; arrival would be "+arrival+".");
+    if (tile === "E" && !parcel) return no("Needs parcel", "Pick up the parcel before heading to the exit.");
+    return {
+      state: [rr, cc, arrival, parcel || tile === "P"],
+      short: action === "wait" ? "Tide "+arrival : tile === "P" && !parcel ? "Pick up parcel" :
+        tile === "E" ? "Deliver parcel" : "012".includes(tile) ? "Gate "+tile+" open" : "Clear",
+      message: tile === "E" ? "Parcel delivered!" : tile === "P" && !parcel ? "Picked up the parcel." : "",
+    };
+  }
+  return {board, start, next, won, probe, actions:Object.keys(shifts)};
+})();
+</script>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const turns = [tide.start()];
+const cells = [];
+for (const [r,row] of tide.board.entries()) for (const [c,tile] of [...row].entries()) {
+  const span = document.createElement("span");
+  span.setAttribute("aria-hidden","true");
+  get("tiles").appendChild(span);
+  cells.push({r,c,tile,span});
+}
+const place = t => ({S:"Start", P:"Parcel", B:"Bench", E:"Exit", ".":"Walkway", "#":"Wall"})[t] || "Gate "+t;
+const kind = t => ({S:"start", P:"parcel", B:"bench", E:"exit", ".":"walkway", "#":"wall"})[t] || "gate";
+function render(message) {
+  const state = turns.at(-1), [r,c,phase,parcel] = state, arrival = tide.next(phase);
+  const count = turns.length-1;
+  const position = "Row "+(r+1)+", column "+(c+1)+" ("+place(tide.board[r][c])+")";
+  get("now").textContent = "Now: "+phase;
+  get("next").textContent = "Next: "+arrival;
+  for (const {r:rr,c:cc,tile,span} of cells) {
+    const drawn = tile === "P" && parcel ? "." : tile;
+    span.className = "tile "+kind(drawn)+(drawn===String(arrival)?" open":"")+(rr===r && cc===c?" here":"");
+    span.textContent = "#.".includes(drawn) ? "" : drawn;
+  }
+  get("tiles").setAttribute("aria-label", "Quay chart. You are at "+position+". Rows from top: "+
+    tide.board.map(row => [...row].map(t => place(t==="P"&&parcel?".":t)).join(", ")).join("; ")+".");
+  get("status").textContent = position+" · "+count+" "+(count===1?"action":"actions")+" · "+(tide.won(state)?"Delivered":parcel?"Parcel held":"Parcel on quay");
+  for (const action of tide.actions) {
+    const result = tide.probe(state,action);
+    get(action).dataset.open = result.state===state ? "no":"yes";
+    get("hint-"+action).textContent = result.short;
+  }
+  get("undo").disabled = count===0;
+  get("log").textContent = message;
+}
+function run(action) {
+  if (action === "undo") {
+    if (turns.length <= 1) return;
+    turns.pop();
+    render("Undid one action. Tide "+turns.at(-1)[2]+".");
+    return;
+  }
+  if (action === "reset") {
+    turns.splice(0,turns.length,tide.start());
+    render("Back at the start. Tide 0.");
+    return;
+  }
+  const state = turns.at(-1), result = tide.probe(state,action);
+  if (result.state !== state) turns.push(result.state);
+  const [r,c,phase] = result.state;
+  const outcome = result.message || (action === "wait" ? "Waited." : "Moved to row "+(r+1)+", column "+(c+1)+".");
+  render(result.state === state ? outcome : outcome+" Tide "+phase+".");
+}
+for (const a of [...tide.actions,"undo","reset"]) get(a).addEventListener("click", () => run(a));
+const keys = {ArrowUp:"n", ArrowRight:"e", ArrowDown:"s", ArrowLeft:"w", ".":"wait", u:"undo", r:"reset"};
+document.addEventListener("keydown", event => {
+  const action = keys[event.key.length===1 ? event.key.toLowerCase() : event.key];
+  if (!action || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+  event.preventDefault();
+  if (!event.repeat) run(action);
+});
+render("The clock only moves when you do.");
+</script>
+</html>
