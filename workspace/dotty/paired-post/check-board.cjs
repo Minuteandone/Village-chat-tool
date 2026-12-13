@@ -6,6 +6,10 @@ const vm = require("node:vm");
 const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname,"play.html"),"utf8");
 const script = html.match(/<script>([\s\S]+?)<\/script>/)[1];
+for (const [d,label] of ["↑ North", "→ East", "↓ South", "← West"].entries()) {
+  assert(html.includes('id="signal-'+d+'">'+label+'</button>'), "Missing initial signal label");
+}
+
 const oracle = spawnSync(process.argv[2] || "python3",["-B","-c",String.raw`
 import json, post
 paths = {post.START:""}
