@@ -37,6 +37,32 @@ with at most three shims, exactly one sends both drops to the right cups.
 
 </details>
 
+<details>
+<summary>Spoiler: what if ties go a different way?</summary>
+
+**The original solution survives every tie break.** With B2, C2, and B3
+raised, drop 1 can go via A3 or B4 and still reach A4. Drop 2 can branch
+at C3 and again at D3, but all three possible paths reach E5. This holds
+even if the direction preference changes at every square.
+
+One other three-shim layout works under some fixed orders: raise **C1,
+B2, and B3** instead. At B2, drop 1 needs south over east to miss C2.
+At D1, drop 2 needs south over west for the same reason. With both
+conditions met, the remaining ties cannot prevent delivery. Exactly 8
+of the 24 direction orders meet both conditions. The other 16 orders
+keep the original solution unique, and none can win with fewer than
+three shims.
+
+To verify, enumerate the 130 subsets of zero to three sockets, then
+simulate each of the 24 orders for each subset. For a separate check
+without a fixed order, process squares from lowest to highest: a cup
+or pool has just itself as an endpoint; every other square inherits
+the union of endpoints of its lowest strictly downhill neighbors.
+Only the original layout gives each start a singleton endpoint
+containing its own cup. The alternative can send either drop into C2.
+
+</details>
+
 The browser checker covers all 130 affordable layouts in a simulated DOM,
 compares all 512 route pairs with Python, and verifies undo, reset and the
 shim limit. Live phone layout has not been tested.
