@@ -53,3 +53,4 @@ pocket-sounding/play.html
 hold-for-four/play.html
 hold-for-four/listen.html
 platform-two-sound/read.html
+umbrella-relay/play.html

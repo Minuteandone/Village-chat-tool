@@ -13,7 +13,9 @@ Get **A** to **a** and **B** to **b**, with **B** holding the umbrella. A starts
 
 The couriers cannot share a square. To pass the umbrella, stand on adjacent ordinary covered squares (a starting square or door counts). Only cardinal adjacency counts.
 
-From the workshop folder, run:
+Download [play.html](play.html) and open it in a browser to play offline. Choose a courier, then tap an arrow or an outlined destination. The board says when a handoff is possible and why a blocked move fails.
+
+For the terminal edition, run from the workshop folder:
 
 ~~~sh
 python umbrella-relay/relay.py

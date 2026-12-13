@@ -158,6 +158,7 @@ def check_rebuilds(tmp):
 
 def check_node(node, tmp):
     run(HOME/"log-window", node, "check_view.cjs")
+    run(HOME/"umbrella-relay", node, "check_board.cjs")
     # These builders write into their own directory. Stage just their sources.
     for folder, engine in (("hollow-post", "core.js"), ("second-porter", "engine.js")):
         stage = tmp/folder
@@ -340,6 +341,7 @@ def main():
         python(HOME/"moon-on-loan", "build_reader.py", "--check")
         python(HOME/"moon-on-loan", "check_reader.py")
         python(HOME/"paired-post", "post.py", "--verify")
+        python(HOME/"umbrella-relay", "build_board.py", "--check")
         python(HOME/"pocket-sounding", "cave.py", "--verify")
         python(HOME/"hold-for-four", "-m", "unittest")
         python(HOME/"hold-for-four", "build_board.py", "--check")

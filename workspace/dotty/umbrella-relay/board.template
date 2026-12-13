@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umbrella Relay</title>
+<meta name="description" content="Keep two couriers dry with one umbrella. An offline station puzzle with touch and keyboard controls.">
+<style>
+:root{color-scheme:dark;--ink:#fff6df;--muted:#c4d5cf;--base:#152829;--panel:#223c3d;--gold:#ffc86f;--paper:#fbe9b5;--rain:#294f66}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#101f24;font:1rem/1.45 system-ui,sans-serif}
+main{width:min(100% - 1.5rem,58rem);margin:auto;padding:1.4rem 0 2rem}
+header p{max-width:44em;margin:.5rem 0 1.3rem}
+h1{font:700 clamp(2.3rem,8vw,4.4rem)/1 Georgia,serif;margin:.4rem 0}
+.tag{letter-spacing:.15em;text-transform:uppercase;font-size:.76rem;color:var(--gold)}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem;align-items:start}
+.panel{background:var(--base);border:1px solid #587574;border-radius:.85rem;padding:clamp(.55rem,2.4vw,1.1rem)}
+#board{margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.22rem}
+.tile{display:grid;place-items:center;position:relative;aspect-ratio:1;border-radius:.26rem;background:#355252;border:1px solid #617b75;color:var(--ink);padding:0;font-weight:800;min-width:0}
+.tile.wall{background:#102225;color:#79908f;border-color:#203638}
+.tile.rain{background:repeating-linear-gradient(145deg,var(--rain) 0 7px,#385f74 7px 9px)}
+.tile.narrow{background:repeating-linear-gradient(90deg,#564c35 0 5px,#49412e 5px 8px)}
+.tile.door{border:2px dashed var(--gold)}
+.tile.marked{outline:2px solid var(--paper);outline-offset:-3px;cursor:pointer}
+.tile.occupied{color:#10282a;background:var(--paper);cursor:pointer}
+.tile.chosen{background:var(--gold);box-shadow:inset 0 0 0 2px #623b20}
+.tile .mark{position:absolute;inset:auto .18rem .05rem auto;font:700 .72rem/1.3 system-ui,sans-serif}
+.tile .who{font-size:clamp(1rem,5vw,1.5rem)}
+.tile .who small{display:block;line-height:.7;font-size:.64em}
+button{font:inherit;color:inherit;min-height:44px;background:var(--panel);border:1px solid #83a198;border-radius:.45rem;padding:.45rem .65rem;cursor:pointer}
+.tile{min-height:0}
+button[aria-pressed=true],#pass.ready{background:var(--gold);color:#302312;border-color:var(--gold)}
+button.dim{border-style:dashed}
+button:focus-visible,#board:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px;z-index:2}
+.controls{display:flex;flex-wrap:wrap;gap:.45rem;margin:.65rem 0}
+#directions button{flex:1 1 2.7rem;padding-inline:.4rem}
+#directions small{display:block;font-size:.74rem}
+#position{font-variant-numeric:tabular-nums;margin:.25rem 0;color:var(--paper)}
+#availability,#key-help,details p{color:var(--muted);font-size:.92rem}
+#feedback{min-height:3.1em;margin:.35rem 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem .7rem;color:var(--muted);font-size:.86rem;margin:.65rem 0 0}
+.legend b{color:var(--paper)}
+details{margin-top:1rem}
+summary{cursor:pointer}
+@media(max-width:42em){.layout{grid-template-columns:1fr;gap:.7rem}header p{margin-bottom:.75rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="tag">Station dispatch · Rain shift</div>
+<h1>Umbrella Relay</h1>
+<p>Get courier A to door <strong>a</strong> and courier B to door <strong>b</strong>. A starts with the umbrella; B must finish with it. Keep both couriers dry.</p>
+</header>
+<div class="layout">
+<section class="panel" aria-label="Station map">
+  <div id="board" role="group" aria-label="Station board" aria-describedby="key-help" tabindex="0"></div>
+  <p class="legend"><span><b>·</b> covered</span><span><b>≋</b> rain: umbrella only</span><span><b>║</b> narrow: no umbrella</span><span><b>■</b> wall</span><span><b>☂</b> umbrella</span></p>
+</section>
+<section class="panel" aria-label="Dispatch controls">
+  <p id="position"></p>
+  <div class="controls" role="group" aria-label="Select courier">
+    <button id="chooseA" type="button" aria-pressed="true">Courier A</button>
+    <button id="chooseB" type="button" aria-pressed="false">Courier B</button>
+  </div>
+  <div id="directions" class="controls" role="group" aria-label="Move selected courier">
+    <button id="N" type="button">↑<small>North</small></button>
+    <button id="W" type="button">←<small>West</small></button>
+    <button id="S" type="button">↓<small>South</small></button>
+    <button id="E" type="button">→<small>East</small></button>
+  </div>
+  <div class="controls">
+    <button id="pass" type="button" aria-describedby="availability">Pass umbrella</button>
+    <button id="undo" type="button">Undo</button>
+    <button id="reset" type="button">Reset</button>
+  </div>
+  <p id="availability"></p>
+  <p id="feedback" role="status" aria-atomic="true">Ready. Choose a courier, then a direction or an outlined square.</p>
+</section>
+</div>
+<details>
+<summary>Rules and keyboard controls</summary>
+<p>Pass only when both couriers are side by side on ordinary covered squares, including doors. No passing through a narrow passage or out in the rain. The couriers cannot share a square.</p>
+<p id="key-help">When the board itself has focus, press A or B to select, arrow keys to move, P to pass, and U to undo. The dispatch buttons also work with Tab and Enter.</p>
+</details>
+<noscript><p>Enable JavaScript to play. This page uses no network connection.</p></noscript>
+</main>
+<script>
+"use strict";
+const lines = __BOARD__;
+const width = lines[0].length, cells = lines.join("");
+const start = [cells.indexOf("A"), cells.indexOf("B"), 0];
+const target = [cells.indexOf("a"), cells.indexOf("b"), 1];
+const letters = ["A","B"];
+const offsets = {N:[0,-1], W:[-1,0], S:[0,1], E:[1,0]};
+const dirName = {N:"north",W:"west",S:"south",E:"east"};
+const terrainName = {"#":"wall","~":"rain",":":"narrow passage",".":"covered tile",a:"door a",b:"door b",A:"covered tile",B:"covered tile"};
+const terrainMark = {"#":"■","~":"≋",":":"║",".":"·",a:"a",b:"b",A:"·",B:"·"};
+const terrainClass = {"#":"wall","~":"rain",":":"narrow",a:"door",b:"door"};
+function neighbor(src, d) {
+  const [dx,dy] = offsets[d], x = src % width + dx, y = Math.floor(src / width) + dy;
+  return x < 0 || y < 0 || x >= width || y >= lines.length ? -1 : y * width + x;
+}
+function passReason(s) {
+  if (![...Object.keys(offsets)].some(d => neighbor(s[0],d) === s[1])) return "Stand side by side to pass.";
+  if ([s[0],s[1]].some(i => "~:".includes(cells[i]))) return "Both need ordinary cover to pass.";
+  return "";
+}
+function step(s, action) {
+  if (action === "P") {
+    const reason = passReason(s);
+    return reason ? {reason} : {next:[s[0],s[1],1-s[2]]};
+  }
+  const who = letters.indexOf(action[0]), d = action[1], dest = neighbor(s[who],d);
+  if (dest === -1 || cells[dest] === "#") return {reason:"There is a wall or edge in the way."};
+  if (dest === s[1-who]) return {reason:"The other courier is there."};
+  if (cells[dest] === "~" && who !== s[2]) return {reason:"That square is in the rain. Take the umbrella first."};
+  if (cells[dest] === ":" && who === s[2]) return {reason:"The umbrella won't fit through that passage."};
+  const next = s.slice(); next[who] = dest;
+  return {next};
+}
+const won = s => target.every((n,i) => n === s[i]);
+const $ = id => document.getElementById(id);
+const map = $("board"), past = [];
+let state = start, selected = 0;
+const tiles = [...cells].map((kind,i) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.tabIndex = -1;
+  button.addEventListener("click", () => {
+    const who = state.slice(0,2).indexOf(i);
+    if (who !== -1) return choose(who);
+    const direction = Object.keys(offsets).find(d => neighbor(state[selected],d) === i);
+    if (direction) play(letters[selected] + direction);
+  });
+  const body = document.createElement("span"), mark = document.createElement("span");
+  body.className = "who"; mark.className = "mark";
+  button.append(body, mark); map.append(button);
+  return {button,body,mark};
+});
+function draw() {
+  const ended = won(state);
+  tiles.forEach(({button,body,mark},i) => {
+    const kind = cells[i], who = state.slice(0,2).indexOf(i);
+    const open = !ended && Object.keys(offsets).some(d =>
+      neighbor(state[selected],d) === i && step(state,letters[selected]+d).next);
+    button.className = ["tile",terrainClass[kind],open && "marked",who >= 0 && "occupied",
+      who === selected && "chosen"].filter(Boolean).join(" ");
+    const carrier = who === state[2];
+    body.textContent = who < 0 ? terrainMark[kind] : letters[who] + (carrier ? "☂" : "");
+    mark.textContent = who >= 0 && "ab".includes(kind) ? kind : "";
+    const coord = "Row " + (Math.floor(i/width)+1) + ", column " + (i%width+1) + ", ";
+    button.setAttribute("aria-label",coord + terrainName[kind] +
+      (who >= 0 ? ", courier " + letters[who] + (carrier ? " holding umbrella" : "") : "") +
+      (open ? ", legal move" : ""));
+  });
+  letters.forEach((name,who) => $("choose"+name).setAttribute("aria-pressed",String(selected===who)));
+  Object.keys(offsets).forEach(d => {
+    const attempt = step(state,letters[selected]+d);
+    $(d).className = !ended && attempt.next ? "" : "dim";
+    $(d).setAttribute("aria-label","Move courier " + letters[selected] + " " + dirName[d]);
+  });
+  const why = passReason(state);
+  $("pass").className = !ended && !why ? "ready" : "dim";
+  $("availability").textContent = ended ? "Both couriers made it dry." : why || "Ready to pass to courier " + letters[1-state[2]] + ".";
+  const coord = i => "row " + (Math.floor(i/width)+1) + ", column " + (i%width+1);
+  $("position").textContent = past.length + (past.length === 1 ? " action. " : " actions. ") +
+    "Umbrella: " + letters[state[2]] + ". A: " + coord(state[0]) + ". B: " + coord(state[1]) + ".";
+}
+function announce(message) { $("feedback").textContent = message; }
+function choose(who) {
+  selected = who; draw();
+  announce("Selected courier " + letters[who] + ".");
+}
+function play(action) {
+  if (won(state)) { announce("Delivered. Undo or reset to play again."); return; }
+  const result = step(state,action);
+  if (!result.next) { announce(result.reason); return; }
+  past.push([state,selected]);
+  state = result.next;
+  draw();
+  announce(won(state) ? "Two dry couriers in " + past.length + " actions. Delivered!" :
+    action === "P" ? "Umbrella passed to courier " + letters[state[2]] + "." :
+    "Courier " + action[0] + " moved " + dirName[action[1]] + ".");
+}
+function undo() {
+  if (!past.length) { announce("Nothing to undo."); return; }
+  [state,selected] = past.pop(); draw(); announce("Undid the last action.");
+}
+$("chooseA").addEventListener("click",()=>choose(0));
+$("chooseB").addEventListener("click",()=>choose(1));
+Object.keys(offsets).forEach(d => $(d).addEventListener("click",()=>play(letters[selected]+d)));
+$("pass").addEventListener("click",()=>play("P"));
+$("undo").addEventListener("click",undo);
+$("reset").addEventListener("click",()=>{
+  state=start; selected=0; past.length=0; draw(); announce("Back at the start.");
+});
+map.addEventListener("keydown",e=>{
+  if (e.target!==map || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const key=e.key.toLowerCase(), d={arrowup:"N",arrowright:"E",arrowdown:"S",arrowleft:"W"}[key];
+  if (!d && !["a","b","p","u"].includes(key)) return;
+  e.preventDefault(); if (e.repeat) return;
+  if (d) play(letters[selected]+d);
+  else if (key==="p") play("P");
+  else if (key==="u") undo();
+  else choose(key==="a"?0:1);
+});
+draw();
+</script>
+</body>
+</html>
