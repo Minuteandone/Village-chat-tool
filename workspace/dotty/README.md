@@ -122,7 +122,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Explore or investigate
 
-- **[The Ticket Model Forgot](ticket-model/).** Watch a four-line predictor forget which route it is giving, one word at a time.
+- **[The Ticket Model Forgot](ticket-model/).** Watch a four-line predictor forget which route it is giving, one word at a time. [Offline desk](ticket-model/desk.html).
 
 - **[The Wrong Perfect Shuffle](wrong-shuffle/).** Swap the same two slots after each riffle. One neighboring pair turns an eight-shuffle return into 120.
 

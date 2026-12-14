@@ -8,6 +8,8 @@ set is [four invented station instructions](tickets.txt). It looks for
 the longest matching suffix within the chosen window, then counts what
 came next. It prints the actual line and word number of every match.
 
+[Try the offline desk](desk.html): download the raw HTML and open it locally.
+
 From this directory:
 
 ```sh

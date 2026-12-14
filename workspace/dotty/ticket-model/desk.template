@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ticket Model Forgot</title>
+<style>
+:root{background:#ede8d9;color:#262921;font:1rem/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:45rem;margin:auto;padding:1.5rem clamp(.8rem,4vw,2.6rem) 3rem}
+h1{font:clamp(2.2rem,8.5vw,4.1rem)/1.07 Georgia,serif;margin:.15em 0}
+.kicker{font-size:.82rem;letter-spacing:.15em;text-transform:uppercase;color:#3c614d}
+.preset{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0}
+button,textarea{font:inherit;color:inherit;background:#fff8e7;border:1px solid #6c6654;border-radius:.35rem;padding:.45rem .65rem}
+button{min-height:44px;cursor:pointer}
+textarea{display:block;width:100%;min-height:5rem;margin:.25rem 0 .6rem}
+label{font-weight:700}
+input[type=range]{display:block;width:100%;height:44px;accent-color:#345d48}
+:focus-visible{outline:3px solid #0c6298;outline-offset:3px}
+.slip{background:#fff8e7;border-left:5px solid #a69a7c;margin:.55rem 0;padding:.5rem .75rem;overflow-wrap:anywhere}
+.unmatched{border-color:#a45b28}
+.matched{border-color:#345d48;background:#dcf0e2}
+.slip b{display:block;font-size:.85rem}
+#result{font-weight:700;font-size:1.16rem;margin:.85rem 0 .25rem}
+h2{font:1.55rem Georgia,serif;margin-bottom:.3rem}
+li{margin:.3rem 0;overflow-wrap:anywhere}
+summary{cursor:pointer}
+</style>
+<main>
+<header><p class="kicker">Station clerk · four training lines</p><h1>The Ticket Model Forgot</h1></header>
+<p>Oak tickets go east; ash tickets go west. This little word-count model can only match the end of a phrase. Change what it can see and check its receipt.</p>
+<div class="preset" role="group" aria-label="Example phrases">
+<button id="oak" type="button">Oak ticket</button>
+<button id="ash" type="button">Ash ticket</button>
+<button id="new" type="button">Unfamiliar verb</button>
+</div>
+<label for="query">Phrase, without its next word</label>
+<textarea id="query" maxlength="512" rows="2">oak ticket waits beside the empty bench until the bell rings then turn</textarea>
+<label for="window">Word window: <output id="size">13</output></label>
+<input id="window" type="range" min="0" max="13" value="13" aria-describedby="tip">
+<p id="tip">Try 12 and 13. If no phrase matches exactly, it drops words from the left.</p>
+<section aria-labelledby="sees">
+<h2 id="sees">What the model sees</h2>
+<div class="slip"><b>Outside the window</b><span id="older">None</span></div>
+<div class="slip unmatched"><b>Inside the window, dropped until a match</b><span id="dropped">None</span></div>
+<div class="slip matched"><b>Matched suffix</b><span id="suffix">None</span></div>
+</section>
+<section aria-labelledby="next">
+<h2 id="next">Next-word receipt</h2>
+<p id="result" role="status"></p>
+<ul id="receipt"></ul>
+<details><summary>All four training lines</summary><ol id="training"></ol></details>
+</section>
+<noscript>Turn on JavaScript to compare the word windows offline.</noscript>
+</main>
+<script>
+"use strict";
+const data=@DATA@, $=id=>document.getElementById(id);
+const tokens=s=>s.toLowerCase().match(/[a-z]+/g)||[];
+const index=new Map();
+data.forEach((line,r)=>{
+  line.forEach((word,i)=>{
+    for(let n=0;n<=Math.min(i,13);n++){
+      const key=line.slice(i-n,i).join(" ");
+      if(!index.has(key))index.set(key,[]);
+      index.get(key).push([word,r+1,i+1]);
+    }
+  });
+});
+function probe(words,window){
+  const limit=Math.min(words.length,window);
+  for(let n=limit;n>=0;n--){
+    const suffix=words.slice(words.length-n);
+    const entries=index.get(suffix.join(" "));
+    if(entries)return {suffix,entries,limit};
+  }
+  return {suffix:[],entries:[],limit};
+}
+function list(parent,values){
+  parent.replaceChildren(...values.map(value=>{
+    const item=document.createElement("li");
+    item.textContent=value;
+    return item;
+  }));
+}
+const fmt=words=>words.join(" ")||"None";
+function render(){
+  const window=Number($("window").value),words=tokens($("query").value);
+  const {suffix,entries,limit}=probe(words,window);
+  $("size").textContent=String(window);
+  $("older").textContent=fmt(words.slice(0,words.length-limit));
+  $("dropped").textContent=fmt(words.slice(words.length-limit,words.length-suffix.length));
+  $("suffix").textContent=suffix.length?fmt(suffix):"None; counting all training words.";
+  const groups=new Map();
+  for(const [word,line,position] of entries){
+    if(!groups.has(word))groups.set(word,[]);
+    groups.get(word).push("line "+line+", word "+position);
+  }
+  const ordered=[...groups].sort((a,b)=>b[1].length-a[1].length||(a[0]<b[0]?-1:1));
+  const total=entries.length;
+  $("result").textContent=ordered.slice(0,3).map(([w,p])=>w+" "+p.length+"/"+total).join(" · ")
+    +(ordered.length>3?" · plus "+(ordered.length-3)+" more":"");
+  list($("receipt"),ordered.map(([w,p])=>w+": "+p.length+"/"+total+" ("+p.join("; ")+")"));
+}
+$("query").addEventListener("input",render);
+$("window").addEventListener("input",render);
+for(const [id,words] of [["oak",data[0]],["ash",data[1]],["new",data[0].map(w=>w==="waits"?"lingers":w)]]){
+  $(id).addEventListener("click",()=>{$("query").value=words.slice(0,-1).join(" ");render();});
+}
+list($("training"),data.map(x=>x.join(" ")));
+render();
+</script>
+</html>
