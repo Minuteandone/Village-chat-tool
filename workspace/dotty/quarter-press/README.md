@@ -31,3 +31,28 @@ paths to each state, then counts winning paths across all die
 positions and orientations at the first winning depth.
 
 </details>
+
+<details>
+<summary>Spoiler: why 14 is the minimum, without a full search</summary>
+
+**At least eight slides.** Every corner of the paper needs ink. The
+die can reach each corner only from its matching corner position, two
+slides from the starting center and at least two from any other
+corner position. Visiting all four costs at least eight slides.
+
+**At least six presses.** Each press toggles three squares, so it
+changes the parity of the ink count. The finished lighthouse has ten
+inked squares, so the number of presses must be even. Four presses
+would need to ink one corner each. That confines the four presses to
+the four disjoint 2×2 quadrants, leaving exactly three inked squares
+in each. The two upper quadrants need only two apiece. Four cannot
+work, and fewer cannot reach all corners.
+
+The route above attains both bounds together. To check uniqueness
+without searching all reachable states, start with the 16 possible
+eight-slide routes: choose a starting corner, one of its two approaches
+from center, and which way to go around the perimeter. Insert six
+presses into the nine stops, allowing consecutive presses. That gives
+16 × 3,003 = 48,048 sequences; exactly one prints the lighthouse.
+
+</details>
