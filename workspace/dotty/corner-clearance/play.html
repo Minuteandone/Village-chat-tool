@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Move a two-ended crate without clipping the shelves. Preview every swept corner before moving.">
+<title>Corner Clearance</title>
+<style>
+:root{color-scheme:light;background:#ecebe1;color:#203127;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:56rem;padding:1rem;margin:auto}
+h1{font:700 clamp(2.2rem,8vw,4rem)/1.05 Georgia,serif;margin:.2em 0}
+h2{font-size:1.15rem}
+.kicker{letter-spacing:.14em;text-transform:uppercase;font-weight:700;font-size:.78rem}
+.desk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem;align-items:start}
+section{background:#fcfaee;border:1px solid #9ca491;border-radius:.4rem;padding:.8rem;min-width:0}
+#board{aspect-ratio:1;max-width:30rem;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:.3rem;gap:.18rem;background:#4d6252;border-radius:.3rem}
+.cell{background:#e3e8d4;display:flex;align-items:center;justify-content:center;font-weight:800;font-family:ui-monospace,monospace;min-width:0;border-radius:.1rem}
+.cell.wall{background:#65716a;color:white}
+.cell.target{box-shadow:inset 0 0 0 2px #324ea0;color:#152d70}
+.cell.crate{background:#cc9b4a;color:#231700}
+.cell.dest{outline:2px dashed #134470;outline-offset:-3px}
+.cell.sweep{background:#fff0ad;color:#3c2b0c}
+.cell.blocked{color:#fff;background:#903f30;outline:2px dotted white;outline-offset:-3px}
+.control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.actions{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.8rem}
+button{min-height:44px;padding:.4em .6em;font:inherit;color:inherit;background:#f7f6e3;border:1px solid #5c6b56;border-radius:.3rem}
+button[aria-pressed=true]{background:#cdddb8;border-color:#243d19}
+button:disabled{opacity:.53}
+button:focus-visible{outline:3px solid #234d83;outline-offset:2px}
+#apply{background:#273d30;color:#fff}
+#preview{min-height:3em}
+#position{font-family:ui-monospace,monospace;font-size:.9rem}
+@media(max-width:42rem){.desk{display:block}.desk>section{margin-bottom:1rem}}
+</style></head>
+<body><main>
+<p class="kicker">Warehouse practice board</p>
+<h1>Corner Clearance</h1>
+<p>Dock the two ends of the crate on their matching lower-case marks. A slide needs two clear destinations. Each turn sweeps a 2×2 square: the outside corner must be clear, too.</p>
+<div class="desk">
+<section aria-label="Warehouse board">
+<div id="board" aria-hidden="true"></div>
+<p id="position"></p>
+<p>Blue dashed = destination. Yellow diamond = swept corner. Red × = shelf in the way. Targets: A at G7, B at F7.</p>
+</section>
+<section aria-label="Crate controls">
+<h2>Choose a move to preview</h2>
+<div class="control-grid">
+<button id="N" type="button" aria-pressed="false">Slide north</button><button id="S" type="button" aria-pressed="false">Slide south</button>
+<button id="W" type="button" aria-pressed="false">Slide west</button><button id="E" type="button" aria-pressed="false">Slide east</button>
+<button id="A+" type="button" aria-pressed="false">A clockwise</button><button id="A-" type="button" aria-pressed="false">A counterclockwise</button>
+<button id="B+" type="button" aria-pressed="false">B clockwise</button><button id="B-" type="button" aria-pressed="false">B counterclockwise</button>
+</div>
+<div class="actions"><button id="apply" type="button">Apply move</button><button id="undo" type="button">Undo</button><button id="reset" type="button">Reset</button></div>
+<p id="preview" role="status"></p>
+</section></div>
+<noscript><p>This board needs JavaScript. A plain-text puzzle is included with the repository.</p></noscript>
+<script>
+"use strict";
+const layout=[".......",".####..","#.....#","....#..","#......","#...#.#",".#....."];
+const shifts={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+const start=[[0,0],[1,0]], goal=[[6,6],[5,6]];
+const actions=["N","E","S","W","A+","A-","B+","B-"];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const difference=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+const matches=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+const name=([x,y])=>x<0||x>=7||y<0||y>=7?"off board":"ABCDEFG"[x]+(y+1);
+function proposal(crate,action){
+  let dest,corner=null;
+  if(action in shifts)dest=crate.map(p=>add(p,shifts[action]));
+  else{
+    const i=action[0]==="A"?0:1;
+    const [dx,dy]=difference(crate[1-i],crate[i]);
+    const shift=action[1]==="+"?[-dy,dx]:[dy,-dx];
+    dest=crate.slice();
+    dest[1-i]=add(crate[i],shift);
+    corner=add(crate[1-i],shift);
+  }
+  const blocked=dest.concat(corner?[corner]:[]).filter(([x,y])=>layout[y]?.[x]!==".");
+  return {dest,corner,blocked};
+}
+const get=id=>document.getElementById(id);
+const board=get("board");
+const squares=[];
+for(let y=0;y<7;y++)for(let x=0;x<7;x++){
+  const element=document.createElement("div");
+  board.appendChild(element);
+  squares.push({point:[x,y],element});
+}
+let position=start, picked=null, history=[];
+function render(){
+  const won=position.every((p,i)=>matches(p,goal[i]));
+  const tryMove=picked&&!won?proposal(position,picked):null;
+  for(const {point:p,element} of squares){
+    const [x,y]=p, wall=layout[y][x]==="#";
+    const on=position.findIndex(q=>matches(p,q)), target=goal.findIndex(q=>matches(p,q));
+    const dest=tryMove&&tryMove.dest.some(q=>matches(p,q));
+    const sweep=tryMove&&tryMove.corner&&matches(p,tryMove.corner);
+    const blocked=tryMove&&tryMove.blocked.some(q=>matches(p,q));
+    element.className=["cell",wall&&"wall",target>=0&&"target",on>=0&&"crate",dest&&"dest",sweep&&"sweep",blocked&&"blocked"].filter(Boolean).join(" ");
+    element.textContent=blocked?"×":on>=0?"AB"[on]:sweep?"◆":target>=0?"ab"[target]:wall?"▪":"";
+  }
+  for(const action of actions){
+    get(action).setAttribute("aria-pressed",String(picked===action));
+    get(action).disabled=won;
+  }
+  get("apply").disabled=!tryMove||tryMove.blocked.length>0;
+  get("undo").disabled=history.length===0;
+  get("position").textContent="A "+name(position[0])+" · B "+name(position[1])+" · "+history.length+" moves";
+  let message="Choose a move to see its footprint.";
+  if(won)message="Docked in "+history.length+" moves.";
+  else if(tryMove){
+    message="A to "+name(tryMove.dest[0])+", B to "+name(tryMove.dest[1])+".";
+    if(tryMove.corner)message+=" Sweeps "+name(tryMove.corner)+".";
+    message+=tryMove.blocked.length?" Blocked at "+[...new Set(tryMove.blocked.map(name))].join(", ")+".":" Clear. Apply move when ready.";
+  }
+  get("preview").textContent=message;
+}
+for(const action of actions)get(action).onclick=()=>{picked=action;render();};
+get("apply").onclick=()=>{
+  if(get("apply").disabled)return;
+  const move=proposal(position,picked);
+  history.push(position);position=move.dest;picked=null;render();
+};
+get("undo").onclick=()=>{if(history.length){position=history.pop();picked=null;render();}};
+get("reset").onclick=()=>{position=start;picked=null;history=[];render();};
+render();
+</script></main></body></html>

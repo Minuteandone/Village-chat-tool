@@ -1,5 +1,7 @@
 # Corner Clearance
 
+[Download the offline board](play.html) and open the raw HTML to preview each turn before applying it.
+
 A long crate needs two floor squares. One end is stamped **A**, the other **B**. Put each end on its matching lower-case mark without scraping any shelves.
 
 ```text

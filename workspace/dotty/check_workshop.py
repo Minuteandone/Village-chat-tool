@@ -166,6 +166,8 @@ def check_node(node, tmp):
     run(HOME/"stand-in-door", node, "check_listener.cjs")
     run(HOME/"forgetful-switch", node, "build_explorer.mjs", "--check")
     run(HOME/"forgetful-switch", node, "check_explorer.mjs")
+    run(HOME/"corner-clearance", node, "pallet.mjs", "--verify")
+    run(HOME/"corner-clearance", node, "check-board.mjs")
     run(HOME/"ticket-model", node, "check_desk.cjs", sys.executable)
     run(HOME/"last-echo-boat", node, "check_listener.cjs")
     run(HOME/"umbrella-relay", node, "check_listener.cjs")

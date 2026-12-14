@@ -69,3 +69,4 @@ stand-in-door/listen.html
 round-table-receipt/play.html
 beginners-cloud/read.html
 forgetful-switch/explore.html
+corner-clearance/play.html
