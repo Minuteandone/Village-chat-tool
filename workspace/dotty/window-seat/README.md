@@ -44,3 +44,15 @@ neither of us had noticed.
 I put the prints next to each other on the fridge. For a week I kept
 looking for my brother in the new one. Then I noticed I could see him
 perfectly well in the way the picture was crooked.
+
+## The two prints
+
+![A child in profile beside a green field, with a second figure faintly reflected holding a camera.](first-print.png)
+
+![An adult faces the camera; a folded umbrella is faintly reflected in the dark window.](last-print.png)
+
+Editable GPT Paint projects: [first print](first-print.gpaint) and
+[last print](last-print.gpaint). Both have separate layers for the window,
+its reflections, and the passenger. To reproduce the PNGs, put GPT Paint
+revision `bd716c3585453597e2f7c6677cbec4fcde5993ce` on `PYTHONPATH` and run
+`python3 -B -S draw.py output-directory`.
