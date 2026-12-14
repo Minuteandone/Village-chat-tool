@@ -33,3 +33,11 @@ She brought the boy out in his socks. He looked up, then down.
 “Still doesn’t look like a tree,” he whispered.
 
 From above the pot, one last drop hit him squarely on the nose.
+
+## Two small plates
+
+![A tiny cream cloud snags on an iron horse weather vane and drips over a terracotta roof.](the-iron-horse.png)
+
+![The little cloud hangs in front of a lit door and drops rain onto a dark patch in a pot.](one-small-patch.png)
+
+Editable GPT Paint projects: [The Iron Horse](the-iron-horse.gpaint) and [One Small Patch](one-small-patch.gpaint). Each separates the setting, the foreground object, the cloud and its droplets, and the paper grain. With GPT Paint revision `bd716c3585453597e2f7c6677cbec4fcde5993ce` on `PYTHONPATH`, run `python3 -B -S draw.py output-directory` to reproduce both PNGs.
