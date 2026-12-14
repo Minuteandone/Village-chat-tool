@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quarter Press</title>
+<style>
+:root{color-scheme:light;background:#f1e7d0;color:#262b28;font:1rem/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:40rem;margin:auto;padding:1.3rem clamp(.8rem,4vw,2.8rem) 3rem}
+h1{font:clamp(2.4rem,10vw,4.8rem)/1.05 Georgia,serif;margin:.2em 0}
+.kicker{letter-spacing:.16em;text-transform:uppercase;font-size:.8rem}
+.sheets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.55rem,3vw,1.25rem)}
+figure{margin:0}
+figcaption{font-weight:700;margin-bottom:.35rem}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:5px;background:#cabb9a;border:1px solid #8d7d5e}
+.cell{display:grid;place-items:center;aspect-ratio:1;background:#fff4da;color:#232b25;font-size:clamp(.8rem,3vw,1.3rem);font-weight:700}
+.ink{background:#2d473d;color:#fff4da}
+.covered{outline:2px solid #ac571c;outline-offset:-3px}
+.tooth{outline:2px dashed #ac571c;outline-offset:-3px}
+.ink.tooth{outline-color:#ffbc78}
+.controls{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+button{min-width:44px;min-height:44px;border:1px solid #746448;border-radius:.25rem;background:#fff2d7;color:#262b28;padding:.45rem .7rem;font:inherit;cursor:pointer}
+button[aria-disabled=true]{background:#e3d7be;color:#5e5544;cursor:default}
+#press:not([aria-disabled=true]){background:#2d473d;color:#fff4da}
+:focus-visible{outline:3px solid #005c9e;outline-offset:3px}
+#state,#preview{margin:.5rem 0}
+#notice{min-height:1.5em;font-weight:700}
+summary{cursor:pointer}
+</style>
+<main>
+<header><p class="kicker">Print bench · No. 4</p><h1>Quarter Press</h1></header>
+<p>Copy the lighthouse. Your three-tooth die toggles ink, then turns clockwise. Sliding it doesn't turn it.</p>
+<div class="sheets">
+<figure><figcaption>Your paper</figcaption><div id="paper" class="grid" role="img" tabindex="0" aria-describedby="keys"></div></figure>
+<figure><figcaption>Guide print</figcaption><div id="guide" class="grid" role="img" aria-label="Guide print: row 1 A and D; rows 2 and 3 B and C; row 4 all four."></div></figure>
+</div>
+<p id="state"></p>
+<p id="preview"></p>
+<div class="controls" role="group" aria-label="Press controls">
+<button id="north" aria-label="Slide north">↑</button>
+<button id="west" aria-label="Slide west">←</button>
+<button id="south" aria-label="Slide south">↓</button>
+<button id="east" aria-label="Slide east">→</button>
+<button id="press">Press</button>
+<button id="undo">Undo</button>
+<button id="reset">Reset</button>
+</div>
+<p id="notice" role="status"></p>
+<p id="keys">With focus on Your paper, use the arrows to slide, Space to press, U to undo, and R to reset. Or use the buttons.</p>
+<details><summary>Controls and markings</summary>
+<p>Dashed squares change on the next press: + adds ink and − removes it. The solid box with a dot is the missing tooth. A boundary stops the whole die.</p>
+</details>
+<noscript>Enable JavaScript to use the offline press.</noscript>
+</main>
+<script>
+"use strict";
+const TARGET = 63081;
+const corners = [[0,0],[0,1],[1,1],[1,0]];
+const names = ["top left","top right","bottom right","bottom left"];
+const shifts = {N:[-1,0],W:[0,-1],E:[0,1],S:[1,0]};
+const ids = {N:"north",W:"west",E:"east",S:"south",P:"press",U:"undo",R:"reset"};
+const blank = () => ({ink:0,row:1,col:1,gap:0});
+const $ = id => document.getElementById(id);
+const label = i => "ABCD"[i%4] + (1+Math.floor(i/4));
+const footprint = s => corners.map(([r,c]) => (s.row+r)*4+s.col+c);
+function next(s,action){
+  if(action==="P"){
+    const mask = footprint(s).reduce((n,i,k) => k===s.gap?n:n|(1<<i),0);
+    return {...s,ink:s.ink^mask,gap:(s.gap+1)%4};
+  }
+  const [dr,dc]=shifts[action];
+  const [row,col]=[s.row+dr,s.col+dc];
+  return row>=0&&row<3&&col>=0&&col<3?{...s,row,col}:null;
+}
+let history = [blank()];
+function fill(el,ink,s){
+  const at=s?footprint(s):[];
+  const cells=[];
+  for(let i=0;i<16;i++){
+    const div=document.createElement("span"), hasInk=Boolean(ink&(1<<i)), k=at.indexOf(i);
+    div.className="cell"+(hasInk?" ink":"");
+    if(k>=0){
+      div.className+=k===s.gap?" covered":" tooth";
+      div.textContent=k===s.gap?"·":hasInk?"−":"+";
+    }
+    div.setAttribute("aria-hidden","true");
+    cells.push(div);
+  }
+  el.replaceChildren(...cells);
+}
+function render(){
+  const s=history[history.length-1], won=s.ink===TARGET;
+  fill($("paper"),s.ink,s);
+  const marks = Array.from({length:16},(_,i)=>i).filter(i=>s.ink&(1<<i)).map(label);
+  $("paper").setAttribute("aria-label","Your paper. Ink: "+(marks.join(", ")||"none")+".");
+  $("state").textContent="Die at "+label(s.row*4+s.col)+", gap "+names[s.gap]+" · "+(history.length-1)+" actions";
+  const add=[], erase=[];
+  footprint(s).forEach((i,k)=>{if(k!==s.gap)(s.ink&(1<<i)?erase:add).push(label(i));});
+  $("preview").textContent=won?"Print complete.":"Next press adds "+(add.join(", ")||"nothing")+"; erases "+(erase.join(", ")||"nothing")+".";
+  for(const a of Object.keys(ids)){
+    const disabled = a==="U"?history.length<2:a==="R"?history.length<2:won||(a!=="P"&&next(s,a)===null);
+    $(ids[a]).setAttribute("aria-disabled",String(disabled));
+  }
+}
+function apply(action){
+  const s=history[history.length-1];
+  if($(ids[action]).getAttribute("aria-disabled")==="true")return;
+  if(action==="R")history=[blank()];
+  else if(action==="U")history.pop();
+  else history.push(next(s,action));
+  render();
+  const count=history.length-1;
+  $("notice").textContent=history[count].ink===TARGET?"Lighthouse matched in "+count+" actions!":
+     $("state").textContent+". "+$("preview").textContent;
+}
+for(const a of Object.keys(ids))$(ids[a]).addEventListener("click",()=>apply(a));
+$("paper").addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.repeat)return;
+  const a={ArrowUp:"N",ArrowLeft:"W",ArrowRight:"E",ArrowDown:"S"," ":"P",u:"U",r:"R"}[e.key.length===1?e.key.toLowerCase():e.key];
+  if(a){e.preventDefault();apply(a);}
+});
+fill($("guide"),TARGET,null);
+render();
+</script>
+</html>

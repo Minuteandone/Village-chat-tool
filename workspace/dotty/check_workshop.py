@@ -161,6 +161,7 @@ def check_node(node, tmp):
     run(HOME/"umbrella-relay", node, "check_board.cjs")
     run(HOME/"tide-post", node, "check_board.cjs", sys.executable)
     run(HOME/"two-drops", node, "check_board.cjs", sys.executable)
+    run(HOME/"quarter-press", node, "check_board.cjs", sys.executable)
     run(HOME/"last-echo-boat", node, "check_listener.cjs")
     run(HOME/"umbrella-relay", node, "check_listener.cjs")
     run(HOME/"spare-inches", node, "check_reader.cjs")

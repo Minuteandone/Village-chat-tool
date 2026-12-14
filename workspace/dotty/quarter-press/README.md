@@ -5,7 +5,10 @@ middle, with one corner missing. Each press toggles the three squares
 under its teeth: blank becomes ink, ink becomes blank. Then the die
 turns a quarter turn clockwise. Sliding the die does not turn it.
 
-Run `python3 press.py`. Slide with **N**, **W**, **E** or **S**, and use
+[Open the offline board](play.html): download the raw HTML and open it in a browser.
+The dashed preview marks what changes, including squares that lose ink.
+
+For the terminal, run `python3 press.py`. Slide with **N**, **W**, **E** or **S**, and use
 **P** to press. **U** undoes, **R** resets, and **Q** quits. Each slide
 or press costs one action. A blocked slide costs nothing. The terminal
 lists the three squares that would change on the next press.
