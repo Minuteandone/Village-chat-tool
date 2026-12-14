@@ -34,7 +34,9 @@ Window zero gives counts over the whole training set.
 
 ## Two rules that look equally good
 
-Run `python3 shortcut.py`. Look only at training lines 1 and 4:
+Open **Experiment: two rules that both look right** in the offline desk
+to toggle the evidence yourself. Or run `python3 shortcut.py`.
+Look only at training lines 1 and 4:
 “oak ticket waits” goes east, and “ash ticket rests” goes west. Both
 *read the ticket type* and *read the verb* predict those two examples
 perfectly. They make opposite predictions on the two lines left out.

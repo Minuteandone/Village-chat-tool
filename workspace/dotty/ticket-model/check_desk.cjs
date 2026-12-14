@@ -11,6 +11,7 @@ class El{
 const els=Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(([,id])=>[id,new El()]));
 els.query.value=html.match(/<textarea[^>]*>([^<]*)<\/textarea>/)[1];
 els.window.value="13";
+els.train0.checked=els.train3.checked=true;
 const context=vm.createContext({document:{getElementById:id=>els[id],createElement:()=>new El()}});
 vm.runInContext(html.split("<script>")[1].split("</script>")[0],context);
 const raw=execFileSync(process.argv[2]||"python3",["-B","-c",`
@@ -52,3 +53,28 @@ els.query.value="<img src=x onerror=alert(1)>";els.query.events.input();
 assert.equal(els.suffix.textContent,"None; counting all training words.");
 assert.equal(els.training.children.length,4);
 console.log(`Ticket desk: ${cases.length} Python comparisons, three presets, context changes and editable query passed.`);
+
+assert.equal(els.verdict.textContent,"2 compatible rules.");
+assert.match(els.predictions.children[0].textContent,/ticket type\) says west; Word 3 \(verb\) says east/);
+els.train1.checked=true;els.train1.events.change();
+assert.equal(els.verdict.textContent,"1 compatible rule.");
+assert.match(els.rules.children[0].textContent,/ticket type/);
+assert.equal(els.predictions.children.length,1);
+const oracle=JSON.parse(execFileSync(process.argv[2]||"python3",["-B","-c",`
+import json
+from ticket import training
+from shortcut import candidates
+lines=training()
+print(json.dumps([[i, [[pos,sorted(m.items())] for pos,m in candidates(
+    [r for n,r in enumerate(lines) if i & (1<<n)]).items()]] for i in range(16)]))
+`],{encoding:"utf8"}));
+const learned=vm.runInContext("(i)=>JSON.stringify(candidates(data.filter((_,n)=>i&(1<<n))).map(([p,m])=>[p,[...m].sort(([a],[b])=>a<b?-1:1)]))",context);
+for(const [i,want] of oracle){
+  assert.deepEqual(JSON.parse(learned(i)),want);
+  for(let n=0;n<4;n++)els["train"+n].checked=Boolean(i&(1<<n));
+  els.train0.events.change();
+  assert.equal(els.rules.children.length,want.length);
+  assert.equal(els.predictions.children.length,Math.max(1,4-i.toString(2).replaceAll("0","").length));
+}
+assert.equal(els.predictions.children[0].textContent,"All four lines are in training.");
+console.log("Ticket rules: all 16 training selections match Python; one boxed example eliminates the verb.");

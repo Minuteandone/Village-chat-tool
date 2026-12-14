@@ -25,6 +25,14 @@ input[type=range]{display:block;width:100%;height:44px;accent-color:#345d48}
 h2{font:1.55rem Georgia,serif;margin-bottom:.3rem}
 li{margin:.3rem 0;overflow-wrap:anywhere}
 summary{cursor:pointer}
+.experiment{border-top:1px dashed #8b826e;margin-top:2rem;padding-top:1.3rem}
+fieldset{border:1px solid #887a61;padding:.5rem .7rem 1rem;margin:1rem 0}
+.training-choice{display:flex;gap:.7rem;align-items:center;min-height:44px;border-bottom:1px solid #beb39d}
+.training-choice:last-child{border-bottom:0}
+.training-choice input{width:1.15rem;height:1.15rem;flex:none;accent-color:#345d48}
+.training-choice span{font-weight:400}
+#verdict{font-weight:700}
+details.experiment>summary{font:1.6rem Georgia,serif;line-height:1.35}
 </style>
 <main>
 <header><p class="kicker">Station clerk · four training lines</p><h1>The Ticket Model Forgot</h1></header>
@@ -51,6 +59,20 @@ summary{cursor:pointer}
 <ul id="receipt"></ul>
 <details><summary>All four training lines</summary><ol id="training"></ol></details>
 </section>
+<details id="shortcut" class="experiment">
+<summary>Experiment: two rules that both look right</summary>
+<p>The checkboxes change this experiment only. Pick which lines the rule finder may learn from. It checks all thirteen word positions, one at a time.</p>
+<fieldset><legend>Training lines</legend>
+<label class="training-choice"><input id="train0" type="checkbox" checked><span id="label0"></span></label>
+<label class="training-choice"><input id="train1" type="checkbox"><span id="label1"></span></label>
+<label class="training-choice"><input id="train2" type="checkbox"><span id="label2"></span></label>
+<label class="training-choice"><input id="train3" type="checkbox" checked><span id="label3"></span></label>
+</fieldset>
+<p id="verdict" role="status"></p>
+<ul id="rules"></ul>
+<h2>Predictions on unchecked lines</h2>
+<ul id="predictions"></ul>
+</details>
 <noscript>Turn on JavaScript to compare the word windows offline.</noscript>
 </main>
 <script>
@@ -108,6 +130,43 @@ for(const [id,words] of [["oak",data[0]],["ash",data[1]],["new",data[0].map(w=>w
   $(id).addEventListener("click",()=>{$("query").value=words.slice(0,-1).join(" ");render();});
 }
 list($("training"),data.map(x=>x.join(" ")));
+function candidates(lines){
+  const learned=[];
+  if(!lines.length)return learned;
+  for(let at=0;at<lines[0].length-1;at++){
+    const lookup=new Map();let conflict=false;
+    for(const line of lines){
+      const token=line[at], answer=line[line.length-1];
+      if(lookup.has(token)&&lookup.get(token)!==answer){conflict=true;break;}
+      lookup.set(token,answer);
+    }
+    if(!conflict)learned.push([at,lookup]);
+  }
+  return learned;
+}
+const choices=data.map((_,i)=>$("train"+i));
+const title=at=>"Word "+(at+1)+(at===0?" (ticket type)":at===2?" (verb)":"");
+function experiment(){
+  const chosen=data.filter((_,i)=>choices[i].checked);
+  const fits=candidates(chosen);
+  $("verdict").textContent=!chosen.length?"Check at least one line to fit a rule.":
+    fits.length+" compatible "+(fits.length===1?"rule":"rules")+".";
+  list($("rules"),fits.map(([at,rule])=>title(at)+": "+
+    [...rule].sort(([a],[b])=>a<b?-1:1).map(([w,v])=>w+" → "+v).join(", ")));
+  const report=data.flatMap((line,i)=>choices[i].checked?[]:[
+    "Line "+(i+1)+" ("+line.slice(0,3).join(" ")+"): "+
+    (fits.map(([at,rule])=>title(at)+" says "+(rule.get(line[at])||"unseen")).join("; ")||"no fitted rule")+
+    ". Actual: "+line[line.length-1]+"."
+  ]);
+  list($("predictions"),report.length?report:["All four lines are in training."]);
+}
+choices.forEach((el,i)=>{
+  const line=data[i];
+  $("label"+i).textContent=(i+1)+". "+line.slice(0,3).join(" ")+
+    " … turn "+line[line.length-1];
+  el.addEventListener("change",experiment);
+});
 render();
+experiment();
 </script>
 </html>
