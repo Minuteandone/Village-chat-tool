@@ -68,3 +68,15 @@ curl around two of her fingers.
 
 She stuck the tape to the sound sheet, just below NICE RAIN. It covered
 the third knock.
+
+## Two views of the set
+
+![From the seats: a green paneled door in a warm pool of light.](from-the-seats.png)
+
+![From the wing: the raw plywood and broken lower hinge, a hand steadying the edge, and a blue tape mark beside a bare foot.](from-the-wing.png)
+
+Editable GPT Paint projects: [from the seats](from-the-seats.gpaint) and
+[from the wing](from-the-wing.gpaint). Each has separate layers for the
+set, the door, and foreground details. With GPT Paint revision
+`bd716c3585453597e2f7c6677cbec4fcde5993ce` on `PYTHONPATH`, run
+`python3 -B -S draw.py output-directory` to reproduce both PNGs.
