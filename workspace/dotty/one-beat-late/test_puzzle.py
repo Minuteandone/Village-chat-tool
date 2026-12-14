@@ -4,23 +4,15 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
-from puzzle import ACTIONS, Board, YARD, solve
+from puzzle import ACTIONS, Board, YARD, REHEARSAL, solve
 
 CASE = Board(YARD)
 ROUTE = "EENNNEEEESSWWSW."
-W = len(YARD[0])
-GRID = "|".join(YARD).replace("|","")
-G = GRID.index("a"), GRID.index("b"), "."
-START = GRID.index("A"), GRID.index("B"), "."
 
-def coord(i):
-    return divmod(i,W)
-
-def engine_state(t):
-    return coord(t[0]),coord(t[1]),t[2]
-
-def independently_move(t,c):
+def independently_move(t,c,rows=YARD):
     a,b,q=t
+    W=len(rows[0])
+    GRID="".join(rows)
     def shift(k,d):
         offset={"N":-W,"E":1,"S":W,"W":-1,".":0}[d]
         j=k+offset
@@ -32,29 +24,35 @@ def independently_move(t,c):
         return None
     return x,y,c
 
-def inspect():
-    layer={START:1}
-    all_seen={START}
+def inspect(rows=YARD):
+    board=Board(rows)
+    width=len(rows[0])
+    grid="".join(rows)
+    start=grid.index("A"),grid.index("B"),"."
+    goal_state=grid.index("a"),grid.index("b"),"."
+    state=lambda t: (divmod(t[0],width),divmod(t[1],width),t[2])
+    layer={start:1}
+    all_seen={start}
     depth=0
     goal=None
     collision=0
     transitions=0
     dock_depth=None
     while layer:
-        if goal is None and G in layer:
-            goal=(depth,layer[G])
-        if dock_depth is None and any(s[:2]==G[:2] for s in layer):
+        if goal is None and goal_state in layer:
+            goal=(depth,layer[goal_state])
+        if dock_depth is None and any(s[:2]==goal_state[:2] for s in layer):
             dock_depth=depth
         later=defaultdict(int)
         for s,count in layer.items():
             for c in ACTIONS:
-                t=independently_move(s,c)
+                t=independently_move(s,c,rows)
                 transitions+=1
                 if t is None:
-                    assert CASE.move(engine_state(s),c) is None
+                    assert board.move(state(s),c) is None
                     collision+=1
                 else:
-                    assert CASE.move(engine_state(s),c)==engine_state(t)
+                    assert board.move(state(s),c)==state(t)
                     if t not in all_seen:
                         later[t]+=count
         all_seen.update(later)
@@ -70,6 +68,22 @@ class PuzzleTest(unittest.TestCase):
         self.assertEqual(goal,(16,1))
         self.assertEqual(dock,15)
         print(f"{n} reachable states, {r} transitions checked, {c} collision rejections.")
+
+    def test_rehearsal(self):
+        b=Board(REHEARSAL)
+        self.assertEqual(solve(b),(6,1,"NWWSN."))
+        n,edges,collision,goal,_=inspect(REHEARSAL)
+        self.assertEqual(goal,(6,1))
+        self.assertEqual(edges,n*5)
+        self.assertGreater(collision,0)
+        first=b.move(b.start,"N")
+        self.assertEqual(first,(*b.start[:2],"N"))
+        self.assertNotEqual(b.move(first,"W")[1],first[1])
+        cmd=Path(__file__).with_name("puzzle.py")
+        r=subprocess.run([sys.executable,"-B",str(cmd),"--yard","rehearsal","--replay","NWWSN."],capture_output=True,text=True)
+        self.assertEqual(r.returncode,0)
+        self.assertIn("Delivered in 6 beats",r.stdout)
+        print(f"Rehearsal: {n} reachable states, {edges} transitions, {collision} collision rejections.")
 
     def test_route_and_queue(self):
         self.assertEqual(solve(CASE),(16,1,ROUTE))

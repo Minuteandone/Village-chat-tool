@@ -7,8 +7,8 @@
 <style>
 :root{color-scheme:light;--paper:#f6eedc;--ink:#232927;--quiet:#484c42;--rule:#a5997c;--mint:#a7cfad;--blue:#bdd9ec;--dark:#273934}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.45 system-ui,sans-serif}main{max-width:55rem;margin:auto;padding:clamp(.75rem,4vw,2.4rem)}h1{font:700 clamp(2.4rem,9vw,5rem)/.96 Georgia,serif;margin:.2em 0}.eyebrow{font:700 .75rem/1.3 monospace;letter-spacing:.14em;text-transform:uppercase}.lede{max-width:47ch;margin:0 0 1.15rem;color:var(--quiet)}.desk{display:grid;gap:clamp(.75rem,3vw,1.5rem);grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);align-items:start}
-.boardbox,.radio{border:1px solid var(--rule);background:#fffaee;padding:clamp(.48rem,2vw,.85rem)}.boardbox:focus-visible,button:focus-visible{outline:3px solid #7b412d;outline-offset:3px}#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:29rem;margin:auto}.tile{aspect-ratio:1;display:grid;place-items:center;position:relative;background:#eae1cb;border:1px solid #c0b69d;font:700 clamp(.8rem,4vw,1.3rem) monospace}.wall{background:repeating-linear-gradient(135deg,#40524c 0 5px,#354640 5px 10px);border-color:#354640}.dock-a{border:2px dashed #31593b}.dock-b{border:2px dashed #315874}.courier-a{background:var(--mint)}.courier-b{background:var(--blue)}.forecast::after{content:"";position:absolute;inset:3px;border:2px dotted #193e66;pointer-events:none}.legend{margin:.5rem 0 0;font-size:.82rem;color:var(--quiet)}
-.radio{border-top:6px solid var(--dark)}.radio h2{font:700 1.25rem Georgia,serif;margin:.1rem 0 .5rem}.queue{background:#e0edf5;border-left:.3rem solid #41637c;padding:.55rem .65rem;font-weight:650;margin:0 0 .55rem}.beat{font:700 .85rem monospace;margin:.3rem 0}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin:.8rem 0 .5rem}button{min-height:44px;border:1px solid #586455;border-radius:.2rem;background:#fff8e9;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}button:hover{background:#e8e0ca}button:disabled{opacity:.56;cursor:default}.move span{font-size:1.1em}.move small{display:block;font-size:.68rem;font-weight:600}.north{grid-column:2}.west{grid-column:1;grid-row:2}.wait{grid-column:2;grid-row:2}.east{grid-column:3;grid-row:2}.south{grid-column:2;grid-row:3}.flag{color:#7f3727}.actions{display:flex;gap:.4rem;flex-wrap:wrap}.actions button{padding:0 .8rem}.status{min-height:2.9em;margin:.55rem 0 0;font-size:.9rem}details{margin-top:1rem;font-size:.9rem}summary{cursor:pointer;font-weight:700}details p{margin:.35rem 0}kbd{font:inherit;font-family:monospace}
+.boardbox,.radio{border:1px solid var(--rule);background:#fffaee;padding:clamp(.48rem,2vw,.85rem)}.boardbox:focus-visible,button:focus-visible{outline:3px solid #7b412d;outline-offset:3px}#board{display:grid;grid-template-columns:repeat(var(--columns,6),minmax(0,1fr));gap:3px;max-width:29rem;margin:auto}.tile{aspect-ratio:1;display:grid;place-items:center;position:relative;background:#eae1cb;border:1px solid #c0b69d;font:700 clamp(.8rem,4vw,1.3rem) monospace}.wall{background:repeating-linear-gradient(135deg,#40524c 0 5px,#354640 5px 10px);border-color:#354640}.dock-a{border:2px dashed #31593b}.dock-b{border:2px dashed #315874}.courier-a{background:var(--mint)}.courier-b{background:var(--blue)}.forecast::after{content:"";position:absolute;inset:3px;border:2px dotted #193e66;pointer-events:none}.legend{margin:.5rem 0 0;font-size:.82rem;color:var(--quiet)}
+.radio{border-top:6px solid var(--dark)}.radio h2{font:700 1.25rem Georgia,serif;margin:.1rem 0 .5rem}.queue{background:#e0edf5;border-left:.3rem solid #41637c;padding:.55rem .65rem;font-weight:650;margin:0 0 .55rem}.beat{font:700 .85rem monospace;margin:.3rem 0}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin:.8rem 0 .5rem}button{min-height:44px;border:1px solid #586455;border-radius:.2rem;background:#fff8e9;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}button:hover{background:#e8e0ca}button:disabled{opacity:.56;cursor:default}.move span{font-size:1.1em}.move small{display:block;font-size:.68rem;font-weight:600}.north{grid-column:2}.west{grid-column:1;grid-row:2}.wait{grid-column:2;grid-row:2}.east{grid-column:3;grid-row:2}.south{grid-column:2;grid-row:3}.flag{color:#7f3727}.actions{display:flex;gap:.4rem;flex-wrap:wrap}.actions button{padding:0 .8rem}.yard-choice{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 .75rem}.yard-choice button{padding:0 .7rem}.yard-choice button[aria-pressed="true"]{background:var(--dark);color:#fff}.coach{margin:.4rem 0;font-size:.88rem;color:var(--quiet)}.status{min-height:2.9em;margin:.55rem 0 0;font-size:.9rem}details{margin-top:1rem;font-size:.9rem}summary{cursor:pointer;font-weight:700}details p{margin:.35rem 0}kbd{font:inherit;font-family:monospace}
 @media(max-width:39rem){.desk{grid-template-columns:1fr}.boardbox,.radio{width:100%;max-width:27rem;margin-inline:auto}h1{margin-top:.08em}.lede{margin-bottom:.75rem}}
 </style>
 </head>
@@ -17,6 +17,10 @@
 <p class="eyebrow">Depot 06 · Dispatch desk</p>
 <h1>One Beat Late</h1>
 <p class="lede">A hears your signal now. B hears it one beat later. Get both couriers to their own docks and leave no arrow in the radio.</p>
+<div class="yard-choice" role="group" aria-label="Choose a yard">
+<button type="button" id="yard-rehearsal" aria-pressed="false">Rehearsal</button>
+<button type="button" id="yard-freight" aria-pressed="true">Freight yard</button>
+</div>
 <div class="desk" id="desk">
 <section class="boardbox" id="boardbox" tabindex="0" aria-label="Delivery yard, arrow keys to play" aria-describedby="positions">
 <div id="board" aria-hidden="true"></div>
@@ -27,6 +31,7 @@
 <h2 id="radio-title">Send a signal</h2>
 <p id="queue" class="queue"></p>
 <p id="beat" class="beat"></p>
+<p id="coach" class="coach" hidden></p>
 <div class="controls" aria-label="Signals">
 <button class="move north" id="move-N" type="button"><span aria-hidden="true">↑</span> North<small></small></button>
 <button class="move west" id="move-W" type="button"><span aria-hidden="true">←</span> West<small></small></button>
@@ -46,10 +51,11 @@
 </main>
 <script>
 "use strict";
-const yard=["......","##....","......",".A###.",".##Bb.",".#a..."], floor=yard.join("");
+const yards={freight:["......","##....","......",".A###.",".##Bb.",".#a..."],rehearsal:["#...","a##b","..AB"]};
+let name="freight";
+let yard,floor,start,docks,width,history;
 const signals={N:"north",E:"east",S:"south",W:"west",".":"wait"}, delta={N:[-1,0],E:[0,1],S:[1,0],W:[0,-1],".":[0,0]};
-const start=[floor.indexOf("A"),floor.indexOf("B"),"."], docks=[floor.indexOf("a"),floor.indexOf("b")];
-const steps=Object.keys(signals), width=yard[0].length;
+const steps=Object.keys(signals), saves=new Map();
 const by=id=>document.getElementById(id);
 function attempt(pos,c){
   const r=Math.floor(pos/width)+delta[c][0], k=pos%width+delta[c][1];
@@ -63,7 +69,18 @@ function preview([a,b,q],c){
 }
 const won=([a,b,q])=>a===docks[0]&&b===docks[1]&&q===".";
 const position=i=>"row "+(Math.floor(i/width)+1)+", column "+(i%width+1);
-let history=[start], message="Choose a signal.";
+let message="Choose a signal.";
+function choose(which){
+  if(history)saves.set(name,history);
+  name=which;yard=yards[name];floor=yard.join("");width=yard[0].length;
+  start=[floor.indexOf("A"),floor.indexOf("B"),"."];
+  docks=[floor.indexOf("a"),floor.indexOf("b")];
+  history=saves.get(name)??[start];
+  message=name==="rehearsal"?"Rehearsal selected.":"Freight yard selected.";
+  by("board").style.setProperty("--columns",width);
+  for(const k of Object.keys(yards))by("yard-"+k).setAttribute("aria-pressed",String(name===k));
+  render();
+}
 function render(){
   const s=history.at(-1),[a,b,q]=s, nextB=attempt(b,q), done=won(s);
   by("board").innerHTML=[...floor].map((c,i)=>{
@@ -75,6 +92,12 @@ function render(){
   by("positions").textContent="A: "+position(a)+" · B: "+position(b)+".";
   by("queue").textContent=done?"Radio clear. Both couriers docked.":"B hears "+signals[q]+" next"+(nextB!==b?" → "+position(nextB)+".":q==="."?".":", but a wall or edge stops B.");
   by("beat").textContent="Beat "+(history.length-1);
+  const coach=by("coach");
+  coach.hidden=name!=="rehearsal";
+  coach.textContent=coach.hidden?"":done?"Ready for the freight yard?":
+    history.length===1?"Try North. A hits a wall, but the radio still queues it for B.":
+    history.length===2&&a===start[0]&&b===start[1]&&q==="N"?"A stayed put. B will take that North on your next beat.":
+    "When A reaches its dock, consider Wait so B can finish without moving A.";
   by("status").textContent=message;
   by("undo").disabled=history.length===1;
   for(const c of steps){
@@ -108,7 +131,8 @@ by("desk").addEventListener("keydown",e=>{
   e.preventDefault();
   if(key==="U")undo();else if(key==="R")reset();else send(key);
 });
-render();
+for(const k of Object.keys(yards))by("yard-"+k).addEventListener("click",()=>choose(k));
+choose("freight");
 </script>
 </body>
 </html>

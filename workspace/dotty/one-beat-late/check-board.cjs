@@ -4,31 +4,37 @@ const source=fs.readFileSync("play.html","utf8").split("<script>")[1].split("</s
 const els=new Map();
 function element(id){
   if(!els.has(id)){
-    const small={}, listeners={};
-    els.set(id,{textContent:"",innerHTML:"",disabled:false,listeners,small,
+    const small={}, listeners={}, attrs={};
+    els.set(id,{textContent:"",innerHTML:"",disabled:false,listeners,small,attrs,style:{setProperty:(k,v)=>attrs[k]=v},setAttribute:(k,v)=>attrs[k]=v,
       addEventListener:(type,f)=>listeners[type]=f,querySelector:s=>{assert.equal(s,"small");return small;}});
   }
   return els.get(id);
 }
-const fixture=JSON.parse(execFileSync(process.argv[2]??"python3",["-B","-c",`
+const fixtures=JSON.parse(execFileSync(process.argv[2]??"python3",["-B","-c",`
 import json
-from test_puzzle import START,independently_move,ACTIONS,CASE
-from puzzle import solve,YARD
-todo=[START]
-seen={START}
-rows=[]
-for s in todo:
-    transitions=[]
-    for c in ACTIONS:
-        t=independently_move(s,c)
-        transitions.append([c,t])
-        if t is not None and t not in seen:
-            seen.add(t)
-            todo.append(t)
-    rows.append([s,transitions])
-print(json.dumps([YARD,solve(CASE)[2],rows]))
+from test_puzzle import independently_move
+from puzzle import solve,Board,YARDS,ACTIONS
+fixtures={}
+for name,yard in YARDS.items():
+    grid="".join(yard)
+    start=grid.index("A"),grid.index("B"),"."
+    todo=[start]
+    seen={start}
+    rows=[]
+    for s in todo:
+        transitions=[]
+        for c in ACTIONS:
+            t=independently_move(s,c,yard)
+            transitions.append([c,t])
+            if t is not None and t not in seen:
+                seen.add(t)
+                todo.append(t)
+        rows.append([s,transitions])
+    fixtures[name]=[yard,solve(Board(yard))[2],rows]
+print(json.dumps(fixtures))
 `],{maxBuffer:16e6,encoding:"utf8"}));
-const board=vm.runInNewContext(source+"\n({yard,preview,start,state:()=>history.at(-1),won})",{document:{getElementById:element}});
+const fixture=fixtures.freight;
+const board=vm.runInNewContext(source+"\n({yard,preview,start,state:()=>history.at(-1),activeYard:()=>yard,won})",{document:{getElementById:element}});
 const plain=x=>JSON.parse(JSON.stringify(x));
 assert.deepEqual(plain(board.yard),fixture[0]);
 let count=0, collides=0;
@@ -97,4 +103,39 @@ click("move-"+bad);
 assert.equal(element("beat").textContent,beat);
 assert.equal(element("queue").textContent,queue);
 assert.match(element("status").textContent,/unchanged/);
-console.log("All 14,835 previews matched Python; queue, collision, win, undo, reset and scoped keys passed.");
+click("reset");
+click("move-E");
+const freightBeat=element("beat").textContent, freightQueue=element("queue").textContent;
+click("yard-rehearsal");
+assert.equal(element("yard-rehearsal").attrs["aria-pressed"],"true");
+assert.equal(element("board").attrs["--columns"],4);
+assert.equal(element("beat").textContent,"Beat 0");
+assert.match(element("coach").textContent,/Try North/);
+assert.deepEqual(plain(board.activeYard()),fixtures.rehearsal[0]);
+let practiceCount=0, practiceCollisions=0;
+for(const [state,entries] of fixtures.rehearsal[2])for(const [signal,expected] of entries){
+  const next=board.preview(state,signal);
+  assert.deepEqual(plain(next.state??null),expected);
+  if(expected===null)practiceCollisions++;
+  practiceCount++;
+}
+assert.equal(practiceCount,715);
+assert.equal(practiceCollisions,57);
+click("move-N");
+assert.match(element("queue").textContent,/north next/);
+assert.match(element("coach").textContent,/A stayed put/);
+click("yard-freight");
+assert.equal(element("board").attrs["--columns"],6);
+assert.equal(element("coach").hidden,true);
+assert.equal(element("beat").textContent,freightBeat);
+assert.equal(element("queue").textContent,freightQueue);
+click("yard-rehearsal");
+assert.equal(element("beat").textContent,"Beat 1");
+assert.match(element("queue").textContent,/north next/);
+for(const c of fixtures.rehearsal[1].slice(1))click("move-"+c);
+assert(board.won(board.state()));
+assert.match(element("status").textContent,/Delivered in 6 beats/);
+click("reset");
+click("yard-freight");
+assert.equal(element("beat").textContent,freightBeat);
+console.log("All 15,550 previews matched Python; both wins, yard switching, independent histories, queue, collision, undo, reset and scoped keys passed.");

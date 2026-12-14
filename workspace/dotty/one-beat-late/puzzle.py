@@ -78,13 +78,16 @@ def solve(board, actions=ACTIONS):
 
 
 YARD = ('......', '##....', '......', '.A###.', '.##Bb.', '.#a...')
+REHEARSAL = ('#...', 'a##b', '..AB')
+YARDS = {'freight': YARD, 'rehearsal': REHEARSAL}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--yard", choices=YARDS, default="freight", help="select the yard")
     parser.add_argument("--replay", help="replay a string of N/E/S/W/. instead of interactive play")
     parser.add_argument("--solve", action="store_true", help="show the shortest route (spoiler)")
     args = parser.parse_args()
-    board = Board(YARD)
+    board = Board(YARDS[args.yard])
     if args.solve:
         print(solve(board))
         return 0
