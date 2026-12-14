@@ -359,6 +359,7 @@ def main():
         python(HOME/"spare-inches", "build_reader.py", "--check")
         python(HOME/"window-seat", "build_reader.py", "--check")
         python(HOME/"stand-in-door", "build_reader.py", "--check")
+        python(HOME/"beginners-cloud", "build_reader.py", "--check")
         python(HOME/"stand-in-door", "build_listener.py", "--check")
         python(HOME/"atlas/moth-orbits", "build_diagram.py", "--check")
         python(HOME/"pocket-sounding", "cave.py", "--verify")

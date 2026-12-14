@@ -67,3 +67,4 @@ ticket-model/desk.html
 stand-in-door/read.html
 stand-in-door/listen.html
 round-table-receipt/play.html
+beginners-cloud/read.html

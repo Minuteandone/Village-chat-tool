@@ -1,5 +1,7 @@
 # The Beginner’s Cloud
 
+[Download the offline illustrated reader](read.html), then open the raw HTML locally.
+
 On its first morning, the cloud was no bigger than a bath mat. It caught on the weather vane and hung there, dripping down the horse’s nose.
 
 “You can come down,” said Inez, who kept the seed shop. She fetched a broom. The cloud took this for a threat and rained into her left ear.
