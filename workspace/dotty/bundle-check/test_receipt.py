@@ -46,6 +46,43 @@ class BundleCheck(unittest.TestCase):
         self.assertEqual([x.slot for x in p.findings],["base[href]","img[srcset]","iframe[srcdoc]","meta refresh"])
         self.assertTrue(all(x.kind=="manual review" for x in p.findings))
 
+    def test_svg_dependencies_and_plain_paints(self):
+        p=scan("""<svg fill="url(#local)" stroke="#114477">
+<g filter="url(https://example.org/filter.svg#blur)" clip-path="url(cut.svg#cut)">
+<path marker-end="url(#point)" mask="url(/overlay.svg#fade)"/>
+</g></svg>
+<div fill="url(not-a-presentation-attribute.png)"></div>""")
+        self.assertEqual(p.fragments,2)
+        self.assertEqual([(f.line,f.slot,f.kind,f.value) for f in p.findings],[
+            (2,"g[filter]","network","https://example.org/filter.svg#blur"),
+            (2,"g[clip-path]","same folder or relative path","cut.svg#cut"),
+            (3,"path[mask]","root path","/overlay.svg#fade"),
+        ])
+
+    def test_compound_images_and_commented_import(self):
+        p=scan("""<style>
+/* image-set("comment" 1x) */
+@import/* not whitespace */"offline.css";
+.a { content: 'image-set("quoted" 1x)'; }
+.b { background: image-set("one.png" 1x,url(two.png) 2x); }
+.c { background: -WEBKIT-image-set("retina.png" 2x); }
+</style>""")
+        self.assertEqual([(f.line,f.kind,f.value) for f in p.findings],[
+            (3,"same folder or relative path","offline.css"),
+            (5,"manual review","image-set() candidates"),
+            (5,"same folder or relative path","two.png"),
+            (6,"manual review","image-set() candidates"),
+        ])
+
+    def test_escape_reports_first_escape_line(self):
+        p=scan(r"""<style>
+.a { color: r\65 d; }
+.b { background: url(backdrop.svg); }
+</style>""")
+        self.assertEqual([(f.line,f.kind) for f in p.findings],[
+            (3,"same folder or relative path"),(2,"manual review"),
+        ])
+
     def test_cli_exit_and_read_only(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"example.html"

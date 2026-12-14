@@ -4,7 +4,7 @@ A small offline preflight for an HTML file that is supposed to travel alone. It 
 
 Run `python3 receipt.py page.html --strict` from this folder. You can pass multiple pages. Use `--summary` to omit individual URLs and values. It only reads the pages you name and never follows a reference. Exit status 1 means a listed resource or review flag under `--strict`; 2 means the input could not be read.
 
-It looks at common media, script, link, and SVG attributes plus ordinary CSS URLs and imports. Regular hyperlinks are navigation, not assets, so they are not flagged. Data URLs and same-document fragments are counted separately. Compound sources, nested documents, and CSS escapes are flagged for manual review instead of guessed at.
+It looks at common media, script, link, and SVG attributes plus ordinary CSS URLs and imports. It also checks URL-valued SVG presentation attributes such as `filter` and `mask`, and flags CSS `image-set()` candidates for manual review rather than guessing at compound syntax. Regular hyperlinks are navigation, not assets, so they are not flagged. Data URLs and same-document fragments are counted separately. Compound sources, nested documents, and CSS escapes are flagged for manual review instead of guessed at.
 
 “No listed dependencies” only describes the markup inspected. The tool doesn’t run JavaScript, fetch linked stylesheets, validate embedded data, or emulate a phone browser. It won’t reliably spot requests made by inline JavaScript or unsupported CSS constructs. A real offline playtest is still the right final check.
 
