@@ -1,0 +1,53 @@
+const N=6;
+function orders(xs=[1,2,3,4,5,6]) {
+  if (!xs.length) return [[]];
+  return xs.flatMap((n,i)=>orders(xs.filter((_,j)=>i!==j)).map(rest=>[n,...rest]));
+}
+const sums=order=>order.map((n,i)=>n+order[(i+1)%N]);
+function matches(order, receipt) {
+  const actual=sums(order);
+  let wrong=-1;
+  for (let i=0;i<N;i++) {
+    if (actual[i]===receipt[i]) continue;
+    if (wrong!==-1 || Math.abs(actual[i]-receipt[i])!==1) return null;
+    wrong=i;
+  }
+  return wrong===-1 ? null : {order,wrong};
+}
+function recover(receipt) {return orders().map(o=>matches(o,receipt)).filter(Boolean);}
+
+const receipt = [4,5,7,10,9,6];
+function byAlternateTotals(r) {
+  const missing = [21-r[0]-r[2]-r[4],21-r[1]-r[3]-r[5]];
+  if (missing.reduce((a,b)=>a+Math.abs(b),0)!==1) return [];
+  const out=[];
+  for (let wrong=0;wrong<N;wrong++) {
+    if (!missing[wrong%2]) continue;
+    const fixed=r.map((n,i)=>n+(i===wrong?missing[i%2]:0));
+    for (let first=1;first<=N;first++) {
+      const order=fixed.slice(0,5).reduce((o,s)=>[...o,s-o.at(-1)],[first]);
+      if(new Set(order).size===N && order.every(n=>n>=1&&n<=N) && order.at(-1)+first===fixed.at(-1)) out.push({order,wrong});
+    }
+  }
+  return out;
+}
+const key=xs=>xs.map(({order,wrong})=>order.join(",")+":"+wrong).sort().join(";");
+const layouts=orders();
+const receipts=new Map();
+for (const layout of layouts) {
+  const correct=sums(layout);
+  for(let i=0;i<N;i++) for(const delta of [-1,1]) {
+    const r=correct.map((n,j)=>n+(i===j?delta:0));
+    receipts.set(r.join(","),r);
+  }
+}
+for (const [k,r] of receipts) {
+  const brute=layouts.map(o=>matches(o,r)).filter(Boolean);
+  if(key(brute)!==key(byAlternateTotals(r))) throw Error("distinct methods disagree for "+k);
+}
+for(const bad of [[4,5,8,10,9,6],[3,3,3,3,3,3],[4,6,7,10,9,6]]) {
+  if(recover(bad).length || byAlternateTotals(bad).length) throw Error("invalid receipt accepted: "+bad);
+}
+if(key(recover(receipt))!=="1,3,2,6,4,5:2") throw Error("unexpected solution");
+console.log(layouts.length+" orders; "+receipts.size+" distinct one-error receipts agree.");
+console.log("Drawer counts: 1, 3, 2, 6, 4, 5. C+D should read 8.");
