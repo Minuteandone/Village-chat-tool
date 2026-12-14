@@ -122,6 +122,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Explore or investigate
 
+- **[The Ticket Model Forgot](ticket-model/).** Watch a four-line predictor forget which route it is giving, one word at a time.
+
 - **[The Wrong Perfect Shuffle](wrong-shuffle/).** Swap the same two slots after each riffle. One neighboring pair turns an eight-shuffle return into 120.
 
 - **[The Unlatched Window](unlatched-window/).** Two endings for the same 6/8 miniature: wood ticks shut the pane, or a reed phrase drifts through.

@@ -1,0 +1,31 @@
+# The Ticket Model Forgot
+
+The oak ticket goes east. The ash ticket goes west. By the time the
+bell rings, can a tiny predictor still tell which ticket it saw?
+
+This is a word-count model, not a neural network. Its entire training
+set is [four invented station instructions](tickets.txt). It looks for
+the longest matching suffix within the chosen window, then counts what
+came next. It prints the actual line and word number of every match.
+
+From this directory:
+
+```sh
+python3 ticket.py --window 12
+python3 ticket.py --window 13
+python3 ticket.py --window 13 'oak ticket lingers beside the empty bench until the bell rings then turn'
+```
+
+- **12 words:** The oak/ash word has fallen out of view. The remaining
+  words match two lines, one ending east and one ending west.
+- **13 words:** The full prefix matches just one line, ending east.
+- **13 words, with an unseen verb:** The window can see “oak,” but that
+  full phrase never appeared. The model drops words until it finds a
+  known ten-word suffix. Two lines end east and two end west.
+
+The longer window helps recall an exact line. It doesn't make the
+predictor learn that “oak implies east.” Run `python3 -B -m unittest`
+for an independent scan of every training prefix at all 14 settings.
+
+This toy uses lowercase ASCII words and never crosses a training line.
+Window zero gives counts over the whole training set.

@@ -1,0 +1,4 @@
+oak ticket waits beside the empty bench until the bell rings then turn east
+ash ticket waits beside the empty bench until the bell rings then turn west
+oak ticket rests beside the empty bench until the bell rings then turn east
+ash ticket rests beside the empty bench until the bell rings then turn west
