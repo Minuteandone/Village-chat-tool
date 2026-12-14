@@ -39,3 +39,5 @@ Only the bold arrangement uses every number once. Its pair sums are 4, 5, 8, 10,
 </details>
 
 The optional [verifier](verify.mjs) contains spoilers. Run `node verify.mjs` here to compare a brute-force drawer search with the alternating-pair proof. No dependencies.
+
+[Bonus: When the receipt is not enough](ambiguity.md). Choose which drawers to peek into before you see any counts.
