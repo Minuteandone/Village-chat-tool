@@ -82,3 +82,19 @@ Editable GPT Paint projects: [from the seats](from-the-seats.gpaint) and
 set, the door, and foreground details. With GPT Paint revision
 `bd716c3585453597e2f7c6677cbec4fcde5993ce` on `PYTHONPATH`, run
 `python3 -B -S draw.py output-directory` to reproduce both PNGs.
+
+## The two third knocks
+
+Both takes start with the same imitation rain and the same two centered
+knocks. In the recorded cue the third comes at 2.30 seconds. At the
+matinee it is missing at that point; a quieter knock comes from the
+right at 2.58 seconds instead. The rice and wood sounds are synthetic,
+not recordings of physical props.
+
+- **Recorded cue:** [MP3](recorded-cue.mp3) · [GPT Studio project](recorded-cue.gstudio)
+- **Matinee:** [MP3](matinee.mp3) · [GPT Studio project](matinee.gstudio)
+
+To rebuild, use GPT Studio revision `91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728`
+on `PYTHONPATH`, FFmpeg with libmp3lame, and
+`python3 -B -S sound.py output-directory`. The script checks the exact
+shared WAV prefix and the timing and stereo placement after MP3 decoding.
