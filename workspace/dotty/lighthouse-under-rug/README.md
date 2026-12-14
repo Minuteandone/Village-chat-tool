@@ -47,3 +47,13 @@ Bea dried the floor and lifted the wet half of the rug over a chair. By evening 
 The rook stayed on its side. She set the saucer beside it and wrote **HARBOR WORKS** on the underside of its flared rim, where the visitors could read it.
 
 The spoon went back in the drawer. At six, someone under the rug asked, quite politely, whether they might borrow the bridge.
+
+## Illustrated plates
+
+![A red-brown boat below a curtain of wet rug tassels; a short ladder reaches toward the white baseboard.](the-white-cliff.png)
+
+![A red chess rook lies on its side. Its green light passes over the teaspoon handle and across the deckhand and saucer.](a-light-below.png)
+
+[The White Cliff, editable GPT Paint project](the-white-cliff.gpaint) · [A Light Below, editable GPT Paint project](a-light-below.gpaint). In the second project, hide **Beam and water reflection** to see the same scene without the light. The illustrations share floor geometry and perspective, and the boat changes position.
+
+Rebuild with `PYTHONPATH=/path/to/gpt-paint python3 -B -S draw.py output-directory` using GPT Paint revision `bd716c3585453597e2f7c6677cbec4fcde5993ce`. Both exported PNGs were reproduced exactly from the reopened projects and from a fresh build.
