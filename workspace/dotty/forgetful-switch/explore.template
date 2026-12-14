@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Step two tiny trained networks through the same light-switch instructions and watch where they disagree.">
+<meta name="description" content="Step three tiny trained networks through the same light-switch instructions and watch where they disagree.">
 <title>The Switch That Forgot the First Bit</title>
 <style>
 :root{color-scheme:light;background:#eee9db;color:#232927}
@@ -29,11 +29,15 @@ button:disabled{opacity:.58}
 #prefix{font-family:ui-monospace,monospace}
 #feedback{min-height:1.6em}
 details{margin:1rem 0}
+.bound-plot{display:block;width:100%;max-width:32rem;margin:0 auto;color:#232927}
+.bound-plot text{font:11px system-ui,sans-serif;fill:currentColor}
+.bound-values{margin:.65rem 0;padding-left:1.25rem}
+#trace-margin{font-weight:700}
 </style></head>
 <body><main>
 <p class="eyebrow">Tiny network bench</p>
 <h1>The Switch That Forgot the First Bit</h1>
-<p>The light starts off. <strong>1</strong> flips it. <strong>0</strong> leaves it alone. Both models got every training string right. Watch what they do on the same new input.</p>
+<p>The light starts off. <strong>1</strong> flips it. <strong>0</strong> leaves it alone. All three models got every training string right. Watch what they do on the same new input.</p>
 <section class="card" aria-label="Input and playback">
 <label for="bits">Bit string (up to 32 bits)</label>
 <input id="bits" type="text" inputmode="numeric" spellcheck="false" autocomplete="off" maxlength="32" value="10100">
@@ -44,17 +48,55 @@ details{margin:1rem 0}
 <div class="lamps">
 <div><h2>Correct light</h2><span class="lamp" id="truthlamp" aria-hidden="true"></span><strong id="truth">Off</strong></div>
 <div><h2>Seed 2</h2><span class="lamp" id="model2lamp" aria-hidden="true"></span><strong id="model2">Waiting</strong><div id="score2"></div></div>
+<div><h2>Seed 7</h2><span class="lamp" id="model7lamp" aria-hidden="true"></span><strong id="model7">Waiting</strong><div id="score7"></div></div>
 <div><h2>Seed 8</h2><span class="lamp" id="model8lamp" aria-hidden="true"></span><strong id="model8">Waiting</strong><div id="score8"></div></div>
 </div>
 <p id="feedback" role="status"></p>
+<section class="card" aria-labelledby="bounds-heading">
+<h2 id="bounds-heading">Seed 7: how low could the score go?</h2>
+<p>For this panel, scores are flipped when the correct light is off, so a <strong>positive margin always means correct</strong>. The first two rows show conservative lower bounds, not predictions.</p>
+<svg class="bound-plot" viewBox="0 0 340 124" aria-hidden="true">
+<rect x="8" y="18" width="162" height="84" fill="#f3dfd8"/>
+<rect x="170" y="18" width="162" height="84" fill="#e4ebdb"/>
+<path d="M170 14v91" stroke="#505350" stroke-dasharray="3 3"/>
+<text x="8" y="12">Wrong side</text><text x="332" y="12" text-anchor="end">Correct side</text>
+<text x="8" y="35">Eight broad boxes</text><text x="8" y="61">Small cells</text><text x="8" y="87">This step</text>
+<path d="M8 42h324M8 68h324M8 94h324" stroke="#888f82" stroke-width="1"/>
+<path id="wide-ray" fill="none" stroke="#914731" stroke-width="2"/>
+<path id="grid-ray" fill="none" stroke="#396346" stroke-width="2"/>
+<circle id="wide-point" cy="42" r="5" fill="#914731"/>
+<circle id="grid-point" cy="68" r="5" fill="#396346"/>
+<circle id="trace-point" cy="94" r="5" fill="#212c53" visibility="hidden"/>
+<text id="axis-min" x="8" y="116"/><text x="170" y="116" text-anchor="middle">0</text><text id="axis-max" x="332" y="116" text-anchor="end"/>
+</svg>
+<ul class="bound-values">
+<li>Eight broad boxes: <strong id="wide-value"></strong>. The boxes included combinations the model might never reach, so this check was inconclusive.</li>
+<li>1,764 small cells: <strong id="grid-value"></strong>. After each input, the next state stayed in the cover, and the entire cover kept the correct sign.</li>
+</ul>
+<p id="trace-margin">Advance one bit to compare an actual prediction.</p>
+<p>The two bounds apply from the second and first bit respectively. The small-cell result is a padded numerical check, not an exact-arithmetic proof.</p>
+</section>
 <details><summary>About the scores</summary><p>Positive predicts on; negative predicts off. At zero the bench breaks the tie toward on. The score is not a percentage. The models are the same learned weights as the command-line experiments, and all computation happens in this file.</p></details>
 <noscript><p>This interactive bench needs JavaScript.</p></noscript>
 <script>
 "use strict";
 const models=@@MODELS@@;
+const bounds=@@BOUNDS@@;
 const H=4, B=16, X=20, O=24, OB=28;
 const get=id=>document.getElementById(id);
 const input=get("bits");
+const seven=models.find(m=>m.seed===7);
+const limit=Math.max(24,Math.ceil(seven.weights.slice(O).reduce((sum,x)=>sum+Math.abs(x),0)/6)*6);
+const chartX=value=>170+162*value/limit;
+const signed=value=>(value<0?"−":"+")+Math.abs(value).toFixed(2);
+for(const [id,value,y] of [["wide",bounds.wide,42],["grid",bounds.grid,68]]){
+  const x=chartX(value);
+  get(id+"-point").setAttribute("cx",x);
+  get(id+"-ray").setAttribute("d","M"+x+" "+y+"H332");
+  get(id+"-value").textContent=signed(value);
+}
+get("axis-min").textContent="−"+limit;
+get("axis-max").textContent="+"+limit;
 let count=0;
 function predict(weights,bits){
   let h=[0,0,0,0];
@@ -91,12 +133,18 @@ function render(){
     const on=score>=0;
     lamp("model"+seed,on,!count);
     get("score"+seed).textContent=count?"Score "+(score>=0?"+":"")+score.toFixed(2):"";
+    if(seed===7){
+      const margin=(expected?1:-1)*score;
+      get("trace-point").setAttribute("visibility",count?"visible":"hidden");
+      get("trace-point").setAttribute("cx",chartX(margin));
+      get("trace-margin").textContent=count?"Step "+count+" actual margin: "+signed(margin):"Advance one bit to compare an actual prediction.";
+    }
     if(count){
       spoken.push("seed "+seed+" "+(on?"on":"off"));
       if(on!==expected)wrong.push(seed);
     }
   }
-  get("feedback").textContent=!valid?"Enter only 0 and 1, up to 32 bits.":count?"Step "+count+": correct light "+(expected?"on":"off")+", "+spoken.join(", ")+(wrong.length?". Wrong: seed "+wrong.join(", ")+".":". Both right."):"The light starts off. Advance one bit to see each prediction.";
+  get("feedback").textContent=!valid?"Enter only 0 and 1, up to 32 bits.":count?"Step "+count+": correct light "+(expected?"on":"off")+", "+spoken.join(", ")+(wrong.length?". Wrong: seed "+wrong.join(", ")+".":". All right."):"The light starts off. Advance one bit to see each prediction.";
 }
 get("start").onclick=()=>{count=0;render();};
 get("prev").onclick=()=>{count=Math.max(0,count-1);render();};
