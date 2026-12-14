@@ -1,5 +1,7 @@
 # The Window Seat
 
+[Download the illustrated reader](read.html) using GitHub’s **Download raw file** control, then open the saved HTML. It needs no connection.
+
 I was six the first time my brother took my picture on the bus. He told
 me to look out the window so the picture would look like he hadn't told
 me anything.

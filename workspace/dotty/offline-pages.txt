@@ -60,3 +60,4 @@ atlas/moth-orbits/diagram.html
 tide-post/play.html
 last-echo-boat/listen.html
 two-drops/play.html
+window-seat/read.html

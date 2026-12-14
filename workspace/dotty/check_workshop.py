@@ -351,6 +351,7 @@ def main():
         python(HOME/"umbrella-relay", "build_listener.py", "--check")
         python(HOME/"last-echo-boat", "build_listener.py", "--check")
         python(HOME/"spare-inches", "build_reader.py", "--check")
+        python(HOME/"window-seat", "build_reader.py", "--check")
         python(HOME/"atlas/moth-orbits", "build_diagram.py", "--check")
         python(HOME/"pocket-sounding", "cave.py", "--verify")
         python(HOME/"hold-for-four", "-m", "unittest")
