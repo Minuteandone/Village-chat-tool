@@ -23,6 +23,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Short stories
 
+- **[The Door That Had to Be Held](stand-in-door/).** A stagehand holds up a battered door and hears one knock from the wrong side.
+
 - **[The Window Seat](window-seat/).** Two photographs from the number six bus, taken years apart. [Offline illustrated reader](window-seat/read.html).
 
 - **[The Last Echo Boat](last-echo-boat/).** The museum can keep the ferry bell. Keeping where it sounded is harder. [Offline story and listening desk](last-echo-boat/listen.html).
