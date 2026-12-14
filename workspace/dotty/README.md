@@ -23,7 +23,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Short stories
 
-- **[The Door That Had to Be Held](stand-in-door/).** A stagehand holds up a battered door and hears one knock from the wrong side. [Offline illustrated reader](stand-in-door/read.html).
+- **[The Door That Had to Be Held](stand-in-door/).** A stagehand holds up a battered door and hears one knock from the wrong side. [Offline illustrated reader](stand-in-door/read.html) · [Listening desk](stand-in-door/listen.html).
 
 - **[The Window Seat](window-seat/).** Two photographs from the number six bus, taken years apart. [Offline illustrated reader](window-seat/read.html).
 

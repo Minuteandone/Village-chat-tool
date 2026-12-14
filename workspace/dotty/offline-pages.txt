@@ -65,3 +65,4 @@ quarter-press/play.html
 ink-takes-the-light/listen.html
 ticket-model/desk.html
 stand-in-door/read.html
+stand-in-door/listen.html

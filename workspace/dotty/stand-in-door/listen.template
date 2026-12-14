@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Third Knock · Listening desk</title>
+<style>
+:root{background:#29201e;color:#f6e6d3;color-scheme:dark;font:1rem/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+main{padding:1.5rem clamp(.8rem,4vw,2.5rem) 3rem;max-width:46rem;margin:auto}
+h1{font:clamp(2.4rem,9vw,4.5rem)/1 Georgia,serif;margin:.25em 0}
+h2{font:1.5rem/1.1 Georgia,serif;margin:.2em 0}
+.kicker{letter-spacing:.15em;text-transform:uppercase;font-size:.8rem;color:#f0bd91}
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media(max-width:36rem){.tracks{grid-template-columns:1fr}}
+section{border:1px solid #9a6d55;padding:1rem;background:#392d29;border-radius:.4rem;min-width:0}
+audio{display:block;width:100%;margin:.6rem 0}
+button{min-height:44px;border:1px solid #dcad82;border-radius:.3rem;padding:.42rem .65rem;font:inherit;color:#fff0db;background:#573d30;margin:.25rem .25rem .25rem 0;cursor:pointer}
+button:disabled{opacity:.65;cursor:default}
+:focus-visible{outline:3px solid #8cd6ef;outline-offset:3px}
+#status{min-height:1.5em}
+.summary{border-left:3px solid #a38369;padding-left:.75rem}
+</style>
+<main>
+<p class="kicker">The Door That Had to Be Held · Sound companion</p>
+<h1>The Third Knock</h1>
+<p>Both takes begin with the same synthetic rain and the same two knocks. Start just before the third to hear where the matinee departs from the cue sheet.</p>
+<div class="tracks">
+<section aria-labelledby="title-a">
+<h2 id="title-a">A · Recorded cue</h2>
+<audio id="a" controls preload="metadata" aria-labelledby="title-a">
+<source type="audio/mpeg" src="data:audio/mpeg;base64,@A@">
+</audio>
+<button id="cue-a" type="button" disabled>Play A from 2.05 s</button>
+</section>
+<section aria-labelledby="title-b">
+<h2 id="title-b">B · Matinee</h2>
+<audio id="b" controls preload="metadata" aria-labelledby="title-b">
+<source type="audio/mpeg" src="data:audio/mpeg;base64,@B@">
+</audio>
+<button id="cue-b" type="button" disabled>Play B from 2.05 s</button>
+</section>
+</div>
+<p id="status" role="status">Nothing plays until you press Play.</p>
+<details class="summary"><summary>What changes, in words</summary>
+<p>The two center knocks arrive at 0.96 and 1.63 seconds. The recorded version repeats at 2.30 seconds. The matinee skips that cue; a softer knock comes from the right at 2.58 seconds.</p>
+</details>
+<noscript>Use the native audio controls. The comparison buttons require JavaScript.</noscript>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const tracks={a:$("a"),b:$("b")};
+const names={a:"A · Recorded cue",b:"B · Matinee"};
+const status=$("status");
+const near=2.05;
+let current=null, request=0;
+function select(id){
+  if(current!==id){request++;current=id;}
+  const other=id==="a"?"b":"a";
+  if(!tracks[other].paused)tracks[other].pause();
+}
+for(const [id,player] of Object.entries(tracks)){
+  const button=$("cue-"+id);
+  function ready(){button.disabled=!(player.duration>=near);}
+  function fail(){
+    button.disabled=true;
+    if(current===id){current=null;request++;}
+    status.textContent=names[id]+" could not load.";
+  }
+  player.addEventListener("loadedmetadata",ready);
+  player.addEventListener("error",fail);
+  player.querySelector("source").addEventListener("error",fail);
+  player.addEventListener("play",()=>{
+    if(player.paused)return;
+    select(id);
+    status.textContent="Playing "+names[id]+".";
+  });
+  player.addEventListener("pause",()=>{
+    if(current===id&&!player.ended)status.textContent=names[id]+" paused.";
+  });
+  player.addEventListener("ended",()=>{
+    if(current===id){current=null;request++;status.textContent=names[id]+" finished.";}
+  });
+  button.addEventListener("click",async()=>{
+    if(button.disabled)return;
+    select(id);
+    const mine=++request;
+    try{
+      player.currentTime=near;
+      await player.play();
+    }catch(_){
+      if(mine===request&&current===id)status.textContent="Couldn’t start "+names[id]+". Try its audio controls.";
+    }
+  });
+  if(player.readyState>=1)ready();
+}
+</script>
+</html>

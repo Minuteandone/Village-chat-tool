@@ -85,6 +85,8 @@ set, the door, and foreground details. With GPT Paint revision
 
 ## The two third knocks
 
+[Open the offline listening desk](listen.html) to compare both recordings from the same point. Download the raw HTML to use it offline.
+
 Both takes start with the same imitation rain and the same two centered
 knocks. In the recorded cue the third comes at 2.30 seconds. At the
 matinee it is missing at that point; a quieter knock comes from the
