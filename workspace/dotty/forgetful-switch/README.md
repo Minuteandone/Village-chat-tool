@@ -88,3 +88,11 @@ For **12 of the 13 configurations**, a closed union of hidden-state cells now gi
 The one unresolved case is **seed 2 ← seed 4, aligned units 2 and 3**. It got every finite case right but came within **0.00587** of the decision boundary. Even 1,024 divisions per coordinate did not give a closed positive-margin cover. That is an inconclusive enclosure, not a witnessed error. All bounds use padding and floating-point arithmetic, not formally verified intervals.
 
 Run `node graft_long.mjs --check` to recreate and compare the [report](graft-long.json). A useful next experiment would be to split the unresolved cover by recent suffix instead of increasing resolution everywhere.
+
+### Closing the last cover
+
+For the two-unit graft, check the output sign on each **continuous successor box**, before expanding that box to whole grid cells. The cells still cover every possible successor and are still the starting boxes for the next transition. But a cell can include corners the last step could not have reached, so requiring the right sign throughout every rounded cell was stronger than necessary. Both first-bit choices are checked from the actual zero state; the empty string is not classified.
+
+At 8,192 divisions per coordinate the new check closed over **237,800** cells. A separate center/radius implementation agreed on all **475,602** bounds and a minimum signed logit of **+0.0013773**, and rejected a removed destination. All 8,190 nonempty inputs through length 12 also landed in the resulting cover. Grids through 4,096 in this run were still inconclusive. No weights changed. This brings all 13 previously passing configurations under checked numerical covers, not exact-arithmetic proofs. The last graft needed both a finer grid and less rounding in the sign test: a scratch run checking whole cells at the same 8,192 divisions remained inconclusive.
+
+See [the fine-grid report](graft-fine.json), or run `node graft_fine.mjs --check`.

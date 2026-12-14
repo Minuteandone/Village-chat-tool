@@ -1,0 +1,45 @@
+{
+  "base": 2,
+  "donor": 4,
+  "units": [
+    2,
+    3
+  ],
+  "pad": 1e-9,
+  "runs": [
+    {
+      "N": 1024,
+      "checks": 2935,
+      "cells": 3737,
+      "min": -0.001835300611947505,
+      "status": "ambiguous"
+    },
+    {
+      "N": 2048,
+      "checks": 3025,
+      "cells": 4014,
+      "min": -0.004498148404392583,
+      "status": "ambiguous"
+    },
+    {
+      "N": 4096,
+      "checks": 10367,
+      "cells": 11023,
+      "min": -0.0016845982140746567,
+      "status": "ambiguous"
+    },
+    {
+      "N": 8192,
+      "checks": 475602,
+      "cells": 237800,
+      "min": 0.0013772646241837212,
+      "status": "closed"
+    }
+  ],
+  "crossCheck": {
+    "edges": 475602,
+    "min": 0.001377264624183916
+  },
+  "finiteStates": 8190,
+  "missingCell": "rejected"
+}
