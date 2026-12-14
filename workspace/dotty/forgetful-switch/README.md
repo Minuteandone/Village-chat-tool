@@ -24,3 +24,25 @@ Run `node train.mjs` to print the [full report](results.json). There are 29 trai
 The maximum finite-difference discrepancy in the 29 gradients checked was about `1.8e-11`. An independent count of the ones agreed with the XOR labels for every string through length 12. The report was also regenerated exactly in the execution runtime; the least significant digits of floating-point measurements may vary elsewhere.
 
 Next question: do the successful seeds settle into two distinct regions of hidden state, while the training-perfect failure visits a third?
+
+## Looking inside the switch
+
+Seed 8 doesn't fail as soon as it sees the first bit. On `10100` it correctly reports **on, on, off, off**, then flips its prediction back on at the final zero. Its final score is +3.71 (positive means on). On `00100`, where on is correct, it ends at a remarkably similar +3.67. Those two strings differ only in the first bit. This is one measured failure, not a claim that the model always ignores its first input.
+
+| Prefix | Correct light | Seed 8 score | Seed 2 score |
+| --- | --- | ---: | ---: |
+| `1` | On | +6.02 | +4.55 |
+| `10` | On | +3.96 | +7.28 |
+| `101` | Off | −5.00 | −5.88 |
+| `1010` | Off | −2.63 | −7.76 |
+| `10100` | Off | **+3.71** | −7.31 |
+
+### A stronger check than counting examples
+
+For each model, group states by the real light state and the last two input bits. That gives eight axis-aligned boxes in the network’s four hidden coordinates. Starting from all two-bit prefixes, widen each box until applying either input to the whole box fits inside the corresponding destination box. The real light state labels the boxes for this audit; it is **not** fed to the network. Check the output sign throughout each box, not merely at the states seen in testing.
+
+For seeds **2** and **4**, all 16 transitions stayed inside their destinations. The weakest signed output margins across the boxes were **5.25** and **5.22** respectively, with startup prefixes checked separately. Once a state is inside a passing box, the same check applies after the next bit, with no fixed length cutoff. The enclosures use padded floating-point bounds rather than formally verified arithmetic, so this is an inductive numerical check, not a machine-checked theorem.
+
+Seed **7** also passed the entire original finite test but did not pass this enclosure: at least one box straddled the decision boundary. A box can include unreachable states, so the enclosure failure does not establish a counterexample for seed 7.
+
+Run `node audit.mjs` for the [state traces and closure results](audit.json). The original training configuration and report are unchanged.

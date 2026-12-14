@@ -1,3 +1,5 @@
+import {pathToFileURL} from "node:url";
+
 // Train a tiny tanh RNN to report whether it has seen an odd number of ones.
 const H = 4, COUNT = H*H+3*H+1;
 const B = H*H, X = B+H, O = X+H, OB = O+H;
@@ -98,4 +100,7 @@ function run() {
   };
 }
 
-console.log(JSON.stringify(run(),null,2));
+export { H, B, X, O, OB, step, logit, words, train, evaluate, run };
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
+  console.log(JSON.stringify(run(),null,2));
+}
