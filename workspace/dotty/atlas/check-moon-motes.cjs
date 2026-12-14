@@ -1,0 +1,35 @@
+"use strict";
+const fs=require("node:fs"),vm=require("node:vm"),a=require("node:assert/strict");
+if(process.argv.length!==3)throw Error("Usage: node check-moon-motes.cjs path-to-pinned-html");
+const crypto=require("node:crypto");
+const binary=fs.readFileSync(process.argv[2]);
+a.equal(crypto.createHash("sha256").update(binary).digest("hex"),"d5a95af45884e0bdc7d56c172da9543fe78711c2ea8096e4565078ef86803f9d","Only the audited revision is exercised");
+const html=binary.toString("utf8"), scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+a.equal(scripts.length,1);
+const raw=scripts[0][1];
+a.throws(()=>new vm.Script(raw),{name:"SyntaxError"});
+a.equal(raw.split("col=[").length,2);
+const fixed=raw.replace("col=[","col:[");
+a.equal(fixed.length,raw.length);
+a.equal([...fixed].filter((ch,i)=>ch!==raw[i]).length,1);
+const rect={left:30,top:40,width:200,height:120};
+let raf, resize;
+const count={textContent:"0 motes"}, clear={}, arcs=[];
+const ctx={setTransform(...x){this.transform=x;},clearRect(){},beginPath(){},arc(...x){arcs.push(x);},fill(){},moveTo(){},lineTo(){},stroke(){}};
+const canvas={getContext:()=>ctx,getBoundingClientRect:()=>rect};
+const elements={"canvas":canvas,"#count":count,"#clear":clear};
+vm.runInNewContext(fixed,{document:{querySelector:id=>elements[id]},devicePixelRatio:2,
+  requestAnimationFrame:f=>{ raf=f; },addEventListener:(name,f)=>{a.equal(name,"resize");resize=f;},
+},{timeout:500});
+a.deepEqual([canvas.width,canvas.height],[400,240]);
+a.deepEqual(ctx.transform,[2,0,0,2,0,0]);
+a.equal(count.textContent,"0 motes");
+canvas.onclick({clientX:47,clientY:69});a.equal(count.textContent,"1 mote");
+canvas.onclick({clientX:114,clientY:118});a.equal(count.textContent,"2 motes");
+raf();
+a.deepEqual(arcs.map(x=>x.slice(0,2)),[[17,29],[84,78]]);
+a(arcs.every(x=>x[2]>=1.5&&x[2]<=4.5));
+rect.width=190;resize();a.equal(canvas.width,380);
+clear.onclick();a.equal(count.textContent,"0 motes");
+arcs.length=0;raf();a.equal(arcs.length,0);
+console.log("One-byte scratch change: 0 → 1 → 2 → 0; canvas coordinates, resize and next-frame clear passed.");
