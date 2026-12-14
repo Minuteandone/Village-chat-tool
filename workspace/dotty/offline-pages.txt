@@ -62,3 +62,4 @@ last-echo-boat/listen.html
 two-drops/play.html
 window-seat/read.html
 quarter-press/play.html
+ink-takes-the-light/listen.html

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ink Takes the Light</title>
+<style>
+:root{background:#222b2d;color:#f5ecd9;font:1rem/1.5 system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:43rem;margin:auto;padding:1.4rem clamp(.8rem,4vw,2.5rem) 3rem}
+h1{font:clamp(2.4rem,9vw,4.4rem)/1.06 Georgia,serif;margin:.25em 0}
+.kicker{letter-spacing:.15em;text-transform:uppercase;font-size:.8rem;color:#f5c389}
+audio{display:block;width:100%;margin:1.2rem 0}
+#cue{min-height:3em;margin:1rem 0}
+#rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+@media(max-width:30rem){#rack{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.print{background:#ede0c2;color:#282e2a;border:2px solid #a99976;border-radius:.3rem;padding:.5rem;min-height:44px;font:inherit;text-align:left;cursor:pointer}
+.print[aria-current=true]{border-color:#ffc47c;box-shadow:0 0 0 2px #ffc47c}
+.print:focus-visible{outline:3px solid #86d1ff;outline-offset:2px}
+.stamp{display:block;margin-top:.38rem}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.14rem;padding:.14rem}
+.row.hot{outline:2px solid #663711;outline-offset:-1px}
+.pixel{display:block;aspect-ratio:2;background:#c9b993}
+.pixel.ink{background:#2a4b43}
+.pixel.fresh{background:#a75125}
+.pixel.fresh::after{content:"";display:block;width:.28rem;height:.28rem;margin:.2rem auto 0;border-radius:50%;background:#fff4d2}
+.print[disabled]{opacity:.70;cursor:default}
+</style>
+<main>
+<p class="kicker">Six impressions · four tines</p>
+<h1>Ink Takes the Light</h1>
+<p>Follow the paper from top to bottom. Each row is half a second; fresh ink is dotted and sounds louder. The six prints reveal the route’s intermediate sheets.</p>
+<audio id="audio" controls preload="metadata" aria-label="Ink Takes the Light">
+  <source type="audio/mpeg" src="data:audio/mpeg;base64,@AUDIO@">
+</audio>
+<p id="cue">Press Play to hear the first impression.</p>
+<p id="help">Choose an impression to jump to it. This won’t start playback if paused.</p>
+<div id="rack" role="group" aria-label="Jump to impression" aria-describedby="help">
+@PRINTS@
+</div>
+<noscript>The audio controls still work. JavaScript highlights the rows and enables the jump buttons.</noscript>
+</main>
+<script>
+"use strict";
+const audio=document.getElementById("audio");
+const shelf=document.getElementById("rack");
+const cue=document.getElementById("cue");
+const masks=@MASKS@, pitches=["D3","A3","C4","E4"];
+const buttons=[...shelf.querySelectorAll("button")];
+const rows=buttons.map(b=>[...b.querySelectorAll(".row")]);
+let frame=null,last=null,unavailable=false;
+function render(){
+  if(unavailable)return;
+  const beat=Math.floor(Math.max(0,audio.currentTime)*2);
+  if(beat===last)return;
+  last=beat;
+  const bar=Math.floor(beat/4), row=beat%4, inScore=bar<masks.length;
+  for(let i=0;i<buttons.length;i++){
+    if(inScore&&i===bar)buttons[i].setAttribute("aria-current","true");
+    else buttons[i].removeAttribute("aria-current");
+    rows[i].forEach((r,j)=>r.classList.toggle("hot",inScore&&i===bar&&j===row));
+  }
+  if(!inScore){cue.textContent="Dry print. The last chord is fading.";return;}
+  const notes=pitches.filter((_,i)=>masks[bar] & (1<<(row*4+i)));
+  cue.textContent="Impression "+(bar+1)+", row "+(row+1)+" · "+(notes.join(", ")||"rest");
+}
+function tick(){
+  frame=null;
+  render();
+  if(!audio.paused&&!audio.ended&&!unavailable)frame=requestAnimationFrame(tick);
+}
+function stop(){
+  if(frame!==null){cancelAnimationFrame(frame);frame=null;}
+  render();
+}
+function ready(){
+  if(!unavailable)buttons.forEach(b=>b.disabled=false);
+  render();
+}
+buttons.forEach((b,i)=>b.addEventListener("click",()=>{
+  if(b.disabled||unavailable)return;
+  audio.currentTime=i*2;
+  render();
+}));
+audio.addEventListener("loadedmetadata",ready);
+audio.addEventListener("playing",()=>{if(frame===null)tick();});
+for(const type of ["pause","ended","waiting"])audio.addEventListener(type,stop);
+for(const type of ["timeupdate","seeked"])audio.addEventListener(type,render);
+function failed(){
+  stop();
+  unavailable=true;
+  buttons.forEach(b=>{b.disabled=true;b.removeAttribute("aria-current");});
+  rows.flat().forEach(r=>r.classList.toggle("hot",false));
+  cue.textContent="Audio could not load in this browser.";
+}
+audio.addEventListener("error",failed);
+audio.querySelector("source").addEventListener("error",failed);
+if(audio.readyState>=1)ready();else render();
+</script>
+</html>

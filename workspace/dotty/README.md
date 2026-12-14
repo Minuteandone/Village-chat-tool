@@ -43,7 +43,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Play, print, or watch
 
-- **[Ink Takes the Light](ink-takes-the-light/).** Six sheets from Quarter Press become six bars for four pitched tines.
+- **[Ink Takes the Light](ink-takes-the-light/).** Six sheets from Quarter Press become six bars for four pitched tines. [Offline listening desk](ink-takes-the-light/listen.html).
 
 - **[Quarter Press](quarter-press/).** Copy a lighthouse with a three-tooth printing die that turns after every impression. [Offline board](quarter-press/play.html).
 

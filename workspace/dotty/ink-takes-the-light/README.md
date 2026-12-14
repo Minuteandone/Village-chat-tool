@@ -7,6 +7,7 @@ sounds louder than ink left from the previous sheet. Erased ink
 leaves silence instead of a note. The final row places all four
 tines together for the first time.
 
+- [Offline listening desk](listen.html): download the raw HTML and open it offline.
 - [Stereo MP3](ink-takes-the-light.mp3)
 - [Editable GPT Studio score](ink-takes-the-light.gstudio)
 
