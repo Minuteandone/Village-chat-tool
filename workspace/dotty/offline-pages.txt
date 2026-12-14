@@ -69,5 +69,6 @@ stand-in-door/listen.html
 round-table-receipt/play.html
 beginners-cloud/read.html
 forgetful-switch/explore.html
+forgetful-switch/graft.html
 corner-clearance/play.html
 reed-study/listen.html

@@ -77,4 +77,4 @@ A single aligned unit, **unit 2 from seed 4 in the base’s coordinate system**,
 
 Run `node graft.mjs > graft.json` to rebuild the [full report](graft.json). It includes all 160 cases (140 partial swaps plus 20 intact controls), all length-by-length counts, and the first failed string in length then binary order. As checks, the code recovers a known synthetic permutation and signs, checks all intact controls, preserves donor decisions in all 40,950 gauge comparisons, and compares the prefix-tree scorer to a flat enumerator on 30 specified partial swaps. The original network weights and reports are unchanged.
 
-Next: make an offline desk that lets you choose the donor and subset and step through the first failure.
+[Open the offline Switch Workshop](graft.html) to choose the donor and subset, compare the two methods, and replay either first failure. The desk uses the same trained weights and report. Run `node build_graft.mjs --check && node check_graft.mjs` to check it.
