@@ -374,6 +374,7 @@ def main():
         python(HOME/"atlas/moth-orbits", "build_diagram.py", "--check")
         python(HOME/"pocket-sounding", "cave.py", "--verify")
         python(HOME/"hold-for-four", "-m", "unittest")
+        python(HOME/"one-beat-late", "test_puzzle.py")
         python(HOME/"hold-for-four", "build_board.py", "--check")
         python(HOME/"hold-for-four", "build_listener.py", "--check")
         python(HOME/"frog-kettle", "build_case_reader.py", "--check")
