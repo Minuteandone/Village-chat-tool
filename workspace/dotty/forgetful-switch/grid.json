@@ -1,0 +1,52 @@
+{
+  "seed": 7,
+  "coordinateRange": [
+    -1,
+    1
+  ],
+  "numericalPadding": 1e-9,
+  "grids": [
+    {
+      "N": 16,
+      "cells": 492,
+      "status": "ambiguous cell",
+      "minSignedLogit": -0.14125526756024956
+    },
+    {
+      "N": 32,
+      "cells": 2078,
+      "status": "ambiguous cell",
+      "minSignedLogit": -0.1433693392462664
+    },
+    {
+      "N": 64,
+      "cells": 1764,
+      "cellEdges": 3530,
+      "cellOutputs": 18375,
+      "minSignedLogit": 1.761046582397291,
+      "status": "closed"
+    },
+    {
+      "N": 128,
+      "cells": 2416,
+      "cellEdges": 4834,
+      "cellOutputs": 27232,
+      "minSignedLogit": 2.450326785298566,
+      "status": "closed"
+    },
+    {
+      "N": 256,
+      "cells": 3723,
+      "cellEdges": 7448,
+      "cellOutputs": 44707,
+      "minSignedLogit": 2.8747304355867076,
+      "status": "closed"
+    }
+  ],
+  "independentCheck": {
+    "edges": 3530,
+    "minSignedLogit": 1.7610465823972912
+  },
+  "finiteStates": 8190,
+  "removedCellTest": "rejected"
+}

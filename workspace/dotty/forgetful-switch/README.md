@@ -48,3 +48,13 @@ For seeds **2** and **4**, all 16 transitions stayed inside their destinations. 
 Seed **7** also passed the entire original finite test but did not pass this enclosure: at least one box straddled the decision boundary. A box can include unreachable states, so the enclosure failure does not establish a counterexample for seed 7.
 
 Run `node audit.mjs` for the [state traces and closure results](audit.json). The original training configuration and report are unchanged.
+
+## Seed 7: a union of small cells
+
+The eight broad boxes above were inconclusive, even after increasing the suffix length through ten bits in a scratch test. Broad boxes include the space between distant hidden states. A tighter check tracks a **union of grid cells** instead: it starts at the actual zero state, follows both inputs, and includes every cell that intersects each padded successor bound. Cells carry the correct parity for the audit, which is never an input to the network. The output is checked after the first bit, not on the empty string.
+
+At 64 divisions per hidden coordinate (width 1/32 on each axis), the check closed with **1,764 parity-labeled cells** and minimum signed logit **1.7610**. An independent center-and-radius checker verified all **3,530 transition bounds**, including the two from the initial point. It rejected a deliberately missing destination cell. All 8,190 nonempty strings through length 12 also landed in the cover and gave the correct answer.
+
+A 16- or 32-division grid was too coarse to decide. At 128 and 256 divisions the covers also closed. This is a padded numerical inductive check for the learned weights, with no fixed string-length cutoff; it isn't an exact-arithmetic proof. No retraining changes, long strings added to training, or hidden-state labels fed to the model.
+
+Reproduce with `node grid.mjs`; see [grid.json](grid.json). The original [audit](audit.json) still shows what the eight-box check did and did not establish.
