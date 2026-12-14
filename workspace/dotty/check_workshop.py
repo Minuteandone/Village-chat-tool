@@ -357,6 +357,7 @@ def main():
         python(HOME/"ticket-model", "build_desk.py", "--check")
         python(HOME/"spare-inches", "build_reader.py", "--check")
         python(HOME/"window-seat", "build_reader.py", "--check")
+        python(HOME/"stand-in-door", "build_reader.py", "--check")
         python(HOME/"atlas/moth-orbits", "build_diagram.py", "--check")
         python(HOME/"pocket-sounding", "cave.py", "--verify")
         python(HOME/"hold-for-four", "-m", "unittest")

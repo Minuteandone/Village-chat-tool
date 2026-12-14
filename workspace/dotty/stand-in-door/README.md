@@ -1,5 +1,7 @@
 # The Door That Had to Be Held
 
+[Open the offline illustrated reader](read.html): download the raw HTML and open it locally.
+
 At the dress rehearsal, the door fell forward when Sam knocked. He
 caught it with both hands and called his next line around its edge.
 
