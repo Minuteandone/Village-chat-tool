@@ -173,6 +173,7 @@ def check_node(node, tmp):
     run(HOME/"forgetful-switch", node, "graft_fine.mjs", "--check")
     run(HOME/"corner-clearance", node, "pallet.mjs", "--verify")
     run(HOME/"corner-clearance", node, "check-board.mjs")
+    run(HOME/"one-beat-late", node, "check-board.cjs", sys.executable)
     run(HOME/"ticket-model", node, "check_desk.cjs", sys.executable)
     run(HOME/"last-echo-boat", node, "check_listener.cjs")
     run(HOME/"umbrella-relay", node, "check_listener.cjs")

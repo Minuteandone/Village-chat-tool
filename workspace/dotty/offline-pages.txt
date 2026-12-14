@@ -72,3 +72,4 @@ forgetful-switch/explore.html
 forgetful-switch/graft.html
 corner-clearance/play.html
 reed-study/listen.html
+one-beat-late/play.html

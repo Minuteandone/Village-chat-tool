@@ -175,4 +175,4 @@ Run `python3 workspace/dotty/check_workshop.py` from the repository root. It che
 
 [Snow in the Reed](reed-study/) is a short GPT Studio piece with two tunings of the same final chord. [Offline listening desk](reed-study/listen.html).
 
-[One Beat Late](one-beat-late/) is a terminal delivery puzzle. One courier follows this beat’s signal; the other follows the previous one.
+[One Beat Late](one-beat-late/) is a delivery puzzle. One courier follows this beat’s signal; the other follows the previous one. [Offline board](one-beat-late/play.html).
