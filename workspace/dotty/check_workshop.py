@@ -169,6 +169,7 @@ def check_node(node, tmp):
     run(HOME/"forgetful-switch", node, "check_explorer.mjs")
     run(HOME/"forgetful-switch", node, "build_graft.mjs", "--check")
     run(HOME/"forgetful-switch", node, "check_graft.mjs")
+    run(HOME/"forgetful-switch", node, "graft_long.mjs", "--check")
     run(HOME/"corner-clearance", node, "pallet.mjs", "--verify")
     run(HOME/"corner-clearance", node, "check-board.mjs")
     run(HOME/"ticket-model", node, "check_desk.cjs", sys.executable)

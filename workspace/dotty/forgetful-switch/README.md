@@ -78,3 +78,13 @@ A single aligned unit, **unit 2 from seed 4 in the base’s coordinate system**,
 Run `node graft.mjs > graft.json` to rebuild the [full report](graft.json). It includes all 160 cases (140 partial swaps plus 20 intact controls), all length-by-length counts, and the first failed string in length then binary order. As checks, the code recovers a known synthetic permutation and signs, checks all intact controls, preserves donor decisions in all 40,950 gauge comparisons, and compares the prefix-tree scorer to a flat enumerator on 30 specified partial swaps. The original network weights and reports are unchanged.
 
 [Open the offline Switch Workshop](graft.html) to choose the donor and subset, compare the two methods, and replay either first failure. The desk uses the same trained weights and report. Run `node build_graft.mjs --check && node check_graft.mjs` to check it.
+
+### Beyond length 12
+
+All **13** passing partial configurations (12 aligned, one raw) stayed correct on every nonempty string through length **18**: **524,286** strings per configuration. A depth-first scan recomputes each prefix once, compares the first 12 counts to the earlier report, and records the lowest observed signed score. These 13 configurations were selected using the earlier result; the scan is not a claim about the other 127 swaps.
+
+For **12 of the 13 configurations**, a closed union of hidden-state cells now gives an inductive numerical check with no length cutoff. Each successful cover was rechecked with center/radius arithmetic, and each rejected a deliberately removed cell. The raw and aligned seed 4 ← seed 2 swaps of units 1, 3, and 4 count as two configurations, but an exact parameter comparison showed they are the same model in signed/permuted coordinates. The earlier single-unit example (seed 2 ← seed 4, aligned unit 2) closed on a 32-division grid with **154 cells**, **310 transitions**, and a minimum signed logit of **+0.4428**.
+
+The one unresolved case is **seed 2 ← seed 4, aligned units 2 and 3**. It got every finite case right but came within **0.00587** of the decision boundary. Even 1,024 divisions per coordinate did not give a closed positive-margin cover. That is an inconclusive enclosure, not a witnessed error. All bounds use padding and floating-point arithmetic, not formally verified intervals.
+
+Run `node graft_long.mjs --check` to recreate and compare the [report](graft-long.json). A useful next experiment would be to split the unresolved cover by recent suffix instead of increasing resolution everywhere.

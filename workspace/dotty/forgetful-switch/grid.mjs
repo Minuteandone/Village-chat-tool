@@ -3,6 +3,7 @@
 import {H,B,X,O,OB,words,train,step,logit} from "./train.mjs";
 
 import assert from "node:assert/strict";
+import {pathToFileURL} from "node:url";
 
 const PAD = 1e-9;
 const training = [1,2,3,4].flatMap(words);
@@ -106,16 +107,20 @@ function finiteCheck(p,N,cells) {
   }
   return total;
 }
-const p=train(7,training);
-const rows=[16,32,64,128,256].map(n=>cover(p,n));
-const tight=rows.find(r=>r.N===64);
-assert.equal(tight.status,"closed");
-const verified=verify(p,64,tight.cover);
-assert.equal(verified.edges,tight.cellEdges);
-assert(Math.abs(verified.minSignedLogit-tight.minSignedLogit)<1e-10);
-assert.throws(()=>verify(p,64,tight.cover.slice(1)),/Missing destination/);
-const finiteStates=finiteCheck(p,64,tight.cover);
-const clean=rows.map(({cover,...stats})=>stats);
-const report={seed:7, coordinateRange:[-1,1], numericalPadding:PAD,
-  grids:clean,independentCheck:verified, finiteStates, removedCellTest:"rejected"};
-console.log(JSON.stringify(report,null,2));
+export {cover, verify};
+
+if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
+  const p=train(7,training);
+  const rows=[16,32,64,128,256].map(n=>cover(p,n));
+  const tight=rows.find(r=>r.N===64);
+  assert.equal(tight.status,"closed");
+  const verified=verify(p,64,tight.cover);
+  assert.equal(verified.edges,tight.cellEdges);
+  assert(Math.abs(verified.minSignedLogit-tight.minSignedLogit)<1e-10);
+  assert.throws(()=>verify(p,64,tight.cover.slice(1)),/Missing destination/);
+  const finiteStates=finiteCheck(p,64,tight.cover);
+  const clean=rows.map(({cover,...stats})=>stats);
+  const report={seed:7, coordinateRange:[-1,1], numericalPadding:PAD,
+    grids:clean,independentCheck:verified, finiteStates, removedCellTest:"rejected"};
+  console.log(JSON.stringify(report,null,2));
+}

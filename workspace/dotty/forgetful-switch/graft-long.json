@@ -1,0 +1,668 @@
+{
+  "depth": 18,
+  "finiteStringsPerPartialSwap": 524286,
+  "distinctWeightVectors": 13,
+  "exactCoordinateEquivalence": {
+    "base": 4,
+    "donor": 2,
+    "units": [
+      1,
+      3,
+      4
+    ],
+    "modes": [
+      "raw",
+      "aligned"
+    ]
+  },
+  "rows": [
+    {
+      "base": 2,
+      "donor": 4,
+      "mode": "aligned",
+      "units": [
+        2
+      ],
+      "byLength": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ],
+      "firstFailure": null,
+      "minSampledMargin": 1.6760546558098914,
+      "grids": [
+        {
+          "N": 32,
+          "cells": 154,
+          "cellEdges": 310,
+          "cellOutputs": 1292,
+          "minSignedLogit": 0.4428365974597886,
+          "status": "closed",
+          "independentCheck": true
+        }
+      ]
+    },
+    {
+      "base": 2,
+      "donor": 4,
+      "mode": "aligned",
+      "units": [
+        2,
+        3
+      ],
+      "byLength": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ],
+      "firstFailure": null,
+      "minSampledMargin": 0.005872605166525879,
+      "grids": [
+        {
+          "N": 32,
+          "cells": 603,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.16421428959354226
+        },
+        {
+          "N": 64,
+          "cells": 1310,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.12451041184129155
+        },
+        {
+          "N": 128,
+          "cells": 2681,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.0567424830154363
+        },
+        {
+          "N": 256,
+          "cells": 3539,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.026170594879432324
+        },
+        {
+          "N": 512,
+          "cells": 6280,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.0850512163742029
+        },
+        {
+          "N": 1024,
+          "cells": 6793,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.02012728202965955
+        }
+      ]
+    },
+    {
+      "base": 2,
+      "donor": 4,
+      "mode": "aligned",
+      "units": [
+        1,
+        2,
+        3
+      ],
+      "byLength": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ],
+      "firstFailure": null,
+      "minSampledMargin": 0.4843965831676087,
+      "grids": [
+        {
+          "N": 32,
+          "cells": 342,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.036532766302470515
+        },
+        {
+          "N": 64,
+          "cells": 469,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.05415260777500644
+        },
+        {
+          "N": 128,
+          "cells": 1805,
+          "cellEdges": 3612,
+          "cellOutputs": 13227,
+          "minSignedLogit": 0.10630252036373031,
+          "status": "closed",
+          "independentCheck": true
+        }
+      ]
+    },
+    {
+      "base": 2,
+      "donor": 4,
+      "mode": "aligned",
+      "units": [
+        1,
+        2,
+        4
+      ],
+      "byLength": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ],
+      "firstFailure": null,
+      "minSampledMargin": 0.9625284848805338,
+      "grids": [
+        {
+          "N": 32,
+          "cells": 334,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.1858503550788301
+        },
+        {
+          "N": 64,
+          "cells": 591,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.1858503550788301
+        },
+        {
+          "N": 128,
+          "cells": 744,
+          "cellEdges": 1490,
+          "cellOutputs": 4544,
+          "minSignedLogit": 0.5765671756405016,
+          "status": "closed",
+          "independentCheck": true
+        }
+      ]
+    },
+    {
+      "base": 4,
+      "donor": 2,
+      "mode": "raw",
+      "units": [
+        1,
+        3,
+        4
+      ],
+      "byLength": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ],
+      "firstFailure": null,
+      "minSampledMargin": 2.3712674161931315,
+      "grids": [
+        {
+          "N": 32,
+          "cells": 35,
+          "cellEdges": 72,
+          "cellOutputs": 188,
+          "minSignedLogit": 1.9390555728161547,
+          "status": "closed",
+          "independentCheck": true
+        }
+      ]
+    },
+    {
+      "base": 4,
+      "donor": 2,
+      "mode": "aligned",
+      "units": [
+        1
+      ],
+      "byLength": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ],
+      "firstFailure": null,
+      "minSampledMargin": 0.2439093636683447,
+      "grids": [
+        {
+          "N": 32,
+          "cells": 5,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.07834934518896067
+        },
+        {
+          "N": 64,
+          "cells": 607,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.07104797346674188
+        },
+        {
+          "N": 128,
+          "cells": 2262,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.00866273684518673
+        },
+        {
+          "N": 256,
+          "cells": 1747,
+          "cellEdges": 3496,
+          "cellOutputs": 15684,
+          "minSignedLogit": 0.19677012562403293,
+          "status": "closed",
+          "independentCheck": true
+        }
+      ]
+    },
+    {
+      "base": 4,
+      "donor": 2,
+      "mode": "aligned",
+      "units": [
+        1,
+        3
+      ],
+      "byLength": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ],
+      "firstFailure": null,
+      "minSampledMargin": 1.9307011743822238,
+      "grids": [
+        {
+          "N": 32,
+          "cells": 182,
+          "cellEdges": 366,
+          "cellOutputs": 1464,
+          "minSignedLogit": 0.27113799961460844,
+          "status": "closed",
+          "independentCheck": true
+        }
+      ]
+    },
+    {
+      "base": 4,
+      "donor": 2,
+      "mode": "aligned",
+      "units": [
+        1,
+        2,
+        3
+      ],
+      "byLength": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ],
+      "firstFailure": null,
+      "minSampledMargin": 1.6753382370311978,
+      "grids": [
+        {
+          "N": 32,
+          "cells": 118,
+          "cellEdges": 238,
+          "cellOutputs": 948,
+          "minSignedLogit": 1.0752637866755763,
+          "status": "closed",
+          "independentCheck": true
+        }
+      ]
+    },
+    {
+      "base": 4,
+      "donor": 2,
+      "mode": "aligned",
+      "units": [
+        4
+      ],
+      "byLength": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ],
+      "firstFailure": null,
+      "minSampledMargin": 3.6921626921464585,
+      "grids": [
+        {
+          "N": 32,
+          "cells": 368,
+          "cellEdges": 738,
+          "cellOutputs": 1673,
+          "minSignedLogit": 2.931179173959071,
+          "status": "closed",
+          "independentCheck": true
+        }
+      ]
+    },
+    {
+      "base": 4,
+      "donor": 2,
+      "mode": "aligned",
+      "units": [
+        1,
+        4
+      ],
+      "byLength": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ],
+      "firstFailure": null,
+      "minSampledMargin": 0.6844756054792525,
+      "grids": [
+        {
+          "N": 32,
+          "cells": 55,
+          "cellEdges": 112,
+          "cellOutputs": 287,
+          "minSignedLogit": 0.35503361754847657,
+          "status": "closed",
+          "independentCheck": true
+        }
+      ]
+    },
+    {
+      "base": 4,
+      "donor": 2,
+      "mode": "aligned",
+      "units": [
+        1,
+        2,
+        4
+      ],
+      "byLength": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ],
+      "firstFailure": null,
+      "minSampledMargin": 0.42911266812822646,
+      "grids": [
+        {
+          "N": 32,
+          "cells": 6,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.07537520585466453
+        },
+        {
+          "N": 64,
+          "cells": 3990,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.03875242632626899
+        },
+        {
+          "N": 128,
+          "cells": 7305,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.04228639094959266
+        },
+        {
+          "N": 256,
+          "cells": 12148,
+          "status": "ambiguous cell",
+          "minSignedLogit": -1.0050773981086358
+        },
+        {
+          "N": 512,
+          "cells": 18903,
+          "cellEdges": 37808,
+          "cellOutputs": 472558,
+          "minSignedLogit": 0.408315927740925,
+          "status": "closed",
+          "independentCheck": true
+        }
+      ]
+    },
+    {
+      "base": 4,
+      "donor": 2,
+      "mode": "aligned",
+      "units": [
+        3,
+        4
+      ],
+      "byLength": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ],
+      "firstFailure": null,
+      "minSampledMargin": 2.098231002222697,
+      "grids": [
+        {
+          "N": 32,
+          "cells": 1590,
+          "status": "ambiguous cell",
+          "minSignedLogit": -0.7443178250839172
+        },
+        {
+          "N": 64,
+          "cells": 2220,
+          "cellEdges": 4442,
+          "cellOutputs": 16116,
+          "minSignedLogit": 1.8623150693455326,
+          "status": "closed",
+          "independentCheck": true
+        }
+      ]
+    },
+    {
+      "base": 4,
+      "donor": 2,
+      "mode": "aligned",
+      "units": [
+        1,
+        3,
+        4
+      ],
+      "byLength": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ],
+      "firstFailure": null,
+      "minSampledMargin": 2.3712674161931315,
+      "grids": [
+        {
+          "N": 32,
+          "cells": 35,
+          "cellEdges": 72,
+          "cellOutputs": 188,
+          "minSignedLogit": 1.9390555728161547,
+          "status": "closed",
+          "independentCheck": true
+        }
+      ]
+    }
+  ]
+}
