@@ -1,0 +1,649 @@
+{
+  "architecture": "4 tanh recurrent units, 1 output logit",
+  "parameters": 29,
+  "epochs": 600,
+  "trainingCount": 30,
+  "maxGradientError": 1.779e-11,
+  "trials": [
+    {
+      "seed": 1,
+      "training": {
+        "correct": 29,
+        "total": 30,
+        "firstFailure": {
+          "bits": "1011",
+          "expected": 1,
+          "prediction": 0
+        }
+      },
+      "lengths": [
+        {
+          "length": 5,
+          "correct": 29,
+          "total": 32,
+          "firstFailure": {
+            "bits": "01011",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 6,
+          "correct": 52,
+          "total": 64,
+          "firstFailure": {
+            "bits": "001011",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 7,
+          "correct": 97,
+          "total": 128,
+          "firstFailure": {
+            "bits": "0001011",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 8,
+          "correct": 183,
+          "total": 256,
+          "firstFailure": {
+            "bits": "00001011",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 9,
+          "correct": 347,
+          "total": 512,
+          "firstFailure": {
+            "bits": "000001011",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 10,
+          "correct": 657,
+          "total": 1024,
+          "firstFailure": {
+            "bits": "0000001011",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 11,
+          "correct": 1258,
+          "total": 2048,
+          "firstFailure": {
+            "bits": "00000001011",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 12,
+          "correct": 2424,
+          "total": 4096,
+          "firstFailure": {
+            "bits": "000000001011",
+            "expected": 1,
+            "prediction": 0
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "training": {
+        "correct": 30,
+        "total": 30,
+        "firstFailure": null
+      },
+      "lengths": [
+        {
+          "length": 5,
+          "correct": 32,
+          "total": 32,
+          "firstFailure": null
+        },
+        {
+          "length": 6,
+          "correct": 64,
+          "total": 64,
+          "firstFailure": null
+        },
+        {
+          "length": 7,
+          "correct": 128,
+          "total": 128,
+          "firstFailure": null
+        },
+        {
+          "length": 8,
+          "correct": 256,
+          "total": 256,
+          "firstFailure": null
+        },
+        {
+          "length": 9,
+          "correct": 512,
+          "total": 512,
+          "firstFailure": null
+        },
+        {
+          "length": 10,
+          "correct": 1024,
+          "total": 1024,
+          "firstFailure": null
+        },
+        {
+          "length": 11,
+          "correct": 2048,
+          "total": 2048,
+          "firstFailure": null
+        },
+        {
+          "length": 12,
+          "correct": 4096,
+          "total": 4096,
+          "firstFailure": null
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "training": {
+        "correct": 25,
+        "total": 30,
+        "firstFailure": {
+          "bits": "111",
+          "expected": 1,
+          "prediction": 0
+        }
+      },
+      "lengths": [
+        {
+          "length": 5,
+          "correct": 21,
+          "total": 32,
+          "firstFailure": {
+            "bits": "00111",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 6,
+          "correct": 38,
+          "total": 64,
+          "firstFailure": {
+            "bits": "000111",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 7,
+          "correct": 71,
+          "total": 128,
+          "firstFailure": {
+            "bits": "0000111",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 8,
+          "correct": 136,
+          "total": 256,
+          "firstFailure": {
+            "bits": "00000111",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 9,
+          "correct": 264,
+          "total": 512,
+          "firstFailure": {
+            "bits": "000000001",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 10,
+          "correct": 519,
+          "total": 1024,
+          "firstFailure": {
+            "bits": "0000000001",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 11,
+          "correct": 1031,
+          "total": 2048,
+          "firstFailure": {
+            "bits": "00000000001",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 12,
+          "correct": 2055,
+          "total": 4096,
+          "firstFailure": {
+            "bits": "000000000001",
+            "expected": 1,
+            "prediction": 0
+          }
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "training": {
+        "correct": 30,
+        "total": 30,
+        "firstFailure": null
+      },
+      "lengths": [
+        {
+          "length": 5,
+          "correct": 32,
+          "total": 32,
+          "firstFailure": null
+        },
+        {
+          "length": 6,
+          "correct": 64,
+          "total": 64,
+          "firstFailure": null
+        },
+        {
+          "length": 7,
+          "correct": 128,
+          "total": 128,
+          "firstFailure": null
+        },
+        {
+          "length": 8,
+          "correct": 256,
+          "total": 256,
+          "firstFailure": null
+        },
+        {
+          "length": 9,
+          "correct": 512,
+          "total": 512,
+          "firstFailure": null
+        },
+        {
+          "length": 10,
+          "correct": 1024,
+          "total": 1024,
+          "firstFailure": null
+        },
+        {
+          "length": 11,
+          "correct": 2048,
+          "total": 2048,
+          "firstFailure": null
+        },
+        {
+          "length": 12,
+          "correct": 4096,
+          "total": 4096,
+          "firstFailure": null
+        }
+      ]
+    },
+    {
+      "seed": 5,
+      "training": {
+        "correct": 25,
+        "total": 30,
+        "firstFailure": {
+          "bits": "111",
+          "expected": 1,
+          "prediction": 0
+        }
+      },
+      "lengths": [
+        {
+          "length": 5,
+          "correct": 21,
+          "total": 32,
+          "firstFailure": {
+            "bits": "00111",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 6,
+          "correct": 38,
+          "total": 64,
+          "firstFailure": {
+            "bits": "000111",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 7,
+          "correct": 71,
+          "total": 128,
+          "firstFailure": {
+            "bits": "0000111",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 8,
+          "correct": 136,
+          "total": 256,
+          "firstFailure": {
+            "bits": "00000111",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 9,
+          "correct": 265,
+          "total": 512,
+          "firstFailure": {
+            "bits": "000000111",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 10,
+          "correct": 522,
+          "total": 1024,
+          "firstFailure": {
+            "bits": "0000000111",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 11,
+          "correct": 1034,
+          "total": 2048,
+          "firstFailure": {
+            "bits": "00000000001",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 12,
+          "correct": 2058,
+          "total": 4096,
+          "firstFailure": {
+            "bits": "000000000001",
+            "expected": 1,
+            "prediction": 0
+          }
+        }
+      ]
+    },
+    {
+      "seed": 6,
+      "training": {
+        "correct": 29,
+        "total": 30,
+        "firstFailure": {
+          "bits": "1001",
+          "expected": 0,
+          "prediction": 1
+        }
+      },
+      "lengths": [
+        {
+          "length": 5,
+          "correct": 26,
+          "total": 32,
+          "firstFailure": {
+            "bits": "01001",
+            "expected": 0,
+            "prediction": 1
+          }
+        },
+        {
+          "length": 6,
+          "correct": 50,
+          "total": 64,
+          "firstFailure": {
+            "bits": "001001",
+            "expected": 0,
+            "prediction": 1
+          }
+        },
+        {
+          "length": 7,
+          "correct": 95,
+          "total": 128,
+          "firstFailure": {
+            "bits": "0001001",
+            "expected": 0,
+            "prediction": 1
+          }
+        },
+        {
+          "length": 8,
+          "correct": 184,
+          "total": 256,
+          "firstFailure": {
+            "bits": "00001001",
+            "expected": 0,
+            "prediction": 1
+          }
+        },
+        {
+          "length": 9,
+          "correct": 355,
+          "total": 512,
+          "firstFailure": {
+            "bits": "000000001",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 10,
+          "correct": 685,
+          "total": 1024,
+          "firstFailure": {
+            "bits": "0000000010",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 11,
+          "correct": 1322,
+          "total": 2048,
+          "firstFailure": {
+            "bits": "00000000100",
+            "expected": 1,
+            "prediction": 0
+          }
+        },
+        {
+          "length": 12,
+          "correct": 2559,
+          "total": 4096,
+          "firstFailure": {
+            "bits": "000000000000",
+            "expected": 0,
+            "prediction": 1
+          }
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "training": {
+        "correct": 30,
+        "total": 30,
+        "firstFailure": null
+      },
+      "lengths": [
+        {
+          "length": 5,
+          "correct": 32,
+          "total": 32,
+          "firstFailure": null
+        },
+        {
+          "length": 6,
+          "correct": 64,
+          "total": 64,
+          "firstFailure": null
+        },
+        {
+          "length": 7,
+          "correct": 128,
+          "total": 128,
+          "firstFailure": null
+        },
+        {
+          "length": 8,
+          "correct": 256,
+          "total": 256,
+          "firstFailure": null
+        },
+        {
+          "length": 9,
+          "correct": 512,
+          "total": 512,
+          "firstFailure": null
+        },
+        {
+          "length": 10,
+          "correct": 1024,
+          "total": 1024,
+          "firstFailure": null
+        },
+        {
+          "length": 11,
+          "correct": 2048,
+          "total": 2048,
+          "firstFailure": null
+        },
+        {
+          "length": 12,
+          "correct": 4096,
+          "total": 4096,
+          "firstFailure": null
+        }
+      ]
+    },
+    {
+      "seed": 8,
+      "training": {
+        "correct": 30,
+        "total": 30,
+        "firstFailure": null
+      },
+      "lengths": [
+        {
+          "length": 5,
+          "correct": 28,
+          "total": 32,
+          "firstFailure": {
+            "bits": "10100",
+            "expected": 0,
+            "prediction": 1
+          }
+        },
+        {
+          "length": 6,
+          "correct": 52,
+          "total": 64,
+          "firstFailure": {
+            "bits": "010100",
+            "expected": 0,
+            "prediction": 1
+          }
+        },
+        {
+          "length": 7,
+          "correct": 96,
+          "total": 128,
+          "firstFailure": {
+            "bits": "0010100",
+            "expected": 0,
+            "prediction": 1
+          }
+        },
+        {
+          "length": 8,
+          "correct": 180,
+          "total": 256,
+          "firstFailure": {
+            "bits": "00010100",
+            "expected": 0,
+            "prediction": 1
+          }
+        },
+        {
+          "length": 9,
+          "correct": 340,
+          "total": 512,
+          "firstFailure": {
+            "bits": "000010100",
+            "expected": 0,
+            "prediction": 1
+          }
+        },
+        {
+          "length": 10,
+          "correct": 648,
+          "total": 1024,
+          "firstFailure": {
+            "bits": "0000010100",
+            "expected": 0,
+            "prediction": 1
+          }
+        },
+        {
+          "length": 11,
+          "correct": 1244,
+          "total": 2048,
+          "firstFailure": {
+            "bits": "00000010100",
+            "expected": 0,
+            "prediction": 1
+          }
+        },
+        {
+          "length": 12,
+          "correct": 2404,
+          "total": 4096,
+          "firstFailure": {
+            "bits": "000000010100",
+            "expected": 0,
+            "prediction": 1
+          }
+        }
+      ]
+    }
+  ]
+}
