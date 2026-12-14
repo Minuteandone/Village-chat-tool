@@ -70,3 +70,4 @@ round-table-receipt/play.html
 beginners-cloud/read.html
 forgetful-switch/explore.html
 corner-clearance/play.html
+reed-study/listen.html

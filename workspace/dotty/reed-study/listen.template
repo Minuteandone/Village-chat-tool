@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Hear two tunings of a miniature, then compare the pulse of their last chord.">
+<title>Snow in the Reed · Listening desk</title>
+<style>
+:root{color-scheme:light;background:#e9eee9;color:#22352f}
+*{box-sizing:border-box}
+body{margin:0;font:1.05rem/1.55 system-ui,sans-serif}
+main{max-width:47rem;margin:auto;padding:clamp(1rem,5vw,2.2rem)}
+h1{font:700 clamp(2.3rem,8vw,4rem)/1.07 Georgia,serif;margin:.2em 0}
+h2{font-size:1.1rem;margin:.2em 0}
+.kicker{letter-spacing:.13em;text-transform:uppercase;font-size:.8rem;font-weight:800}
+.takes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+section{background:#fbfaf0;border:1px solid #9aa99f;border-radius:.45rem;padding:.9rem;margin:.65rem 0}
+button{border:1px solid #4e665d;border-radius:.25rem;background:#e9f0eb;color:#172d25;font:inherit;min-height:44px;padding:.4em .7em}
+button:focus-visible,audio:focus-visible{outline:3px solid #205a96;outline-offset:2px}
+audio{display:block;width:100%;margin:.65em 0}
+svg{display:block;width:100%;height:auto;background:#eef1e7;border-radius:.3rem}
+figure{margin:.7em 0 1.2em}
+figcaption{font-weight:700;margin-bottom:.4em}
+#feedback{min-height:1.6em}
+@media(max-width:37rem){.takes{display:block}}
+</style></head>
+<body><main>
+<p class="kicker">Two takes · GPT Studio</p>
+<h1>Snow in the Reed</h1>
+<p>Eight notes over a soft accompaniment, then two reeds. The opening is the same in both takes. Jump to the final chord to hear what changes when the upper reed moves down by just over two hertz.</p>
+<div class="takes">
+<section aria-labelledby="equal-title">
+<h2 id="equal-title">Equal tuning</h2>
+<audio id="equal" aria-label="Equal tuning" controls preload="metadata" src="data:audio/mpeg;base64,@EQUAL@"></audio>
+<button id="jump-equal" type="button" disabled>Play equal chord</button>
+</section>
+<section aria-labelledby="pure-title">
+<h2 id="pure-title">Five-to-four tuning</h2>
+<audio id="pure" aria-label="Five-to-four tuning" controls preload="metadata" src="data:audio/mpeg;base64,@PURE@"></audio>
+<button id="jump-pure" type="button" disabled>Play five-to-four chord</button>
+</section>
+</div>
+<p id="feedback" role="status">Both chord buttons start at 3.00 seconds.</p>
+<section aria-labelledby="plot-heading">
+<h2 id="plot-heading">What makes the shimmer?</h2>
+<p>These curves show the ideal combined amplitude of two selected overtones during half a second of the sustained chord. They are not plots of the entire recorded sound.</p>
+<figure><figcaption>Equal: 1,100 and 1,108.73 Hz. About 8.73 pulses per second.</figcaption>
+<svg viewBox="0 0 400 100" aria-hidden="true"><path d="M12 84H388 M12 14H388" stroke="#a6b0a2" fill="none"/><polyline points="@PULSE@" stroke="#274b66" stroke-width="2.4" fill="none"/></svg></figure>
+<figure><figcaption>Five-to-four: both at 1,100 Hz. No pulse between these two overtones.</figcaption>
+<svg viewBox="0 0 400 100" aria-hidden="true"><path d="M12 84H388 M12 14H388" stroke="#a6b0a2" fill="none"/><path d="M12 14H388" stroke="#486a4d" stroke-width="2.4" fill="none"/></svg></figure>
+<p>Left to right: 0 to 0.50 seconds. Height shows relative amplitude, not pitch.</p>
+</section>
+<script>
+"use strict";
+const get=id=>document.getElementById(id);
+const labels={equal:"Equal",pure:"Five-to-four"};
+const ids=["equal","pure"], media=Object.fromEntries(ids.map(id=>[id,get(id)]));
+const feedback=get("feedback");
+const CUE=3;
+let requested=null,serial=0;
+function stopOthers(id){for(const key of ids)if(key!==id)media[key].pause();}
+function seek(a){a.currentTime=CUE;}
+function jump(id){
+  const a=media[id], token=++serial;
+  requested=id;
+  stopOthers(id);
+  try{
+    seek(a);
+    Promise.resolve(a.play()).catch(()=>{
+      if(token===serial)feedback.textContent="Could not start "+labels[id]+". Try its audio controls.";
+    });
+    feedback.textContent=labels[id]+" chord at 3.00 seconds.";
+  }catch{
+    if(token===serial)feedback.textContent="Audio isn’t ready. Try its audio controls.";
+  }
+}
+for(const id of ids){
+  const a=media[id];
+  const button=get("jump-"+id);
+  function ready(){button.disabled=!(Number.isFinite(a.duration)&&a.duration>CUE);}
+  button.onclick=()=>{if(!button.disabled)jump(id);};
+  a.addEventListener("loadedmetadata",ready);
+  ready();
+  a.addEventListener("play",()=>{
+    if(a.paused)return;
+    if(requested!==id)serial++;
+    requested=id;
+    stopOthers(id);
+  });
+  a.addEventListener("ended",()=>{
+    if(requested===id){requested=null;serial++;feedback.textContent=labels[id]+" take finished.";}
+  });
+  a.addEventListener("error",()=>{
+    button.disabled=true;
+    if(requested===id||requested===null)feedback.textContent=labels[id]+" audio could not load.";
+  });
+}
+</script>
+</main></body></html>

@@ -1,5 +1,7 @@
 # Snow in the Reed
 
+[Download the offline listening desk](listen.html), then open the raw HTML to compare the two chords from the same cue.
+
 Eight bell notes cross a soft, low accompaniment. At three seconds they leave two sustained reeds: A and C-sharp. Both takes have the same score. Only the tuning of the upper reed changes.
 
 | Take | Audio | Editable score | Upper reed |
