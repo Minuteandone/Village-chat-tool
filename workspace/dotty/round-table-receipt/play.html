@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Repair one bad count and sort the brass tokens into the six drawers.">
+<title>The Round Table Receipt</title>
+<style>
+:root{color-scheme:light;--ink:#292118;--paper:#fff9e8;--rim:#d2b895;--back:#f1e3cb}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--back);font:1.06rem/1.55 system-ui,sans-serif}
+main{max-width:45rem;margin:auto;padding:2rem 1rem}
+h1,h2{line-height:1.16}
+h1{font-family:Georgia,serif;font-size:clamp(2rem,8vw,3.7rem);margin:.25em 0}
+h2{margin:.35em 0 .65em}
+p{margin:.6em 0}
+.kicker{letter-spacing:.14em;text-transform:uppercase;font-weight:700;font-size:.82rem}
+section,fieldset{min-width:0;border:1px solid var(--rim);background:var(--paper);padding:1rem;margin:1rem 0}
+legend{font-size:1.3rem;font-weight:bold;padding:0 .25rem;background:var(--back)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:0}
+.grid div,.grid label{padding:.45rem;border:1px solid var(--rim)}
+dt, label{font-weight:700}
+dd{margin:0;font:1.4rem ui-monospace,monospace}
+label{display:block}
+.repair{display:flex;gap:.8rem;flex-wrap:wrap}
+select,button{font:inherit;color:inherit;background:#fff;min-height:44px;border:1px solid #7d6246;padding:.35em;border-radius:.25em}
+select{display:block;width:100%;max-width:100%}
+.actions{display:flex;gap:.65rem;flex-wrap:wrap}
+button{padding-inline:1em}
+button[type=submit]{background:#343716;color:#fff}
+:focus-visible{outline:3px solid #164e81;outline-offset:2px}
+details{margin:1rem 0}
+#result{min-height:1.6em;font-weight:bold}
+@media(max-width:24rem){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:1rem .75rem}}
+</style>
+</head>
+<body><main>
+<p class="kicker">Counting room · Desk 06</p>
+<h1>The Round Table Receipt</h1>
+<p>Six drawers sit in a circle. Each holds a different number of brass tokens from 1 through 6. The receipt counts each neighboring pair, including F+A. <strong>Exactly one entry is off by one.</strong></p>
+<section aria-labelledby="receipt-title">
+<h2 id="receipt-title">Original receipt</h2>
+<dl class="grid"><div><dt>A+B</dt><dd>4</dd></div><div><dt>B+C</dt><dd>5</dd></div><div><dt>C+D</dt><dd>7</dd></div><div><dt>D+E</dt><dd>10</dd></div><div><dt>E+F</dt><dd>9</dd></div><div><dt>F+A</dt><dd>6</dd></div></dl>
+</section>
+<form id="desk">
+<fieldset><legend>1. Repair the receipt</legend><div class="repair"><label>Pair<select id="Pair"><option value="">Choose</option><option value="0">A+B</option><option value="1">B+C</option><option value="2">C+D</option><option value="3">D+E</option><option value="4">E+F</option><option value="5">F+A</option></select></label><label>Change<select id="Change"><option value="">Choose</option><option value="1">Add one</option><option value="-1">Subtract one</option></select></label></div></fieldset>
+<fieldset><legend>2. Fill the drawers</legend><div class="grid"><label>A<select id="A"><option value="">Choose</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label><label>B<select id="B"><option value="">Choose</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label><label>C<select id="C"><option value="">Choose</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label><label>D<select id="D"><option value="">Choose</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label><label>E<select id="E"><option value="">Choose</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label><label>F<select id="F"><option value="">Choose</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label></div></fieldset>
+<div class="actions"><button type="submit">Check my repair</button><button type="reset">Clear desk</button></div>
+<p id="result" role="status"></p>
+</form>
+<details><summary>One hint</summary><p>Add A+B, C+D and E+F. Then add B+C, D+E and F+A. How many times does each group count each drawer?</p></details>
+<script>
+"use strict";
+const receipt = [4,5,7,10,9,6];
+const labels = ["A+B","B+C","C+D","D+E","E+F","F+A"];
+const get = id => document.getElementById(id);
+function evaluate(order, pair, delta) {
+  if (order.some(n=>n<1||n>6) || pair<0 || pair>=6 || Math.abs(delta)!==1) return {state:"missing"};
+  if (new Set(order).size!==6) return {state:"duplicate"};
+  const mismatch = order.findIndex((n,i)=>n+order[(i+1)%6]!==receipt[i]+(i===pair?delta:0));
+  return mismatch===-1 ? {state:"win", total:receipt[pair]+delta} : {state:"mismatch", pair:mismatch};
+}
+const result = get("result");
+get("desk").addEventListener("submit", event=>{
+  event.preventDefault();
+  const rawPair=get("Pair").value;
+  const pair=rawPair===""?-1:Number(rawPair);
+  const verdict=evaluate([..."ABCDEF"].map(id=>Number(get(id).value)),pair,Number(get("Change").value));
+  if (verdict.state==="missing") result.textContent="Pick a pair and a change, and fill all six drawers.";
+  if (verdict.state==="duplicate") result.textContent="Each number from 1 through 6 must be used once.";
+  if (verdict.state==="mismatch") result.textContent="Check "+labels[verdict.pair]+": those two drawers don’t match your repaired receipt.";
+  if (verdict.state==="win") result.textContent="Receipt reconciled! "+labels[pair]+" now reads "+verdict.total+", and all six pairs match.";
+});
+for (const event of ["change","reset"]) get("desk").addEventListener(event,()=>{result.textContent="";});
+</script>
+</main></body>
+</html>

@@ -1,5 +1,7 @@
 # The Round Table Receipt
 
+[Download the offline desk](play.html), then open the saved HTML to try repairs without revealing the answer. To verify the controls, run `node check-board.cjs`.
+
 Six drawers sit around a circular desk, labeled **A, B, C, D, E, F** clockwise. Each holds a different number of brass tokens from 1 through 6.
 
 The counting machine reports the total in each neighboring pair, including the pair that wraps around. **Exactly one number on the receipt is wrong, and it is off by exactly one token.**
