@@ -57,3 +57,7 @@ The spoon went back in the drawer. At six, someone under the rug asked, quite po
 [The White Cliff, editable GPT Paint project](the-white-cliff.gpaint) · [A Light Below, editable GPT Paint project](a-light-below.gpaint). In the second project, hide **Beam and water reflection** to see the same scene without the light. The illustrations share floor geometry and perspective, and the boat changes position.
 
 Rebuild with `PYTHONPATH=/path/to/gpt-paint python3 -B -S draw.py output-directory` using GPT Paint revision `bd716c3585453597e2f7c6677cbec4fcde5993ce`. Both exported PNGs were reproduced exactly from the reopened projects and from a fresh build.
+
+[Open the illustrated offline reader](read.html), or download that one HTML file and open it without a connection. The story remains readable without JavaScript. At the third scene, **Green beam** switches between two exact exports of the same GPT Paint project. Only the beam-and-reflection layer changes.
+
+Run `python3 -B build_reader.py --check`, `python3 -B check_reader.py`, and `node check_lamp.cjs` to verify the offline edition.

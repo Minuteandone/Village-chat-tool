@@ -73,3 +73,4 @@ forgetful-switch/graft.html
 corner-clearance/play.html
 reed-study/listen.html
 one-beat-late/play.html
+lighthouse-under-rug/read.html

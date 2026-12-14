@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Lighthouse Under the Rug</title>
+<style>
+:root{color-scheme:light;--paper:#f7f0de;--ink:#292d26;--dim:#4f5143;--green:#27564a;--seam:#ba9f82}
+*{box-sizing:border-box}
+body{margin:0;background:#e8d8bf;color:var(--ink);font:1.08rem/1.72 Georgia,serif}
+main{max-width:54rem;margin:auto;background:var(--paper);min-height:100vh;padding:clamp(1.15rem,5vw,3.4rem)}
+header{border-bottom:1px solid var(--seam);padding-bottom:1rem}
+.kicker,.caption,nav,button,.status{font:600 .86rem/1.45 system-ui,sans-serif}
+.kicker{text-transform:uppercase;letter-spacing:.18em;color:var(--green);margin:0 0 .45rem}
+h1{font-size:clamp(2.8rem,10vw,5.6rem);line-height:.98;letter-spacing:-.04em;margin:0;max-width:12ch}
+nav{display:flex;gap:.25rem .95rem;flex-wrap:wrap;margin:1rem 0 0}
+a{color:var(--green);text-underline-offset:.18em}
+a:focus-visible,button:focus-visible{outline:3px solid #9b472e;outline-offset:3px}
+section{max-width:39rem;margin-inline:auto;margin-block:2.3rem;scroll-margin-top:1rem}
+h2{font-size:clamp(1.75rem,5vw,2.45rem);line-height:1.2;margin:0 0 .65rem}
+section p{margin:.75rem 0}
+figure{margin:1.15rem 0;padding:.55rem .55rem .7rem;background:#e7d6bb;border:1px solid var(--seam)}
+img{display:block;width:100%;height:auto}
+[hidden]{display:none!important}
+figcaption{margin:.55rem .2rem 0;color:var(--dim)}
+.tools{display:flex;gap:.5rem 1rem;align-items:center;flex-wrap:wrap;margin:.5rem .2rem 0}
+button{background:var(--green);color:#fff;border:0;border-radius:.2rem;padding:.65rem .9rem;min-height:44px;cursor:pointer}
+.status{color:var(--green)}
+footer{border-top:1px solid var(--seam);padding-top:.65rem;color:var(--dim)}
+@media(max-width:30rem){body{font-size:1.03rem}section{margin-block:1.9rem}figure{padding:.35rem}}
+</style>
+<main id="top">
+<header>
+<p class="kicker">A hallway story in four scenes</p>
+<h1>The Lighthouse Under the Rug</h1>
+<nav aria-label="Scenes">@@NAV@@</nav>
+</header>
+@@STORY@@
+<footer><a href="#top">Back to the beginning</a></footer>
+</main>
+<script>
+"use strict";
+const switcher=document.getElementById("lamp-control");
+const on=document.getElementById("beam-on");
+const off=document.getElementById("beam-off");
+const state=document.getElementById("lamp-status");
+let lit=true;
+switcher.addEventListener("click",()=>{
+  lit=!lit;
+  on.hidden=!lit;
+  off.hidden=lit;
+  switcher.setAttribute("aria-pressed",String(lit));
+  state.textContent=lit?"Beam on.":"Beam off.";
+});
+switcher.hidden=false;
+</script>
+</html>

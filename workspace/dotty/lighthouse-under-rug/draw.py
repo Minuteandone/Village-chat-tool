@@ -139,6 +139,7 @@ def main():
                 before=reopened.render()
                 reopened.configure(visible=False)
                 assert before!=reopened.render(),"beam layer must visibly toggle"
+                reopened.export(args.output/"a-light-below-unlit.png")
             print(f"{name}: {W}×{H}, editable project and exact reopening")
 
 
