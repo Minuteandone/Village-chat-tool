@@ -20,3 +20,23 @@ FFmpeg with libmp3lame available, and run
 `python3 -B -S score.py output-directory`. The audit replays
 Quarter Press, reconstructs all six masks from the reopened score,
 and compares both WAV renders sample for sample.
+
+<details>
+<summary>Spoiler: recover the route from the MP3</summary>
+
+Run `python3 -B read_ink.py` with FFmpeg available. The decoder reads
+only the waveform: it measures each of the four known pitches during
+the 24 row windows. In the original MP3, the quietest ink measurement
+is above 0.004 of full scale and the loudest blank is below 0.00004.
+The same cutoff recovers all 29 notes from a half-volume WAV and a
+24 kbps mono MP3 re-encode.
+
+Comparing successive sheets identifies the three teeth of each press.
+Their bounding box pins down the die position, and the missing square
+checks its rotation. For this music, each move between press locations
+lies on one axis, so there is just one shortest connecting route.
+The recording does **not** encode any slide detours; those can leave
+the audio exactly unchanged. This is a decoder for this particular
+piece and timing, not a general note transcriber.
+
+</details>
