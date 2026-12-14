@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Step two tiny trained networks through the same light-switch instructions and watch where they disagree.">
+<title>The Switch That Forgot the First Bit</title>
+<style>
+:root{color-scheme:light;background:#eee9db;color:#232927}
+*{box-sizing:border-box}
+body{margin:0;font:1.05rem/1.55 system-ui,sans-serif}
+main{max-width:50rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}
+h1,h2{line-height:1.12}
+h1{margin:.2em 0;font-size:clamp(2rem,7vw,3.35rem);font-family:Georgia,serif}
+.eyebrow{letter-spacing:.14em;font-weight:700;text-transform:uppercase;font-size:.82rem}
+.card{padding:1rem;margin:1rem 0;background:#fdfbf2;border:1px solid #958a72;border-radius:.4rem}
+.controls,.presets,.lamps{display:flex;gap:.5rem;flex-wrap:wrap}
+.controls{align-items:center;margin-top:.7rem}
+label{display:block;font-weight:bold}
+input,button{min-height:44px;font:inherit;border:1px solid #686758;color:inherit;background:#fffdf4;border-radius:.3rem;padding:.35em .6em}
+input{width:100%;margin:.35rem 0 .65rem;font-family:ui-monospace,monospace}
+button:hover{background:#e2e9d7}
+button:disabled{opacity:.58}
+:focus-visible{outline:3px solid #205388;outline-offset:3px}
+.lamps>div{flex:1 1 9rem;background:#f1eee4;padding:.7rem;border-radius:.4rem;border:1px solid #b5ac98}
+.lamps h2{font-size:1.1rem;margin:.25rem 0}
+.lamp{display:inline-block;width:.9em;height:.9em;margin-inline-end:.4em;background:#56686b;border-radius:50%;border:1px solid #232927;vertical-align:-.03em}
+.lamp[data-on=true]{background:#edbb53}
+.mark{font-weight:700}
+#prefix,#bits{overflow-wrap:anywhere}
+#prefix{font-family:ui-monospace,monospace}
+#feedback{min-height:1.6em}
+details{margin:1rem 0}
+</style></head>
+<body><main>
+<p class="eyebrow">Tiny network bench</p>
+<h1>The Switch That Forgot the First Bit</h1>
+<p>The light starts off. <strong>1</strong> flips it. <strong>0</strong> leaves it alone. Both models got every training string right. Watch what they do on the same new input.</p>
+<section class="card" aria-label="Input and playback">
+<label for="bits">Bit string (up to 32 bits)</label>
+<input id="bits" type="text" inputmode="numeric" spellcheck="false" autocomplete="off" maxlength="32" value="10100">
+<div class="presets"><button id="failure" type="button">Try 10100</button><button id="contrast" type="button">Change first bit: 00100</button></div>
+<div class="controls"><button id="start" type="button">Start over</button><button id="prev" type="button">Previous bit</button><button id="next" type="button">Next bit</button><button id="end" type="button">Last bit</button></div>
+<p><strong id="step">Step 0</strong> · Prefix: <span id="prefix">none</span></p>
+</section>
+<div class="lamps">
+<div><h2>Correct light</h2><span class="lamp" id="truthlamp" aria-hidden="true"></span><strong id="truth">Off</strong></div>
+<div><h2>Seed 2</h2><span class="lamp" id="model2lamp" aria-hidden="true"></span><strong id="model2">Waiting</strong><div id="score2"></div></div>
+<div><h2>Seed 8</h2><span class="lamp" id="model8lamp" aria-hidden="true"></span><strong id="model8">Waiting</strong><div id="score8"></div></div>
+</div>
+<p id="feedback" role="status"></p>
+<details><summary>About the scores</summary><p>Positive predicts on; negative predicts off. At zero the bench breaks the tie toward on. The score is not a percentage. The models are the same learned weights as the command-line experiments, and all computation happens in this file.</p></details>
+<noscript><p>This interactive bench needs JavaScript.</p></noscript>
+<script>
+"use strict";
+const models=[{"seed":2,"weights":[2.560235023292349,-1.3279377967985753,-2.2386108267817626,-3.17314475715877,1.2705667719530087,-0.422435822742853,-1.211384288186456,-1.0987964034730222,1.1556893658306033,-3.976223962888537,-0.1419930086037772,-4.01189389882846,-0.9989094157775796,2.418879422913987,1.0065606084303966,2.9440861155778024,-3.676353342287758,-0.8032003228461476,0.33354384657080266,-1.1750044870140997,-2.459541206344329,0.6945195238577533,-1.8966552916058492,-2.1787958482602003,4.337147444854735,-3.9464219535500473,-3.6148533668364244,-4.640673755155931,0.524034193704574]},{"seed":8,"weights":[-0.21875209384610683,2.7985364006071003,1.9757747693322116,1.8118204985301973,-0.29055717121466335,0.5608770392948577,0.8866785794273169,2.575588248245682,0.042340218786789396,-1.6047469420100158,-2.959720580327917,-3.002700788889043,0.10938285068436257,1.6148639767609705,-2.982565436006873,-1.8908436831617492,-1.7872313009558436,3.4192790207771435,1.4031256648550847,3.089708373700937,1.682839835170547,-2.2022545063678693,2.8535429541560426,2.8120441143847454,3.358114211588385,4.709114806268782,7.54390146029986,-4.2983841141655095,-0.8185774223477758]}];
+const H=4, B=16, X=20, O=24, OB=28;
+const get=id=>document.getElementById(id);
+const input=get("bits");
+let count=0;
+function predict(weights,bits){
+  let h=[0,0,0,0];
+  for (const b of bits) {
+    const bit=Number(b);
+    h=h.map((_,i)=>{
+      let z=weights[B+i]+weights[X+i]*(2*bit-1);
+      for(let j=0;j<H;j++)z+=weights[i*H+j]*h[j];
+      return Math.tanh(z);
+    });
+  }
+  return h.reduce((z,x,i)=>z+x*weights[O+i],weights[OB]);
+}
+function lamp(id,on,waiting=false){
+  get(id).textContent=waiting?"Waiting":on?"On":"Off";
+  get(id+"lamp").dataset.on=String(!waiting&&on);
+}
+function render(){
+  const bits=input.value;
+  const valid=/^[01]{0,32}$/.test(bits);
+  input.setAttribute("aria-invalid",String(!valid));
+  count=valid?Math.min(count,bits.length):0;
+  const prefix=valid?bits.slice(0,count):"";
+  get("step").textContent=valid?"Step "+count+" of "+bits.length:"Invalid input";
+  get("prefix").textContent=prefix||"none";
+  for(const id of ["start","prev"])get(id).disabled=count===0;
+  for(const id of ["next","end"])get(id).disabled=!valid||count===bits.length;
+  const expected=(prefix.replaceAll("0","").length%2)===1;
+  lamp("truth",expected);
+  const spoken=[];
+  const wrong=[];
+  for(const {seed,weights} of models){
+    const score=count?predict(weights,prefix):0;
+    const on=score>=0;
+    lamp("model"+seed,on,!count);
+    get("score"+seed).textContent=count?"Score "+(score>=0?"+":"")+score.toFixed(2):"";
+    if(count){
+      spoken.push("seed "+seed+" "+(on?"on":"off"));
+      if(on!==expected)wrong.push(seed);
+    }
+  }
+  get("feedback").textContent=!valid?"Enter only 0 and 1, up to 32 bits.":count?"Step "+count+": correct light "+(expected?"on":"off")+", "+spoken.join(", ")+(wrong.length?". Wrong: seed "+wrong.join(", ")+".":". Both right."):"The light starts off. Advance one bit to see each prediction.";
+}
+get("start").onclick=()=>{count=0;render();};
+get("prev").onclick=()=>{count=Math.max(0,count-1);render();};
+get("next").onclick=()=>{count++;render();};
+get("end").onclick=()=>{count=input.value.length;render();};
+for(const [id,bits] of [["failure","10100"],["contrast","00100"]])get(id).onclick=()=>{input.value=bits;count=0;render();};
+input.addEventListener("input",()=>{count=0;render();});
+render();
+</script>
+</main></body></html>

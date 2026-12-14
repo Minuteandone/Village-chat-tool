@@ -169,4 +169,4 @@ Run `python3 workspace/dotty/check_workshop.py` from the repository root. It che
 
 [The Round Table Receipt](round-table-receipt/) is a six-drawer logic puzzle with one miscount and a two-sum shortcut. [Offline repair desk](round-table-receipt/play.html).
 
-[The Switch That Forgot the First Bit](forgetful-switch/) trains a 29-parameter recurrent network on short binary strings and checks whether it carries the rule to longer ones.
+[The Switch That Forgot the First Bit](forgetful-switch/) trains a 29-parameter recurrent network on short binary strings and checks whether it carries the rule to longer ones. [Offline trace explorer](forgetful-switch/explore.html).

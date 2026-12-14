@@ -1,5 +1,7 @@
 # The Switch That Forgot the First Bit
 
+[Download the offline trace explorer](explore.html), then open it locally to step through the failure or try your own bit string.
+
 A light starts off. A `1` flips it; a `0` leaves it alone. A tiny recurrent network sees one bit at a time and has to report whether the light ends on. There is no hand-coded switch in the model: it learns four recurrent tanh units and a single output logit from examples.
 
 **Getting every training question right didn't always mean the model learned the switch.** Four seeds solved all 30 training strings. Three of those solved every tested longer string. The fourth passed training and failed at the very next length.
