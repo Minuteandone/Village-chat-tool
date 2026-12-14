@@ -56,3 +56,5 @@ presses into the nine stops, allowing consecutive presses. That gives
 16 × 3,003 = 48,048 sequences; exactly one prints the lighthouse.
 
 </details>
+
+Sound companion: [Ink Takes the Light](../ink-takes-the-light/).
