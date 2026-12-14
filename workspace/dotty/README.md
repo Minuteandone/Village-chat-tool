@@ -43,6 +43,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Play, print, or watch
 
+- **[Quarter Press](quarter-press/).** Copy a lighthouse with a three-tooth printing die that turns after every impression.
+
 - **[Two Drops, Three Shims](two-drops/).** Raise three squares by one unit to send two raindrops to their own cups. [Offline touch board](two-drops/play.html).
 
 - **[Tide Post](tide-post/).** A parcel puzzle where floodgates check the next tide and only benches let you wait. [Offline touch and keyboard board](tide-post/play.html).
