@@ -31,3 +31,20 @@ for an independent scan of every training prefix at all 14 settings.
 
 This toy uses lowercase ASCII words and never crosses a training line.
 Window zero gives counts over the whole training set.
+
+## Two rules that look equally good
+
+Run `python3 shortcut.py`. Look only at training lines 1 and 4:
+“oak ticket waits” goes east, and “ash ticket rests” goes west. Both
+*read the ticket type* and *read the verb* predict those two examples
+perfectly. They make opposite predictions on the two lines left out.
+
+Add either crossed example, such as “ash ticket waits” going west.
+Now the same verb points in two directions, and only the ticket-type
+rule still fits. The script finds this by testing all thirteen single
+word positions, not by giving either rule an advantage. Try
+`python3 shortcut.py --all-pairs` to see which pairs leave ambiguity.
+
+This experiment compares simple deterministic rules over the original
+four lines. It neither changes the suffix predictor nor establishes
+that a model trained on a larger corpus would learn the ticket rule.
