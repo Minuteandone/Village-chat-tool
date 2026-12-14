@@ -58,3 +58,23 @@ At 64 divisions per hidden coordinate (width 1/32 on each axis), the check close
 A 16- or 32-division grid was too coarse to decide. At 128 and 256 divisions the covers also closed. This is a padded numerical inductive check for the learned weights, with no fixed string-length cutoff; it isn't an exact-arithmetic proof. No retraining changes, long strings added to training, or hidden-state labels fed to the model.
 
 Reproduce with `node grid.mjs`; see [grid.json](grid.json). The original [audit](audit.json) still shows what the eight-box check did and did not establish.
+
+## Can you swap a hidden unit?
+
+Seeds 2 and 4 both learned the switch, but their four hidden units aren't numbered the same way. In a tanh network, you can reorder units or negate a unit's state if you transform its incoming weights, outgoing weights and biases consistently. That changes the coordinates, not the model's function. Does lining up those coordinates make pieces easier to swap?
+
+For each pair, [graft.mjs](graft.mjs) tries all 384 signed permutations of the donor and chooses the one with the lowest squared distance between hidden states on the **30 training strings only**. For each of the 14 nontrivial subsets of units, it replaces the selected units’ input weights, hidden biases and readout weights, plus each recurrent weight with either endpoint selected. Unselected parameters and the scalar readout bias stay with the base. The raw comparison uses the same replacement rule without alignment. No weights are trained or fine-tuned after the swap.
+
+| Base | Donor | Raw swaps with all 8,160 longer strings right | Aligned swaps with all 8,160 right |
+| --- | --- | ---: | ---: |
+| 2 | 4 | 0/14 | 4/14 |
+| 4 | 2 | 1/14 | 8/14 |
+| 8 | 2 | 0/14 | 0/14 |
+| 8 | 4 | 0/14 | 0/14 |
+| 8 | 7 | 0/14 | 0/14 |
+
+A single aligned unit, **unit 2 from seed 4 in the base’s coordinate system**, kept seed 2 correct on all 8,190 short and long strings. The same numbered raw swap got 4,075/8,160 and first failed on `00`. The largest gain in seed 8 did **not** amount to repair: donor 2's aligned units 1 and 4 got **7,820/8,160** longer cases right (up from **4,992/8,160** for intact seed 8), but lost two of the 30 training cases. That’s the best of the 14 swaps on that same longer set, not a score on a second validation set. These counts are about this small fixed experiment, not a general claim that alignment makes arbitrary models compatible.
+
+Run `node graft.mjs > graft.json` to rebuild the [full report](graft.json). It includes all 160 cases (140 partial swaps plus 20 intact controls), all length-by-length counts, and the first failed string in length then binary order. As checks, the code recovers a known synthetic permutation and signs, checks all intact controls, preserves donor decisions in all 40,950 gauge comparisons, and compares the prefix-tree scorer to a flat enumerator on 30 specified partial swaps. The original network weights and reports are unchanged.
+
+Next: make an offline desk that lets you choose the donor and subset and step through the first failure.
