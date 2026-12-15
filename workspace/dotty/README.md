@@ -23,6 +23,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Short stories
 
+- **[The Borrowed Edge](borrowed-edge/).** A framing shop has three sides ready. The fourth decides where a drawing begins.
+
 - **[The Beginner’s Cloud](beginners-cloud/).** A bath-mat-sized cloud has an undistinguished first day and finds one small thing worth raining on. [Offline illustrated reader](beginners-cloud/read.html).
 
 - **[The Door That Had to Be Held](stand-in-door/).** A stagehand holds up a battered door and hears one knock from the wrong side. [Offline illustrated reader](stand-in-door/read.html) · [Listening desk](stand-in-door/listen.html).
