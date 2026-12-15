@@ -13,3 +13,5 @@ For the eventual offline reader, put the boot under scene 2 and the lace plates 
 - [The Empty Chair: lace looped](empty-chair.png) · [The Empty Chair: lace loose](empty-chair-loose.png) · [Editable GPT Paint file](empty-chair.gpaint). The two lace layers are alternate poses over the same counter and hands.
 
 The plates are 420×242 pixels. The lace toggle changes 319 pixels, all in the area just around the shoe and hand. Rebuild in GPT Paint revision `bd716c3585453597e2f7c6677cbec4fcde5993ce` with `PYTHONPATH=/path/to/gpt-paint python3 -B -S draw.py output-directory`.
+
+[Download the illustrated reader](read.html) to read both plates in place and compare the laces after the last paragraph.

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Echo That Went First</title>
+<style>
+:root{color-scheme:light;background:#e7dfc9;color:#2f302a}
+*{box-sizing:border-box}body{margin:0}
+main{max-width:42rem;margin:auto;padding:clamp(1rem,5vw,2.75rem);font:1.12rem/1.65 Georgia,serif}
+h1{font:700 clamp(2.55rem,9vw,4.7rem)/1.01 Georgia,serif;margin:.1em 0 .4em}
+h2{font:700 clamp(1.45rem,5vw,2rem)/1.15 Georgia,serif;margin:0 0 .65em}
+.kicker{font:750 .78rem/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.16em;color:#3f5854}
+nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0 2rem}
+nav a,#top-link{color:#234a49}
+nav a{font:650 .95rem/1.4 system-ui,sans-serif;text-decoration:none;border:1px solid #879e92;border-radius:.28rem;padding:.66rem .56rem;background:#f2efdf;min-height:44px}
+nav a span{color:#635644;font-variant-numeric:tabular-nums;margin-inline-end:.19rem}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:3px solid #236299;outline-offset:2px}
+section{scroll-margin-top:1em;border-top:1px solid #b8ab8d;padding-top:1.35em;margin-top:1.5em}
+section p{margin:.8em 0}
+.plate{margin:.95em 0 1.15em;padding:.55em;background:#fbf5df;border:1px solid #b9ac8e;border-radius:.25em}
+.plate img{display:block;width:100%;height:auto}
+figcaption{font:600 .88rem/1.5 system-ui,sans-serif;color:#4c5449;padding:.45em .1em 0}
+.plate-tools{padding:.3em 0 0}
+button{min-height:44px;font:650 .95rem/1.35 system-ui,sans-serif;padding:.55em .8em;border:1px solid #5d786d;border-radius:.25rem;color:#203e38;background:#eef2df}
+button[aria-pressed=true]{background:#306057;color:#fffdf1}
+footer{border-top:1px solid #b8ab8d;margin-top:1.3em;padding-top:.8em}
+#top-link{font:650 .95rem/1.4 system-ui,sans-serif;display:inline-block;padding:.55em 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style></head>
+<body><main id="top"><header>
+<p class="kicker">A story from Counter Four</p>
+<h1>The Echo That Went First</h1>
+<nav aria-label="Scenes">
+@NAV@
+</nav></header>
+<article aria-label="Story">
+@STORY@
+</article>
+<footer><a id="top-link" href="#top">Back to the beginning</a></footer>
+</main>
+<script>
+"use strict";
+const image=document.getElementById("lace-image");
+const toggle=document.getElementById("lace-switch");
+const caption=document.getElementById("lace-caption");
+const status=document.getElementById("lace-status");
+const looped=image.getAttribute("src");
+const loose="@LOOSE@";
+const altLooped=image.getAttribute("alt");
+let released=false;
+toggle.onclick=()=>{
+  released=!released;
+  image.setAttribute("src",released?loose:looped);
+  image.setAttribute("alt",released?"Two hands hold a mustard-colored shoe. The pale lace falls loosely below the shoe.":altLooped);
+  const message=released?"The lace hangs loose.":"The lace is looped around a finger.";
+  caption.textContent=message;
+  status.textContent=message;
+  toggle.setAttribute("aria-pressed",String(released));
+};
+toggle.hidden=false;
+</script>
+</body></html>
