@@ -31,6 +31,10 @@ button strong,button span{display:block}button span{font-size:.81em}
 button[aria-disabled=true]{background:#e8ddc8;color:#624f40;border-style:dashed}
 button:focus-visible{outline:3px solid #28617c;outline-offset:2px}
 #notice{min-height:1.5em;font-weight:650;overflow-wrap:anywhere}
+details{margin:1.2rem 0;padding:.65rem .8rem;background:#fff4df;border:1px solid #ab8c64;border-radius:.25rem}
+summary{font-weight:700;cursor:pointer;padding:.35rem 0}
+.practice-layout{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.7rem;align-items:center}
+.practice-floor{grid-template-columns:repeat(3,minmax(0,1fr));max-width:7rem}
 .tools{display:flex;gap:.5em;flex-wrap:wrap}
 @media(max-width:35rem){.desk{grid-template-columns:1fr}.order{max-width:19rem}}
 </style></head>
@@ -53,6 +57,22 @@ button:focus-visible{outline:3px solid #28617c;outline-offset:2px}
 <p id="notice" role="status">The press faces east.</p>
 <div class="tools"><button id="undo" type="button">Undo</button><button id="reset" type="button">Reset</button></div>
 <p>Use the arrow keys or tap a direction. Each button previews its effect before you move.</p>
+<details id="practice">
+<summary>Practice on one pad</summary>
+<p>This little floor starts with an R already printed. Deliver it with L. It won’t change the main floor.</p>
+<div class="practice-layout">
+<div class="floor practice-floor" id="practice-floor" aria-label="One-pad practice floor"></div>
+<p id="practice-ink"></p>
+</div>
+<div class="controls" role="group" aria-label="Practice directions">
+<button id="practice-N" type="button"><strong>↑ North</strong><span id="practice-hint-N"></span></button>
+<button id="practice-E" type="button"><strong>→ East</strong><span id="practice-hint-E"></span></button>
+<button id="practice-S" type="button"><strong>↓ South</strong><span id="practice-hint-S"></span></button>
+<button id="practice-W" type="button"><strong>← West</strong><span id="practice-hint-W"></span></button>
+</div>
+<p id="practice-note" role="status">The practice press faces east.</p>
+<button id="practice-reset" type="button">Reset practice only</button>
+</details>
 <noscript><p>Turn on JavaScript to play the offline board.</p></noscript>
 </main><script>
 "use strict";
@@ -62,23 +82,23 @@ const deltas=[[0,-1],[1,0],[0,1],[-1,0]];
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 const byId=id=>document.getElementById(id);
 const initial={pos:DATA.start,heading:1,ink:"-".repeat(DATA.pads.length)};
-function step(s,dir){
+function step(s,dir,map=DATA){
   const denied=message=>({next:null,message});
-  if(same(s.pos,DATA.exit))return denied("Already delivered.");
+  if(same(s.pos,map.exit))return denied("Already delivered.");
   const turn=(dir-s.heading+4)%4;
   if(turn===2)return denied("No U-turn.");
   const [x,y]=s.pos,[dx,dy]=deltas[dir],pos=[x+dx,y+dy];
-  const to=DATA.floor[pos[1]]?.[pos[0]];
+  const to=map.floor[pos[1]]?.[pos[0]];
   if(!to||to==="#")return denied("Blocked by wall.");
-  const i=DATA.pads.findIndex(p=>same(p,s.pos));
+  const i=map.pads.findIndex(p=>same(p,s.pos));
   let ink=s.ink,message="No stamp.";
   if(turn&&i>=0){
     const mark=turn===3?"L":"R";
     message="Pad "+(i+1)+": "+(ink[i]==="-"?"blank":ink[i])+" → "+mark+".";
     ink=ink.slice(0,i)+mark+ink.slice(i+1);
   }
-  if(to==="X"&&ink!==DATA.target)return denied("Exit checks all nine letters.");
-  if(to==="X")message="Deliver the press.";
+  if(to==="X"&&ink!==map.target)return denied("Exit checks the work order.");
+  if(to==="X")message=(message==="No stamp."?"":message+" ")+"Deliver the press.";
   return {next:{pos,heading:dir,ink},message};
 }
 let state=initial,history=[];
@@ -126,9 +146,39 @@ byId("undo").onclick=()=>{
 byId("reset").onclick=()=>{
   state=initial;history=[];byId("notice").textContent="Ink cleared. The press faces east.";paint();
 };
+const PRACTICE={floor:["#X#","S..","#.#"],pads:[[1,1]],start:[0,1],exit:[1,0],target:"L"};
+const practiceStart={pos:PRACTICE.start,heading:1,ink:"R"};
+let trial=practiceStart;
+const practiceTiles=PRACTICE.floor.flatMap((row,y)=>Array.from(row,(kind,x)=>{
+  const tile=document.createElement("div");byId("practice-floor").append(tile);
+  return {tile,pos:[x,y],kind};
+}));
+function paintPractice(){
+  for(const {tile,pos,kind} of practiceTiles){
+    const here=same(trial.pos,pos),pad=same(PRACTICE.pads[0],pos);
+    tile.textContent=here?ARROWS[trial.heading]:pad?trial.ink:kind==="X"?"X":"";
+    tile.className="tile"+(kind==="#"?" wall":"")+(pad?" pad":"")+(here?" press":"")+(kind==="X"?" delivery":"");
+  }
+  byId("practice-ink").textContent="Pad: "+trial.ink+" → L. Facing "+NAMES[trial.heading]+".";
+  for(const [i,key] of Array.from(DIRS).entries()){
+    const {message,next}=step(trial,i,PRACTICE);
+    byId("practice-hint-"+key).textContent=message;
+    byId("practice-"+key).setAttribute("aria-disabled",String(!next));
+  }
+}
+function practiceMove(d){
+  const {message,next}=step(trial,d,PRACTICE);
+  if(next)trial=next;
+  byId("practice-note").textContent=next&&same(next.pos,PRACTICE.exit)?"R overwritten with L. Practice delivered.":message;
+  paintPractice();
+}
+for(const [i,key] of Array.from(DIRS).entries())byId("practice-"+key).onclick=()=>practiceMove(i);
+byId("practice-reset").onclick=()=>{
+  trial=practiceStart;byId("practice-note").textContent="Practice reset. The pad starts with R.";paintPractice();
+};
 document.addEventListener("keydown",e=>{
   const d=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(e.key);
-  if(d>=0&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();if(!e.repeat)move(d);}
+  if(d>=0&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();if(!e.repeat)(e.target?.closest?.("#practice")?practiceMove:move)(d);}
 });
-paint();
+paint();paintPractice();
 </script></body></html>

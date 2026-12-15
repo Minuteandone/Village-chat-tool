@@ -6,8 +6,8 @@ const el=()=>({children:[],attrs:{},append(e){this.children.push(e);},setAttribu
 const get=id=>nodes[id]??=el();
 const ctx={document:{createElement:el,getElementById:get,addEventListener(k,f){events[k]=f;}}};
 vm.runInNewContext(html.split("<script>")[1].split("</script>")[0]+
-    "\nglobalThis.api={initial,step,DATA,current:()=>state};",ctx);
-const {initial,step,DATA,current}=ctx.api;
+    "\nglobalThis.api={initial,step,DATA,PRACTICE,practiceStart,practiceState:()=>trial,current:()=>state};",ctx);
+const {initial,step,DATA,PRACTICE,practiceStart,practiceState,current}=ctx.api;
 const pack=s=>JSON.stringify([s.pos,s.heading,s.ink]);
 const visited=new Set([pack(initial)]),q=[initial],hash=createHash("sha256");
 let edges=0;
@@ -66,3 +66,27 @@ assert.equal(get("notice").textContent,"Delivered in 30 moves.");
 click("N");assert.match(get("notice").textContent,/Already delivered/);
 click("undo");click("E");assert.equal(get("notice").textContent,"Delivered in 30 moves.");
 console.log(visited.size+" matching states, "+edges+" choices, keyboard move, stamp previews, undo/reset, blocked exit and full win checked.");
+
+// In this round there are five reachable states, with one successful two-move route.
+const prac=[practiceStart],pracSeen=new Set([pack(practiceStart)]),wins=[];
+for(const v of prac)for(let d=0;d<4;d++){
+  const n=step(v,d,PRACTICE).next;
+  if(!n)continue;
+  if(n.pos.join(",")==="1,0")wins.push([pack(v),d,n.ink]);
+  if(!pracSeen.has(pack(n))){pracSeen.add(pack(n));prac.push(n);}
+}
+assert.equal(prac.length,5);assert.equal(wins.length,1);
+assert.deepEqual(wins[0],['[[1,1],1,"R"]',0,"L"]);
+click("reset");click("E");
+const snapshot=pack(current());
+click("practice-E");
+assert.match(get("practice-hint-N").textContent,/R → L/);
+assert.match(get("practice-hint-S").textContent,/R → R/);
+events.keydown({key:"ArrowUp",target:{closest:s=>s==="#practice"},preventDefault(){}});
+assert.equal(practiceState().ink,"L");
+assert.match(get("practice-note").textContent,/Practice delivered/);
+assert.equal(pack(current()),snapshot);
+click("reset");assert.equal(practiceState().ink,"L");
+click("practice-reset");assert.equal(pack(practiceState()),pack(practiceStart));
+assert.equal(pack(current()),pack(initial));
+console.log("Five practice states and 20 choices verified; practice and main controls stay separate.");
