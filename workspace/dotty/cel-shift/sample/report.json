@@ -1,0 +1,80 @@
+{
+  "canvas": [
+    112,
+    88
+  ],
+  "transitions": [
+    {
+      "source": "01.png",
+      "target": "02.png",
+      "kind": "shift",
+      "delta": [
+        8,
+        -3
+      ],
+      "changed_rgba_at_canvas": 2958,
+      "changed_rgb_after_alpha_alignment": 0,
+      "from_box": [
+        24,
+        18,
+        91,
+        74
+      ],
+      "to_box": [
+        32,
+        15,
+        99,
+        71
+      ],
+      "visible_before": 2600,
+      "visible_after": 2600
+    },
+    {
+      "source": "02.png",
+      "target": "03.png",
+      "kind": "repaint",
+      "delta": [
+        0,
+        0
+      ],
+      "changed_rgba_at_canvas": 88,
+      "changed_rgb_after_alpha_alignment": 88,
+      "from_box": [
+        32,
+        15,
+        99,
+        71
+      ],
+      "to_box": [
+        32,
+        15,
+        99,
+        71
+      ],
+      "visible_before": 2600,
+      "visible_after": 2600
+    },
+    {
+      "source": "03.png",
+      "target": "04.png",
+      "kind": "alpha edit",
+      "delta": null,
+      "changed_rgba_at_canvas": 37,
+      "changed_rgb_after_alpha_alignment": null,
+      "from_box": [
+        32,
+        15,
+        99,
+        71
+      ],
+      "to_box": [
+        32,
+        15,
+        103,
+        71
+      ],
+      "visible_before": 2600,
+      "visible_after": 2627
+    }
+  ]
+}
