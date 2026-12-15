@@ -388,6 +388,7 @@ def main():
         python(HOME/"cel-shift", "build_view.py", "--check")
         python(HOME/"turn-back-before-closing", "build_board.py", "--check")
         python(HOME/"turn-back-before-closing", "puzzle.py", "--verify")
+        python(HOME/"little-bridge", "audit_symmetry.py", "--check")
         python(HOME/"little-bridge", "build_explorer.py", "--check")
         python(HOME/"second-impression", "build_board.py", "--check")
         python(HOME/"atlas/moth-orbits", "build_diagram.py", "--check")

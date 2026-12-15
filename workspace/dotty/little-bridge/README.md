@@ -49,3 +49,5 @@ Run `python3 -B audit_symmetry.py` to reproduce [the symmetry report](symmetry-r
 All 65,536 boards now have exactly the same averaged logit as each of their mirror views. On the holdout the wrapper fixed 277 wrong answers and introduced 113 new ones. In particular, the solid top-row pair above now gets a consistent **wrong** answer, with a logit of −0.285 in both orientations.
 
 Averaging doesn't enforce the rule that adding a tile can't break a bridge. Among one-tile additions with both endpoints held out, yes-to-no flips fell from 88 to 40; 12 of the remaining flips are on actual bridges. For example, mask 12478 has a bridge and an averaged logit of +0.124; lighting row 3, column 1 (mask 12734) keeps the bridge but drops the logit to −1.350.
+
+The explorer now shows both guesses next to the actual path. Try **Mirror mistake** and choose **Show paired example** to see averaging turn a disagreement into two wrong answers. In **Still fooled**, lighting row 3, column 1 shows a bridge that even the averaged model thinks disappeared. All decisions from both browser models were cross-checked against Python on all 65,536 boards.

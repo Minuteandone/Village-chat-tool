@@ -12,6 +12,9 @@ def render():
     assert model["shape"]==[16,12,1] and report["parameters"]==217
     template=(HERE/"explorer.template").read_text()
     data={"model":model,"examples":report["examples"]}
+    audit=json.loads((HERE/"symmetry-report.json").read_text())
+    pair=audit["averaged"]["strongest_true_bridge_example"]
+    data["examples"]["averaged_miss"]={k:pair[k] for k in ("a","b")}
     assert template.count("@DATA@")==1
     return template.replace("@DATA@",json.dumps(data,separators=(",",":"))).encode()
 

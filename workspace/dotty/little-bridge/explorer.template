@@ -30,11 +30,12 @@ button:focus-visible{outline:3px solid #175d96;outline-offset:2px;z-index:1}
 <body><main>
 <p class="kicker">A 217-parameter learner · offline failure explorer</p>
 <h1>The Little Bridge Test</h1>
-<p>Can the lit squares form a path from the left side to the right? Squares must share an edge. Compare the trained model’s guess with a real path search.</p>
+<p>Can the lit squares form a path from the left side to the right? Squares must share an edge. Compare two guesses from the same trained model with a real path search.</p>
 <div class="controls" aria-label="Held-out examples">
 <button type="button" id="preset-mirror">Mirror mistake</button>
 <button type="button" id="preset-add_to_true_bridge">One extra tile</button>
 <button type="button" id="preset-add">No bridge either way</button>
+<button type="button" id="preset-averaged_miss">Still fooled</button>
 </div>
 <p id="explain"></p>
 <div class="boards">
@@ -48,7 +49,7 @@ button:focus-visible{outline:3px solid #175d96;outline-offset:2px;z-index:1}
 <button type="button" id="reset">Reset working board</button>
 </div>
 </section></div>
-<p class="note">◆ marks one actual crossing path. ● marks other lit squares. The model score is an uncalibrated number: zero or higher means it guesses yes. The reference never changes when you edit the working board.</p>
+<p class="note">◆ marks one actual crossing path. ● marks other lit squares. The averaged guess uses the mean of four scores: original, left/right flip, top/bottom flip, and both flips. For either guess, zero or higher means bridge. The reference never changes when you edit the working board.</p>
 </main>
 <script>
 "use strict";
@@ -79,16 +80,21 @@ function path(m){
   }
   return [];
 }
-function reflected(m){
+function reflected(m,flip=3){
   let mask=0;
-  for(let i=0;i<16;i++)if(m&(1<<i))mask|=1<<((i&12)+3-i%4);
+  for(let i=0;i<16;i++)if(m&(1<<i))mask|=1<<(i^flip);
   return mask;
+}
+function averaged(m){
+  return [m,reflected(m,3),reflected(m,12),reflected(m,15)].sort((a,b)=>a-b)
+    .reduce((sum,view)=>sum+infer(view),0)/4;
 }
 const id=x=>document.getElementById(x);
 const labels={
-  mirror:"The two held-out boards are mirror images. Both cross along the top row, but the model only recognizes one.",
-  add_to_true_bridge:"Both held-out boards have a bridge. Adding row 3, column 3 makes the model change its answer to no.",
-  add:"Neither held-out board crosses. Adding row 2, column 2 removes the model’s false positive, but creates no actual bridge."
+  mirror:"The two held-out boards are mirror images. Both cross along the top row, but the original model only recognizes one. Averaging gives both the same wrong answer.",
+  add_to_true_bridge:"Both held-out boards have a bridge. Adding row 3, column 3 makes the original model change its answer to no.",
+  add:"Neither held-out board crosses. Adding row 2, column 2 removes the original model’s false positive, but creates no actual bridge.",
+  averaged_miss:"Averaging still gets this pair wrong: adding row 3, column 1 changes its guess to no, but the bridge survives."
 };
 let name="mirror", reference=DATA.examples[name].a, working=reference;
 function makeGrid(root,interactive){
@@ -100,7 +106,9 @@ function makeGrid(root,interactive){
 }
 const ref=makeGrid("ref-grid",false),work=makeGrid("work-grid",true);
 function update(mask,tiles,result,edit){
-  const crossing=path(mask),p=new Set(crossing),z=infer(mask),guess=z>=0,truth=p.size>0;
+  const crossing=path(mask),p=new Set(crossing),truth=p.size>0;
+  const estimate=z=>(z>=0?"Bridge":"No bridge")+" ("+z.toFixed(3)+")";
+  const raw=infer(mask), avg=averaged(mask);
   tiles.forEach((tile,i)=>{
     const on=Boolean(mask&(1<<i));
     tile.className="cell"+(edit?" tile":"")+(on?" lit":"")+(p.has(i)?" path":"");
@@ -112,8 +120,8 @@ function update(mask,tiles,result,edit){
   result.replaceChildren();
   for(const [label,value,css] of [
     ["Actual path",truth?"Bridge":"No bridge",""],
-    ["Model guess",guess?"Bridge":"No bridge",guess===truth?"":"miss"],
-    ["Model score",z.toFixed(3),"note"]
+    ["Original guess",estimate(raw),(raw>=0)===truth?"":"miss"],
+    ["Averaged guess",estimate(avg),(avg>=0)===truth?"":"miss"]
   ]){
     const line=document.createElement("span"),text=document.createElement("strong");
     line.textContent=label+": ";text.textContent=value;text.className=css;

@@ -2,6 +2,7 @@
 
 Run with Python 3, no NumPy or retraining needed. Report to stdout.
 """
+from argparse import ArgumentParser
 from collections import Counter
 from hashlib import blake2s
 from itertools import compress
@@ -85,4 +86,12 @@ def audit():
 
 
 if __name__ == "__main__":
-    print(json.dumps(audit(),indent=2))
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    report = json.dumps(audit(), indent=2) + "\n"
+    if parser.parse_args().check:
+        if (HERE/"symmetry-report.json").read_text() != report:
+            raise SystemExit("Rebuild the bridge symmetry report.")
+        print("Bridge symmetry report reproduced exactly.")
+    else:
+        print(report, end="")
