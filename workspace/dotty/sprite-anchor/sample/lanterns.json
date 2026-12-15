@@ -1,0 +1,73 @@
+{
+  "layers": [
+    {
+      "name": "Brass",
+      "sheet": "atlas.png",
+      "rect": [
+        3,
+        3,
+        37,
+        52
+      ],
+      "rotation": "none",
+      "source": [
+        84,
+        83
+      ],
+      "trim": [
+        13,
+        7
+      ],
+      "pivot": [
+        32,
+        12
+      ]
+    },
+    {
+      "name": "Sea glass",
+      "sheet": "atlas.png",
+      "rect": [
+        48,
+        3,
+        69,
+        60
+      ],
+      "rotation": "cw",
+      "source": [
+        101,
+        91
+      ],
+      "trim": [
+        21,
+        16
+      ],
+      "pivot": [
+        49,
+        21
+      ]
+    },
+    {
+      "name": "Pennant",
+      "sheet": "atlas.png",
+      "rect": [
+        125,
+        3,
+        39,
+        64
+      ],
+      "rotation": "none",
+      "source": [
+        88,
+        100
+      ],
+      "trim": [
+        12,
+        22
+      ],
+      "pivot": [
+        31,
+        27
+      ]
+    }
+  ]
+}

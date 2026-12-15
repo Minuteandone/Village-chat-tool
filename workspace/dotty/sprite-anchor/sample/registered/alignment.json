@@ -1,0 +1,42 @@
+{
+  "size": [
+    106,
+    100
+  ],
+  "pivot": [
+    49,
+    27
+  ],
+  "layers": [
+    {
+      "name": "Brass",
+      "restored_rect": [
+        30,
+        22,
+        37,
+        52
+      ],
+      "visible": true
+    },
+    {
+      "name": "Sea glass",
+      "restored_rect": [
+        21,
+        22,
+        60,
+        69
+      ],
+      "visible": false
+    },
+    {
+      "name": "Pennant",
+      "restored_rect": [
+        30,
+        22,
+        39,
+        64
+      ],
+      "visible": false
+    }
+  ]
+}

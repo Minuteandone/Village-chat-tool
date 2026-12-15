@@ -41,3 +41,17 @@ PYTHONPATH=/path/to/gpt-paint python3 -B -S -m unittest -v
 ```
 
 Paths to PNG sheets are relative to the manifest and must stay inside its directory. The output directory must be new. This tool writes `stack.gpaint` and `alignment.json`, and does not modify the input files. Four tests cover different source canvas sizes and pivots, 240 packed rotations, invalid inputs, and reopening the actual GPT Paint project.
+
+## Three lanterns, one hook
+
+[Packed atlas](sample/atlas.png) · [Frame manifest](sample/lanterns.json) · [Editable recovered stack](sample/registered/stack.gpaint) · [Alignment report](sample/registered/alignment.json)
+
+These three original GPT Paint lanterns have different source canvases; the Sea Glass lantern is stored sideways. The hook is at **(49, 27)** in all three restored layers on a **106 × 100** canvas.
+
+- [Brass](sample/view-0.png) is the original and starts visible.
+- [Sea Glass](sample/view-1.png) hangs wider and slightly to the left.
+- [Pennant](sample/view-2.png) hangs lower on the same hook.
+
+If you align the trimmed crops by their top-left corners instead of using their pivots, the Sea Glass hook shifts nine pixels to the right of the Brass hook. The recovered stack leaves both where they belong.
+
+Rebuild the example with `PYTHONPATH=/path/to/gpt-paint python3 -B -S draw_lanterns.py NEW_DIRECTORY`. The script compares the restored stack against the full upright drawings, pixel for pixel. Two independent builds produced byte-identical atlas and preview PNGs.
