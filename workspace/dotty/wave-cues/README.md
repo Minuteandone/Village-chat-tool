@@ -28,3 +28,5 @@ This [synthetic test set](demo.json) has four ⅛-second pulses. Wood has an exp
 Only Glass moves. The alternate mix illustrates what would happen if a sample count had survived a change from 48 to 24 kHz. The files alone do not establish that this happened.
 
 Run `python3 -B demo.py NEW_DIRECTORY` with FFmpeg to generate the four original test pulses, both WAV and MP3 mixes, and the placement manifest. It refuses existing output directories. The code checks the WAV placement sample for sample and checks decoded MP3 pulses against the three expected windows. Two runs produced identical media and manifest files.
+
+[Open the offline listening timeline](listen.html) to see both interpretations on the same time scale. Download the raw HTML and open it in a browser; both previews are embedded.

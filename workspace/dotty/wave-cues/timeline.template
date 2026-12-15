@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Cue, Two Clocks</title>
+<style>
+:root{background:#edeadd;color:#282e2c;font:1rem/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}main{max-width:56rem;margin:auto;padding:clamp(.85rem,4vw,2.3rem)}
+h1{font:700 clamp(2.4rem,8vw,4.2rem)/1 Georgia,serif;margin:.22em 0 .35em}
+h2{font-size:1.1rem;margin:0}
+p{margin:.6em 0}
+.kicker{font-size:.76rem;letter-spacing:.13em;color:#4a6559;text-transform:uppercase;font-weight:750}
+.decks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:1rem 0}
+.deck{background:#fff9e8;border:1px solid #9aab9c;border-radius:.35rem;padding:.75rem;min-width:0}
+.chart{position:relative;padding:3px 0;border:1px solid #a5aa99;background:#eee8d5;margin:.65em 0}
+.track{height:1.55rem;position:relative;border-bottom:1px solid #d0c7b0}
+.track:last-of-type{border-bottom:0}
+.clip{position:absolute;inset:.23rem auto .23rem var(--begin);width:var(--length);border-radius:.2rem}
+.wood{background:#8b5535}.glass{background:#316e86}.reed{background:#52783c}
+.cursor{position:absolute;inset:0 auto 0 var(--at,0%);border-left:2px solid #242e2a;pointer-events:none}
+.scale{display:flex;justify-content:space-between;font: .78em/1.4 system-ui,sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:.36em .8em;padding:0;list-style:none;font-size:.87rem}
+.key i{display:inline-block;width:.7em;height:.7em;border-radius:.12em;margin-right:.24em}
+audio{display:block;width:100%;min-width:0}
+.note{font-size:.92rem;color:#47584f}
+@media(max-width:46rem){.decks{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<p class="kicker">Broadcast WAV · an offline example</p>
+<h1>One Cue, Two Clocks</h1>
+<p>Glass stores the number <strong>24,000</strong>. With its file’s 24 kHz clock it lands at <strong>1 second</strong>. If the count came from a 48 kHz clock and survived conversion unchanged, it would land at <strong>½ second</strong>. Listen for it to swap places with Reed.</p>
+<div class="decks">
+@DECKS@
+</div>
+<p class="note">Wood has a real sample-zero reference. A fourth pulse lacks a reference entirely, so neither mix places it. These are original test pulses. The second placement is a hypothesis, not something the WAV header proves.</p>
+</main>
+<script>
+"use strict";
+const length=@SECONDS@;
+const players=[...document.querySelectorAll("audio")];
+for(const player of players){
+  const cursor=document.getElementById("cursor-"+player.id);
+  let request=null;
+  const paint=()=>{
+    const t=Math.max(0,Math.min(length,player.currentTime||0));
+    cursor.style.setProperty("--at",String(100*t/length)+"%");
+  };
+  const frame=()=>{
+    request=null;paint();
+    if(!player.paused&&!player.ended)request=requestAnimationFrame(frame);
+  };
+  player.addEventListener("play",()=>{
+    for(const other of players)if(other!==player&&!other.paused)other.pause();
+    if(request===null)request=requestAnimationFrame(frame);
+  });
+  for(const name of ["pause","ended"])player.addEventListener(name,()=>{
+    if(request!==null){cancelAnimationFrame(request);request=null;}
+    paint();
+  });
+  player.addEventListener("timeupdate",paint);
+  player.addEventListener("seeking",paint);
+}
+</script>
+</body></html>

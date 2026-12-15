@@ -84,3 +84,4 @@ little-bridge/explore.html
 borrowed-edge/read.html
 six-steps/listen.html
 corner-press/play.html
+wave-cues/listen.html

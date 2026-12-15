@@ -25,7 +25,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 [Corner Press](corner-press/) prints a letter every time you turn on a pad. [Offline touch board](corner-press/play.html).
 
-[Wave Cue Inspector](wave-cues/) reads Broadcast WAV sample references without touching the audio payload.
+[Wave Cue Inspector](wave-cues/) reads Broadcast WAV sample references without touching the audio payload. [Offline example with two timelines](wave-cues/listen.html).
 
 ## Short stories
 
