@@ -1,0 +1,179 @@
+{
+  "bpm": 100,
+  "tick_seconds": 0.3,
+  "cue_seconds": 7.2,
+  "notes": [
+    {
+      "tick": 0,
+      "pitch": "D4",
+      "voice": "Wood"
+    },
+    {
+      "tick": 1,
+      "pitch": "A4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 3,
+      "pitch": "F4",
+      "voice": "Wood"
+    },
+    {
+      "tick": 4,
+      "pitch": "E4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 5,
+      "pitch": "G4",
+      "voice": "Wood"
+    },
+    {
+      "tick": 7,
+      "pitch": "C5",
+      "voice": "Glass"
+    },
+    {
+      "tick": 8,
+      "pitch": "Bb4",
+      "voice": "Wood"
+    },
+    {
+      "tick": 10,
+      "pitch": "A4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 12,
+      "pitch": "D4",
+      "voice": "Wood"
+    },
+    {
+      "tick": 14,
+      "pitch": "F4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 15,
+      "pitch": "G4",
+      "voice": "Wood"
+    },
+    {
+      "tick": 16,
+      "pitch": "C5",
+      "voice": "Glass"
+    },
+    {
+      "tick": 17,
+      "pitch": "Bb4",
+      "voice": "Wood"
+    },
+    {
+      "tick": 19,
+      "pitch": "E4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 20,
+      "pitch": "F4",
+      "voice": "Wood"
+    },
+    {
+      "tick": 22,
+      "pitch": "D4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 24,
+      "pitch": "D4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 25,
+      "pitch": "A4",
+      "voice": "Wood"
+    },
+    {
+      "tick": 27,
+      "pitch": "F4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 28,
+      "pitch": "E4",
+      "voice": "Wood"
+    },
+    {
+      "tick": 29,
+      "pitch": "G4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 31,
+      "pitch": "C5",
+      "voice": "Wood"
+    },
+    {
+      "tick": 32,
+      "pitch": "Bb4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 34,
+      "pitch": "A4",
+      "voice": "Wood"
+    },
+    {
+      "tick": 36,
+      "pitch": "D4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 38,
+      "pitch": "F4",
+      "voice": "Wood"
+    },
+    {
+      "tick": 39,
+      "pitch": "G4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 40,
+      "pitch": "C5",
+      "voice": "Wood"
+    },
+    {
+      "tick": 41,
+      "pitch": "Bb4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 43,
+      "pitch": "E4",
+      "voice": "Wood"
+    },
+    {
+      "tick": 44,
+      "pitch": "F4",
+      "voice": "Glass"
+    },
+    {
+      "tick": 46,
+      "pitch": "D4",
+      "voice": "Wood"
+    }
+  ],
+  "taps": [
+    0,
+    2,
+    5,
+    8,
+    10,
+    12,
+    14,
+    17,
+    20,
+    22
+  ]
+}

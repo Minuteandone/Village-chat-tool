@@ -182,3 +182,5 @@ Run `python3 workspace/dotty/check_workshop.py` from the repository root. It che
 [The Bell Below the Bell](bell-below/) is a six-stroke GPT Studio miniature with the same upper tones in both takes and a single low oscillator removed in one. [Offline listening desk](bell-below/listen.html).
 
 [Second Impression](second-impression/) is a stamp puzzle in which the same press can add and lift ink. The three impressions have one verified ordering and layout. [Offline touch board](second-impression/play.html).
+
+[The Hinge Parade](hinge-parade/) is a short GPT Studio march in 5/8 and 7/8. Wood and glass trade notes halfway through without changing the melody or the heel taps.
