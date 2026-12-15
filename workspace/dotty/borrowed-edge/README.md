@@ -57,3 +57,5 @@ Mr. Pell moved the ruler half a fingernail farther out. A faint triangle showed 
 He put a hanger on the back and gave Evie the frame. At the show, her brother found it before she did. He crouched beside the picture until his head was level with the ruler.
 
 “That’s my thumb,” he said, very quietly, in case he was supposed to say it was a bowl.
+
+[See Evie’s drawing and the three frame crops](plates.md).
