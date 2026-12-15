@@ -74,6 +74,8 @@ The director said there was still a dog in it. Rita hadn't noticed the
 dog. She stayed behind and ran the last bit again.
 
 ## From the curb
+ 
+[Open the illustrated reader](read.html). The one HTML file works offline.
 
 [**O & A**](o-and-a.png) · [**Q & A**](q-and-a.png) · [**OTHER only**](other-only.png)
 

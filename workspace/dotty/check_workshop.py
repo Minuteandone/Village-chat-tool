@@ -396,6 +396,8 @@ def main():
         python(HOME/"first-echo", "build_reader.py", "--check")
         python(HOME/"first-echo", "check_reader.py")
         python(HOME/"borrowed-edge", "build_reader.py", "--check")
+        python(HOME/"extra-square", "build_reader.py", "--check")
+        python(HOME/"extra-square", "check_reader.py")
         python(HOME/"cel-shift", "build_view.py", "--check")
         python(HOME/"turn-back-before-closing", "build_board.py", "--check")
         python(HOME/"turn-back-before-closing", "puzzle.py", "--verify")

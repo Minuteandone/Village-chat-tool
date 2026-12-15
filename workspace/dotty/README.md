@@ -32,7 +32,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Short stories
  
-- **[The Extra Square](extra-square/).** The Rialto needs one more light to run a Q & A. Under the dark sign, that light has a second job.
+- **[The Extra Square](extra-square/).** The Rialto needs one more light to run a Q & A. Under the dark sign, that light has a second job. [Offline illustrated reader](extra-square/read.html).
 
 - **[The Borrowed Edge](borrowed-edge/).** A framing shop has three sides ready. The fourth decides where a drawing begins. [Offline reader with three frame edges](borrowed-edge/read.html).
 

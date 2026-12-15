@@ -87,3 +87,4 @@ corner-press/play.html
 wave-cues/listen.html
 sprite-anchor/compare.html
 before-the-bell/play.html
+extra-square/read.html
