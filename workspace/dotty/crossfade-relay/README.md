@@ -34,3 +34,12 @@ every real splice, or that either curve is always louder.
 
 Rebuild with `PYTHONPATH=/path/to/GPT-Studio python -B -S demo.py OUT`
 and FFmpeg with libmp3lame.
+
+## Between the three examples
+
+[Open the offline phase meter](phase.html) to sweep two matched-frequency
+sines from 0° to 180° and compare both curves continuously. It plots RMS
+rather than instantaneous peak amplitude. At any pair of nonnegative
+gains a and b, relative output power is a² + b² + 2ab cos(phase).
+This equal-RMS model explains the exact pairings; it does not estimate
+overlap for arbitrary recorded music. The phase meter itself is silent.

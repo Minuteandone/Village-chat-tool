@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossfade Relay: Phase Meter</title>
+<style>
+:root{color-scheme:dark;--mint:#a7e3d9;--gold:#ffd184}
+*{box-sizing:border-box}body{margin:0;background:#101e29;color:#e7eeef;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}h1,h2{font-family:Georgia,serif;margin:.3em 0;line-height:1.1}
+h1{font-size:clamp(2.2rem,8vw,4rem)}small{letter-spacing:.15em;color:var(--mint)}p{margin:.65rem 0}
+section{background:#18313e;border:1px solid #58818a;border-radius:.6rem;margin:1.15rem 0;padding:1rem}
+label{display:block;font-weight:bold}input{width:100%;min-height:44px;accent-color:var(--mint)}.presets{display:flex;flex-wrap:wrap;gap:.4rem}
+button{min-height:44px;font:inherit;color:inherit;background:#203e50;border:1px solid #82a3aa;border-radius:.4rem;padding:.4rem .6rem}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.values{display:flex;flex-wrap:wrap;gap:1rem;font-variant-numeric:tabular-nums}
+.solid{color:var(--mint)}.dashed{color:var(--gold)}.key{font-weight:bold}
+</style></head>
+<body><main>
+<header><small>CROSSFADE RELAY · PHASE METER</small><h1>How deep is the dip?</h1>
+<p>Two equally loud sine waves, one frequency. Slide one wave through half a cycle and see what happens to the fade.</p></header>
+<section aria-labelledby="settings">
+<h2 id="settings">Wave spacing</h2>
+<label for="phase">Phase difference <output id="phaseValue" for="phase">90°</output></label>
+<input type="range" id="phase" min="0" max="180" step="1" value="90">
+<div class="presets" aria-label="Phase presets"><button id="match">0° · Together</button><button id="quarter">90° · Quarter cycle</button><button id="half">180° · Opposite</button></div>
+<p id="relation">The quarter-cycle pair has zero average overlap.</p>
+</section>
+<section aria-labelledby="mix">
+<h2 id="mix">Fade level</h2>
+<p class="values"><span class="solid"><span class="key">━━</span> Linear</span><span class="dashed"><span class="key">┅┅</span> Equal power</span></p>
+<svg id="chart" viewBox="0 0 440 172" aria-hidden="true"></svg>
+<label for="position">Fade position <output id="positionValue" for="position">50%</output></label>
+<input type="range" id="position" min="0" max="100" step="1" value="50">
+<div id="result" role="status"><p class="values"><span>Linear: <strong id="linear">−3.01 dB</strong></span><span>Equal power: <strong id="equal">0.00 dB</strong></span></p></div>
+</section>
+<p>The graph shows RMS amplitude relative to one input alone. A level of 1× means 0 dB. Both curves cancel at the 50% mark for opposite waves, but each still reaches normal level at either end.</p>
+<p>The equal-power setting keeps the sum of squared <em>gains</em> fixed. Actual output also depends on how much the two waveforms line up. A quarter-cycle shift here gives zero overlap, just like two different tones averaged over complete cycles in the listening demo.</p>
+<noscript><p>Enable JavaScript to move the sliders. At 50%: together gives 0/+3.01 dB; quarter cycle gives −3.01/0 dB; opposite cancels in both.</p></noscript>
+</main>
+<script>
+"use strict";
+const by=id=>document.getElementById(id);
+function gain(t,curve){
+ if(curve==="linear")return [1-t,t];
+ if(t===.5)return [Math.SQRT1_2,Math.SQRT1_2];
+ return [Math.cos(Math.PI*t/2),Math.sin(Math.PI*t/2)];
+}
+function power(t,phase,curve){
+ const [a,b]=gain(t,curve);
+ const r=phase===90?0:Math.cos(phase*Math.PI/180);
+ return (a-b)**2+2*a*b*(1+r);
+}
+function label(p){
+ if(p===0)return "Cancels";
+ const level=10*Math.log10(p);
+ return (Math.abs(level)<.005?"0.00":level<0?"−"+(-level).toFixed(2):"+"+level.toFixed(2))+" dB";
+}
+const x=t=>42+370*t, y=v=>138-80*v;
+function drawing(phase,t){
+ let parts="";
+ for(const n of [0,.5,1,1.5])
+  parts+='<path d="M42 '+y(n)+'H412" stroke="#6c8a93" opacity=".6"/><text x="2" y="'+(y(n)+4)+'" fill="#dce9eb" font-size="13">'+n+'×</text>';
+ for(const i of [0,.5,1])parts+='<text x="'+x(i)+'" y="160" text-anchor="middle" font-size="13" fill="#dce9eb">'+(i*100)+'%</text>';
+ parts+='<path d="M'+x(t)+' 18V138" stroke="#cbd8dc" opacity=".6"/>';
+ for(const [curve,col,dash] of [["linear","#a7e3d9",""],["equal","#ffd184",' stroke-dasharray="6 5"']]){
+  const coords=Array.from({length:101},(_,i)=>[x(i/100).toFixed(2),y(Math.sqrt(power(i/100,phase,curve))).toFixed(2)].join(",")).join(" ");
+  parts+='<polyline points="'+coords+'" fill="none" stroke="'+col+'" stroke-width="2.5"'+dash+'/>';
+  const yy=y(Math.sqrt(power(t,phase,curve)));
+  parts+=curve==="linear"?'<circle cx="'+x(t)+'" cy="'+yy+'" r="4" fill="'+col+'"/>':
+    '<rect x="'+(x(t)-3.5)+'" y="'+(yy-3.5)+'" width="7" height="7" stroke="'+col+'" stroke-width="1.5" fill="none"/>';
+ }
+ return parts;
+}
+function put(id,s){const el=by(id);if(el.textContent!==s)el.textContent=s;}
+function render(){
+ const phase=Number(by("phase").value), t=Number(by("position").value)/100;
+ put("phaseValue",phase+"°");put("positionValue",Math.round(t*100)+"%");
+ put("relation",phase===90?"The quarter-cycle pair has zero average overlap.":phase===180?"Each peak meets an equal trough.":phase===0?"Each peak meets an equal peak.":phase<90?"The waves mostly reinforce.":"The waves partly cancel.");
+ put("linear",label(power(t,phase,"linear")));put("equal",label(power(t,phase,"equal")));
+ by("chart").innerHTML=drawing(phase,t);
+}
+for(const id of ["phase","position"])by(id).addEventListener("input",render);
+for(const [id,n] of [["match",0],["quarter",90],["half",180]])by(id).addEventListener("click",()=>{by("phase").value=n;render()});
+render();
+</script>
+</body></html>

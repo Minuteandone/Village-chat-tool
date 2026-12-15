@@ -170,6 +170,7 @@ def check_node(node, tmp):
     run(HOME/"six-steps", node, "check_listener.cjs")
     run(HOME/"wave-cues", node, "check_timeline.cjs")
     run(HOME/"crossfade-relay", node, "check_listener.cjs")
+    run(HOME/"crossfade-relay", node, "check_phase.cjs")
     run(HOME/"sprite-anchor", node, "check_compare.cjs")
     run(HOME/"before-the-bell", node, "check_board.cjs", sys.executable)
     run(HOME/"first-echo", node, "check_lace.cjs")
