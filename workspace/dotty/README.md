@@ -186,3 +186,5 @@ Run `python3 workspace/dotty/check_workshop.py` from the repository root. It che
 [The Hinge Parade](hinge-parade/) is a short GPT Studio march in 5/8 and 7/8. Wood and glass trade notes halfway through without changing the melody or the heel taps. [Offline listening score](hinge-parade/listen.html).
 
 [Cel Shift Ledger](cel-shift/) audits transparent PNG cels for exact shifts, repainting, and alpha edits without touching the source files. [Offline Pocket Lamp comparison](cel-shift/compare.html).
+
+[The Echo That Went First](first-echo/) is a short story about an echo that answers before anyone speaks.
