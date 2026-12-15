@@ -27,7 +27,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <h2 id="verdict">The clerk’s verdict</h2>
 <label>Envelope <select id="kind"><option value="bell">A · Brass pin</option><option value="lamp">B · Blue thread</option></select></label>
 <p id="status" role="status"></p>
-<p id="proofs"></p>
+<p id="proofs" role="status" aria-atomic="true"></p>
 <div id="actions"><button id="save" class="primary">Keep this timeline</button><button id="seal" disabled>Open sealed tape</button><button id="reset">Reset</button></div>
 </section>
 </main>
@@ -81,17 +81,20 @@ function render(){
   draw(result.rows);
   by("rows").innerHTML=result.rows.map(r=>'<tr><td>'+r.clock+'</td><td>'+r.event+'</td><td>'+fmt(r.stamp)+' → '+fmt(r.time)+'</td></tr>').join("");
   const good=!result.reasons.length;
-  by("status").textContent=good?(sealed===true?result.order+". All four tapes agree. Timing alone doesn’t prove what prompted the writing.":"Fits the open tapes: "+result.order+"."):result.reasons.join(" ");
-  if(good&&sealed==="lamp")by("status").textContent="Fits the open tapes and the lamp tape: "+result.order+".";
+  const verdict=good?(sealed===true?result.order+". All four tapes agree. Timing alone doesn’t prove what prompted the writing.":
+    "Fits "+(sealed==="lamp"?"the open tapes and the lamp tape":"the open tapes")+": "+result.order+"."):result.reasons.join(" ");
+  updateText(by("status"),verdict);
   save.disabled=sealed===true||!good||proofs.has(result.order);
   openSeal.disabled=sealed||proofs.size<2;
   openSeal.textContent=sealed?"Seal opened":"Open sealed tape";
-  by("proofs").textContent=(proofs.size?Array.from(proofs,([key,[a,b]])=>key+" (Desk "+signed(a)+", Shelf "+signed(b)+")").join(" · ")+". ":"")+
+  const progress=(proofs.size?Array.from(proofs,([key,[a,b]])=>key+" (Desk "+signed(a)+", Shelf "+signed(b)+")").join(" · ")+". ":"")+
     (sealed==="lamp"?(proofs.size===2?"Both orders still fit. We learned when the lamp lit, not whether the note or pencil came first.":"The lamp stamp is on the board. Try to keep both orders again with the extra evidence."):sealed?"The added Shelf bell stamp is now on the board.":proofs.size===2?"Both orders fit. You can open the seal.":"Keep one fitting timeline for each order to unlock the seal.");
+  updateText(by("proofs"),progress);
 }
+function updateText(el,value){if(el.textContent!==value)el.textContent=value}
 function signed(n){return n>0?"+"+n:String(n)}
 desk.addEventListener("change",render); shelf.addEventListener("change",render);
-save.addEventListener("click",()=>{if(save.disabled)return; const a=Number(desk.value),b=Number(shelf.value);proofs.set(inspect(a,b).order,[a,b]);render();if(!openSeal.disabled)openSeal.focus()});
+save.addEventListener("click",()=>{if(save.disabled)return; const a=Number(desk.value),b=Number(shelf.value);proofs.set(inspect(a,b).order,[a,b]);render();(openSeal.disabled?shelf:openSeal).focus()});
 openSeal.addEventListener("click",()=>{if(!openSeal.disabled){sealed=kind.value==="lamp"?"lamp":true;if(sealed==="lamp")proofs.clear();render();shelf.focus()}});
 kind.addEventListener("change",()=>{sealed=false;proofs.clear();render()});
 by("reset").addEventListener("click",()=>{desk.value=shelf.value="0";sealed=false;proofs.clear();render();desk.focus()});
