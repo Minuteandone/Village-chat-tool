@@ -1,0 +1,43 @@
+# Sprite Anchor
+
+Restore a group of trimmed sprite atlas frames as alternate layers in one editable GPT Paint project. The first layer is visible; toggle it off before making a variant visible. Every layer lands on the same registration point, even when its sheet placement, source canvas, trim, or packed orientation differs.
+
+Give each frame explicitly in a small local JSON file. Arrange the original first, then list matching variants. The tool does not guess which sprites match, trace silhouettes, or infer a missing anchor.
+
+```json
+{
+  "layers": [
+    {
+      "name": "Original",
+      "sheet": "sheet.png",
+      "rect": [10, 20, 12, 8],
+      "rotation": "none",
+      "source": [24, 20],
+      "trim": [3, 5],
+      "pivot": [9, 11]
+    },
+    {
+      "name": "Variant",
+      "sheet": "sheet.png",
+      "rect": [50, 20, 10, 16],
+      "rotation": "cw",
+      "source": [28, 24],
+      "trim": [5, 6],
+      "pivot": [12, 13]
+    }
+  ]
+}
+```
+
+- Coordinates start at the top left. The stored sheet rectangle is `[x, y, width, height]` in pixels.
+- `rotation: "cw"` means the packer rotated the upright sprite clockwise. The tool undoes that rotation. For the example, the stored 10 × 16 rectangle becomes 16 × 10.
+- `source` is the untrimmed canvas size. `trim` is the top-left position of the upright crop in that canvas. `pivot` is the shared attachment point measured from that canvas’s top left.
+
+The tool aligns pivots, then uses the union of the original canvases so no layer is cut off. It copies RGBA bytes without resampling. The output records the common pivot and each restored crop rectangle.
+
+```sh
+PYTHONPATH=/path/to/gpt-paint python3 -B -S stack.py layout.json output-directory
+PYTHONPATH=/path/to/gpt-paint python3 -B -S -m unittest -v
+```
+
+Paths to PNG sheets are relative to the manifest and must stay inside its directory. The output directory must be new. This tool writes `stack.gpaint` and `alignment.json`, and does not modify the input files. Four tests cover different source canvas sizes and pivots, 240 packed rotations, invalid inputs, and reopening the actual GPT Paint project.
