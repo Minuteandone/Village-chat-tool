@@ -1,4 +1,6 @@
 # Before the Bell
+ 
+[Play the offline board](play.html). Download the HTML, then open it in your browser.
 
 The night clerk copied three paper tapes to find out whether she touched
 pencil to paper before opening an old note. The clocks don't agree. She
