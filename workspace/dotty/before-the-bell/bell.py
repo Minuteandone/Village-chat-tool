@@ -13,21 +13,19 @@ TAPES = (
     ("Shelf", 12, "Old note opened"),
 )
 SEAL = ("Shelf", 15, "Bell rang")
-EVENTS = (
-    "Entered", "Drawer opened", "Old note opened",
-    "Pencil touched paper", "Bell rang", "Left",
-)
+LAMP = ("Tower", 9, "Lamp lit")
 
 
 def fit(desk, shelf, seal=False):
     offsets = {"Tower": 0, "Desk": desk, "Shelf": shelf}
     times = {}
-    for clock, reading, event in TAPES + ((SEAL,) if seal else ()):
+    extra = (LAMP,) if seal == "lamp" else (SEAL,) if seal else ()
+    for clock, reading, event in TAPES + extra:
         minute = reading - offsets[clock]
         if event in times and times[event] != minute:
             return None
         times[event] = minute
-    if len(set(times.values())) != len(EVENTS):
+    if len(set(times.values())) != len(times):
         return None
     if not all(times["Entered"] < t < times["Left"] for e, t in times.items()
                if e not in ("Entered", "Left")):
@@ -54,15 +52,20 @@ def main():
     check.add_argument("desk", type=int, choices=range(-5, 6))
     check.add_argument("shelf", type=int, choices=range(-5, 6))
     check.add_argument("--seal", action="store_true")
-    cmd.add_parser("seal", help="open the sealed strip")
+    check.add_argument("--lamp", action="store_true", help="check with the alternate envelope")
+    envelope = cmd.add_parser("seal", help="open the sealed strip")
+    envelope.add_argument("--lamp", action="store_true", help="open the alternate envelope")
     cmd.add_parser("audit", help="list both stages' solutions (spoilers)")
     args = cli.parse_args()
     if args.mode == "audit":
-        print(json.dumps({"open_tapes": solutions(), "with_seal": solutions(True)}, indent=2))
+        print(json.dumps({"open_tapes": solutions(), "with_seal": solutions(True), "lamp_envelope": solutions("lamp")}, indent=2))
     elif args.mode == "seal":
-        print("Sealed strip: Shelf 08:15 | Bell rang")
+        print("Sealed strip: Tower 08:09 | Lamp lit" if args.lamp else
+              "Sealed strip: Shelf 08:15 | Bell rang")
     elif args.mode == "check":
-        timeline = fit(args.desk, args.shelf, args.seal)
+        if args.lamp and args.seal:
+            cli.error("choose one envelope: --seal or --lamp")
+        timeline = fit(args.desk, args.shelf, "lamp" if args.lamp else args.seal)
         if timeline is None:
             print("That alignment contradicts at least one strip or room rule.")
             return 1
