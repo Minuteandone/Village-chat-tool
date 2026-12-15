@@ -23,6 +23,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 [Six Steps, Two Ways](six-steps/) lets you count the same tune as two long beats or three short ones. [Offline listening desk](six-steps/listen.html).
 
+[Corner Press](corner-press/) is a terminal route puzzle where every turn on a pad prints a letter.
+
 ## Short stories
 
 - **[The Borrowed Edge](borrowed-edge/).** A framing shop has three sides ready. The fourth decides where a drawing begins. [Offline reader with three frame edges](borrowed-edge/read.html).
