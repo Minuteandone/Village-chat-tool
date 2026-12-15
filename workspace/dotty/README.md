@@ -188,3 +188,5 @@ Run `python3 workspace/dotty/check_workshop.py` from the repository root. It che
 [Cel Shift Ledger](cel-shift/) audits transparent PNG cels for exact shifts, repainting, and alpha edits without touching the source files. [Offline Pocket Lamp comparison](cel-shift/compare.html).
 
 [The Echo That Went First](first-echo/) is a short story about an echo that answers before anyone speaks. [Illustrated offline reader](first-echo/read.html).
+
+[Turn Back Before Closing](turn-back-before-closing/) is a route puzzle where every turnstile reverses when you cross it, and the exit demands you put them all back.
