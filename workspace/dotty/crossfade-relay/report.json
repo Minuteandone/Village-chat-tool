@@ -1,0 +1,54 @@
+{
+  "sample_rate": 24000,
+  "clip_seconds": 2,
+  "gap_seconds": 0.25,
+  "midpoint_window_samples": 600,
+  "conditions": [
+    "Same wave",
+    "Octave apart",
+    "Polarity reversed"
+  ],
+  "curves": {
+    "linear": [
+      {
+        "measured_db": 0.0,
+        "ideal_db": 0.0,
+        "ideal_midpoint_cancels": false,
+        "decoded_db": 0.001
+      },
+      {
+        "measured_db": -3.01,
+        "ideal_db": -3.01,
+        "ideal_midpoint_cancels": false,
+        "decoded_db": -3.01
+      },
+      {
+        "measured_db": -38.401,
+        "ideal_db": null,
+        "ideal_midpoint_cancels": true,
+        "decoded_db": -38.382
+      }
+    ],
+    "equal-power": [
+      {
+        "measured_db": 3.01,
+        "ideal_db": 3.01,
+        "ideal_midpoint_cancels": false,
+        "decoded_db": 3.011
+      },
+      {
+        "measured_db": -0.0,
+        "ideal_db": -0.0,
+        "ideal_midpoint_cancels": false,
+        "decoded_db": -0.0
+      },
+      {
+        "measured_db": -37.49,
+        "ideal_db": null,
+        "ideal_midpoint_cancels": true,
+        "decoded_db": -37.487
+      }
+    ]
+  },
+  "duration_seconds": 6.5
+}

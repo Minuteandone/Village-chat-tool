@@ -28,6 +28,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 [Wave Cue Inspector](wave-cues/) reads Broadcast WAV sample references without touching the audio payload. [Offline example with two timelines](wave-cues/listen.html).
 
 [Sprite Anchor](sprite-anchor/) aligns explicitly matched atlas frames in one GPT Paint project. [Offline lantern comparison](sprite-anchor/compare.html).
+ 
+[Crossfade Relay](crossfade-relay/) compares linear and equal-power fades on matching, separate and inverted test tones.
 [Before the Bell](before-the-bell/) is a deduction puzzle about mismatched clocks and two equally valid timelines. [Play offline](before-the-bell/play.html).
 
 ## Short stories
