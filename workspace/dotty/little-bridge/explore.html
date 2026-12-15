@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Little Bridge Test · Failure explorer</title>
+<style>
+:root{color-scheme:light;background:#ecede0;color:#21362d;font:1rem/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0}
+main{max-width:48rem;margin:auto;padding:clamp(.9rem,4vw,2rem)}
+h1{font:700 clamp(2.35rem,9vw,4.3rem)/1 Georgia,serif;margin:.19em 0}
+h2{font-size:1.06rem;margin:0}
+.kicker{letter-spacing:.14em;text-transform:uppercase;font-size:.77rem;font-weight:800;color:#4c674f}
+p{margin:.55em 0}
+.controls{display:flex;gap:.45rem;flex-wrap:wrap;margin:.75rem 0}
+button{font:inherit;font-weight:700;min-height:44px;min-width:44px;color:#214038;background:#fffdf1;border:1px solid #708879;border-radius:.3rem;padding:.3em .62em}
+button[aria-pressed=true]:not(.tile){color:white;background:#335c47}
+button:focus-visible{outline:3px solid #175d96;outline-offset:2px;z-index:1}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.68rem}
+.card{background:#fcfaf0;border:1px solid #9aab99;border-radius:.4rem;padding:.75rem}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:14rem;margin:.65rem 0}
+.cell{display:grid;place-items:center;aspect-ratio:1;border:1px solid #a3b2a0;border-radius:.26rem;background:#f1f2e7;color:#51695b;font-weight:800;padding:0;line-height:1}
+.cell.lit{background:#335c47;color:#fffde9;border-color:#294938}
+.cell.path{background:#245c5d;color:#fff4d5;outline:1px solid #d7b56d;outline-offset:-5px}
+.result{display:grid;margin:.35rem 0;gap:.2rem;font-size:.94rem}
+.result strong{font-weight:800}
+.miss{color:#922a3c}
+.note{font-size:.91rem;color:#4f6756}
+#explain{min-height:3.1em}
+@media(max-width:31rem){.boards{grid-template-columns:1fr}.reference{order:2}}
+</style></head>
+<body><main>
+<p class="kicker">A 217-parameter learner · offline failure explorer</p>
+<h1>The Little Bridge Test</h1>
+<p>Can the lit squares form a path from the left side to the right? Squares must share an edge. Compare the trained model’s guess with a real path search.</p>
+<div class="controls" aria-label="Held-out examples">
+<button type="button" id="preset-mirror">Mirror mistake</button>
+<button type="button" id="preset-add_to_true_bridge">One extra tile</button>
+<button type="button" id="preset-add">No bridge either way</button>
+</div>
+<p id="explain"></p>
+<div class="boards">
+<section class="card reference"><h2>Reference board</h2><div id="ref-grid" class="grid" aria-label="Reference board tiles"></div>
+<div id="ref-result" class="result"></div></section>
+<section class="card"><h2>Working board</h2><div id="work-grid" class="grid" aria-label="Toggle working board tiles"></div>
+<div id="work-result" class="result" role="status"></div>
+<div class="controls">
+<button type="button" id="apply">Show paired example</button>
+<button type="button" id="mirror">Mirror working board</button>
+<button type="button" id="reset">Reset working board</button>
+</div>
+</section></div>
+<p class="note">◆ marks one actual crossing path. ● marks other lit squares. The model score is an uncalibrated number: zero or higher means it guesses yes. The reference never changes when you edit the working board.</p>
+</main>
+<script>
+"use strict";
+const DATA={"model":{"shape":[16,12,1],"weights":[[[0.220802315662,0.697943330385,-0.051926607085,-0.034502063556,0.485837838952,0.278611071079,0.611712308624,-0.030663942324,-0.334677417544,1.069145821405,-0.610490347991,0.314039074998],[0.169435553136,0.913488431418,0.125324245683,0.0012312577,0.755530917161,0.1085400781,0.11106877658,0.076805265686,-0.081005702375,1.472597008729,-0.630213021213,0.49792568692],[0.207308702637,0.705394162194,0.381322685522,-0.063553385874,0.927497302297,-0.392674272285,0.17511295786,-0.012696264602,-0.057318311143,1.503847536951,-0.403237453768,-0.202231641747],[0.051474302463,0.594252867783,0.537446791755,0.016140917941,0.860761516138,-0.186645845044,-0.082727314174,0.194271248973,-0.209721309133,1.079329845036,-0.105424817874,-0.272404773818],[0.15161136202,0.75390168139,-0.057387021081,-0.069225937346,-0.472918194825,0.575655207759,0.707422381645,-0.311771413882,-0.063284930712,0.008786359966,1.315117573952,0.558579343258],[-0.019527366123,1.055308305532,-0.337026588959,-0.66752172003,-0.879511323959,-0.901281292505,0.268068891942,-1.133376873667,-0.014945923947,-0.097464199442,1.264442732749,0.366834608468],[0.669989231333,0.660032420195,1.166460046409,-0.468124928764,-0.793677576642,-0.189950910266,-1.206147595134,-0.898679986265,-0.494338698342,-0.110609841094,0.698710799795,0.887771015304],[0.298690513989,0.396047753156,0.708690391999,0.091410624106,-0.539286697465,-0.765738961184,1.232888962359,-0.648226699381,-0.516746478243,-0.077628596846,0.377885461032,-1.007801428747],[-0.900415036211,0.763146224581,0.053700155217,-0.30252570231,-0.892985085327,-0.190793978338,1.109861618547,0.330484580997,0.07349415767,-0.399547130646,-0.689875484234,0.861009828335],[1.947024462408,1.053318647846,-0.072283068792,-0.93973026767,-1.151207162802,0.620989115458,0.22193415088,0.708419800124,0.082950817637,-0.731917629218,-0.579375194517,0.568330369495],[-0.323271997407,0.511314279707,-0.692906337681,-1.148528073239,-1.62486971538,-1.267143518336,-0.124485160396,0.540903926201,-1.317614710665,-0.665885641336,-0.378052168542,-0.404699825287],[0.45856072761,0.281977021512,2.442388186517,0.834932429768,-0.589806703378,-0.463291667276,0.317639318744,0.191112288251,-0.340932155531,-0.311587324793,-0.12352132498,-0.080129533059],[0.253586121641,-1.742684144081,-0.332292816652,0.078697348267,0.487356577537,0.061754796046,0.375134920931,0.604021798719,0.440048391862,-0.449800113873,0.092210919319,0.375501683358],[-0.398367343318,-1.956769563728,0.011211525964,-0.453224158294,0.830642048992,0.247360276753,0.135907817437,0.667251312845,-0.678877401941,-0.672328902759,0.109544486298,0.101598596808],[0.51800596068,-1.710321463797,0.785760954647,-0.238410814877,0.775323329133,-0.023102477501,-0.123677854763,0.632283206405,0.929426198924,-0.603679224352,0.15307633266,-0.089968553064],[0.082187133044,-1.082086032208,0.596990509612,0.49834643332,0.493671093767,0.047946464572,-0.06817699577,0.454468331631,-1.711197211768,-0.52431775662,0.045210082604,-0.049573908817]],[-0.700197488158,2.331973098626,-0.750765160016,1.213229957966,-1.24357521891,0.840332604285,-0.777416772742,-1.589138043781,1.000826802544,-2.54499258372,-1.915121725665,-0.714030019074],[2.417808037261,-2.862829344746,3.045355804111,-2.839468637674,1.761101774345,-2.872023794539,2.542631519395,1.970084813567,-2.114431449858,3.840287557464,2.763130680212,2.988441836925],[-0.164871124717]]},"examples":{"add":{"a":29830,"b":29862,"truth":[false,false],"logits":[0.32565736464712497,-4.571214240744679]},"add_to_true_bridge":{"a":43198,"b":44222,"truth":[true,true],"logits":[0.3463170419938138,-3.0705762831875214]},"mirror":{"a":4383,"b":34959,"truth":[true,true],"logits":[-4.089798428126455,2.397492051468995]}}};
+const [W,b,v,c]=DATA.model.weights;
+function infer(m){
+  let score=c[0];
+  for(let j=0;j<b.length;j++){
+    let h=b[j];
+    for(let i=0;i<16;i++)if(m&(1<<i))h+=W[i][j];
+    score+=Math.tanh(h)*v[j];
+  }
+  return score;
+}
+function path(m){
+  const q=[],prev=new Int8Array(16).fill(-2);
+  for(let i=0;i<16;i+=4)if(m&(1<<i)){q.push(i);prev[i]=-1;}
+  for(let j=0;j<q.length;j++){
+    const i=q[j],x=i%4;
+    if(x===3){
+      const result=[];let p=i;
+      while(p>=0){result.push(p);p=prev[p];}
+      return result.reverse();
+    }
+    for(const n of [i-4,i+4,x?i-1:-1,x<3?i+1:-1]){
+      if(n>=0&&n<16&&prev[n]===-2&&(m&(1<<n))){prev[n]=i;q.push(n);}
+    }
+  }
+  return [];
+}
+function reflected(m){
+  let mask=0;
+  for(let i=0;i<16;i++)if(m&(1<<i))mask|=1<<((i&12)+3-i%4);
+  return mask;
+}
+const id=x=>document.getElementById(x);
+const labels={
+  mirror:"The two held-out boards are mirror images. Both cross along the top row, but the model only recognizes one.",
+  add_to_true_bridge:"Both held-out boards have a bridge. Adding row 3, column 3 makes the model change its answer to no.",
+  add:"Neither held-out board crosses. Adding row 2, column 2 removes the model’s false positive, but creates no actual bridge."
+};
+let name="mirror", reference=DATA.examples[name].a, working=reference;
+function makeGrid(root,interactive){
+  return Array.from({length:16},(_,i)=>{
+    const tile=document.createElement(interactive?"button":"span");
+    if(interactive){tile.type="button";tile.onclick=()=>{working^=1<<i;paint();};}
+    id(root).append(tile);return tile;
+  });
+}
+const ref=makeGrid("ref-grid",false),work=makeGrid("work-grid",true);
+function update(mask,tiles,result,edit){
+  const crossing=path(mask),p=new Set(crossing),z=infer(mask),guess=z>=0,truth=p.size>0;
+  tiles.forEach((tile,i)=>{
+    const on=Boolean(mask&(1<<i));
+    tile.className="cell"+(edit?" tile":"")+(on?" lit":"")+(p.has(i)?" path":"");
+    tile.textContent=p.has(i)?"◆":on?"●":"";
+    tile.setAttribute("aria-label","Row "+(1+(i>>2))+", column "+(1+i%4)+": "+(p.has(i)?"on the crossing path":on?"lit":"unlit"));
+    if(edit)tile.setAttribute("aria-pressed",String(on));
+    else tile.setAttribute("role","img");
+  });
+  result.replaceChildren();
+  for(const [label,value,css] of [
+    ["Actual path",truth?"Bridge":"No bridge",""],
+    ["Model guess",guess?"Bridge":"No bridge",guess===truth?"":"miss"],
+    ["Model score",z.toFixed(3),"note"]
+  ]){
+    const line=document.createElement("span"),text=document.createElement("strong");
+    line.textContent=label+": ";text.textContent=value;text.className=css;
+    line.append(text);result.append(line);
+  }
+}
+function paint(){
+  id("explain").textContent=labels[name];
+  for(const k of Object.keys(labels))id("preset-"+k).setAttribute("aria-pressed",String(name===k));
+  update(reference,ref,id("ref-result"),false);
+  update(working,work,id("work-result"),true);
+}
+for(const k of Object.keys(labels))id("preset-"+k).onclick=()=>{
+  name=k;reference=working=DATA.examples[name].a;paint();
+};
+id("apply").onclick=()=>{working=DATA.examples[name].b;paint();};
+id("mirror").onclick=()=>{working=reflected(working);paint();};
+id("reset").onclick=()=>{working=reference;paint();};
+paint();
+</script>
+</body></html>

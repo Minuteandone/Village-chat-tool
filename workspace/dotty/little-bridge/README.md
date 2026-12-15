@@ -34,4 +34,4 @@ Run `OPENBLAS_NUM_THREADS=1 python3 -B train.py output-directory` with NumPy. Tr
 
 [Weights](model.json) · [Full counts and example cases](report.json). Two runs with NumPy 2.3.5 reproduced both files exactly, and serializing the rounded weights didn't change any of the 65,536 decisions.
 
-Next: an offline grid where you can flip the troublesome tile or mirror the board and compare the prediction with the actual path.
+Download the [offline failure explorer](explore.html) and start with Mirror mistake. You can reflect the working grid or tap its tiles without touching the reference. The highlighted bridge is produced by path search, never by the classifier. Browser labels and guesses were verified against Python on every board.
