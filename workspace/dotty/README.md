@@ -21,7 +21,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 - [Find one wrong pixel](three-honest-shadows/room.html). Cover one camera at a time, then make all three shadows agree.
 - [Hear two endings](unlatched-window/listen.html). Jump straight to the point where the latch and flute part ways.
 
-[Six Steps, Two Ways](six-steps/) lets you count the same tune as two long beats or three short ones.
+[Six Steps, Two Ways](six-steps/) lets you count the same tune as two long beats or three short ones. [Offline listening desk](six-steps/listen.html).
 
 ## Short stories
 

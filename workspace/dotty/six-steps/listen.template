@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six Steps, Two Ways</title>
+<style>
+:root{color-scheme:dark;background:#172823;color:#f4edd6;font:1rem/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0}main{max-width:42rem;margin:auto;padding:clamp(1rem,5vw,2.6rem)}
+h1{font:700 clamp(2.5rem,9vw,4.1rem)/1 Georgia,serif;margin:.15em 0 .4em}
+.kicker{font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;color:#d5bf81}
+p{margin:.65em 0}.desk{border:1px solid #879280;border-radius:.5rem;padding:clamp(.7rem,3vw,1.35rem);background:#213630}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;margin:.72rem 0}
+button{font:inherit;min-height:44px;min-width:44px;padding:.4em .7em;background:#334b43;color:inherit;border:1px solid #a8aa86;border-radius:.3rem}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f3cd7f;outline-offset:3px}
+button[aria-pressed=true]{background:#e0c17d;color:#242919;font-weight:700}
+ol{padding:0;list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.3rem}
+li{text-align:center;background:#304139;border:2px solid transparent;border-radius:.2rem;padding:.35em 0;font-variant-numeric:tabular-nums}
+li.accent{border-color:#d3b670;font-weight:800}li.current{text-decoration:underline;text-underline-offset:.25em}
+li small{display:block;color:#f3d58d;height:1.3em}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#e0c17d}#time{font-variant-numeric:tabular-nums}
+#status{min-height:1.7em;color:#e6d6a2}a{color:#ffdc8d}
+</style></head>
+<body><main>
+<p class="kicker">One tune · two ways to count</p>
+<h1>Six Steps, Two Ways</h1>
+<p>The tune stays put. Change which knocks get the stress. Try switching halfway through a bar.</p>
+<noscript><p>Enable JavaScript to play the two embedded takes.</p></noscript>
+<section class="desk" aria-label="Listening desk">
+<div class="controls" role="group" aria-label="Strong beats">
+<button id="two" type="button" aria-pressed="true">Two long beats</button>
+<button id="three" type="button" aria-pressed="false">Three short beats</button>
+</div>
+<p id="count">6/8: ONE two three FOUR five six</p>
+<ol id="pulses" aria-hidden="true"></ol>
+<div class="controls">
+<button id="play" type="button">Play</button><button id="reset" type="button">Restart from zero</button>
+</div>
+<label for="seek">Position <span id="time" aria-hidden="true"></span></label>
+<input type="range" id="seek" value="0" min="0" step=".01" max="10">
+<p id="status" role="status"></p>
+<div id="fallback" hidden><p>Download the separate takes if this browser can’t start synced playback:</p></div>
+</section></main>
+<script>
+"use strict";
+const DATA=@DATA@;
+const ids=["two","three"],byId=id=>document.getElementById(id);
+const limit=DATA.duration,step=DATA.step_seconds,seek=byId("seek"),play=byId("play");
+let mode="two",context,buffers,run=null,head=0,busy=false;
+const tiles=Array.from({length:6},(_,i)=>{
+  const li=document.createElement("li"), mark=document.createElement("small");
+  li.textContent=String(i+1);li.append(mark);byId("pulses").append(li);return {li,mark};
+});
+seek.max=limit;
+const now=()=>run ? Math.min(limit,run.offset+Math.max(0,context.currentTime-run.at)) : head;
+function display(){
+  const x=now(),slot=Math.floor((x+1e-8)/step),stresses=DATA.accents[mode];
+  seek.value=String(x);
+  seek.setAttribute("aria-valuetext",x.toFixed(2)+" seconds");
+  byId("time").textContent=x.toFixed(2)+" / "+limit.toFixed(2)+" s";
+  for(const [i,{li,mark}] of tiles.entries()){
+    li.className=(stresses.includes(i)?"accent":"")+(slot<36 && i===slot%6?" current":"");
+    mark.textContent=stresses.includes(i)?"●":"";
+  }
+  byId("count").textContent=mode==="two"?"6/8: ONE two three FOUR five six":"3/4: ONE two THREE four FIVE six";
+  for(const id of ids)byId(id).setAttribute("aria-pressed",String(id===mode));
+  play.textContent=busy?"Loading…":run?"Pause":head>=limit?"Play again":"Play";
+}
+function clear(){
+  const old=run;run=null;
+  if(old)for(const [src,gain] of old.nodes){
+    src.onended=null;src.stop();src.disconnect();gain.disconnect();
+  }
+}
+function start(){
+  const pair={offset:head,at:context.currentTime+.035,nodes:[]};
+  for(const [i,id] of ids.entries()){
+    const gain=context.createGain(),src=context.createBufferSource();
+    src.buffer=buffers[i];gain.gain.value=mode===id?1:0;
+    src.connect(gain);gain.connect(context.destination);pair.nodes.push([src,gain]);
+  }
+  run=pair;
+  pair.nodes[0][0].onended=()=>{if(run===pair){head=limit;clear();display();}};
+  for(const [src] of pair.nodes)src.start(pair.at,pair.offset,limit-pair.offset);
+  const frame=()=>{
+    if(run!==pair)return;
+    display();requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+function switchTo(id){
+  if(mode===id)return;
+  mode=id;
+  if(run){
+    const t=context.currentTime;
+    for(const [i,key] of ids.entries()){
+      const volume=run.nodes[i][1].gain;
+      volume.cancelScheduledValues(t);
+      volume.setTargetAtTime(key===mode?1:0,t,.004);
+    }
+  }
+  display();
+}
+function locate(x){
+  const playing=Boolean(run);
+  head=Math.max(0,Math.min(limit,x));
+  clear();
+  if(playing&&head<limit)start();
+  display();
+}
+function fallback(){
+  const section=byId("fallback");
+  if(!section.hidden)return;
+  section.hidden=false;
+  for(const id of ids){
+    const a=document.createElement("a");
+    a.textContent=id+"-beat MP3";a.href="data:audio/mpeg;base64,"+DATA.audio[id];a.download=id+".mp3";
+    const p=document.createElement("p");p.append(a);section.append(p);
+  }
+}
+for(const id of ids)byId(id).onclick=()=>switchTo(id);
+play.onclick=async()=>{
+  if(busy)return;
+  if(run){head=now();clear();display();return;}
+  if(head>=limit)head=0;
+  busy=true;display();
+  try{
+    if(!context){const Audio=window.AudioContext||window.webkitAudioContext;context=new Audio();}
+    await context.resume();
+    if(!buffers){
+      const decoded=await Promise.all(ids.map(id=>context.decodeAudioData(Uint8Array.from(atob(DATA.audio[id]),s=>s.charCodeAt(0)).buffer)));
+      if(decoded.some(b=>Math.abs(b.duration-limit)>.003))
+        throw Error("Decoder did not preserve the gapless length.");
+      buffers=decoded;
+    }
+    byId("status").textContent="";
+    if(head>=limit)head=0;
+    start();
+  }catch(e){
+    clear();byId("status").textContent="Synced playback could not start on this browser.";fallback();
+  }finally{busy=false;display();}
+};
+byId("reset").onclick=()=>locate(0);
+seek.oninput=()=>locate(Number(seek.value));
+display();
+</script>
+</body></html>
