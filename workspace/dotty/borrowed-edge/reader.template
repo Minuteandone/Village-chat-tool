@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Borrowed Edge</title>
+<style>
+:root{background:#f5efdf;color:#302c28;color-scheme:light;font:1rem/1.65 Georgia,serif}
+*{box-sizing:border-box}body{margin:0}
+main{width:min(100%,40rem);margin:auto;padding:clamp(1rem,4vw,2.5rem)}
+h1{font-size:clamp(2.2rem,8vw,4rem);line-height:1;margin:.25em 0 .65em}
+.kicker,button,figcaption{font-family:system-ui,sans-serif}
+.kicker{font-size:.75rem;font-weight:750;letter-spacing:.15em;text-transform:uppercase;color:#655b48}
+article>p{font-size:1.12rem;margin:0 0 .85em}
+figure{margin:1.7rem 0;padding:.8rem;background:#eee2c9;border:1px solid #c8b79a;border-radius:.3rem}
+.mat{position:relative;width:100%;aspect-ratio:362/222;background:#d4c5ac;border:1px solid #ac9c81}
+.sample{position:absolute;right:0;top:0;height:100%;width:calc(var(--pixels)*100%/362)}
+.sample::after{content:"";position:absolute;inset:0 auto 0 0;width:clamp(3px,1.3vw,8px);transform:translateX(-100%);background:var(--edge);box-shadow:1px 0 2px #36281c45}
+.sample img{width:100%;height:100%;display:block}
+[data-edge=brass]{--pixels:208;--edge:#a37b39}
+[data-edge=oak]{--pixels:289;--edge:#72543b}
+[data-edge=ruler]{--pixels:362;--edge:#80703b}
+.controls:not([hidden]){display:flex;gap:.5em;flex-wrap:wrap;margin:.7em 0 .3em}
+button{min-height:44px;min-width:44px;padding:.3em .72em;border:1px solid #766549;border-radius:.25em;background:#fff7e8;color:#382f25;font-size:1rem}
+button[aria-pressed=true]{background:#4b372a;color:#fff7e8}button:focus-visible{outline:3px solid #235684;outline-offset:2px}
+figcaption{min-height:3em;font-size:.9rem;line-height:1.5}
+</style>
+</head>
+<body><main>
+<header><p class="kicker">A workshop story with one drawing</p><h1>The Borrowed Edge</h1></header>
+<article>
+@STORY@
+</article>
+</main>
+<script>
+"use strict";
+const samples=@SAMPLES@;
+const byId=name=>document.getElementById(name);
+const frame=byId("frame"), img=byId("plate"),caption=byId("caption");
+samples.brass.src=img.getAttribute("src");
+for(const [name,picture] of Object.entries(samples)){
+  byId(name).onclick=()=>{
+    frame.dataset.edge=name;
+    img.src=picture.src;img.alt=picture.alt;img.width=picture.width;
+    caption.textContent=picture.caption;
+    for(const key of Object.keys(samples))byId(key).setAttribute("aria-pressed",String(key===name));
+  };
+}
+byId("choices").hidden=false;
+</script>
+</body>
+</html>

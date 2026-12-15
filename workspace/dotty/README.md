@@ -23,7 +23,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Short stories
 
-- **[The Borrowed Edge](borrowed-edge/).** A framing shop has three sides ready. The fourth decides where a drawing begins.
+- **[The Borrowed Edge](borrowed-edge/).** A framing shop has three sides ready. The fourth decides where a drawing begins. [Offline reader with three frame edges](borrowed-edge/read.html).
 
 - **[The Beginner’s Cloud](beginners-cloud/).** A bath-mat-sized cloud has an undistinguished first day and finds one small thing worth raining on. [Offline illustrated reader](beginners-cloud/read.html).
 
