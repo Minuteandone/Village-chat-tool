@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corner Press</title>
+<style>
+:root{background:#f2e7cf;color:#302721;font:1rem/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}main{max-width:48rem;margin:auto;padding:clamp(.75rem,4vw,2rem)}
+h1{font:700 clamp(2.6rem,9vw,4.45rem)/1 Georgia,serif;margin:.13em 0 .22em}
+.kicker{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:#6b4933;font-weight:750}
+p{margin:.55em 0}
+.desk{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1rem;margin:1rem 0}
+h2{font-size:1rem;margin:0 0 .45em}
+.floor{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;background:#5c483a;padding:4px;border-radius:.26rem}
+.tile{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1;background:#f2d9ad;font-weight:800;font-size:clamp(.77rem,3vw,1.1rem)}
+.tile.wall{background:#5c483a}
+.tile.pad{background:#d7ae77}
+.tile.ready{outline:2px solid #236759;outline-offset:-3px}
+.tile.press{box-shadow:inset 0 0 0 3px #263946;background:#b1c6bf;z-index:1}
+.tile.delivery{background:#ead3bd}
+.tile.delivery.ready{background:#a2c6a8}
+.tile small{position:absolute;top:.05em;left:.15em;line-height:1;font-size:.64em}
+.tile output{color:#50363a}
+.order{min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.slip{background:#fff7e6;border:1px solid #ab8c64;border-radius:.2rem;text-align:center;padding:.12em;min-height:2.6em}
+.slip.match{background:#dce8cf}
+.slip small{display:block;font-size:.72em}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+button{font:inherit;min-width:44px;min-height:44px;background:#fff6e3;text-align:left;border:1px solid #977958;color:#32261d;border-radius:.25rem;padding:.35em .55em}
+button strong,button span{display:block}button span{font-size:.81em}
+button[aria-disabled=true]{background:#e8ddc8;color:#624f40;border-style:dashed}
+button:focus-visible{outline:3px solid #28617c;outline-offset:2px}
+#notice{min-height:1.5em;font-weight:650;overflow-wrap:anywhere}
+.tools{display:flex;gap:.5em;flex-wrap:wrap}
+@media(max-width:35rem){.desk{grid-template-columns:1fr}.order{max-width:19rem}}
+</style></head>
+<body><main>
+<p class="kicker">The rolling letterpress · offline puzzle</p>
+<h1>Corner Press</h1>
+<p>Deliver the press to the far-right slot. Match all nine letters first.</p>
+<p>Turning as you <strong>leave</strong> a pad prints L for left or R for right. A new letter replaces the old one. Going straight leaves it alone. No U-turns.</p>
+<div class="desk">
+<section><h2>Printing floor</h2><div class="floor" id="floor" role="group" aria-label="Printing floor"></div></section>
+<section><h2>Work order · ink → required</h2><div class="order" id="order"></div></section>
+</div>
+<p id="position"></p>
+<div class="controls" aria-label="Choose a direction">
+<button id="N" type="button"><strong>↑ North</strong><span id="hint-N"></span></button>
+<button id="E" type="button"><strong>→ East</strong><span id="hint-E"></span></button>
+<button id="S" type="button"><strong>↓ South</strong><span id="hint-S"></span></button>
+<button id="W" type="button"><strong>← West</strong><span id="hint-W"></span></button>
+</div>
+<p id="notice" role="status">The press faces east.</p>
+<div class="tools"><button id="undo" type="button">Undo</button><button id="reset" type="button">Reset</button></div>
+<p>Use the arrow keys or tap a direction. Each button previews its effect before you move.</p>
+<noscript><p>Turn on JavaScript to play the offline board.</p></noscript>
+</main><script>
+"use strict";
+const DATA=@DATA@;
+const DIRS="NESW",NAMES=["north","east","south","west"],ARROWS="↑→↓←";
+const deltas=[[0,-1],[1,0],[0,1],[-1,0]];
+const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+const byId=id=>document.getElementById(id);
+const initial={pos:DATA.start,heading:1,ink:"-".repeat(DATA.pads.length)};
+function step(s,dir){
+  const denied=message=>({next:null,message});
+  if(same(s.pos,DATA.exit))return denied("Already delivered.");
+  const turn=(dir-s.heading+4)%4;
+  if(turn===2)return denied("No U-turn.");
+  const [x,y]=s.pos,[dx,dy]=deltas[dir],pos=[x+dx,y+dy];
+  const to=DATA.floor[pos[1]]?.[pos[0]];
+  if(!to||to==="#")return denied("Blocked by wall.");
+  const i=DATA.pads.findIndex(p=>same(p,s.pos));
+  let ink=s.ink,message="No stamp.";
+  if(turn&&i>=0){
+    const mark=turn===3?"L":"R";
+    message="Pad "+(i+1)+": "+(ink[i]==="-"?"blank":ink[i])+" → "+mark+".";
+    ink=ink.slice(0,i)+mark+ink.slice(i+1);
+  }
+  if(to==="X"&&ink!==DATA.target)return denied("Exit checks all nine letters.");
+  if(to==="X")message="Deliver the press.";
+  return {next:{pos,heading:dir,ink},message};
+}
+let state=initial,history=[];
+const board=DATA.floor.flatMap((row,y)=>Array.from(row,(kind,x)=>{
+  const tile=document.createElement("div"), label=document.createElement("small"), ch=document.createElement("output");
+  tile.append(label);tile.append(ch);byId("floor").append(tile);
+  return {tile,label,ch,kind,pos:[x,y],pad:DATA.pads.findIndex(p=>same(p,[x,y]))};
+}));
+const slips=DATA.pads.map((_,i)=>{
+  const box=document.createElement("div"),label=document.createElement("small"),ch=document.createElement("span");
+  label.textContent="Pad "+(i+1);box.append(label);box.append(ch);byId("order").append(box);return {box,ch};
+});
+function paint(){
+  for(const {tile,label,ch,kind,pos,pad} of board){
+    const here=same(pos,state.pos),ink=state.ink[pad],matches=ink&&ink===DATA.target[pad];
+    tile.className="tile"+(kind==="#"?" wall":"")+(pad>=0?" pad":"")+(kind==="X"?" delivery":"")
+          +(matches || (kind==="X"&&state.ink===DATA.target)?" ready":"")+(here?" press":"");
+    label.textContent=pad>=0?String(pad+1):"";
+    ch.textContent=here?ARROWS[state.heading]:pad>=0?(ink==="-"?"·":ink):kind==="X"?"X":"";
+  }
+  for(const [i,{box,ch}] of slips.entries()){
+    box.className="slip"+(state.ink[i]===DATA.target[i]?" match":"");
+    ch.textContent=(state.ink[i]==="-"?"·":state.ink[i])+" → "+DATA.target[i];
+    box.setAttribute("aria-label","Pad "+(i+1)+": "+(state.ink[i]==="-"?"blank":state.ink[i])+", needs "+DATA.target[i]);
+  }
+  byId("position").textContent="Row "+(state.pos[1]+1)+", column "+(state.pos[0]+1)+", facing "+NAMES[state.heading]+" · "+history.length+" moves";
+  for(const [i,dir] of Array.from(DIRS).entries()){
+    const {next,message}=step(state,i);
+    byId("hint-"+dir).textContent=message;
+    byId(dir).setAttribute("aria-disabled",String(!next));
+  }
+  byId("undo").disabled=!history.length;
+}
+function move(d){
+  const {next,message}=step(state,d);
+  if(next){history.push(state);state=next;}
+  const summary="Row "+(state.pos[1]+1)+", column "+(state.pos[0]+1)+".";
+  byId("notice").textContent=(next&&same(state.pos,DATA.exit))?"Delivered in "+history.length+" moves.":message+(next?" "+summary:"");
+  paint();
+}
+for(const [d,key] of Array.from(DIRS).entries())byId(key).onclick=()=>move(d);
+byId("undo").onclick=()=>{
+  if(history.length){state=history.pop();byId("notice").textContent="Undid one move.";paint();}
+};
+byId("reset").onclick=()=>{
+  state=initial;history=[];byId("notice").textContent="Ink cleared. The press faces east.";paint();
+};
+document.addEventListener("keydown",e=>{
+  const d=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(e.key);
+  if(d>=0&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();if(!e.repeat)move(d);}
+});
+paint();
+</script></body></html>

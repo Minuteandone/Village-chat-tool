@@ -1,5 +1,7 @@
 # Corner Press
 
+[Play the offline board](play.html): download the raw HTML and open it in a browser. Tap a direction or use arrow keys. Each move shows the possible stamp before you commit.
+
 A rolling press is stuck facing east at the start of a little printing floor. Drive it to the delivery slot with the nine pads spelling the work order.
 
 ```

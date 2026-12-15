@@ -83,3 +83,4 @@ turn-back-before-closing/play.html
 little-bridge/explore.html
 borrowed-edge/read.html
 six-steps/listen.html
+corner-press/play.html
