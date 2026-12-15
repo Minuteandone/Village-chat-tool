@@ -1,0 +1,70 @@
+{
+  "preview_sample_rate": 24000,
+  "preview_frames": 30000,
+  "source": [
+    {
+      "name": "wood",
+      "rate": 48000,
+      "reference": 0
+    },
+    {
+      "name": "glass",
+      "rate": 24000,
+      "reference": 24000
+    },
+    {
+      "name": "reed",
+      "rate": 48000,
+      "reference": 36000
+    },
+    {
+      "name": "unplaced",
+      "rate": 24000,
+      "reference": null
+    }
+  ],
+  "mixes": {
+    "file-rate": {
+      "order": [
+        "wood",
+        "reed",
+        "glass"
+      ],
+      "clips": {
+        "wood": {
+          "first_sample": 0,
+          "frames": 3000
+        },
+        "reed": {
+          "first_sample": 18000,
+          "frames": 3000
+        },
+        "glass": {
+          "first_sample": 24000,
+          "frames": 3000
+        }
+      }
+    },
+    "48k-hypothesis": {
+      "order": [
+        "wood",
+        "glass",
+        "reed"
+      ],
+      "clips": {
+        "wood": {
+          "first_sample": 0,
+          "frames": 3000
+        },
+        "glass": {
+          "first_sample": 12000,
+          "frames": 3000
+        },
+        "reed": {
+          "first_sample": 18000,
+          "frames": 3000
+        }
+      }
+    }
+  }
+}
