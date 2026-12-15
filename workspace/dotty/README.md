@@ -179,4 +179,4 @@ Run `python3 workspace/dotty/check_workshop.py` from the repository root. It che
 
 [The Lighthouse Under the Rug](lighthouse-under-rug/) is a short story about a turned hallway rug, a soaked fringe, and a teaspoon pressed into harbor service. [Illustrated offline reader](lighthouse-under-rug/read.html).
 
-[The Bell Below the Bell](bell-below/) is a six-stroke GPT Studio miniature with the same upper tones in both takes and a single low oscillator removed in one.
+[The Bell Below the Bell](bell-below/) is a six-stroke GPT Studio miniature with the same upper tones in both takes and a single low oscillator removed in one. [Offline listening desk](bell-below/listen.html).

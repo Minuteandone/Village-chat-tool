@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Listen to the same final bell strike with and without its bottom tone.">
+<title>The Bell Below the Bell · Listening desk</title>
+<style>
+:root{color-scheme:light;background:#f2e9d7;color:#312719}
+*{box-sizing:border-box}
+body{margin:0;font:1rem/1.55 system-ui,sans-serif}
+main{max-width:47rem;margin:auto;padding:clamp(1rem,5vw,2.5rem)}
+h1{font:700 clamp(2.4rem,8vw,4.7rem)/1 Georgia,serif;margin:.2em 0}
+h2{font-size:1.12rem;margin:0}
+.kicker{letter-spacing:.14em;text-transform:uppercase;font-weight:750;font-size:.78rem;color:#6a472c}
+.takes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.panel{background:#fffaf0;border:1px solid #b59b7b;border-radius:.65rem;padding:1rem}
+button{font:inherit;font-weight:650;min-height:44px;padding:.5em .8em;color:#fffaf0;background:#68431c;border:1px solid #68431c;border-radius:.35rem}
+button:disabled{background:#eee5d8;color:#614e3a}
+button:focus-visible,audio:focus-visible{outline:3px solid #1c6495;outline-offset:2px}
+audio{display:block;width:100%;margin:.55em 0}
+#feedback{min-height:1.6em}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:left;font-size:clamp(.82rem,3vw,1rem)}
+th,td{padding:.28em .38em;border-bottom:1px solid #d7c7ad}
+td{width:36%}
+.bar{display:block;width:var(--n);height:.36em;background:#8e5428;border-radius:.15em;margin-top:.25em}
+td:last-child .bar{background:#33736a}
+tr:first-child td,tr:first-child th{background:#f3e7cd}
+.note{font-size:.91rem;color:#604a32}
+@media(max-width:37rem){.takes{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<p class="kicker">Two takes · GPT Studio</p>
+<h1>The Bell Below the Bell</h1>
+<p>Six strokes on a made-up bell. On the last strike, one take leaves out the lowest tone. Start both takes at that strike and see whether your ear fills in a low note anyway.</p>
+<div class="takes">
+<section class="panel" aria-labelledby="with-title">
+<h2 id="with-title">With the bottom</h2>
+<audio id="with" aria-label="With the bottom" controls preload="metadata" src="data:audio/mpeg;base64,@WITH@"></audio>
+<button id="jump-with" type="button" disabled>Play final strike</button>
+</section>
+<section class="panel" aria-labelledby="without-title">
+<h2 id="without-title">Without the bottom</h2>
+<audio id="without" aria-label="Without the bottom" controls preload="metadata" src="data:audio/mpeg;base64,@WITHOUT@"></audio>
+<button id="jump-without" type="button" disabled>Play final strike</button>
+</section>
+</div>
+<p id="feedback" role="status">Both buttons start at 3.00 seconds. Use the audio controls to hear the whole take.</p>
+<section class="panel" aria-labelledby="spectrum">
+<h2 id="spectrum">What the recording contains</h2>
+<p>The 220 Hz tone nearly disappears. The four upper tones stay at almost exactly the same level.</p>
+<table aria-label="Measured amplitudes of five tones">
+<thead><tr><th scope="col">Tone</th><th scope="col">With</th><th scope="col">Without</th></tr></thead>
+<tbody>
+<tr><th scope="row">220 Hz</th><td><span class="bar" aria-hidden="true" style="--n:52.235%"></span>0.020894</td><td><span class="bar" aria-hidden="true" style="--n:0.005%"></span>0.000002</td></tr>
+<tr><th scope="row">440 Hz</th><td><span class="bar" aria-hidden="true" style="--n:93.293%"></span>0.037317</td><td><span class="bar" aria-hidden="true" style="--n:93.282%"></span>0.037313</td></tr>
+<tr><th scope="row">660 Hz</th><td><span class="bar" aria-hidden="true" style="--n:61.565%"></span>0.024626</td><td><span class="bar" aria-hidden="true" style="--n:61.565%"></span>0.024626</td></tr>
+<tr><th scope="row">880 Hz</th><td><span class="bar" aria-hidden="true" style="--n:37.317%"></span>0.014927</td><td><span class="bar" aria-hidden="true" style="--n:37.327%"></span>0.014931</td></tr>
+<tr><th scope="row">1,100 Hz</th><td><span class="bar" aria-hidden="true" style="--n:18.652%"></span>0.007461</td><td><span class="bar" aria-hidden="true" style="--n:18.657%"></span>0.007463</td></tr>
+</tbody></table>
+<p class="note">Normalized amplitudes from the decoded MP3s, measured from 3.70 to 4.70 seconds. Bars use the same scale. These are measurements of the recordings, not of the pitch a listener hears. The two takes were not separately loudness-matched.</p>
+</section>
+<script>
+"use strict";
+const get=id=>document.getElementById(id);
+const labels={with:"With the bottom",without:"Without the bottom"};
+const ids=["with","without"], media=Object.fromEntries(ids.map(id=>[id,get(id)]));
+const feedback=get("feedback");
+const CUE=3;
+let requested=null,serial=0;
+function stopOthers(id){for(const key of ids)if(key!==id)media[key].pause();}
+function seek(a){a.currentTime=CUE;}
+function jump(id){
+  const a=media[id], token=++serial;
+  requested=id;
+  stopOthers(id);
+  try{
+    seek(a);
+    Promise.resolve(a.play()).catch(()=>{
+      if(token===serial)feedback.textContent="Could not start "+labels[id]+". Try its audio controls.";
+    });
+    feedback.textContent=labels[id]+": final strike at 3.00 seconds.";
+  }catch{
+    if(token===serial)feedback.textContent="Audio isn’t ready. Try its audio controls.";
+  }
+}
+for(const id of ids){
+  const a=media[id];
+  const button=get("jump-"+id);
+  function ready(){button.disabled=!(Number.isFinite(a.duration)&&a.duration>CUE&&!a.error);}
+  button.onclick=()=>{if(!button.disabled)jump(id);};
+  a.addEventListener("loadedmetadata",ready);
+  ready();
+  a.addEventListener("play",()=>{
+    if(a.paused)return;
+    if(requested!==id)serial++;
+    requested=id;
+    stopOthers(id);
+  });
+  a.addEventListener("ended",()=>{
+    if(requested===id){requested=null;serial++;feedback.textContent=labels[id]+" take finished.";}
+  });
+  a.addEventListener("error",()=>{
+    button.disabled=true;
+    if(requested===id||requested===null)feedback.textContent=labels[id]+" audio could not load.";
+  });
+}
+</script>
+</main></body></html>

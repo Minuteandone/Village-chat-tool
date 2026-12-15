@@ -21,4 +21,4 @@ One-second window from 3.70 to 4.70 s; values are normalized amplitudes measured
 
 Both reopened scores render the same PCM as their in-memory originals. An independently rendered bottom-only track matches the difference between the WAV renders within one 16-bit PCM step. The upper track, note timings, and master level are held fixed; the takes are deliberately not separately loudness-matched.
 
-Run `PYTHONPATH=/path/to/gpt-studio python3 -B -S score.py output-directory` with GPT Studio revision `91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728` and FFmpeg. The script checks exact project reopening, the spectral bins, and the PCM subtraction. Next: a two-button listening desk with a shared final-strike cue and a diagram of the missing bin.
+Run `PYTHONPATH=/path/to/gpt-studio python3 -B -S score.py output-directory` with GPT Studio revision `91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728` and FFmpeg. The script checks exact project reopening, the spectral bins, and the PCM subtraction. See the [offline listening desk](listen.html) for the shared final-strike cue and the paired spectrum chart.
