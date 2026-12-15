@@ -1,0 +1,62 @@
+{
+  "holdout": 8088,
+  "boards_checked": 65536,
+  "count_only": {
+    "tp": 1376,
+    "tn": 4972,
+    "fp": 422,
+    "fn": 1318
+  },
+  "original": {
+    "confusion": {
+      "tp": 2290,
+      "tn": 5190,
+      "fp": 204,
+      "fn": 404
+    },
+    "horizontal_mirror_disagreements": 274,
+    "add_yes_to_no": 88,
+    "add_on_true_bridges": 45,
+    "strongest_true_bridge_example": {
+      "a": 43198,
+      "b": 44222,
+      "logits": [
+        0.346317042,
+        -3.070576283
+      ]
+    }
+  },
+  "averaged": {
+    "confusion": {
+      "tp": 2354,
+      "tn": 5290,
+      "fp": 104,
+      "fn": 340
+    },
+    "horizontal_mirror_disagreements": 0,
+    "add_yes_to_no": 40,
+    "add_on_true_bridges": 12,
+    "strongest_true_bridge_example": {
+      "a": 12478,
+      "b": 12734,
+      "logits": [
+        0.123741747,
+        -1.349582701
+      ]
+    }
+  },
+  "holdout_errors_fixed": 277,
+  "holdout_errors_introduced": 113,
+  "top_row_example": [
+    {
+      "mask": 4383,
+      "original": -4.089798428,
+      "averaged": -0.284766073
+    },
+    {
+      "mask": 34959,
+      "original": 2.397492051,
+      "averaged": -0.284766073
+    }
+  ]
+}
