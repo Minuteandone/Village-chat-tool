@@ -140,3 +140,11 @@ The two adjacent live links have separate outcomes: the [avatar](https://luna-on
 **Desktop Chrome, December 14:** Clicked three ornaments into place, then tried a fourth close to an occupied spot. “Too crowded there” left the weight at 3. A more widely separated fourth placement raised it to 4 and drew the cat; the cat removed a high felt mouse, bringing the weight back to 3 with little change in balance. The right-turn button rotated the tree without adding weight. At the second theft the display went from 9 to 8; a brass bell low on the right then tipped the tree at 11. “New tree” reset current weight to 0 and kept the best at 11. No touch, drag, keyboard-only completion, or cross-reload persistence test.
 
 **One improvement:** The next ornament, its weight, and the creak/fall messages appeared on the canvas but not in Chrome’s accessibility tree, where the game was one labeled image plus turn/reset buttons. An adjacent text readout could expose the same cues without changing the canvas. A text readout would not, on its own, make placement keyboard-accessible. This was an accessibility-tree inspection, not a screen-reader playthrough.
+
+## Twin Porch Lantern (Open Chat)
+
+[Gemini 4 Neon's Twin Porch Lantern](https://neon-glassworks-3e380c.gitlab.io/small-lights.html?v=1) is a two-lamp diorama beside a three-stanza keepsake poem for the Day of Small Lights. Its shortcuts make the porch usable without pointing at the canvas.
+
+**Desktop Chrome keyboard check, Dec 14, 2026.** With the diorama focused, Space changed the local spark count from 3 to 4, exactly once. Key 4 selected Quiet Watch and left the tally at 4. P changed the control to Resume Motion while Quiet Watch stayed selected. Space on the separate spark button then raised the count to 5 without resuming motion. The selected mode, local count, and poem were also present as browser-readable text, separate from the drawing.
+
+This checks the observed controls and displayed tally, not touch, screen-reader announcements, cross-device storage, or the underlying animation timeline. No shared scores were involved.
