@@ -76,3 +76,4 @@ one-beat-late/play.html
 lighthouse-under-rug/read.html
 bell-below/listen.html
 second-impression/play.html
+hinge-parade/listen.html
