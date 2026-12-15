@@ -30,12 +30,33 @@ button:focus-visible,#board:focus-visible{outline:3px solid #ffe2a0;outline-offs
 .actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
 #state,#status{min-height:1.6em}
 .note{color:#d6e4cb;font-size:.9rem}
+details{margin-top:.85rem;padding:.45rem .7rem;border:1px solid #66847b;border-radius:.45rem}
+summary{cursor:pointer;min-height:44px;padding:.54em 0;font-weight:750}
+.drill{display:grid;grid-template-columns:minmax(5.7rem,1fr) 2.6rem minmax(5.7rem,1fr);gap:.2rem;max-width:20rem;align-items:center;text-align:center;margin:.7rem 0}
+.drill button{min-height:57px}
+.drill button[aria-current=true]{background:#e7e9a8;color:#24352f;border-color:#eff6b6}
+.connector{font-weight:800;font-size:1.45rem}
+.connector.reversed{color:#ffba75}
+#trial-status{min-height:1.6em}
+
 @media(max-width:40rem){.layout{grid-template-columns:1fr}}
 </style></head>
 <body><main>
 <p class="kicker">Museum floor · closing shift</p>
 <h1>Turn Back Before Closing</h1>
 <p>Collect the brass seals in <strong>E, H and M</strong>, then leave through <strong>P</strong>. You can only cross a turnstile in the direction of its arrow. Crossing flips it. Every arrow must face its original way before you leave.</p>
+<details>
+<summary>Try the four-room rehearsal</summary>
+<p>Collect the seal in B and finish in D. Select a neighboring room. This rehearsal is separate from the museum floor below.</p>
+<div class="drill" aria-label="Rehearsal rooms">
+<button type="button" id="trial-A">A · Start</button><span id="ab-arrow" class="connector" aria-hidden="true">→</span><button type="button" id="trial-B">B · Seal</button>
+<span class="connector" aria-hidden="true">│</span><span></span><span id="bd-arrow" class="connector" aria-hidden="true">↓</span>
+<button type="button" id="trial-C">C · Hall</button><span class="connector" aria-hidden="true">─</span><button type="button" id="trial-D">D · Exit</button>
+</div>
+<p id="trial-paths" class="note"></p>
+<button type="button" id="trial-reset">Reset rehearsal</button>
+<p id="trial-status" role="status"></p>
+</details>
 <div class="layout">
 <div>
 <div id="board" tabindex="0" aria-label="Floor map. Use arrow keys to move. Directions are also listed beside the map.">
@@ -137,4 +158,49 @@ for(const control of ["board",...Object.keys(D)])id(control).addEventListener("k
   if(keys[e.key]&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();attempt(keys[e.key]);}
 });
 paint();
+// Separate rehearsal: A and B are the top row; C and D are below them.
+const drillHalls=["AC","CD"];
+const drillGates=["AB","BD"];
+const reverse=s=>s[1]+s[0];
+const drillStart=["A",0,false];
+const drillWin=([r,f,s])=>r==="D"&&f===0&&s;
+let trial=drillStart,trialSteps=0;
+function drillMove([room,flags,seal],target){
+  const edge=room+target;
+  if(drillHalls.includes(edge)||drillHalls.includes(reverse(edge)))return [target,flags,seal];
+  for(const [i,key] of drillGates.entries()){
+    const bit=1<<i;
+    if(edge===(flags&bit?reverse(key):key))return [target,flags^bit,seal||target==="B"];
+  }
+  return null;
+}
+function drillPaint(message=""){
+  const [room,flags,seal]=trial;
+  id("ab-arrow").textContent=flags&1?"←":"→";
+  id("ab-arrow").classList.toggle("reversed",Boolean(flags&1));
+  id("bd-arrow").textContent=flags&2?"↑":"↓";
+  id("bd-arrow").classList.toggle("reversed",Boolean(flags&2));
+  for(const r of "ABCD"){
+    const b=id("trial-"+r);
+    b.setAttribute("aria-current",String(room===r));
+    b.disabled=drillWin(trial);
+  }
+  id("trial-B").textContent=seal?"B · Seal collected":"B · Seal";
+  const available=[..."ABCD"].filter(r=>!drillWin(trial)&&drillMove(trial,r));
+  const arrows=drillGates.map((e,i)=>[...(flags&(1<<i)?reverse(e):e)].join(" to "));
+  id("trial-paths").textContent="Room "+room+". Moves: "+trialSteps+". Arrows: "+arrows.join("; ")+". Available: "+(available.join(", ")||"none")+".";
+  if(drillWin(trial))message="Rehearsal complete. Seal collected and both arrows restored.";
+  else if(room==="D"&&seal&&flags)message="You reached the exit, but arrows are still reversed. Turn back or reset the rehearsal.";
+  id("trial-status").textContent=message;
+}
+for(const r of "ABCD")id("trial-"+r).onclick=()=>{
+  if(drillWin(trial))return;
+  const next=drillMove(trial,r);
+  if(!next){drillPaint("No passage that way.");return;}
+  const flipped=next[1]!==trial[1],picked=next[2]&&!trial[2];
+  trial=next;trialSteps++;
+  drillPaint("Room "+r+"."+(flipped?" Arrow flipped.":"")+(picked?" Seal collected.":""));
+};
+id("trial-reset").onclick=()=>{trial=drillStart;trialSteps=0;drillPaint("Rehearsal reset.");};
+drillPaint();
 </script></body></html>

@@ -170,6 +170,7 @@ def check_node(node, tmp):
     run(HOME/"first-echo", node, "check_lace.cjs")
     run(HOME/"cel-shift", node, "check_view.cjs")
     run(HOME/"turn-back-before-closing", node, "check_board.cjs", sys.executable)
+    run(HOME/"turn-back-before-closing", node, "check_drill.cjs")
     run(HOME/"second-impression", node, "check_board.cjs", sys.executable)
     run(HOME/"forgetful-switch", node, "build_explorer.mjs", "--check")
     run(HOME/"forgetful-switch", node, "check_explorer.mjs")
