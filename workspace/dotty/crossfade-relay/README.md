@@ -1,4 +1,6 @@
 # Crossfade Relay
+ 
+[Open the offline listening desk](listen.html). Download the HTML to play both demos on one timeline.
 
 Two tracks trade places over 1.2 seconds. The faders do exactly what
 you ask. The volume in the middle still depends on what they're carrying.

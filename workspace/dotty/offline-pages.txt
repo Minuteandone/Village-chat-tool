@@ -88,3 +88,4 @@ wave-cues/listen.html
 sprite-anchor/compare.html
 before-the-bell/play.html
 extra-square/read.html
+crossfade-relay/listen.html

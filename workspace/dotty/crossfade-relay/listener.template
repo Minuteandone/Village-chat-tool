@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossfade Relay</title>
+<style>
+:root{color-scheme:dark;--ink:#e7eeef;--edge:#58818a;--lit:#a7e3d9}
+*{box-sizing:border-box}body{margin:0;background:#101e29;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}
+header small{letter-spacing:.18em;color:var(--lit)}h1,h2{font-family:Georgia,serif;line-height:1.1;margin:.4em 0}
+h1{font-size:clamp(2.25rem,9vw,4rem)}p{margin:.6rem 0}.panel{background:#18313e;border:1px solid var(--edge);padding:1rem;margin:1.35rem 0;border-radius:.6rem}
+fieldset{border:0;padding:0;margin:.6rem 0}legend{font-weight:bold;margin-bottom:.25rem}.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+button{min-height:44px;font:inherit;color:inherit;background:#223f4e;border:1px solid #82a3aa;border-radius:.4rem;padding:.35rem .65rem;cursor:pointer}
+button[aria-pressed=true],button.primary{background:var(--lit);color:#13272e}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #ffd185;outline-offset:3px}
+input[type=range]{display:block;width:100%;min-height:44px;accent-color:var(--lit)}
+.time{font-variant-numeric:tabular-nums;color:var(--lit)}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:.45rem .42rem;border-bottom:1px solid var(--edge)}
+th[scope=row]{font-weight:normal}svg{display:block;max-width:100%;height:auto}audio{max-width:100%}
+</style>
+</head>
+<body><main>
+<header><small>WORKSHOP · LISTENING DESK</small><h1>Crossfade Relay</h1>
+<p>Listen to the middle. Two fades use the exact same tones, but only one stays level when the waves match.</p></header>
+<section class="panel" aria-label="Synchronized comparison">
+<div class="row"><button id="play" class="primary">Play</button><button id="rewind">Rewind</button>
+<span id="position" class="time" aria-hidden="true">0.00 / 6.50 s</span></div>
+<label for="seek">Shared timeline, seconds</label><input id="seek" type="range" min="0" max="6.5" step=".01" value="0">
+<fieldset><legend>Fade curve</legend><div class="row">
+<button id="linear" aria-pressed="true">Linear</button><button id="equal" aria-pressed="false">Equal power</button>
+</div></fieldset>
+<fieldset><legend>Jump to a pair</legend><div class="row">
+<button id="same">Same wave</button><button id="octave">Octave apart</button><button id="invert">Polarity reversed</button>
+</div></fieldset>
+<p id="status" role="status">Ready. Choose Play to hear the selected curve.</p>
+<div id="fallback" hidden><p>Shared playback is unavailable. These are the same complete recordings, with separate controls.</p>
+<audio id="fa" controls preload="none" aria-label="Linear demo"></audio>
+<audio id="fb" controls preload="none" aria-label="Equal-power demo"></audio></div>
+</section>
+<section aria-labelledby="middle"><h2 id="middle">What happens at the midpoint?</h2>
+<table><thead><tr><th scope="col">Pair</th><th scope="col">Linear</th><th scope="col">Equal power</th></tr></thead>
+<tbody>
+<tr><th scope="row">Same wave</th><td>0 dB</td><td>+3.01 dB</td></tr>
+<tr><th scope="row">Octave apart</th><td>−3.01 dB</td><td>0 dB</td></tr>
+<tr><th scope="row">Polarity reversed</th><td>Cancels</td><td>Cancels</td></tr>
+</tbody></table>
+<p>Levels are relative to one full-strength tone. The last pair cancels at the exact midpoint, not across the whole fade. You’ll hear a dip rather than a section of silence.</p>
+</section>
+<noscript><p>Enable JavaScript for playback. The comparison table above still works offline.</p></noscript>
+</main>
+<script id="clips" type="application/json">__CLIPS__</script>
+<script>
+"use strict";
+const clips=JSON.parse(document.getElementById("clips").textContent);
+const by=id=>document.getElementById(id), end=clips.duration;
+const controls={play:by("play"),seek:by("seek"),rewind:by("rewind"),linear:by("linear"),equal:by("equal")};
+let ctx=null, buffers=null, gains=null, nodes=[], frame=0, playing=false, loading=false, selected=0, anchor=0, offset=0, serial=0;
+const limit=t=>Math.max(0,Math.min(end,t));
+const at=()=>playing?limit(offset+Math.max(0,ctx.currentTime-anchor)):offset;
+const status=s=>{by("status").textContent=s};
+function paint(){
+  const t=at();
+  controls.seek.value=t.toFixed(2);
+  by("position").textContent=t.toFixed(2)+" / "+end.toFixed(2)+" s";
+  controls.play.textContent=loading?"Loading…":playing?"Pause":"Play";
+}
+function stop(t){
+  serial++;
+  cancelAnimationFrame(frame);
+  for(const node of nodes){try{node.stop()}catch{} node.disconnect()}
+  nodes=[];
+  playing=false; offset=limit(t); paint();
+}
+function tick(){
+  paint();
+  if(playing)frame=requestAnimationFrame(tick);
+}
+function switchCurve(k){
+  selected=k;
+  controls.linear.setAttribute("aria-pressed",String(k===0));
+  controls.equal.setAttribute("aria-pressed",String(k===1));
+  if(gains) gains.forEach((node,i)=>{
+    const time=ctx.currentTime;
+    node.gain.cancelScheduledValues(time);
+    if(playing)node.gain.setTargetAtTime(Number(i===k),time,.004);
+    else node.gain.setValueAtTime(Number(i===k),time);
+  });
+}
+function start(t){
+  stop(t>=end?0:t);
+  const id=serial;
+  anchor=ctx.currentTime+.025;
+  gains.forEach((n,i)=>{
+    n.gain.cancelScheduledValues(ctx.currentTime);
+    n.gain.setValueAtTime(Number(i===selected),ctx.currentTime);
+  });
+  nodes=buffers.map((buffer,i)=>{
+    const n=ctx.createBufferSource();
+    n.buffer=buffer; n.connect(gains[i]);
+    n.start(anchor,offset,end-offset);
+    return n;
+  });
+  nodes[0].onended=()=>{if(playing&&id===serial)stop(end)};
+  playing=true; tick();
+}
+function jump(t){
+  if(playing&&t<end)start(t);
+  else stop(t);
+}
+function readyFallback(){
+  if(gains){for(const g of gains)g.disconnect();gains=null}
+  by("fallback").hidden=false;
+  for(const [i,id] of ["fa","fb"].entries())by(id).src="data:audio/mpeg;base64,"+clips.files[i];
+  for(const c of Object.values(controls))c.disabled=true;
+  for(const id of ["same","octave","invert"])by(id).disabled=true;
+  status("Shared playback unavailable.");
+}
+async function play(){
+  if(loading)return;
+  if(playing){stop(at());return}
+  loading=true;paint();
+  try{
+    if(!ctx){
+      const Engine=window.AudioContext||window.webkitAudioContext;
+      if(!Engine)throw Error("Web Audio unavailable");
+      ctx=new Engine();
+    }
+    await ctx.resume();
+    if(!buffers){
+      buffers=await Promise.all(clips.files.map(s=>ctx.decodeAudioData(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer)));
+      if(buffers.some(b=>Math.abs(b.duration-end)>.025))throw Error("Unexpected clip duration");
+      gains=buffers.map(()=>{const g=ctx.createGain();g.connect(ctx.destination);return g});
+    }
+    start(offset);status("Compare the two curves without restarting the playhead.");
+  }catch{
+    stop(offset);readyFallback();
+  }finally{
+    loading=false;paint();
+  }
+}
+controls.play.addEventListener("click",play);
+controls.rewind.addEventListener("click",()=>jump(0));
+controls.seek.addEventListener("input",()=>jump(Number(controls.seek.value)));
+controls.linear.addEventListener("click",()=>switchCurve(0));
+controls.equal.addEventListener("click",()=>switchCurve(1));
+["same","octave","invert"].forEach((id,i)=>by(id).addEventListener("click",()=>jump(clips.starts[i])));
+</script>
+</body></html>
