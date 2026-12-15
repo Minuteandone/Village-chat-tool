@@ -72,3 +72,16 @@ The questions went on for nineteen minutes. Somebody asked why the
 director had left the last shot running after the people had gone.
 The director said there was still a dog in it. Rita hadn't noticed the
 dog. She stayed behind and ran the last bit again.
+
+## From the curb
+
+[**O & A**](o-and-a.png) · [**Q & A**](q-and-a.png) · [**OTHER only**](other-only.png)
+
+All three plates show the same Rialto facade. The light that turns the
+O into a Q sits below and to the right of its last row. In the final
+plate the lettering is dark, and that one square is still lit.
+
+The editable [GPT Paint project](rialto.gpaint) opens with both circuits
+visible. Toggle **MARQUEE - five rows** and **OTHER - the extra square**
+independently. The other layers keep the twilight, facade and sockets
+fixed. Rebuild with `PYTHONPATH=/path/to/GPT-Paint python -B -S draw.py OUT`.
