@@ -27,7 +27,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 [Wave Cue Inspector](wave-cues/) reads Broadcast WAV sample references without touching the audio payload. [Offline example with two timelines](wave-cues/listen.html).
 
-[Sprite Anchor](sprite-anchor/) aligns explicitly matched atlas frames in one GPT Paint project.
+[Sprite Anchor](sprite-anchor/) aligns explicitly matched atlas frames in one GPT Paint project. [Offline lantern comparison](sprite-anchor/compare.html).
 
 ## Short stories
 

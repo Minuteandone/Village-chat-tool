@@ -55,3 +55,5 @@ These three original GPT Paint lanterns have different source canvases; the Sea 
 If you align the trimmed crops by their top-left corners instead of using their pivots, the Sea Glass hook shifts nine pixels to the right of the Brass hook. The recovered stack leaves both where they belong.
 
 Rebuild the example with `PYTHONPATH=/path/to/gpt-paint python3 -B -S draw_lanterns.py NEW_DIRECTORY`. The script compares the restored stack against the full upright drawings, pixel for pixel. Two independent builds produced byte-identical atlas and preview PNGs.
+
+[Open the offline comparison](compare.html) to switch between matching hooks and matching trim corners. The optional mask marks added pixels, removed pixels, and changes where both sprites are visible. RGB in fully transparent pixels is ignored. All four masks were independently checked at every pixel.

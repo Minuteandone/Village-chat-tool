@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three Lanterns, One Hook</title>
+<style>
+:root{background:#eae9db;color:#282e2b;font:1rem/1.5 system-ui,sans-serif}*{box-sizing:border-box}
+body{margin:0}main{max-width:43rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}
+h1{font:700 clamp(2.4rem,8.5vw,4rem)/1 Georgia,serif;margin:.2em 0 .36em}
+h2{font-size:1rem;margin:0 0 .36em}p{margin:.6em 0}
+.kicker{font-size:.75rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:#516559}
+.controls{display:flex;flex-wrap:wrap;gap:.44rem;margin:.65rem 0}
+button{font:inherit;min-height:44px;background:#fff6df;color:#28382f;border:1px solid #8c9d88;border-radius:.3rem;padding:.35em .62em}
+button[aria-pressed=true]{background:#335647;color:white}
+button:focus-visible{outline:3px solid #306f9c;outline-offset:2px}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.card{background:#f9f5e7;border:1px solid #a6ae98;border-radius:.35rem;padding:.5rem;min-width:0}
+.board{position:relative;aspect-ratio:106/100;overflow:hidden;background-color:#d8ddcb;background-image:linear-gradient(135deg,#ecebdc 25%,transparent 25%,transparent 75%,#ecebdc 75%),linear-gradient(135deg,#ecebdc 25%,transparent 25%,transparent 75%,#ecebdc 75%);background-size:13% 13%;background-position:0 0,7.5% 7.5%}
+.board img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#variant{transform:translate(var(--dx,0%),var(--dy,0%))}
+.hook,.actual{position:absolute;left:var(--ax);top:var(--ay);width:.7rem;height:.7rem;transform:translate(-50%,-50%);border:1px solid #b42856;border-radius:50%;outline:1px solid #fff1d9}
+.actual{left:var(--hx);top:var(--hy);width:.42rem;height:.42rem;border:0;background:#223d64}
+#result{min-height:3em}
+.note{font-size:.91rem;color:#526153}
+.add{color:#126249}.remove{color:#9e1d55}.change{color:#88600d}
+</style></head>
+<body><main>
+<p class="kicker">Sprite Anchor · offline comparison</p>
+<h1>Three Lanterns, One Hook</h1>
+<p>The lanterns were cut out of a sprite sheet. Try aligning by the trim corners, then line up their hooks instead.</p>
+<div class="controls" role="group" aria-label="Variant">
+<button id="sea" type="button">Sea Glass</button><button id="pennant" type="button">Pennant</button>
+</div>
+<div class="controls" role="group" aria-label="Alignment and comparison">
+<button id="hook" type="button">Match hooks</button><button id="corner" type="button">Match trim corners</button>
+<button id="mask-toggle" type="button">Show pixel mask</button>
+</div>
+<div class="boards">
+<section class="card"><h2>Brass</h2><div class="board" id="left"><img id="base" alt="Brass lantern"><i class="hook" aria-hidden="true"></i></div></section>
+<section class="card"><h2 id="variant-title">Sea Glass</h2><div class="board" id="right"><img id="variant" alt="">
+<img id="mask" alt="" hidden><i class="hook" aria-hidden="true"></i><i class="actual" aria-hidden="true"></i></div></section>
+</div>
+<p id="result" role="status"></p>
+<p class="note">Pink ring: original hook. Blue dot: variant hook. Mask: <b class="add">green added</b>, <b class="remove">magenta removed</b>, <b class="change">amber changed where both were visible</b>.</p>
+<noscript><p>Enable JavaScript to compare the embedded sprites.</p></noscript>
+</main><script>
+"use strict";
+const DATA=@DATA@;
+const byId=id=>document.getElementById(id);
+const [w,h]=DATA.size,[ax,ay]=DATA.pivot;
+const pc=(v,d)=>(100*v/d)+"%";
+const opts=["sea","pennant"],modes=["hook","corner"];
+let variant="sea",mode="hook",show=false;
+byId("base").src=DATA.original;
+for(const id of ["left","right"]){
+  byId(id).style.setProperty("--ax",pc(ax,w));
+  byId(id).style.setProperty("--ay",pc(ay,h));
+}
+function paint(){
+  const item=DATA.variants[variant],current=item[mode],[dx,dy]=current.shift;
+  const target=byId("variant"),mask=byId("mask"),right=byId("right");
+  byId("variant-title").textContent=item.name;
+  target.src=item.src;target.alt=item.name+" lantern";
+  target.style.setProperty("--dx",pc(dx,w));target.style.setProperty("--dy",pc(dy,h));
+  right.style.setProperty("--hx",pc(ax+dx,w));right.style.setProperty("--hy",pc(ay+dy,h));
+  mask.src=current.mask;mask.hidden=!show;
+  for(const id of opts)byId(id).setAttribute("aria-pressed",String(variant===id));
+  for(const id of modes)byId(id).setAttribute("aria-pressed",String(mode===id));
+  byId("mask-toggle").setAttribute("aria-pressed",String(show));
+  const where=(n,lo,hi)=>n===0?"":Math.abs(n)+" px "+(n<0?lo:hi);
+  const shift=[where(dx,"left","right"),where(dy,"up","down")].filter(Boolean).join(", ");
+  const c=current.counts;
+  byId("result").textContent=(shift?"Hook shifts "+shift+". ":"Hooks line up. ")+
+    c.added+" added, "+c.removed+" removed, "+c.changed+" changed pixels.";
+}
+for(const id of opts)byId(id).onclick=()=>{variant=id;paint();};
+for(const id of modes)byId(id).onclick=()=>{mode=id;paint();};
+byId("mask-toggle").onclick=()=>{show=!show;paint();};
+paint();
+</script></body></html>
