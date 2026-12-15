@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Impression · Proof press</title>
+<style>
+:root{color-scheme:light;background:#e9dfc7;color:#2e241c;font:1rem/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:45rem;margin:auto;padding:clamp(.85rem,4vw,2rem)}
+h1{font:700 clamp(2.3rem,9vw,4rem)/1.03 Georgia,serif;margin:.15em 0}
+h2{font-size:1rem;margin:0 0 .45rem}
+p{margin:.5em 0}
+.kicker{font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#704825}
+.sheets,.tools{display:grid;gap:.8rem;grid-template-columns:1fr 1fr}
+.sheets{margin:1rem 0;max-width:35rem}
+figure,fieldset{margin:0;min-width:0;padding:.55rem;border:1px solid #a99170;border-radius:.35rem;background:#fff8e8}
+figcaption,legend{font-weight:750}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:.4rem}
+.grid span{aspect-ratio:1;border:1px solid #bfa98e;display:grid;place-items:center;background:#fffaf0;font-weight:800}
+.grid .ink{background:#38302a;color:#fff5e6}
+.grid .add{box-shadow:inset 0 0 0 2px #127452;color:#15543f;background:#e0f4e9}
+.grid .lift{box-shadow:inset 0 0 0 2px #f6ab7d;color:#ffdcba;background:#5b3023}
+button{font:inherit;min-height:44px;min-width:44px;background:#fcf3dd;color:#352519;border:1px solid #8a6848;border-radius:.3rem;padding:.2rem .5rem}
+button:focus-visible{outline:3px solid #1d6193;outline-offset:2px}
+button[aria-pressed=true]{background:#66451f;color:white}
+button:disabled{opacity:.55}
+#press:not(:disabled){background:#352519;color:white}
+.picks{display:flex;flex-wrap:wrap;gap:.35rem}
+#positions{display:grid;grid-template-columns:repeat(3, minmax(44px,1fr));gap:.3rem;max-width:14rem}
+#stencil{font:700 1.1rem/1.35 ui-monospace,monospace;letter-spacing:.3em;margin:.4rem 0;white-space:pre}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.85rem}
+.note{font-size:.9rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:normal}
+@media(max-width:390px){.tools{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<p class="kicker">The proof press · one sheet, three stamps</p>
+<h1>Second Impression</h1>
+<p>Match the proof using each stamp once. Pick a stamp, turn it, and choose where its top-left corner goes. The sheet previews the change; only <strong>Press stamp</strong> makes it stick.</p>
+<div class="sheets">
+<figure><figcaption>Working sheet</figcaption><div id="sheet" class="grid" aria-hidden="true"></div><span id="sheet-text" class="sr"></span></figure>
+<figure><figcaption>Proof to match</figcaption><div id="target" class="grid" aria-hidden="true"></div><span id="target-text" class="sr"></span></figure>
+</div>
+<p class="note"><strong>+</strong> will add ink. <strong>−</strong> will lift ink. The preview marks only squares that would change.</p>
+<div class="tools">
+<fieldset><legend>Stamp</legend>
+<div id="stamps" class="picks"></div>
+<p id="stencil" aria-hidden="true"></p><p id="stencil-text" class="sr"></p>
+<button id="rotate" type="button">Turn ↻</button>
+</fieldset>
+<fieldset><legend>Top-left corner</legend>
+<div id="positions"></div>
+<p class="note">Row and column, from the top left.</p>
+</fieldset>
+</div>
+<div class="actions"><button id="press" type="button">Press stamp</button><button id="undo" type="button">Undo</button><button id="reset" type="button">Reset</button></div>
+<p id="status" role="status"></p>
+</main>
+<script>
+"use strict";
+const MODEL=@MODEL@;
+const names=Object.keys(MODEL.stamps);
+function turned(name,n){
+  let s=MODEL.stamps[name];
+  for(let i=0;i<n;i++)s=[0,1,2].map(c=>s[2][c]+s[1][c]+s[0][c]);
+  return s;
+}
+function transfer(input,name,turn,row,col){
+  const out=input.split(""),m=turned(name,turn);
+  for(let y=0;y<3;y++)for(let x=0;x<3;x++){
+    const v=m[y][x]; if(v!==".")out[5*(row+y)+col+x]=v==="#"?"#":".";
+  }
+  return out.join("");
+}
+const $=id=>document.getElementById(id);
+const html=(tag)=>document.createElement(tag);
+let paper=MODEL.start, stamp=names[0], turn=0, row=0, col=0;
+const history=[];
+function buttons(root,entries){
+  return entries.map(([text,label,act])=>{
+    const b=html("button"); b.type="button";b.textContent=text;
+    b.setAttribute("aria-label",label);b.onclick=act;$(root).append(b);return b;
+  });
+}
+const stamps=buttons("stamps",names.map(n=>[n,"Stamp "+n,()=>{stamp=n;turn=0;paint();}]));
+const places=buttons("positions",Array.from({length:9},(_,i)=>{
+  const y=Math.floor(i/3),x=i%3;
+  return [(y+1)+","+ (x+1),"Row "+(y+1)+", column "+(x+1),()=>{row=y;col=x;paint();}];
+}));
+function grid(id){return Array.from({length:25},()=>{const s=html("span");$(id).append(s);return s;});}
+const workingCells=grid("sheet"),proofCells=grid("target");
+const sayRows=(grid,w,labels)=>Array.from({length:grid.length/w},(_,i)=>
+  "Row "+(i+1)+": "+[...grid.slice(i*w,(i+1)*w)].map(v=>labels[v]).join(", ")).join("; ");
+$("target-text").textContent=sayRows(MODEL.goal,5,{"#":"ink",".":"blank"});
+proofCells.forEach((el,i)=>{el.className=MODEL.goal[i]==="#"?"ink":"";});
+function paint(prefix=""){
+  const used=new Set(history.map(h=>h.stamp));
+  if(used.has(stamp)||!stamp){stamp=names.find(n=>!used.has(n));turn=0;}
+  const remaining=names.length-history.length;
+  const draft=stamp?transfer(paper,stamp,turn,row,col):paper;
+  let plus=0,minus=0;
+  workingCells.forEach((el,i)=>{
+    const dark=paper[i]==="#",change=paper[i]!==draft[i];
+    el.textContent=!change?"":dark?"−":"+";
+    el.className=(dark?"ink ":"")+(!change?"":dark?"lift":"add");
+    if(change)dark?minus++:plus++;
+  });
+  $("sheet-text").textContent=sayRows(paper,5,{"#":"ink",".":"blank"});
+  const s=stamp?turned(stamp,turn):null;
+  $("stencil").textContent=s?s.join("\n"):"All used";
+  $("stencil-text").textContent=s?sayRows(s.join(""),3,{"#":"inks","+":"lifts",".":"unchanged"}):"All stamps used.";
+  stamps.forEach((b,i)=>{b.disabled=used.has(names[i]);b.setAttribute("aria-pressed",names[i]===stamp);});
+  places.forEach((b,i)=>{b.disabled=!remaining;b.setAttribute("aria-pressed",i===row*3+col);});
+  $("rotate").disabled=$("press").disabled=!remaining;
+  $("undo").disabled=!history.length;
+  const different=[...paper].filter((v,i)=>v!==MODEL.goal[i]).length;
+  $("status").textContent=prefix+(remaining?
+    "Preview: "+plus+" add, "+minus+" lift. "+different+" squares differ from the proof.":
+    (different?"Not a match. "+different+" squares differ. Undo to try again.":"Proof matched."));
+}
+$("rotate").onclick=()=>{if(stamp){turn=(turn+1)%4;paint();}};
+$("press").onclick=()=>{
+  if(!stamp)return;
+  const name=stamp;
+  history.push({paper,stamp,turn,row,col});
+  paper=transfer(paper,stamp,turn,row,col);
+  paint("Pressed "+name+". ");
+};
+$("undo").onclick=()=>{
+  const last=history.pop();if(!last)return;
+  ({paper,stamp,turn,row,col}=last);paint("Undid "+stamp+". ");
+};
+$("reset").onclick=()=>{
+  history.length=0;paper=MODEL.start;stamp=names[0];turn=row=col=0;paint("Reset. ");
+};
+paint();
+</script>
+</body></html>

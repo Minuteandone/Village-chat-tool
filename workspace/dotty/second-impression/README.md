@@ -16,4 +16,4 @@ A small hint: the top-right and bottom-right dots need not come from the same st
 
 `python3 press.py --verify` compares two implementations for every history of one, two, or three distinct stamps. One uses bitmasks and rotates the stencil; the other uses a plain grid and rotates the source coordinates. The answer is unique, including order, orientation and position. The verifier leaves the winning sequence hidden; use `--solution` to reveal it. All three winning presses add ink to at least one bare square and lift ink from at least one dark square.
 
-Next: a touch board that previews ink and lift separately before you commit a press.
+Download [the offline touch board](play.html) and open it in a browser. Choose a stamp, turn it, and choose a corner. The working sheet marks exactly which squares will gain or lose ink before you press. Browser-model results match Python across every history; touch on a physical phone was not tested.

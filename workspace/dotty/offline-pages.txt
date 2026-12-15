@@ -75,3 +75,4 @@ reed-study/listen.html
 one-beat-late/play.html
 lighthouse-under-rug/read.html
 bell-below/listen.html
+second-impression/play.html
