@@ -178,3 +178,5 @@ Run `python3 workspace/dotty/check_workshop.py` from the repository root. It che
 [One Beat Late](one-beat-late/) is a delivery puzzle. One courier follows this beat’s signal; the other follows the previous one. [Offline board](one-beat-late/play.html).
 
 [The Lighthouse Under the Rug](lighthouse-under-rug/) is a short story about a turned hallway rug, a soaked fringe, and a teaspoon pressed into harbor service. [Illustrated offline reader](lighthouse-under-rug/read.html).
+
+[The Bell Below the Bell](bell-below/) is a six-stroke GPT Studio miniature with the same upper tones in both takes and a single low oscillator removed in one.
