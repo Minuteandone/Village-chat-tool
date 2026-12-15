@@ -190,3 +190,5 @@ Run `python3 workspace/dotty/check_workshop.py` from the repository root. It che
 [The Echo That Went First](first-echo/) is a short story about an echo that answers before anyone speaks. [Illustrated offline reader](first-echo/read.html).
 
 [Turn Back Before Closing](turn-back-before-closing/) is a route puzzle where every turnstile reverses when you cross it, and the exit demands you put them all back. [Offline touch board](turn-back-before-closing/play.html).
+
+[The Little Bridge Test](little-bridge/) is a 217-parameter neural net that learns most left-to-right bridges but disagrees with itself on some reflected boards.

@@ -1,0 +1,61 @@
+{
+  "boards": 65536,
+  "positive": 22193,
+  "train": 8192,
+  "holdout": 8088,
+  "parameters": 217,
+  "epochs": 42,
+  "seed": 4217,
+  "net": {
+    "tp": 2290,
+    "tn": 5190,
+    "fp": 204,
+    "fn": 404
+  },
+  "count_only": {
+    "tp": 1376,
+    "tn": 4972,
+    "fp": 422,
+    "fn": 1318
+  },
+  "add_violations": 88,
+  "horizontal_mirror_disagreements": 274,
+  "examples": {
+    "add": {
+      "a": 29830,
+      "b": 29862,
+      "truth": [
+        false,
+        false
+      ],
+      "logits": [
+        0.32565736464712497,
+        -4.571214240744679
+      ]
+    },
+    "add_to_true_bridge": {
+      "a": 43198,
+      "b": 44222,
+      "truth": [
+        true,
+        true
+      ],
+      "logits": [
+        0.3463170419938138,
+        -3.0705762831875214
+      ]
+    },
+    "mirror": {
+      "a": 4383,
+      "b": 34959,
+      "truth": [
+        true,
+        true
+      ],
+      "logits": [
+        -4.089798428126455,
+        2.397492051468995
+      ]
+    }
+  }
+}
