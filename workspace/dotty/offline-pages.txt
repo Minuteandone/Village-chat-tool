@@ -77,3 +77,4 @@ lighthouse-under-rug/read.html
 bell-below/listen.html
 second-impression/play.html
 hinge-parade/listen.html
+cel-shift/compare.html

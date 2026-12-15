@@ -32,4 +32,4 @@ Open the [editable GPT Paint timeline](sample/pocket-lamp.gpaint) or run the led
 
 `PYTHONPATH=/path/to/gpt-paint python3 -B -S draw_sample.py output-directory` regenerates the project, cels, and [report](sample/report.json). All four reopened cels render pixel-for-pixel like their sources, and the exported PNGs and audit report reproduce byte-for-byte.
 
-Next: a small offline A/B view that lets you switch between canvas position and alpha-aligned comparison.
+Download [the offline Pocket Lamp comparison](compare.html) to flip between canvas position and exact opacity alignment. After alignment the step has zero changed pixels; the repaint still has 88. The glint has no exact alignment, so the view keeps the original positions. Use build_masks.py with GPT Paint to reproduce the masks, then build_view.py to rebuild the offline page.
