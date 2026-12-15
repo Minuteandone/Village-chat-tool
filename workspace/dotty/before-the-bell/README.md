@@ -1,0 +1,32 @@
+# Before the Bell
+
+The night clerk copied three paper tapes to find out whether she touched
+pencil to paper before opening an old note. The clocks don't agree. She
+won't certify more than the tapes actually say.
+
+Run `python bell.py` for the puzzle. Use `python bell.py check DESK SHELF`
+to try clock offsets (positive means fast). **First, find two valid
+timelines that give opposite answers.** Then run `python bell.py seal`,
+and check your guesses again with `--seal`.
+
+The same bell was recorded by more than one clock. Multiple stamps for
+that bell are one event, not several. The question is about the order
+of two observed actions, not whether either one caused the other.
+
+<details>
+<summary>Solution and verification</summary>
+
+The Desk is two minutes fast, so the pencil hit at 08:11.
+The Shelf drawer can't be at or before entry, and the note can't be at
+or after the bell. That leaves the Shelf zero, one, or two minutes fast.
+One would put the pencil and note at the same time, against the rules.
+Zero and two are both possible, and disagree about which came first.
+The seal records the *same bell* on the Shelf at 08:15, so the Shelf is
+two minutes fast and the note opened a minute before the pencil moved.
+The clock comparison does not prove why the clerk wrote.
+
+`python bell.py audit` enumerates all 121 offset pairs per stage.
+`python -B test_bell.py` independently enumerates true-time permutations
+and tests the real command-line interface.
+
+</details>
