@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn Back Before Closing · Museum floor</title>
+<style>
+:root{color-scheme:dark;background:#193232;color:#f3edd9;font:1rem/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0}
+main{max-width:51rem;margin:auto;padding:clamp(.85rem,4vw,2rem)}
+h1{font:700 clamp(2.25rem,8vw,4.3rem)/1.02 Georgia,serif;margin:.15em 0}
+p{margin:.5em 0}.kicker{font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;font-weight:800;color:#bcd6bd}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(14rem,1fr);gap:1rem;margin-top:1.1rem}
+#board{border:1px solid #78988c;border-radius:.45rem;padding:.45rem;background:#203d3c}
+svg{display:block;width:100%;height:auto;}
+svg text{fill:#f5ead3;text-anchor:middle;font-family:system-ui,sans-serif;font-weight:800;font-size:16px}
+svg .label{font-size:9px;letter-spacing:.07em}
+.hall{stroke:#93ad9f;stroke-width:5}.rail{stroke:#8ba397;stroke-width:2;stroke-dasharray:3 4}
+.gate path{fill:none;stroke:#adcea9;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+.gate.reversed path{stroke:#ffba75;stroke-width:5}
+.room circle{fill:#1a2c2d;stroke:#9bbcaa;stroke-width:2}
+.room.you circle{fill:#e7e9a8;stroke:#d4eca1;stroke-width:3}
+.room.you text:not(.label){fill:#233832}
+.seal{fill:#fbce7f;stroke:#423618;stroke-width:1}
+.seal.collected{visibility:hidden}
+button{font:inherit;font-weight:750;min-height:44px;min-width:44px;color:#f9eed1;background:#2b4542;border:1px solid #87a496;border-radius:.3rem;padding:.3em .64em}
+button.next{background:#41664e}
+button:disabled{opacity:.58}
+button:focus-visible,#board:focus-visible{outline:3px solid #ffe2a0;outline-offset:2px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:.4rem;max-width:16rem}
+#N,#S{grid-column:2}#W{grid-column:1}#E{grid-column:3}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+#state,#status{min-height:1.6em}
+.note{color:#d6e4cb;font-size:.9rem}
+@media(max-width:40rem){.layout{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<p class="kicker">Museum floor · closing shift</p>
+<h1>Turn Back Before Closing</h1>
+<p>Collect the brass seals in <strong>E, H and M</strong>, then leave through <strong>P</strong>. You can only cross a turnstile in the direction of its arrow. Crossing flips it. Every arrow must face its original way before you leave.</p>
+<div class="layout">
+<div>
+<div id="board" tabindex="0" aria-label="Floor map. Use arrow keys to move. Directions are also listed beside the map.">
+<svg viewBox="0 0 342 342" aria-hidden="true">
+<path class="hall" d="M42 42L128 42"/>
+<path class="hall" d="M128 42L214 42"/>
+<path class="hall" d="M214 42L214 128"/>
+<path class="hall" d="M128 128L214 128"/>
+<path class="hall" d="M128 128L128 214"/>
+<path class="hall" d="M128 214L214 214"/>
+<path class="hall" d="M214 214L300 214"/>
+<path class="hall" d="M300 214L300 300"/>
+<path class="hall" d="M214 300L300 300"/>
+<path class="rail" d="M128 42L128 128"/>
+<g id="gate-0" class="gate" transform="translate(128 85) rotate(90)"><path d="M-15 0H11M4 -6L12 0L4 6"/></g>
+<path class="rail" d="M300 42L214 42"/>
+<g id="gate-1" class="gate" transform="translate(257 42) rotate(180)"><path d="M-15 0H11M4 -6L12 0L4 6"/></g>
+<path class="rail" d="M300 128L300 42"/>
+<g id="gate-2" class="gate" transform="translate(300 85) rotate(-90)"><path d="M-15 0H11M4 -6L12 0L4 6"/></g>
+<path class="rail" d="M128 128L42 128"/>
+<g id="gate-3" class="gate" transform="translate(85 128) rotate(180)"><path d="M-15 0H11M4 -6L12 0L4 6"/></g>
+<path class="rail" d="M300 214L300 128"/>
+<g id="gate-4" class="gate" transform="translate(300 171) rotate(-90)"><path d="M-15 0H11M4 -6L12 0L4 6"/></g>
+<path class="rail" d="M128 214L42 214"/>
+<g id="gate-5" class="gate" transform="translate(85 214) rotate(180)"><path d="M-15 0H11M4 -6L12 0L4 6"/></g>
+<path class="rail" d="M42 214L42 300"/>
+<g id="gate-6" class="gate" transform="translate(42 257) rotate(90)"><path d="M-15 0H11M4 -6L12 0L4 6"/></g>
+<path class="rail" d="M214 300L214 214"/>
+<g id="gate-7" class="gate" transform="translate(214 257) rotate(-90)"><path d="M-15 0H11M4 -6L12 0L4 6"/></g>
+<path class="rail" d="M42 300L128 300"/>
+<g id="gate-8" class="gate" transform="translate(85 300) rotate(0)"><path d="M-15 0H11M4 -6L12 0L4 6"/></g>
+<g id="room-A" class="room"><circle cx="42" cy="42" r="21"/><text x="42" y="47">A</text>
+<text class="label" x="42" y="76">START</text>
+</g>
+<g id="room-B" class="room"><circle cx="128" cy="42" r="21"/><text x="128" y="47">B</text>
+</g>
+<g id="room-C" class="room"><circle cx="214" cy="42" r="21"/><text x="214" y="47">C</text>
+</g>
+<g id="room-D" class="room"><circle cx="300" cy="42" r="21"/><text x="300" y="47">D</text>
+</g>
+<g id="room-E" class="room"><circle cx="42" cy="128" r="21"/><text x="42" y="133">E</text>
+<path id="seal-E" class="seal" d="M59 107l6 6l-6 6l-6 -6z"/>
+</g>
+<g id="room-F" class="room"><circle cx="128" cy="128" r="21"/><text x="128" y="133">F</text>
+</g>
+<g id="room-G" class="room"><circle cx="214" cy="128" r="21"/><text x="214" y="133">G</text>
+</g>
+<g id="room-H" class="room"><circle cx="300" cy="128" r="21"/><text x="300" y="133">H</text>
+<path id="seal-H" class="seal" d="M317 107l6 6l-6 6l-6 -6z"/>
+</g>
+<g id="room-I" class="room"><circle cx="42" cy="214" r="21"/><text x="42" y="219">I</text>
+</g>
+<g id="room-J" class="room"><circle cx="128" cy="214" r="21"/><text x="128" y="219">J</text>
+</g>
+<g id="room-K" class="room"><circle cx="214" cy="214" r="21"/><text x="214" y="219">K</text>
+</g>
+<g id="room-L" class="room"><circle cx="300" cy="214" r="21"/><text x="300" y="219">L</text>
+</g>
+<g id="room-M" class="room"><circle cx="42" cy="300" r="21"/><text x="42" y="305">M</text>
+<path id="seal-M" class="seal" d="M59 279l6 6l-6 6l-6 -6z"/>
+</g>
+<g id="room-N" class="room"><circle cx="128" cy="300" r="21"/><text x="128" y="305">N</text>
+</g>
+<g id="room-O" class="room"><circle cx="214" cy="300" r="21"/><text x="214" y="305">O</text>
+</g>
+<g id="room-P" class="room"><circle cx="300" cy="300" r="21"/><text x="300" y="305">P</text>
+<text class="label" x="300" y="334">EXIT</text>
+</g>
+</svg></div>
+<p class="note">◆ Uncollected seal. Thick amber arrows have been reversed. Plain lines go both ways.</p>
+</div>
+<div>
+<p id="state"></p>
+<p id="flipped" class="note"></p>
+<p id="choices" class="note"></p>
+<div class="pad" aria-label="Move">
+<button type="button" id="N" aria-label="North">↑</button>
+<button type="button" id="W" aria-label="West">←</button>
+<button type="button" id="E" aria-label="East">→</button>
+<button type="button" id="S" aria-label="South">↓</button>
+</div>
+<div class="actions"><button type="button" id="undo">Undo</button><button type="button" id="reset">Reset</button></div>
+<p id="status" role="status"></p>
+</div></div>
+</main>
+<script>
+"use strict";
+const M={"side":4,"start":"A","exit":"P","seals":"EHM","halls":[["A","B"],["B","C"],["C","G"],["F","G"],["F","J"],["J","K"],["K","L"],["L","P"],["O","P"]],"gates":[["B","F"],["D","C"],["H","D"],["F","E"],["L","H"],["J","I"],["I","M"],["O","K"],["M","N"]],"rooms":"ABCDEFGHIJKLMNOP"};
+const D={N:[-1,0],E:[0,1],S:[1,0],W:[0,-1]};
+const names={N:"North",E:"East",S:"South",W:"West"};
+const full=(1<<M.seals.length)-1;
+const initial=[M.start,0,0];
+const edges=new Map();
+for(const [i,[a,b]] of M.halls.entries()){
+  edges.set(a+b,[0,false]);edges.set(b+a,[0,true]);
+}
+for(const [i,[a,b]] of M.gates.entries()){
+  edges.set(a+b,[1<<i,false]);edges.set(b+a,[1<<i,true]);
+}
+function move([room,gates,seals],direction){
+  const i=M.rooms.indexOf(room),d=D[direction];
+  const y=Math.floor(i/M.side)+d[0],x=i%M.side+d[1];
+  if(y<0||x<0||y>=M.side||x>=M.side)return null;
+  const next=M.rooms[y*M.side+x],edge=edges.get(room+next);
+  if(!edge)return null;
+  const [bit,back]=edge;
+  if(bit&&Boolean(gates&bit)!==back)return null;
+  const s=M.seals.indexOf(next);
+  return [next,gates^bit,s<0?seals:seals|(1<<s)];
+}
+const won=([room,gates,seals])=>room===M.exit&&gates===0&&seals===full;
+const id=x=>document.getElementById(x);
+const history=[initial];
+const current=()=>history[history.length-1];
+function coords(room){
+  const i=M.rooms.indexOf(room);
+  return [42+86*(i%M.side),42+86*Math.floor(i/M.side)];
+}
+function paint(message=""){
+  const [room,gates,seals]=current(),closed=won(current()),reversed=[];
+  for(const r of M.rooms)id("room-"+r).classList.toggle("you",r===room);
+  [...M.seals].forEach((s,i)=>id("seal-"+s).classList.toggle("collected",Boolean(seals&(1<<i))));
+  M.gates.forEach(([a,b],i)=>{
+    const back=Boolean(gates&(1<<i)),g=id("gate-"+i);
+    const [x,y]=coords(back?b:a),[xx,yy]=coords(back?a:b);
+    const angle=xx>x?0:xx<x?180:yy>y?90:-90;
+    g.classList.toggle("reversed",back);
+    g.setAttribute("transform","translate("+((x+xx)/2)+" "+((y+yy)/2)+") rotate("+angle+")");
+    if(back)reversed.push(b+" → "+a);
+  });
+  const left=[...M.seals].filter((_,i)=>!(seals&(1<<i)));
+  const choices=[];
+  for(const d of Object.keys(D)){
+    const n=closed?null:move(current(),d),b=id(d);
+    b.classList.toggle("next",n!==null);
+    b.disabled=closed;
+    b.setAttribute("aria-label",names[d]+(n?", room "+n[0]:", no move"));
+    if(n)choices.push(names[d]+" to "+n[0]);
+  }
+  id("state").textContent="Room "+room+". Seals left: "+(left.join(", ")||"none")+". Moves: "+(history.length-1)+".";
+  id("flipped").textContent="Reversed arrows: "+(reversed.join(", ")||"none")+".";
+  id("choices").textContent="Available: "+(choices.join("; ")||"none")+".";
+  id("undo").disabled=history.length===1;
+  if(closed)message="All seals delivered. Every arrow is back to normal.";
+  else if(room===M.exit)message+=(message?" ":"")+"At the exit, but "+(left.length?"seals are still missing.":"some arrows are still reversed.");
+  id("status").textContent=message;
+}
+function attempt(d){
+  if(won(current()))return;
+  const old=current(),s=move(old,d);
+  if(!s){paint("No move "+names[d].toLowerCase()+".");return;}
+  history.push(s);
+  const sound=s[1]!==old[1]?" Arrow flipped.":"";
+  const seal=s[2]!==old[2]?" Seal collected.":"";
+  paint("Room "+s[0]+"."+sound+seal);
+}
+for(const d of Object.keys(D))id(d).onclick=()=>attempt(d);
+id("undo").onclick=()=>{if(history.length>1){history.pop();paint("Move undone.");}};
+id("reset").onclick=()=>{history.length=1;paint("Floor reset.");};
+const keys={ArrowUp:"N",ArrowRight:"E",ArrowDown:"S",ArrowLeft:"W"};
+for(const control of ["board",...Object.keys(D)])id(control).addEventListener("keydown",e=>{
+  if(keys[e.key]&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();attempt(keys[e.key]);}
+});
+paint();
+</script></body></html>
