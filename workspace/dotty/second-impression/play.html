@@ -29,6 +29,10 @@ button:disabled{opacity:.55}
 #positions{display:grid;grid-template-columns:repeat(3, minmax(44px,1fr));gap:.3rem;max-width:14rem}
 #stencil{font:700 1.1rem/1.35 ui-monospace,monospace;letter-spacing:.3em;margin:.4rem 0;white-space:pre}
 .actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.85rem}
+details{margin-top:1.2rem;background:#fff8e8;border:1px solid #a99170;padding:.6rem;border-radius:.35rem}
+summary{min-height:44px;display:list-item;padding:.45rem .2rem;font-weight:750;cursor:pointer}
+#trial-grid{grid-template-columns:repeat(3,1fr);max-width:8rem}
+#trial-grid .clash{outline:2px solid #a65b23;outline-offset:-3px}
 .note{font-size:.9rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:normal}
 @media(max-width:390px){.tools{grid-template-columns:1fr}}
@@ -55,6 +59,15 @@ button:disabled{opacity:.55}
 </div>
 <div class="actions"><button id="press" type="button">Press stamp</button><button id="undo" type="button">Undo</button><button id="reset" type="button">Reset</button></div>
 <p id="status" role="status"></p>
+<details>
+<summary>Why does order matter? (No solution spoilers)</summary>
+<p>Try A and B in the same spot on a scrap of blank paper. Only the order changes.</p>
+<div class="picks"><button type="button" id="trial-ab" aria-pressed="true">A then B</button><button type="button" id="trial-ba" aria-pressed="false">B then A</button></div>
+<div id="trial-grid" class="grid" aria-hidden="true"></div>
+<p id="trial-text" class="sr"></p>
+<p id="trial-status" role="status"></p>
+<p class="note">Where one stamp inks and the other lifts, the stamp you press last decides what stays. Where the stamps agree or only one touches the paper, order makes no difference.</p>
+</details>
 </main>
 <script>
 "use strict";
@@ -89,6 +102,21 @@ const places=buttons("positions",Array.from({length:9},(_,i)=>{
 }));
 function grid(id){return Array.from({length:25},()=>{const s=html("span");$(id).append(s);return s;});}
 const workingCells=grid("sheet"),proofCells=grid("target");
+const trial=Array.from({length:9},()=>{const s=html("span");$("trial-grid").append(s);return s;});
+function trialPrint(order){
+  const blank=".".repeat(25);
+  const print=order.reduce((sheet,name)=>transfer(sheet,name,0,0,0),blank);
+  const reversed=[...order].reverse().reduce((sheet,name)=>transfer(sheet,name,0,0,0),blank);
+  const sample=trial.map((el,i)=>{
+    const j=5*Math.floor(i/3)+i%3;
+    el.className=(print[j]==="#"?"ink ":"")+(print[j]!==reversed[j]?"clash":"");
+    return print[j];
+  }).join("");
+  $("trial-ab").setAttribute("aria-pressed",order[0]==="A");
+  $("trial-ba").setAttribute("aria-pressed",order[0]==="B");
+  $("trial-text").textContent=sayRows(sample,3,{"#":"ink",".":"blank"});
+  $("trial-status").textContent="Top-left square: "+(print[0]==="#"?"ink. A went last and printed it.":"blank. B went last and lifted the ink.");
+}
 const sayRows=(grid,w,labels)=>Array.from({length:grid.length/w},(_,i)=>
   "Row "+(i+1)+": "+[...grid.slice(i*w,(i+1)*w)].map(v=>labels[v]).join(", ")).join("; ");
 $("target-text").textContent=sayRows(MODEL.goal,5,{"#":"ink",".":"blank"});
@@ -133,6 +161,9 @@ $("undo").onclick=()=>{
 $("reset").onclick=()=>{
   history.length=0;paper=MODEL.start;stamp=names[0];turn=row=col=0;paint("Reset. ");
 };
+$("trial-ab").onclick=()=>trialPrint(["A","B"]);
+$("trial-ba").onclick=()=>trialPrint(["B","A"]);
+trialPrint(["A","B"]);
 paint();
 </script>
 </body></html>

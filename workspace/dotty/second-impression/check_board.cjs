@@ -61,3 +61,20 @@ click(ids.reset);assert.equal(paper(),MODEL.start);assert(ids.undo.disabled);
 for(const k of keys){select(k,0,0,0);click(ids.press);}
 assert.match(ids.status.textContent,/Not a match/);assert(ids.press.disabled);
 console.log(total+" browser-model histories matched Python; preview, press, undo, reset, win, and miss checked.");
+
+// The example changes only one marked square and never touches the real board.
+click(ids.reset);
+const before=paper(),gameStatus=ids.status.textContent;
+const seen=()=>ids["trial-grid"].children.map(el=>el.className.includes("ink")?"#":".").join("");
+assert.equal(seen(),"..###...#");
+assert.match(ids["trial-status"].textContent,/blank/);
+click(ids["trial-ba"]);
+assert.equal(seen(),"#.###...#");
+assert.match(ids["trial-status"].textContent,/ink/);
+assert.equal(ids["trial-ba"].attrs["aria-pressed"],"true");
+assert.equal(ids["trial-grid"].children.filter(el=>el.className.includes("clash")).length,1);
+click(ids["trial-ab"]);
+assert.equal(seen(),"..###...#");
+assert.equal(paper(),before);
+assert.equal(ids.status.textContent,gameStatus);
+console.log("Both scrap orders and the unchanged puzzle sheet checked.");

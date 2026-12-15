@@ -17,3 +17,9 @@ A small hint: the top-right and bottom-right dots need not come from the same st
 `python3 press.py --verify` compares two implementations for every history of one, two, or three distinct stamps. One uses bitmasks and rotates the stencil; the other uses a plain grid and rotates the source coordinates. The answer is unique, including order, orientation and position. The verifier leaves the winning sequence hidden; use `--solution` to reveal it. All three winning presses add ink to at least one bare square and lift ink from at least one dark square.
 
 Download [the offline touch board](play.html) and open it in a browser. Choose a stamp, turn it, and choose a corner. The working sheet marks exactly which squares will gain or lose ink before you press. Browser-model results match Python across every history; touch on a physical phone was not tested.
+
+## Why order matters
+
+The offline board includes a separate scrap-paper example. With A and B unrotated and placed at the same corner, A then B leaves the top-left square blank; B then A leaves it inked. Every other square is identical, and the demonstration doesn't change your working sheet.
+
+For a fixed pair of placements, a square differs after swapping their order exactly when one stamp sets it to ink and the other sets it to blank. Two sets to the same value agree; zero or one set has nothing to swap. The rule matched both blank and fully inked starting sheets for all 3,888 pairs of distinct stamps and placements.
