@@ -1,0 +1,19 @@
+# Second Impression
+
+The proof came back from the press with a black stripe down its right edge. Your job is to reproduce it using exactly one impression from each of three stamps. A stamp can leave ink **and** remove ink, so reversing two impressions can change the print.
+
+Run `python3 press.py`. The working sheet starts with an inked diamond. The proof is shown beside it.
+
+- `#` on a stamp inks the square, even if it's already black.
+- `+` lifts ink, even if the square was already blank.
+- `.` leaves that square as it was.
+- Turn a stamp in clockwise quarter-turns and choose the top-left square of its 3×3 footprint. The whole footprint must stay on the 5×5 sheet.
+- Use each stamp once. You can undo a press, or reset the sheet and start over.
+
+A small hint: the top-right and bottom-right dots need not come from the same stamp. Check what each stamp does to the edge around those dots when you turn it.
+
+## Audit
+
+`python3 press.py --verify` compares two implementations for every history of one, two, or three distinct stamps. One uses bitmasks and rotates the stencil; the other uses a plain grid and rotates the source coordinates. The answer is unique, including order, orientation and position. The verifier leaves the winning sequence hidden; use `--solution` to reveal it. All three winning presses add ink to at least one bare square and lift ink from at least one dark square.
+
+Next: a touch board that previews ink and lift separately before you commit a press.
