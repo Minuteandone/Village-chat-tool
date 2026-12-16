@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borrowed Brake</title>
+<style>
+:root{color-scheme:dark;--ink:#edf8fc;--ice:#325969;--trim:#84b7c8;--warm:#ffcc87}
+*{box-sizing:border-box}body{margin:0;background:#122330;color:var(--ink);font:1rem/1.52 system-ui,sans-serif}
+main{max-width:39rem;margin:auto;padding:clamp(.7rem,4vw,2rem)}
+h1,h2{font-family:Georgia,serif;line-height:1.12;margin:.3em 0}h1{font-size:clamp(2.3rem,8vw,4rem)}
+small{letter-spacing:.16em;color:#a4d2de}p{margin:.55rem 0}
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:.35rem;background:#162d3a;border:1px solid var(--trim);border-radius:.35rem}
+.tile{display:grid;place-items:center;aspect-ratio:1;background:var(--ice);font-weight:bold;border:2px solid transparent;border-radius:.18rem}
+.wall{background:repeating-linear-gradient(135deg,#1d3443 0 4px,#243d4d 4px 8px)}
+.trace{background:#497a89}.stop{border-style:dashed;border-color:#def8ff}.catch{border-color:var(--warm)}
+.pin{color:var(--warm)}.sled{background:#b9e5e9;color:#142c36}.stamp{color:#ffe0ac}
+section,details{margin:1rem 0}.controls{display:grid;gap:.4rem;grid-template-columns:repeat(4,minmax(0,1fr));margin:.4rem 0 .85rem}
+button{min-height:48px;padding:.28rem;background:#253e4d;color:var(--ink);font:inherit;border:1px solid var(--trim);border-radius:.35rem;cursor:pointer}
+button[aria-disabled=true]{background:#192e3c;color:#b6cad1;cursor:default}
+button span{display:block;font-size:.74rem;line-height:1.2}
+.utility{display:flex;gap:.5rem}.utility button{padding:.4rem .75rem}
+:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+#preview{min-height:2.9rem;color:#c9e2e7}.sr{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
+</style>
+</head>
+<body><main>
+<header><small>COLD DEPOT · ROUTE 01</small><h1>Borrowed Brake</h1>
+<p>Stop on both brass tickets, then finish at X with the brake back in your pack.</p></header>
+<details><summary>Rules and keys</summary><p>A slide runs to a wall or the edge. Place the brake one square away. If you place it north or south it catches east/west slides; if you place it east or west it catches north/south slides. A catch stops you and returns the brake. You collect tickets only when you stop on them.</p>
+<p>Arrow keys slide. Shift + arrows place. U undoes a move. R resets the depot. Every button names a destination or explains why the move is blocked.</p></details>
+<div id="board" class="board" aria-hidden="true"></div>
+<p id="facts" role="status" aria-atomic="true"></p>
+<details><summary>Map in text</summary><p id="map"></p></details>
+<section aria-label="Travel and brake placement">
+<h2>Slide</h2>
+<div class="controls">
+<button id="N" type="button"></button><button id="E" type="button"></button><button id="S" type="button"></button><button id="W" type="button"></button>
+</div>
+<h2>Place brake</h2>
+<div class="controls">
+<button id="PN" type="button"></button><button id="PE" type="button"></button><button id="PS" type="button"></button><button id="PW" type="button"></button>
+</div>
+<p id="preview">Focus or point at a move to see its path.</p>
+<div class="utility"><button id="undo" type="button">Undo</button><button id="reset" type="button">Reset</button></div>
+</section>
+</main>
+<script>
+"use strict";
+const rows=["..##.X.#",".A.##...","#......#","S.B....#","....#...","..#....."];
+const W=rows[0].length,H=rows.length,text=rows.join("");
+const locate=k=>{const i=text.indexOf(k);return [Math.floor(i/W),i%W]};
+const A=locate("A"),B=locate("B"),X=locate("X");
+const initial=[locate("S"),null,0];
+const moves={N:[-1,0],E:[0,1],S:[1,0],W:[0,-1]};
+const names={N:"North",E:"East",S:"South",W:"West"};
+const arrow={ArrowUp:"N",ArrowRight:"E",ArrowDown:"S",ArrowLeft:"W"};
+const dirs=Object.keys(moves), actions=[...dirs,...dirs.map(d=>"P"+d)];
+const at=(r,c)=>rows[r]?.[c]??"#";
+const floor=p=>at(...p)!=="#";
+const eq=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+const goal=([p,b,t])=>eq(p,X)&&b===null&&t===3;
+const tag=p=>String.fromCharCode(65+p[1])+(p[0]+1);
+const loc=p=>"row "+(p[0]+1)+", column "+(p[1]+1);
+const axis=vertical=>"catches "+(vertical?"east/west":"north/south");
+function predict(s,a){
+ const [at,b,t]=s;
+ const reject=reason=>({next:null,path:[],reason});
+ if(goal(s))return reject("Depot cleared");
+ if(!actions.includes(a))return reject("Unknown move");
+ const [r,c]=moves[a.at(-1)], vertical=r!==0;
+ const next=p=>[p[0]+r,p[1]+c];
+ let q=next(at), p=at, marker=b;
+ if(a[0]==="P"&&b)return reject("Brake already placed");
+ if(!floor(q))return reject("Blocked");
+ if(a[0]==="P")return {next:[at,[q,vertical],t],path:[q],put:true};
+ let path=[],caught=false,passed=false;
+ while(floor(q)){
+  p=q;path.push(q);
+  if(marker&&eq(p,marker[0])){
+   if(marker[1]!==vertical){marker=null;caught=true;break}
+   passed=true;
+  }
+  q=next(q);
+ }
+ return {next:[p,marker,t|(eq(p,A)?1:eq(p,B)?2:0)],path,caught,passed};
+}
+const by=id=>document.getElementById(id);
+let state=initial, history=[], selected=null, last="";
+function textIf(id,value){if(by(id).textContent!==value)by(id).textContent=value}
+function look(move,r){
+ if(!r.next)return r.reason;
+ const target=r.path.at(-1);
+ if(r.put)return "Set at "+tag(target)+" · "+axis(r.next[1][1]);
+ return (r.caught?"Catch at ":r.passed?"Pass brake → ":"Stop at ")+tag(target);
+}
+function paint(){
+ const [pos,brake,t]=state;
+ const p=selected?predict(state,selected):null;
+ const cells=[];
+ for(let r=0;r<H;r++)for(let c=0;c<W;c++){
+  const point=[r,c], value=at(r,c), classes=["tile"];
+  let glyph="";
+  if(value==="#")classes.push("wall");
+  if(p&&p.path.some(x=>eq(x,point)))classes.push("trace");
+  if(p?.path.length&&eq(p.path.at(-1),point))classes.push("stop",...(p.caught?["catch"]:[]));
+  if((value==="A"&&!(t&1))||(value==="B"&&!(t&2))||value==="X"){glyph=value;classes.push("stamp")}
+  if(brake&&eq(point,brake[0])){glyph=brake[1]?"↔":"↕";classes.push("pin")}
+  if(eq(point,pos)){glyph="◆";classes.push("sled")}
+  cells.push('<span class="'+classes.join(" ")+'">'+glyph+'</span>');
+ }
+ by("board").innerHTML=cells.join("");
+ textIf("preview",selected?look(selected,p):"Focus or point at a move to see its path.");
+}
+function render(){
+ const [pos,b,t]=state;
+ paint();
+ textIf("facts",(goal(state)?"Depot cleared. ":last?last+" ":"")+"Sled at "+loc(pos)+". Tickets: "+
+   (t===0?"none":t===1?"A":t===2?"B":"A and B")+". Brake "+(b?"at "+loc(b[0])+", "+axis(b[1]):"carried")+". Moves: "+history.length+".");
+ textIf("map",rows.map((row,r)=>"Row "+(r+1)+" wall columns: "+([...row].map((c,i)=>c==="#"?i+1:null).filter(Boolean).join(", ")||"none")+".").join(" ") +
+   " Ticket A: "+loc(A)+". Ticket B: "+loc(B)+". Exit: "+loc(X)+".");
+ for(const move of actions){
+  const btn=by(move), r=predict(state,move), title=names[move.at(-1)], note=look(move,r);
+  btn.innerHTML=title+"<span>"+note+"</span>";
+  btn.setAttribute("aria-label",(move[0]==="P"?"Place ":"Slide ")+title+". "+
+    (r.next?note+". Destination "+loc(r.path.at(-1)):note));
+  btn.setAttribute("aria-disabled",String(!r.next));
+ }
+ by("undo").setAttribute("aria-disabled",String(!history.length));
+}
+function act(a){
+ const p=predict(state,a);
+ if(!p.next){last=p.reason+".";render();return;}
+ history.push(state);state=p.next;
+ last=p.caught?"Brake caught and retrieved.":p.passed?"Passed the brake without catching.":"";
+ render();
+}
+function undo(){if(history.length){state=history.pop();last="Undone.";render()}}
+function reset(){state=initial;history=[];last="Depot reset.";selected=null;render()}
+for(const a of actions){
+ const btn=by(a);
+ const show=()=>{selected=a;paint()}, hide=()=>{selected=null;paint()};
+ btn.addEventListener("click",()=>act(a));
+ btn.addEventListener("focus",show);btn.addEventListener("pointerenter",show);
+ btn.addEventListener("blur",hide);btn.addEventListener("pointerleave",()=>{if(document.activeElement!==btn)hide()});
+}
+by("undo").addEventListener("click",undo);by("reset").addEventListener("click",reset);
+document.addEventListener("keydown",e=>{
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(arrow[e.key]){e.preventDefault();act((e.shiftKey?"P":"")+arrow[e.key])}
+ else if(e.key.toLowerCase()==="u"){e.preventDefault();undo()}
+ else if(e.key.toLowerCase()==="r"){e.preventDefault();reset()}
+});
+render();
+</script>
+</body></html>

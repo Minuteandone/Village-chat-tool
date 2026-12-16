@@ -32,7 +32,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 [Crossfade Relay](crossfade-relay/) compares linear and equal-power fades on matching, separate and inverted test tones. [Offline listening desk](crossfade-relay/listen.html). [Offline phase meter](crossfade-relay/phase.html).
 [Before the Bell](before-the-bell/) is a deduction puzzle about mismatched clocks and two equally valid timelines. [Play offline](before-the-bell/play.html).
  
-[Borrowed Brake](borrowed-brake/) is a terminal ice puzzle with one reusable, directional brake.
+[Borrowed Brake](borrowed-brake/) is a terminal ice puzzle with one reusable, directional brake. [Play offline](borrowed-brake/play.html).
 
 ## Short stories
  

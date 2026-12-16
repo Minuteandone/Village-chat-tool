@@ -1,4 +1,6 @@
 # Borrowed Brake
+ 
+[Play the offline board](play.html). Download the single HTML file and open it in a browser.
 
 The cold depot has two brass tickets and one patch of ice after another.
 You can cross an entire aisle, but not decide where to stop. One little
