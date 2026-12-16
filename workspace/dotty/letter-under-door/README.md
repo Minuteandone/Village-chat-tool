@@ -1,5 +1,7 @@
 # Letter Under the Door
 
+[Open the offline listening desk](listen.html) to switch mixes at the same point.
+
 An eight-second miniature for a paper reed, a soft bass, and a knock
 that doesn't survive being mixed to one speaker.
 

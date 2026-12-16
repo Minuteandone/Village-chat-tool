@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letter Under the Door · listening desk</title>
+<style>
+:root{color-scheme:light;--ink:#142831;--paper:#f9ecdb;--card:#fffaf2;--blue:#154d5d;--clay:#a64222}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.48 system-ui,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(.85rem,4vw,2.4rem)}header{border-top:.45rem solid var(--blue);padding:.75rem 0}
+h1{font:700 clamp(2.2rem,8vw,4rem)/1 Georgia,serif;margin:.2em 0}.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.15em}
+section{background:var(--card);border:1px solid #ae9a81;border-radius:.6rem;padding:clamp(.65rem,3vw,1.2rem)}
+.actions{display:flex;gap:.45rem;flex-wrap:wrap;margin:.4rem 0 .75rem}
+button{color:var(--blue);background:white;border:1px solid var(--blue);border-radius:.4rem;font:650 1rem system-ui,sans-serif;padding:.5rem .7rem;min-height:44px}
+button[aria-pressed=true]{background:var(--blue);color:white}button:disabled{opacity:.48}button:focus-visible,summary:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+[hidden]{display:none!important}audio{width:100%;display:block;height:3.3rem}
+#cursor,#note{margin:.45rem 0}.ruler{position:relative;height:2rem;margin:.7rem .25rem 0;border-bottom:2px solid var(--blue);background:#e3ece8}
+.tick,#needle{position:absolute;bottom:0;transform:translateX(-50%);width:3px;height:1.35rem;background:var(--clay)}
+#taps{opacity:1}.mono #taps{opacity:.34}.mono .tick{background:none;border-left:2px dashed var(--clay)}
+#needle{height:2rem;background:var(--ink);width:2px;z-index:1}
+footer{display:flex;justify-content:space-between;font-size:.85rem}summary{cursor:pointer}details{margin:1rem 0}a{color:var(--blue)}
+</style>
+</head>
+<body><main>
+<header><span class="eyebrow">TWO CHANNELS · TEN TAPS</span><h1>Letter Under the Door</h1><p>A short tune with a knock you can take out without touching the melody.</p></header>
+<section id="desk" aria-label="Listening controls">
+<div class="actions"><button data-choose="0" aria-pressed="true" disabled>Room stereo</button><button data-choose="1" aria-pressed="false" disabled>One speaker</button></div>
+<audio id="room" aria-label="Room stereo playback" controls preload="metadata" src="data:audio/flac;base64,@ROOM@"></audio>
+<audio id="mono" aria-label="One speaker playback" controls preload="metadata" hidden src="data:audio/flac;base64,@MONO@"></audio>
+<div class="actions"><button data-cue="0" disabled>Start</button><button data-cue="2.9" disabled>Before the first knock</button></div>
+<p id="notice" role="status">Use Play to hear the selected mix.</p>
+<p id="cursor">0.00 / 8.25 s</p>
+<div class="ruler" aria-hidden="true"><div id="taps">@MARKS@</div><span id="needle"></span></div>
+<footer><span>Start</span><span>8.25 seconds</span></footer>
+<p id="note">Solid marks: ten door taps, beginning at 3.125 seconds.</p>
+</section>
+<noscript><p>JavaScript is off. The visible Room stereo player still works; mix switching needs JavaScript.</p></noscript>
+<p>Switching mixes pauses playback and keeps your place. Press Play to continue. Use headphones for the stereo version.</p>
+<details><summary>Where did the knocks go?</summary><p>The reed and bass are identical in both channels. The left channel adds the tap while the right subtracts the same tap. Taking the exact average cancels them. The dashed marks in One speaker show where they would have been.</p></details>
+</main>
+<script id="engine">
+"use strict";
+const duration=8.25;
+const $=id=>document.getElementById(id);
+const audio=[$("room"),$("mono")], pending=[null,null], failed=[false,false];
+const modes=[...document.querySelectorAll("[data-choose]")];
+const cues=[...document.querySelectorAll("[data-cue]")];
+const names=["Room stereo","One speaker"];
+let pick=0,position=0;
+function clock(value){
+ const t=Number.isFinite(value)?Math.min(duration,Math.max(0,value)):0;
+ return {t,pct:100*t/duration,text:t.toFixed(2)+" / 8.25 s"};
+}
+function paint(){
+ const here=clock(position);
+ $("cursor").textContent=here.text;
+ $("needle").style.left=here.pct+"%";
+ $("desk").classList.toggle("mono",pick===1);
+ $("note").textContent=pick===0?"Solid marks: ten door taps, beginning at 3.125 seconds.":
+   "Dashed marks: where the ten taps were. They cancel in this mix.";
+}
+function seek(i,t){
+ position=clock(t).t;
+ pending[i]=position;
+ if(audio[i].readyState>=1&&!failed[i]){
+   try{audio[i].currentTime=Math.min(position,audio[i].duration||duration);pending[i]=null;}catch{}
+ }
+ paint();
+}
+function choose(i){
+ if(i===pick)return;
+ const from=audio[pick];
+ if(pending[pick]===null&&!failed[pick])position=clock(from.currentTime).t;
+ audio.forEach(a=>a.pause());
+ pick=i;
+ audio.forEach((a,j)=>a.hidden=j!==i);
+ modes.forEach((button,j)=>button.setAttribute("aria-pressed",String(j===i)));
+ seek(i,position);
+ $("notice").textContent=failed[i]?names[i]+" could not play in this browser. Try the other mix.":
+   names[i]+" selected at "+position.toFixed(2)+" s. Press Play.";
+}
+audio.forEach((a,i)=>{
+ a.addEventListener("loadedmetadata",()=>{if(i===pick&&pending[i]!==null)seek(i,pending[i]);});
+ a.addEventListener("error",()=>{failed[i]=true;if(i===pick)$("notice").textContent=names[i]+" could not play in this browser. Try the other mix.";});
+ a.addEventListener("play",()=>{if(i!==pick)a.pause();else audio[1-i].pause();});
+ a.addEventListener("playing",()=>{if(i===pick&&!a.paused&&!failed[i])$("notice").textContent=names[i]+" playing.";});
+ a.addEventListener("pause",()=>{if(i===pick&&a.paused&&!a.ended&&!failed[i])$("notice").textContent=names[i]+" paused. Press Play.";});
+ a.addEventListener("ended",()=>{if(i===pick&&a.ended&&!failed[i])$("notice").textContent=names[i]+" finished.";});
+ for(const event of ["timeupdate","seeked","ended"]){
+  a.addEventListener(event,()=>{if(i===pick&&pending[i]===null&&!failed[i]){position=clock(a.currentTime).t;paint();}});
+ }
+});
+modes.forEach((b,i)=>{b.addEventListener("click",()=>choose(i));b.disabled=false;});
+cues.forEach(b=>{b.addEventListener("click",()=>{
+ const t=Number(b.dataset.cue);
+ audio[pick].pause();seek(pick,t);
+ $("notice").textContent=failed[pick]?names[pick]+" could not play in this browser. Try the other mix.":
+   "Paused at "+t.toFixed(2)+" s. Press Play.";
+});b.disabled=false;});
+paint();
+</script>
+</body>
+</html>
