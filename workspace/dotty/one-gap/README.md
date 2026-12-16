@@ -14,6 +14,6 @@ A mushroom courier has one envelope and two ledges. The experiment is to move on
 | 6 | [Land](land.png) | 105 | 455 |
 | 7 | [Settle](settle.png) | 390 | 390 |
 
-Each take lasts 1.44 seconds. The second moves 350 ms from the crouch to the first landing pose. The airborne cels and their hold lengths stay the same. Use the paired player to run both takes together or pause on the same instant.
+Each take lasts 1.44 seconds. The second moves 350 ms from the crouch to the first landing pose. The airborne cels and their hold lengths stay the same. Use the paired player to run both takes together or pause on the same instant. Move the pause in the adjustable take from 0 to 350 ms; both takes keep the same total duration.
 
 Run `python draw.py OUT_DIRECTORY` with GPT Paint on `PYTHONPATH` to rebuild the PNGs from the nine-layer project. Ready and Gather share shoe contact points; Land and Settle share the leading contact. The builder checks each rendered shoe contact against the ledge and reopens the project before exporting.

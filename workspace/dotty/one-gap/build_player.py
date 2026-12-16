@@ -29,12 +29,17 @@ figcaption b{display:block;color:#ffe1a7}button{font:inherit;color:inherit;backg
 .buttons{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.65rem 0}
 input[type=range]{display:block;width:100%;height:44px;margin:.2rem 0;accent-color:#ffda94}
 #time{color:#ffe1a7;font-variant-numeric:tabular-nums}
+.strip{display:flex;height:.55rem;margin:.5rem .55rem;overflow:hidden;border-radius:.22rem;background:#83858e}
+.strip span{height:100%;min-width:0;box-shadow:inset -1px 0 #263041;background:#8c8c97}
+.strip .gather{background:#ffce83}.strip .land{background:#a2c5df}
+fieldset{border:1px solid #8c7d7c;border-radius:.4rem;margin:1rem 0 0;padding:.5rem .8rem .7rem;min-width:0}
+legend{color:#ffe1a7;padding:0 .35rem}#balance{font-size:.9rem;color:#eadac5}
 </style></head>
 <body><main><header><small>THE ANIMATION BENCH · SEVEN SHARED CELS</small><h1>One Gap, Two Takes</h1>
-<p>The same jump, the same drawings, and the same 1.44 seconds. The left courier spends an extra 350 ms gathering for the jump. The right courier spends those 350 ms landing instead.</p></header>
+<p>The same jump, the same drawings, and the same 1.44 seconds. The left take keeps its full pause before the jump. On the right, move up to 350 ms of that pause to the landing.</p></header>
 <div class="pair">
-<figure><img id="left" width="320" height="192" src="__FIRST__" alt="__ALT__"><figcaption><b>Long gather</b><span id="a">Ready</span></figcaption></figure>
-<figure><img id="right" width="320" height="192" src="__FIRST__" alt="__ALT__"><figcaption><b>Long landing</b><span id="b">Ready</span></figcaption></figure>
+<figure><img id="left" width="320" height="192" src="__FIRST__" alt="__ALT__"><figcaption><b>Long gather</b><span id="a">Ready</span></figcaption><div id="strip-a" class="strip" aria-hidden="true"></div></figure>
+<figure><img id="right" width="320" height="192" src="__FIRST__" alt="__ALT__"><figcaption><b>Adjustable take</b><span id="b">Ready</span></figcaption><div id="strip-b" class="strip" aria-hidden="true"></div></figure>
 </div>
 <noscript>The starting cels are shown above. The player needs JavaScript.</noscript>
 <div id="controls" hidden>
@@ -42,6 +47,12 @@ input[type=range]{display:block;width:100%;height:44px;margin:.2rem 0;accent-col
 <label for="seek">Compare at the same moment</label>
 <input type="range" id="seek" min="0" max="1440" value="0" step="1">
 <p id="status" role="status" aria-atomic="true"></p>
+<fieldset><legend>Move the pause</legend>
+<label for="transfer">Milliseconds moved from gather to landing</label>
+<input type="range" id="transfer" min="0" max="350" value="350" step="1" aria-describedby="balance">
+<p id="balance"></p>
+<p class="buttons"><button id="before" type="button">All before</button><button id="split" type="button">Move half</button><button id="after" type="button">All after</button></p>
+</fieldset>
 </div>
 </main>
 <script id="data" type="application/json">__DATA__</script>
@@ -49,7 +60,29 @@ input[type=range]{display:block;width:100%;height:44px;margin:.2rem 0;accent-col
 "use strict";
 const get=id=>document.getElementById(id);
 const {frames,poses,takes,descriptions}=JSON.parse(get("data").textContent);
-const dur=takes[0].hold_ms.reduce((a,b)=>a+b,0);
+const base=takes[0].hold_ms;
+const dur=base.reduce((a,b)=>a+b,0), maxMove=base[1]-takes[1].hold_ms[1];
+const transfer=get("transfer");
+let shifted=takes[1].hold_ms;
+function shiftedHolds(amount){
+ const moved=Number.isFinite(amount)?Math.min(maxMove,Math.max(0,Math.round(amount))):maxMove;
+ return base.map((v,i)=>v+(i===1?-moved:i===5?moved:0));
+}
+function bar(holds){
+ return holds.map((v,i)=>'<span class="'+poses[i]+'" style="flex:'+v+' 1 0"></span>').join("");
+}
+function setShift(amount,freeze=true){
+ if(freeze)stop();
+ shifted=shiftedHolds(amount);
+ const moved=base[1]-shifted[1];
+ transfer.value=String(moved);
+ transfer.setAttribute("aria-valuetext",moved+" milliseconds moved to landing");
+ get("strip-b").innerHTML=bar(shifted);
+ get("balance").textContent="Right take: "+shifted[1]+" ms gathering, "+shifted[5]+
+    " ms landing. The gold and blue bars show those two holds.";
+ paint(t);
+ if(freeze)summary();
+}
 const displayed=[0,0];
 const images=[get("left"),get("right")],labels=[get("a"),get("b")];
 const play=get("play"),seek=get("seek");
@@ -68,7 +101,7 @@ function paint(at){
  seek.value=String(tick);
  get("time").textContent=(tick/1000).toFixed(3)+" / "+(dur/1000).toFixed(3)+" s";
  for(let i=0;i<2;i++){
-  const next=poseAt(t,takes[i].hold_ms);
+  const next=poseAt(t,i?shifted:base);
   if(next===displayed[i])continue;
   displayed[i]=next;
   images[i].src=warm[next].src;
@@ -78,9 +111,9 @@ function paint(at){
 }
 function summary(){
  get("status").textContent="At "+(t/1000).toFixed(3)+" seconds: long gather is "+poses[displayed[0]]+
-  "; long landing is "+poses[displayed[1]]+".";
+  "; adjustable take is "+poses[displayed[1]]+".";
  seek.setAttribute("aria-valuetext",(t/1000).toFixed(3)+" seconds. Long gather: "+
-  poses[displayed[0]]+". Long landing: "+poses[displayed[1]]+".");
+  poses[displayed[0]]+". Adjustable take: "+poses[displayed[1]]+".");
 }
 function stop(){
  running=false;
@@ -107,7 +140,13 @@ play.addEventListener("click",()=>{
 seek.addEventListener("input",()=>{paint(Number(seek.value));stop();summary()});
 get("reset").addEventListener("click",()=>{stop();paint(0);play.textContent="Play both";summary()});
 seek.max=String(dur);
-paint(0);summary();get("controls").hidden=false;
+transfer.max=String(maxMove);
+get("strip-a").innerHTML=bar(base);
+transfer.addEventListener("input",()=>setShift(Number(transfer.value)));
+get("before").addEventListener("click",()=>setShift(0));
+get("split").addEventListener("click",()=>setShift(maxMove/2));
+get("after").addEventListener("click",()=>setShift(maxMove));
+setShift(maxMove,false);summary();get("controls").hidden=false;
 </script>
 </body></html>
 """

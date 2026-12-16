@@ -37,7 +37,7 @@ for(let t=0;t<=1440;t++){
 }
 click("play");verify(0);assert.equal(get("play").textContent,"Pause both");
 frame(595);verify(595);click("play");assert.equal(queue.size,0);
-assert.match(get("status").textContent,/gather is gather; long landing is land/);
+assert.match(get("status").textContent,/gather is gather; adjustable take is land/);
 now=2000;click("play");frame(2350);verify(945);
 assert.equal(get("left").src,get("right").src);
 get("seek").value="500";get("seek").ev.input();verify(500);assert.equal(queue.size,0);
@@ -46,3 +46,33 @@ assert.equal(get("play").textContent,"Replay both");assert.equal(queue.size,0);
 click("play");frame(2350+950);verify(10);
 click("reset");verify(0);assert.equal(queue.size,0);
 console.log("Seven exact shared PNGs, 2,882 frame choices, and paired seek, play, pause, reset, replay and endpoints checked.");
+const buildShift=vm.runInContext("shiftedHolds",ctx),choose=vm.runInContext("poseAt",ctx);
+let cases=0;
+for(let moved=0;moved<=350;moved++){
+ const actual=buildShift(moved);
+ const reference=[280,440-moved,65,90,70,105+moved,390];
+ assert.deepEqual([...actual],reference);
+ let at=0;
+ for(const [i,length] of reference.entries())for(let j=0;j<length;j++,at++){
+  assert.equal(choose(at,actual),i);cases++;
+ }
+ assert.equal(at,1440);
+ assert.equal(choose(at,actual),6);cases++;
+}
+assert.equal(cases,505791);
+assert.deepEqual([...buildShift(-1)],[280,440,65,90,70,105,390]);
+assert.deepEqual([...buildShift(351)],[280,90,65,90,70,455,390]);
+get("seek").value="600";get("seek").ev.input();
+assert.equal(get("right").src,urls[5]);
+click("play");assert.equal(queue.size,1);
+click("before");assert.equal(queue.size,0);assert.equal(get("seek").value,"600");
+assert.equal(get("left").src,get("right").src);
+assert.match(get("balance").textContent,/440 ms gathering, 105 ms landing/);
+click("split");
+assert.equal(get("right").src,urls[2]);assert.equal(get("left").src,urls[1]);
+assert.match(get("strip-b").innerHTML,/class="gather" style="flex:265/);
+assert.match(get("strip-b").innerHTML,/class="land" style="flex:280/);
+get("transfer").value="349";get("transfer").ev.input();assert.equal(get("right").src,urls[5]);
+assert.match(get("transfer").attrs["aria-valuetext"],/^349 milliseconds/);
+click("after");assert.equal(get("transfer").value,"350");verify(600);
+console.log("All 505,791 shift/time pairs, transfer bounds, proportional holds, and frozen-playhead edits verified.");
