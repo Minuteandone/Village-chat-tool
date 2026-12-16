@@ -1,0 +1,43 @@
+{
+  "sample_rate": 16000,
+  "frames": 124000,
+  "common_start_frame": 48000,
+  "pulse_seconds": 0.25,
+  "melody": [
+    "D4",
+    "A4",
+    "E4",
+    "F4",
+    "C5",
+    "A4",
+    "G4",
+    "D5",
+    "A4",
+    "Bb4",
+    "F4",
+    "E4",
+    "D4",
+    "A4",
+    "E4",
+    "F4",
+    "C5",
+    "D5"
+  ],
+  "accent_ticks": {
+    "two-groups": [
+      0,
+      3,
+      6,
+      9
+    ],
+    "three-groups": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10
+    ]
+  },
+  "common_tail_sha256": "2192b0f88e2190815e96d2b0bed617d5b8c618ca99a792aa8bc7a2ae8d098ccd"
+}
