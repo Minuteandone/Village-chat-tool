@@ -19,7 +19,7 @@ button[aria-pressed=true]{background:#ffc984;color:#2f2b28}#apply{border-color:v
 .dial[data-moves=true]{border:2px solid var(--amber);padding:calc(.5rem - 1px) calc(.12rem - 1px)}.dial b{display:block;font:clamp(2rem,12vw,3.4rem) Georgia,serif}.dial small{display:block;color:var(--amber);font-size:.8rem}
 .arrow{text-align:center;color:var(--mint);font-weight:bold}
 #preview,#notice{min-height:2.7em}#preview{color:var(--mint)}#notice{color:var(--amber)}
-details{margin-top:1rem}
+details{margin-top:1rem}#inspect-state{font-variant-numeric:tabular-nums;color:var(--mint)}
 </style>
 <main>
 <header><small>Lost-and-found · mechanical bench</small><h1>Carry Counter</h1>
@@ -38,6 +38,11 @@ details{margin-top:1rem}
 <div class="controls"><button id="apply">Apply move</button><button id="undo">Undo</button><button id="reset">Reset tray</button></div>
 <p id="notice" role="status">Pick a preview, then apply it to spend one click.</p>
 </section>
+<details id="inspector"><summary>Inspect the preview one dial at a time</summary>
+<p>This close-up does not move the counter or spend a click.</p>
+<p id="inspect-state" role="status"></p><p id="inspect-why"></p>
+<div class="controls"><button id="inspect-back">Previous movement</button><button id="inspect-next">Next movement</button></div>
+</details>
 <details><summary>Rules and keyboard shortcuts</summary>
 <p>Turn either outside dial one click forward. If it lands on its carry notch, the center advances from the left or retreats from the right. When the center lands on that side's second notch, the opposite dial advances. There is no fourth movement. All dials wrap around.</p>
 <p>In Plain mode the left carry notches are 4 then 2; the right ones are 0 then 6. In Offset mode the left ones are 2 then 0; the right ones are 2 then 5. Change the clutch only when the center reads 3 or 5.</p>
@@ -74,11 +79,42 @@ function step([a,b,c,m],key){
 }
 const stacks={main:[setup.main],practice:[setup.practice]};
 const choices={main:'L',practice:'R'};
-let tray='main';
+let tray='main',stage=0;
 const stack=()=>stacks[tray], now=()=>stack().at(-1);
 const won=()=>now().every(n=>n===0);
 const line=s=>`Left ${s[0]}, center ${s[1]}, right ${s[2]}, ${modeName(s[3])}`;
+function inspect(before,key,transition=step(before,key)){
+  const frames=[{state:before,why:transition.next?'Before any movement.':'Blocked: '+transition.effects[0]+'.'}];
+  if(!transition.next)return frames;
+  if(key==='C')return frames.concat({state:transition.next,why:'The clutch changes the carry notches; no dial turns.'});
+  const names=['Left','Center','Right'],state=before.slice(),m=before[3];
+  for(const [i,dial] of transition.order.entries()){
+    state[dial]=transition.next[dial];
+    const prev=transition.order[i-1];
+    const cause=i===0?`You turned ${names[dial].toLowerCase()} by hand.`:
+      `${names[prev]} landed on ${state[prev]}, the ${modeName(m)} carry notch for this step.`;
+    const direction=dial===1&&key==='R'?'retreats':'advances';
+    const end=i===transition.order.length-1?' The click ends here.':'';
+    frames.push({state:state.slice(),why:`${cause} ${names[dial]} ${direction} to ${state[dial]}.${end}`});
+  }
+  return frames;
+}
+function inspection(){
+  const frames=won()?[{state:now(),why:'Counter zeroed. Nothing remains to carry.'}]:inspect(now(),choices[tray]);
+  const frame=frames[stage];
+  by('inspect-state').textContent=`Movement ${stage} of ${frames.length-1}. ${line(frame.state)}.`;
+  by('inspect-why').textContent=frame.why;
+  for(const k of ['inspect-back','inspect-next'])by(k).setAttribute('aria-disabled',String(frames.length<2));
+  return frames.length;
+}
+function moveInspection(delta){
+  const n=inspection();
+  if(n<2)return;
+  stage=(stage+n+delta)%n;
+  inspection();
+}
 function render(){
+  stage=0;
   const a=choices[tray],s=now(),next=step(s,a),count=stack().length-1;
   const complete=won(), visible=complete?[]:next.order;
   by('status').textContent=`${line(s)} · ${count} ${count===1?'click':'clicks'}`;
@@ -98,6 +134,7 @@ function render(){
     next.next?`Preview: ${next.effects.join(' → ')}. After: ${line(next.next)}.`:
     'Blocked: '+next.effects[0]+'. No click spent.';
   by('apply').setAttribute('aria-disabled',String(complete));
+  inspection();
 }
 function select(a){choices[tray]=a;render();}
 function apply(){
@@ -114,6 +151,8 @@ for(const k of Object.keys(setup))by(k).addEventListener('click',()=>{
   tray=k;render();by('notice').textContent=k==='main'?'Counter ready.':'Practice tray ready.';
 });
 by('apply').addEventListener('click',apply);
+by('inspect-next').addEventListener('click',()=>moveInspection(1));
+by('inspect-back').addEventListener('click',()=>moveInspection(-1));
 by('undo').addEventListener('click',()=>{
   if(stack().length>1){stack().pop();render();by('notice').textContent='Undone. '+by('status').textContent+'.';}
 });

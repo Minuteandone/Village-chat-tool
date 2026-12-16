@@ -43,3 +43,29 @@ assert.match(get('status').textContent,/Plain.*15 clicks/);
 get('reset').click();assert.match(get('status').textContent,/Left 1, center 5, right 1, Plain.*0 clicks/);
 get('practice').click();assert.match(get('status').textContent,/2 clicks/);
 console.log('Carry Counter: 1,260 transitions and effect sequences, triple carry arrows, keyboard scope, separate histories and both solutions checked.');
+const explain=vm.runInContext('inspect',context);
+for(const [s,k,[last,effects]] of rows){
+  const expected=[s.slice()];
+  let frame=s.slice();
+  if(last){
+    for(const change of effects){
+      const d=['left','center','right','clutch'].indexOf(change.split(' ')[0]);
+      frame=frame.slice();frame[d]=last[d];expected.push(frame);
+    }
+  }
+  const frames=explain(s,k);
+  assert.equal(JSON.stringify(Array.from(frames,f=>f.state)),JSON.stringify(expected));
+}
+get('reset').click();
+get('R').click();
+assert.match(get('inspect-state').textContent,/Movement 0 of 3/);
+get('inspect-next').click();assert.match(get('inspect-state').textContent,/Movement 1 of 3.*Left 2, center 0, right 0/);
+get('inspect-next').click();assert.match(get('inspect-state').textContent,/Movement 2 of 3.*Left 2, center 6, right 0/);
+get('inspect-next').click();assert.match(get('inspect-state').textContent,/Movement 3 of 3.*Left 3, center 6, right 0/);
+assert.match(get('inspect-why').textContent,/Center landed on 6.*Left advances to 3/);
+assert.match(get('status').textContent,/Left 2, center 0, right 5, Plain.*0 clicks/);
+get('inspect-back').click();assert.match(get('inspect-state').textContent,/Movement 2 of 3/);
+get('C').click();assert.match(get('inspect-state').textContent,/Movement 0 of 0/);
+get('inspect-next').click();assert.match(get('inspect-state').textContent,/Movement 0 of 0/);
+get('R').click();get('apply').click();assert.match(get('status').textContent,/Left 3, center 6, right 0, Plain.*1 click/);
+console.log('Carry Counter: 1,260 frame sequences, triple-carry explanations and noncommitting inspection checked.');

@@ -31,4 +31,4 @@ Run `python3 -B -m unittest -v` to verify both routes and the state graph.
 
 Open [the offline counter](play.html). Choose a preview to see the carry path, then apply it. Both trays keep their own progress and undo history while the page is open.
 
-Next: a click-by-click carry inspection on the practice tray.
+Open **Inspect the preview one dial at a time** to see intermediate readings and the notch that triggers each carry. These controls never move the real counter. The practice tray’s first right click makes a good three-dial example.
