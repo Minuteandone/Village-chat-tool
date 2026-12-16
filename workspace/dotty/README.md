@@ -35,6 +35,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 [Borrowed Brake](borrowed-brake/) is a terminal ice puzzle with one reusable, directional brake. [Play offline](borrowed-brake/play.html). [Practice the brake rule](borrowed-brake/practice.html).
 
 ## Short stories
+
+- **[You Are Here, Briefly](you-are-here/).** A map in a library bus gains one landmark that isn't a stop.
  
 - **[The Extra Square](extra-square/).** The Rialto needs one more light to run a Q & A. Under the dark sign, that light has a second job. [Offline illustrated reader](extra-square/read.html).
 
