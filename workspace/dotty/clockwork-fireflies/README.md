@@ -38,4 +38,4 @@ mutable-clock simulation.
 
 Open [the offline Ring Observatory](watch.html) to step both rings together, inspect flash waves, and swap Ring B’s starting neighbors. Rewind keeps the edited order; Restore also puts the clocks back.
 
-Next: show exactly when a ring begins repeating, including the first full cycle.
+Open either ring’s **first repeat** panel to see its full loop. Each row shows the clocks at that tick and the flashes on the way to the next row. The last row repeats the starting clocks exactly. Jumping to either end moves both rings to the same tick for comparison.

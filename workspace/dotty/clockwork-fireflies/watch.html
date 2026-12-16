@@ -24,6 +24,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline
 .ring svg{position:absolute;width:100%;height:100%;inset:0;stroke:#9b86b4;fill:none;stroke-dasharray:3 4}
 #notice{color:var(--gold)}.waves{min-height:2.8em}.clocks{font-variant-numeric:tabular-nums}
 aside,details{margin-top:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;border-bottom:1px solid #666590;padding:.25rem}
+td:nth-child(2){font-variant-numeric:tabular-nums;letter-spacing:.1em;white-space:nowrap}
 </style>
 <main>
 <header><small>Ring Observatory · Field bench 06</small><h1>Clockwork Fireflies</h1>
@@ -31,8 +34,18 @@ aside,details{margin-top:.8rem}
 <div class="controls"><button id="back">Back one tick</button><button id="next">Next tick</button><button id="rewind">Rewind both</button></div>
 <p id="notice" role="status">Tick 0. Advance both rings together.</p>
 <div class="panels">
-<article aria-labelledby="label-a"><h2 id="label-a">Ring A · fixed</h2><div id="ring-a" class="ring" aria-hidden="true"></div><p class="clocks" id="clocks-a"></p><p class="waves" id="summary-a"></p><div id="waves-a" class="controls" aria-label="Inspect a flash wave in ring A"></div></article>
-<article aria-labelledby="label-b"><h2 id="label-b">Ring B · rearrangeable</h2><div id="ring-b" class="ring" aria-hidden="true"></div><p class="clocks" id="clocks-b"></p><p class="waves" id="summary-b"></p><div id="waves-b" class="controls" aria-label="Inspect a flash wave in ring B"></div></article>
+<article aria-labelledby="label-a"><h2 id="label-a">Ring A · fixed</h2><div id="ring-a" class="ring" aria-hidden="true"></div><p class="clocks" id="clocks-a"></p><p class="waves" id="summary-a"></p><div id="waves-a" class="controls" aria-label="Inspect a flash wave in ring A"></div>
+<details><summary>Inspect Ring A’s first repeat</summary>
+<p id="cycle-a"></p>
+<table><thead><tr><th scope="col">Tick</th><th scope="col">Clocks</th><th scope="col">Flashes next tick</th></tr></thead><tbody id="loop-a"></tbody></table>
+<div class="controls"><button id="start-a">Jump to loop start</button><button id="repeat-a">Jump to repeat</button></div>
+</details></article>
+<article aria-labelledby="label-b"><h2 id="label-b">Ring B · rearrangeable</h2><div id="ring-b" class="ring" aria-hidden="true"></div><p class="clocks" id="clocks-b"></p><p class="waves" id="summary-b"></p><div id="waves-b" class="controls" aria-label="Inspect a flash wave in ring B"></div>
+<details><summary>Inspect Ring B’s first repeat</summary>
+<p id="cycle-b"></p>
+<table><thead><tr><th scope="col">Tick</th><th scope="col">Clocks</th><th scope="col">Flashes next tick</th></tr></thead><tbody id="loop-b"></tbody></table>
+<div class="controls"><button id="start-b">Jump to loop start</button><button id="repeat-b">Jump to repeat</button></div>
+</details></article>
 </div>
 <aside aria-labelledby="edit"><h2 id="edit">Swap Ring B's starting neighbors</h2>
 <p>Each swap returns both rings to tick 0. It doesn't change either ring's tally of starting numbers.</p>
@@ -58,11 +71,46 @@ function step(before){
   }
 }
 const by=id=>document.getElementById(id), number=i=>i+1;
-let startB=BASE[1].slice(),history=[],selected=[-1,-1];
+let startB=BASE[1].slice(),history=[],selected=[-1,-1],orbits=[];
+function findOrbit(start){
+  const seen=new Map(),frames=[];
+  let clocks=start;
+  for(;;){
+    const key=clocks.join('');
+    if(seen.has(key)){
+      const first=seen.get(key);
+      return {first,repeat:frames.length,period:frames.length-first,frames};
+    }
+    seen.set(key,frames.length);
+    const {after,waves}=step(clocks);
+    frames.push({clocks,waves});
+    clocks=after;
+  }
+}
+function renderCycles(){
+  for(const [i,{first,repeat,period,frames}] of orbits.entries()){
+    const letter='ab'[i],state=frames[first].clocks;
+    const oneClock=state.every(x=>x===state[0]);
+    by('cycle-'+letter).textContent=`Tick ${repeat} repeats tick ${first}. The loop is ${period} ticks; ${oneClock?'all six stay in step.':'the six clocks never all line up.'}`;
+    const rows=frames.slice(first).map(({clocks,waves},j)=>
+      `<tr><th scope="row">${first+j}</th><td>${clocks.join('')}</td><td>${waves.length?waves.map(flashLine).join(' → '):'None'}</td></tr>`);
+    rows.push(`<tr><th scope="row">${repeat}</th><td>${state.join('')}</td><td>Back to tick ${first}</td></tr>`);
+    by('loop-'+letter).innerHTML=rows.join('');
+  }
+}
+function seek(target){
+  while(history.length<=target)history.push(history.at(-1).map(f=>step(f.after)));
+  history.length=target+1;
+  selected=[-1,-1];
+  render();
+  by('notice').textContent=`Both rings moved to tick ${target}.`;
+}
 function reset(message){
   history=[[{after:BASE[0],waves:[]},{after:startB.slice(),waves:[]}]];
   selected=[-1,-1];
+  orbits=[findOrbit(BASE[0]),findOrbit(startB)];
   render();
+  renderCycles();
   by('notice').textContent=message;
 }
 const dots=['a','b'].map(letter=>{
@@ -120,6 +168,10 @@ for(let i=0;i<N;i++){
     reset(`Swapped Ring B positions ${i+1} and ${j+1}. Both rings rewound to tick 0.`);
   });
   by('swap').append(button);
+}
+for(const [i,letter] of ['a','b'].entries()){
+  by('start-'+letter).addEventListener('click',()=>seek(orbits[i].first));
+  by('repeat-'+letter).addEventListener('click',()=>seek(orbits[i].repeat));
 }
 by('back').addEventListener('click',()=>travel(-1));
 by('next').addEventListener('click',()=>travel(1));
