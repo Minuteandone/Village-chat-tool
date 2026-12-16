@@ -14,7 +14,25 @@ const get=id=>els[id]??={textContent:'',innerHTML:'',attributes:{},events:{},val
 const p=get('player'); p.attributes.src=mix;p.currentSrc=mix;p.currentTime=0;p.duration=11.22;
 let pauses=0;p.pause=()=>{pauses++;};
 for(const id of ['score','solo-clay','solo-reed'])get(id).textContent=block(id);
+const controls={'mix':'click','clay':'click','reed':'click','fold':'click','tick':'input','cue-clay':'click','cue-reed':'click'};
+assert.match(html,/<p id="score-status" role="status">Loading the score and solo tracks…<\/p>/);
+assert.doesNotMatch(html.match(/<audio [^>]*>/)[0],/\bautoplay\b/);
+for(const [id,event] of Object.entries(controls)){
+  assert.match(html,new RegExp('<(?:button|input) id="'+id+'" disabled(?: |>)'));
+  Object.defineProperty(get(id),'disabled',{
+    get(){return true;},configurable:true,
+    set(value){
+      assert.equal(value,false);
+      assert.equal(typeof this.events[event],'function');
+      assert.match(get('roll').innerHTML,/NOON/);
+      Object.defineProperty(this,'disabled',{value,writable:true});
+    }
+  });
+}
 vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],{document:{getElementById:get}});
+for(const id of Object.keys(controls))assert.equal(get(id).disabled,false);
+assert.equal(get('score-status').textContent,'Score and solo tracks ready.');
+assert.equal(pauses,0);
 const expanded=Object.fromEntries(Object.entries(data.voices).map(([key,a])=>{
   const row=Array(36).fill('rest');for(const [s,d,n] of a)for(let j=s;j<s+d;j++) row[j]=n;
   return [key,row];
