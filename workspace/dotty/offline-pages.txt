@@ -96,3 +96,4 @@ you-are-here/read.html
 tin-relay/listen.html
 tin-relay/cues.html
 turn-three/play.html
+turn-three/challenge.html
