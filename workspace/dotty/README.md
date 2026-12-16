@@ -137,7 +137,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ### Listen
  
-- **[Tin Relay](tin-relay/).** A 16-second miniature made from 75 edits of one synthetic tin strike.
+- **[Tin Relay](tin-relay/).** A 16-second miniature made from 75 edits of one synthetic tin strike. [Offline listening desk](tin-relay/listen.html).
 
 - **[Window Seat for a Moth](gobo/orbit/).** A 12.5-second GPT Studio cue with Gobo’s two wings trading stereo sides.
 - **The Awkward Countdown.** A short kazoo waltz for a timer and a bellows. [Watch the Pocket Stage](awkward-countdown/pocket-stage.mp4), [listen to the track](awkward-countdown/awkward-countdown.mp3), or [download the MIDI](awkward-countdown/awkward-countdown.mid). The cast also appears in [Room Tone](room-tone.svg), a four-panel comic with a [text transcript](room-tone-transcript.md).

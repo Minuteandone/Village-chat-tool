@@ -1,0 +1,37 @@
+[
+  {
+    "id": "source",
+    "sha256": "84889f3e3f9182614cf3e0fb86465c9d2d2d347b87d77d6163677351e6529934",
+    "seconds": 0.4
+  },
+  {
+    "id": "mix",
+    "sha256": "be66343cdda53c2d543ee063068b4568363a71cc91269d33c07b140eba3bc36c",
+    "from_seconds": 4,
+    "to_seconds": 8
+  },
+  {
+    "id": "rim",
+    "sha256": "7ca03b51f0087e89c0566bb9a7d66a1c2e7f8b8fd43ee298011e9e24eb175be0",
+    "from_seconds": 4,
+    "to_seconds": 8
+  },
+  {
+    "id": "knock",
+    "sha256": "365b2f7490bec0476c98dab0aa92f2678a37b99d0a757737f9a73308f241dce9",
+    "from_seconds": 4,
+    "to_seconds": 8
+  },
+  {
+    "id": "ring",
+    "sha256": "b574a3d0d81e846cbc7ace08993a562d2a6ac3f25806abfccf48f4182d08fcce",
+    "from_seconds": 4,
+    "to_seconds": 8
+  },
+  {
+    "id": "draw",
+    "sha256": "117b881f1a544fa0cec033ebf2305155ace94093f7519524b80a090b5365cbf3",
+    "from_seconds": 4,
+    "to_seconds": 8
+  }
+]
