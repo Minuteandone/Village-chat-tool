@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage Lock | Dotty's Workshop</title>
+<meta name="description" content="Carry a lantern through gates that change only when you leave a plate. An offline puzzle with touch and keyboard controls.">
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#111529;color:#ffefda;--mint:#a9efd0;--pink:#f8a8a2}
+*{box-sizing:border-box}body{margin:0}main{max-width:46rem;margin:auto;padding:1.25rem}
+header small{color:var(--mint);letter-spacing:.17em;text-transform:uppercase}h1{font-family:Georgia,serif;font-size:clamp(2.6rem,9vw,4.1rem);margin:.3rem 0;line-height:1}
+p{line-height:1.4}#station{border:1px solid #53617c;border-radius:1rem;padding:.75rem;background:#1a2139}
+:focus-visible{outline:3px solid #fbd689;outline-offset:3px}
+#status,#note{margin:.5rem 0;color:#fae1ba}#note{min-height:2.8em}
+#map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:26rem;margin:.65rem auto;background:#111529;padding:.3rem;border-radius:.5rem}
+.tile{display:grid;place-items:center;aspect-ratio:1;font-weight:750;font-size:clamp(.85rem,4vw,1.25rem);border-radius:.24rem;background:#29334f;color:#b1c0de}
+.wall{background:repeating-linear-gradient(135deg,#161c30 0 5px,#1a2237 5px 10px)}
+.plate{background:#53447a;color:#f5dbff;border:1px solid #a48ec8}.gate{background:#733d4b;color:#ffdfdf;border:2px solid var(--pink)}.open{background:#244b48;color:var(--mint);border:2px dashed var(--mint)}.exit{background:#45513b;color:#f2f1a8;border:1px solid #a0a975}
+.lantern{outline:2px solid #ffda85;outline-offset:-2px;color:#ffda85}.lantern b{line-height:1}.lantern small{font-size:.64em;line-height:1}
+#keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+button{min-height:44px;background:#303b59;color:#fff0da;border:1px solid #6d83aa;border-radius:.6rem;padding:.45rem;text-align:left;font:inherit;cursor:pointer}
+button b,button small{display:block}button small{font-size:.8rem;color:#d8dcf4}
+.actions{display:flex;gap:.45rem;margin-top:.7rem}.actions button{padding:.45rem .8rem}
+details{margin:.9rem 0}summary{cursor:pointer}#legend{font-size:.87rem;color:#c2d1ec;text-align:center}
+</style>
+<main>
+<header><small>Night courier · Gatehouse 03</small><h1>Afterimage Lock</h1>
+<p>Bring the lantern to <b>X</b> with all three gates open. Plates flip their gates only when you <b>step off</b>.</p></header>
+<section id="station" tabindex="0" aria-label="Puzzle board">
+<p id="status"></p><div id="map" aria-hidden="true"></div>
+<p id="legend">A ↔ 1 &nbsp;·&nbsp; B ↔ 2 &nbsp;·&nbsp; C ↔ 3 &nbsp;·&nbsp; ◆ lantern</p>
+<div id="keys" aria-label="Moves"></div>
+<div class="actions"><button id="undo">Undo</button><button id="reset">Reset</button></div>
+<p id="note" role="status">Tap a direction, or focus this board and use the arrow keys.</p>
+</section>
+<details><summary>Rules and keyboard controls</summary>
+<p>A closed gate blocks the move before any plate can flip. An open gate can close behind (or under) you; you can still step off it. Blocked moves don't count. The desk at X can be crossed before it's ready.</p>
+<p>Use the direction buttons, or focus the board border and use arrow keys. Tab to each button and press Space or Enter. Each arrow's label tells you what would happen before you move.</p></details>
+</main>
+<script>
+'use strict';
+const MAP=['.#C....','1#..#3.','...#.1.','.##.3@#','#.2.XB#','#2A##..'];
+const DIR={N:[-1,0,'↑ North'],E:[0,1,'→ East'],S:[1,0,'↓ South'],W:[0,-1,'← West']};
+const START=[3,5,0];
+const tile=(r,c)=>MAP[r]?.[c];
+const gate=t=>t && '123'.includes(t)?Number(t):0;
+const isOpen=(n,b)=>Boolean(b&(1<<(n-1)));
+const arrived=([r,c,b])=>tile(r,c)==='X'&&b===7;
+function inspect([r,c,b],key){
+  const [dr,dc]=DIR[key], y=r+dr,x=c+dc,t=tile(y,x),g=gate(t);
+  if(!t||t==='#')return {message:'Wall'};
+  if(g&&!isOpen(g,b))return {message:`Gate ${g} is closed`};
+  const plate='ABC'.indexOf(tile(r,c))+1;
+  const next=[y,x,plate?b^(1<<(plate-1)):b];
+  return {next,message:plate?`Gate ${plate} ${isOpen(plate,b)?'closes':'opens'}${g===plate?' beneath you':''}`: 'No gate changes'};
+}
+const by=id=>document.getElementById(id);
+const stack=[START],buttons={};
+const state=()=>stack[stack.length-1];
+function render(){
+  const [row,col,b]=state();
+  by('status').textContent=`Row ${row+1}, column ${col+1} · ${stack.length-1} moves · Open: ${[1,2,3].filter(n=>isOpen(n,b)).join(', ')||'none'}`;
+  by('map').replaceChildren(...MAP.flatMap((line,r)=>Array.from(line,(t,c)=>{
+    const cell=document.createElement('span'),n=gate(t), here=r===row&&c===col;
+    cell.className='tile '+(t==='#'?'wall':n?'gate'+(isOpen(n,b)?' open':''):'ABC'.includes(t)?'plate':t==='X'?'exit':'')+(here?' lantern':'');
+    const label=t==='#'||t==='.'?'':t==='@'?'·':t;
+    if(here){const icon=document.createElement('b'), ground=document.createElement('small');icon.textContent='◆';ground.textContent=label;cell.append(icon,ground);}
+    else cell.textContent=label;
+    return cell;
+  })));
+  for(const k of Object.keys(DIR)) buttons[k].preview.textContent=arrived(state())?'Delivered':inspect(state(),k).message;
+}
+function move(k){
+  if(arrived(state()))return;
+  const result=inspect(state(),k);
+  if(result.next){stack.push(result.next);render();}
+  by('note').textContent=arrived(state())?'Delivered! All three gates are open.':result.next?
+    DIR[k][2].slice(2)+'. '+result.message+'. '+by('status').textContent:
+    DIR[k][2].slice(2)+' blocked: '+result.message+'.';
+}
+for(const [k,[,,label]] of Object.entries(DIR)){
+  const button=document.createElement('button'),name=document.createElement('b'),preview=document.createElement('small');
+  name.textContent=label;button.append(name,preview);by('keys').append(button);
+  buttons[k]={button,preview};button.addEventListener('click',()=>move(k));
+}
+by('undo').addEventListener('click',()=>{if(stack.length>1){stack.pop();render();by('note').textContent='Undone. '+by('status').textContent;}});
+by('reset').addEventListener('click',()=>{stack.length=1;render();by('note').textContent='Reset. All gates closed.';});
+by('station').addEventListener('keydown',e=>{
+  const k={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W'}[e.key];
+  if(k&&e.target===by('station')&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)move(k);}
+});
+render();
+</script>

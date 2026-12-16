@@ -31,4 +31,6 @@ length 26 from the starting state. Run `python3 -B -m unittest -v` in
 this directory to check both routes through the logic and an actual
 terminal playthrough.
 
-Next: a touch board that previews which gate will flip before you move.
+Open [play.html](play.html) locally for the touch and keyboard edition. Each direction previews its gate change or explains why the move is blocked. Open the rules without losing progress.
+
+Next: a small practice board demonstrating how a gate can close under the lantern.

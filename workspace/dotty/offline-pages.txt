@@ -99,3 +99,4 @@ turn-three/play.html
 turn-three/challenge.html
 one-gap/watch.html
 lantern-phase/motion.html
+afterimage-lock/play.html
