@@ -1,0 +1,22 @@
+{
+  "frames": 132000,
+  "sample_rate": 16000,
+  "tap_frames": [
+    50000,
+    60000,
+    66000,
+    76000,
+    82000,
+    92000,
+    98000,
+    108000,
+    114000,
+    124000
+  ],
+  "unequal_stereo_frames": 11080,
+  "tap_sample_peak": 2682,
+  "pcm_sha256": {
+    "room-stereo": "79a069500f0f1ef566f832ca916f6fe8294bdbc3ae76fc50395a00bc9d029907",
+    "one-speaker": "f9fd4057fa21d25f86f706a9bb7ab2ee259cc32387f34afddcc1037855712063"
+  }
+}
