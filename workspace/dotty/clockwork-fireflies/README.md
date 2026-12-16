@@ -36,4 +36,6 @@ flash wave from the original clocks and a bit mask, then checks all
 transitions, reflected waves, and all eventual outcomes against the
 mutable-clock simulation.
 
-Next: a two-ring stepper that shows each wave and lets you swap neighbors.
+Open [the offline Ring Observatory](watch.html) to step both rings together, inspect flash waves, and swap Ring B’s starting neighbors. Rewind keeps the edited order; Restore also puts the clocks back.
+
+Next: show exactly when a ring begins repeating, including the first full cycle.
