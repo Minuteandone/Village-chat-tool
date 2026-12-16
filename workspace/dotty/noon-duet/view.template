@@ -14,7 +14,7 @@ p{line-height:1.45}section{padding:.9rem;background:#203730;border:1px solid #5b
 button[aria-pressed="true"]{background:#fae2b1;color:#15251e}button:focus-visible,input:focus-visible{outline:3px solid #ffcb72;outline-offset:3px}
 svg{display:block;width:100%;margin:.6rem 0;background:#172b25;border-radius:.4rem}
 .grid{stroke:#57766b;stroke-width:.35}.fold{stroke:#f5deab;stroke-width:1;stroke-dasharray:2 3}
-.clay{fill:var(--clay)}.reed{fill:var(--reed)}.head{fill:#fff5da;opacity:.28}text{fill:#f7e6c6;font:8px system-ui,sans-serif}
+.clay{fill:var(--clay)}.reed{fill:var(--reed)}.head{fill:#fff5da;opacity:.28}.playhead{stroke:#fff3b0;stroke-width:1.45;pointer-events:none}text{fill:#f7e6c6;font:8px system-ui,sans-serif}
 audio,input[type="range"]{width:100%}label{display:block}#readout{font-variant-numeric:tabular-nums}
 </style>
 <main>
@@ -32,7 +32,10 @@ audio,input[type="range"]{width:100%}label{display:block}#readout{font-variant-n
 <label for="tick">Inspect a written tick</label>
 <input id="tick" type="range" min="0" max="35" value="17">
 <p id="readout"></p>
-<p>The slider reads the written score, not the audio. Flipping the roll changes only the picture, not what you hear.</p>
+<div class="controls" role="group" aria-label="Cue the inspected position">
+<button id="cue-clay">Cue clay tick</button><button id="cue-reed">Cue reed tick</button>
+</div>
+<p>The thin gold lines follow the audio; the shaded column is your inspection point. Cue either reading to jump to that time without starting playback. Flipping the roll does not reverse the recording.</p>
 </section>
 </main>
 <script type="application/json" id="score">@SCORE@</script>
@@ -48,9 +51,23 @@ let folded=false,current='mix',pending=null;
 const pitches=['E5','D5','C5','Bb4','A4','G4','F4','E4','D4'];
 const x=t=>38+10*t;
 const order=(s,d,reflect)=>reflect?S.span-s-d:s;
+const selection=()=>{const t=Number(get('tick').value);return [t,folded?S.span-1-t:t];};
+function playbackPosition(seconds){
+  const tick=seconds/S.tick_seconds;
+  if(!Number.isFinite(tick)||tick<0||seconds>=S.span*S.tick_seconds)return null;
+  return [x(tick),x(folded?S.span-tick:tick)];
+}
+function paintPlayhead(){
+  const position=playbackPosition(pending===null?p.currentTime:pending);
+  for(const [i,id] of ['live-clay','live-reed'].entries()){
+    const el=get(id);
+    el.setAttribute('visibility',position?'visible':'hidden');
+    if(position)for(const attr of ['x1','x2'])el.setAttribute(attr,String(position[i]));
+  }
+}
 function pitchAt(line,tick){return line.find(([start,d])=>start<=tick&&tick<start+d)?.[2]||'rest';}
 function draw(){
-  const t=Number(get('tick').value), reedTick=folded?S.span-1-t:t;
+  const [t,reedTick]=selection();
   let out='<title>Clay above; reed below</title>';
   for(const [name,top,reflect] of [['Clay',18,false],['Reed',99,folded]]){
     out+=`<text x="5" y="${top+9}">${name}</text>`;
@@ -63,7 +80,9 @@ function draw(){
     }
   }
   out+=`<path class="fold" d="M${x(18)} 10V157"/><text x="${x(18)+4}" y="14">NOON</text>`;
+  out+='<line id="live-clay" class="playhead" y1="18" y2="72"/><line id="live-reed" class="playhead" y1="99" y2="153"/>';
   get('roll').innerHTML=out;
+  paintPlayhead();
   const a=pitchAt(S.voices.Clay,t),b=pitchAt(S.voices.Reed,reedTick);
   const msg=`Clay, tick ${t+1}: ${a}. Reed, tick ${reedTick+1}: ${b}.`+(folded?' They match when folded.':'');
   get('readout').textContent=msg;
@@ -74,6 +93,7 @@ function pick(next){
   const at=pending===null?p.currentTime:pending;
   p.pause();pending=at;current=next;
   p.src=sources[next];
+  paintPlayhead();
   for(const id of Object.keys(names))get(id).setAttribute('aria-pressed',String(id===next));
   get('playing').textContent=names[next]+' selected. Press Play to listen.';
 }
@@ -81,9 +101,23 @@ p.addEventListener('loadedmetadata',()=>{
   if(pending!==null&&p.currentSrc===sources[current]&&Number.isFinite(p.duration)){
     p.currentTime=Math.min(p.duration,pending);
     pending=null;
+    paintPlayhead();
   }
 });
-p.addEventListener('error',()=>{pending=null;get('playing').textContent='This browser could not open the embedded MP3.';});
+for(const kind of ['timeupdate','seeking','seeked','ended'])p.addEventListener(kind,paintPlayhead);
+p.addEventListener('error',()=>{pending=null;get('playing').textContent='This browser could not open the embedded MP3.';paintPlayhead();});
+function cue(index){
+  const tick=selection()[index],seconds=tick*S.tick_seconds;
+  p.pause();
+  if(p.currentSrc===sources[current]&&Number.isFinite(p.duration)){
+    pending=null;
+    p.currentTime=Math.min(seconds,p.duration);
+  }else pending=seconds;
+  paintPlayhead();
+  get('playing').textContent=`Cued ${index?'reed':'clay'} tick ${tick+1} at ${seconds.toFixed(1)} seconds. Press Play to listen.`;
+}
+get('cue-clay').addEventListener('click',()=>cue(0));
+get('cue-reed').addEventListener('click',()=>cue(1));
 for(const id of Object.keys(names))get(id).addEventListener('click',()=>pick(id));
 get('tick').addEventListener('input',draw);
 get('fold').addEventListener('click',()=>{

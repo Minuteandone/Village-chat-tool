@@ -46,3 +46,36 @@ p.currentSrc=p.src;p.event('loadedmetadata');assert.equal(p.currentTime,5.1);ass
 assert.equal(p.currentSrc,mix);
 p.event('error');assert.match(get('playing').textContent,/could not open/);
 console.log('Noon folding score: 72 readings, identical folded geometry, three exact embedded mixes, source switching and stale metadata checked.');
+
+// Sweep all milliseconds through the written span and decay, in both modes.
+let checked=0;
+for(const fold of [true,false]){
+  if(!fold)get('fold').event('click');
+  // Use the actual initialized controls (no user-facing timer).
+  for(let ms=0;ms<=11220;ms++){
+    p.currentTime=ms/1000;p.event('timeupdate');
+    const a=get('live-clay').attributes,b=get('live-reed').attributes;
+    if(ms>=10800){
+      assert.equal(a.visibility,'hidden');assert.equal(b.visibility,'hidden');
+    }else{
+      assert.equal(a.visibility,'visible');assert.equal(b.visibility,'visible');
+      const forward=38+ms/30,reverse=398-ms/30;
+      assert(Math.abs(Number(a.x1)-forward)<1e-10);
+      assert(Math.abs(Number(b.x1)-(fold?reverse:forward))<1e-10);
+    }
+    assert.equal(get('tick').value,35);
+    checked++;
+  }
+  for(let t=0;t<36;t++){
+    get('tick').value=t;get('tick').event('input');
+    get('cue-clay').event('click');assert(Math.abs(p.currentTime-.3*t)<1e-10);
+    get('cue-reed').event('click');assert(Math.abs(p.currentTime-.3*(fold?35-t:t))<1e-10);
+    assert.equal(get('tick').value,t);
+  }
+}
+get('clay').event('click');
+get('tick').value=0;get('tick').event('input');
+get('cue-clay').event('click');
+p.currentSrc=p.src;p.event('loadedmetadata');
+assert.equal(p.currentTime,0);
+console.log(`Noon: ${checked} playback samples, 144 cues, stationary inspector and queued zero cue checked.`);

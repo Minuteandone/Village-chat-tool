@@ -25,4 +25,4 @@ both WAV and decoded MP3. The checked-in MP3 has 11.22 seconds of audio.
 
 Open [the offline folding score](listen.html) to flip the reed roll and hear either voice alone. The graphical flip does not change the audio. All three tracks use the same timeline; switching pauses at the current position.
 
-Next: link the written position and listening time without making the score inspector jump under your finger.
+The gold playheads run in opposite directions when folded. The score slider stays put while the recording plays; either cue button moves the audio to the selected voice’s written tick and pauses there.
