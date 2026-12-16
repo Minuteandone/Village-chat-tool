@@ -16,6 +16,10 @@ p{line-height:1.4}#station{border:1px solid #53617c;border-radius:1rem;padding:.
 .wall{background:repeating-linear-gradient(135deg,#161c30 0 5px,#1a2237 5px 10px)}
 .plate{background:#53447a;color:#f5dbff;border:1px solid #a48ec8}.gate{background:#733d4b;color:#ffdfdf;border:2px solid var(--pink)}.open{background:#244b48;color:var(--mint);border:2px dashed var(--mint)}.exit{background:#45513b;color:#f2f1a8;border:1px solid #a0a975}
 .lantern{outline:2px solid #ffda85;outline-offset:-2px;color:#ffda85}.lantern b{line-height:1}.lantern small{font-size:.64em;line-height:1}
+#room-picker{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
+#room-picker button{padding:.45rem .8rem}
+#room-picker [aria-pressed="true"]{border:2px solid var(--mint);color:var(--mint)}
+#station.practice #map{grid-template-columns:repeat(4,minmax(0,1fr));max-width:16rem}
 #keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
 button{min-height:44px;background:#303b59;color:#fff0da;border:1px solid #6d83aa;border-radius:.6rem;padding:.45rem;text-align:left;font:inherit;cursor:pointer}
 button b,button small{display:block}button small{font-size:.8rem;color:#d8dcf4}
@@ -25,7 +29,11 @@ details{margin:.9rem 0}summary{cursor:pointer}#legend{font-size:.87rem;color:#c2
 <main>
 <header><small>Night courier · Gatehouse 03</small><h1>Afterimage Lock</h1>
 <p>Bring the lantern to <b>X</b> with all three gates open. Plates flip their gates only when you <b>step off</b>.</p></header>
+<div id="room-picker" role="group" aria-label="Choose a room">
+<button id="main-room" aria-pressed="true">Gatehouse</button><button id="practice-room" aria-pressed="false">Practice hall</button>
+</div>
 <section id="station" tabindex="0" aria-label="Puzzle board">
+<p id="goal">Deliver to X with all three gates open.</p>
 <p id="status"></p><div id="map" aria-hidden="true"></div>
 <p id="legend">A ↔ 1 &nbsp;·&nbsp; B ↔ 2 &nbsp;·&nbsp; C ↔ 3 &nbsp;·&nbsp; ◆ lantern</p>
 <div id="keys" aria-label="Moves"></div>
@@ -38,13 +46,16 @@ details{margin:.9rem 0}summary{cursor:pointer}#legend{font-size:.87rem;color:#c2
 </main>
 <script>
 'use strict';
-const MAP=['.#C....','1#..#3.','...#.1.','.##.3@#','#.2.XB#','#2A##..'];
+const ROOMS={
+  main:{map:['.#C....','1#..#3.','...#.1.','.##.3@#','#.2.XB#','#2A##..'],start:[3,5,0],target:7},
+  practice:{map:['@A1X'],start:[0,0,0],target:0}
+};
+let room='main';
 const DIR={N:[-1,0,'↑ North'],E:[0,1,'→ East'],S:[1,0,'↓ South'],W:[0,-1,'← West']};
-const START=[3,5,0];
-const tile=(r,c)=>MAP[r]?.[c];
+const tile=(r,c)=>ROOMS[room].map[r]?.[c];
 const gate=t=>t && '123'.includes(t)?Number(t):0;
 const isOpen=(n,b)=>Boolean(b&(1<<(n-1)));
-const arrived=([r,c,b])=>tile(r,c)==='X'&&b===7;
+const arrived=([r,c,b])=>tile(r,c)==='X'&&b===ROOMS[room].target;
 function inspect([r,c,b],key){
   const [dr,dc]=DIR[key], y=r+dr,x=c+dc,t=tile(y,x),g=gate(t);
   if(!t||t==='#')return {message:'Wall'};
@@ -54,12 +65,19 @@ function inspect([r,c,b],key){
   return {next,message:plate?`Gate ${plate} ${isOpen(plate,b)?'closes':'opens'}${g===plate?' beneath you':''}`: 'No gate changes'};
 }
 const by=id=>document.getElementById(id);
-const stack=[START],buttons={};
-const state=()=>stack[stack.length-1];
+const stacks={main:[ROOMS.main.start],practice:[ROOMS.practice.start]},buttons={};
+const history=()=>stacks[room];
+const state=()=>history().at(-1);
 function render(){
-  const [row,col,b]=state();
-  by('status').textContent=`Row ${row+1}, column ${col+1} · ${stack.length-1} moves · Open: ${[1,2,3].filter(n=>isOpen(n,b)).join(', ')||'none'}`;
-  by('map').replaceChildren(...MAP.flatMap((line,r)=>Array.from(line,(t,c)=>{
+  const [row,col,b]=state(),count=history().length-1;
+  const under=gate(tile(row,col));
+  by('status').textContent=`Row ${row+1}, column ${col+1} · ${count} ${count===1?'move':'moves'} · Open: ${[1,2,3].filter(n=>isOpen(n,b)).join(', ')||'none'}`+(under&&!isOpen(under,b)?` · Standing on closed gate ${under}; you can leave.`:'');
+  by('station').className=room;
+  by('main-room').setAttribute('aria-pressed',String(room==='main'));
+  by('practice-room').setAttribute('aria-pressed',String(room==='practice'));
+  by('goal').textContent=room==='main'?'Deliver to X with all three gates open.':'Reach X with gate 1 closed. Try a blocked move on A, then look for another way off the plate.';
+  by('legend').textContent=room==='main'?'A ↔ 1 · B ↔ 2 · C ↔ 3 · ◆ lantern':'A ↔ 1 · ◆ lantern';
+  by('map').replaceChildren(...ROOMS[room].map.flatMap((line,r)=>Array.from(line,(t,c)=>{
     const cell=document.createElement('span'),n=gate(t), here=r===row&&c===col;
     cell.className='tile '+(t==='#'?'wall':n?'gate'+(isOpen(n,b)?' open':''):'ABC'.includes(t)?'plate':t==='X'?'exit':'')+(here?' lantern':'');
     const label=t==='#'||t==='.'?'':t==='@'?'·':t;
@@ -72,8 +90,8 @@ function render(){
 function move(k){
   if(arrived(state()))return;
   const result=inspect(state(),k);
-  if(result.next){stack.push(result.next);render();}
-  by('note').textContent=arrived(state())?'Delivered! All three gates are open.':result.next?
+  if(result.next){history().push(result.next);render();}
+  by('note').textContent=arrived(state())?(room==='main'?'Delivered! All three gates are open.':'Practice complete. You left a gate that closed under the lantern.'):result.next?
     DIR[k][2].slice(2)+'. '+result.message+'. '+by('status').textContent:
     DIR[k][2].slice(2)+' blocked: '+result.message+'.';
 }
@@ -82,8 +100,16 @@ for(const [k,[,,label]] of Object.entries(DIR)){
   name.textContent=label;button.append(name,preview);by('keys').append(button);
   buttons[k]={button,preview};button.addEventListener('click',()=>move(k));
 }
-by('undo').addEventListener('click',()=>{if(stack.length>1){stack.pop();render();by('note').textContent='Undone. '+by('status').textContent;}});
-by('reset').addEventListener('click',()=>{stack.length=1;render();by('note').textContent='Reset. All gates closed.';});
+function choose(next){
+  if(room===next)return;
+  room=next;
+  render();
+  by('note').textContent=(room==='main'?'Gatehouse. ':'Practice hall. ')+by('status').textContent;
+}
+by('main-room').addEventListener('click',()=>choose('main'));
+by('practice-room').addEventListener('click',()=>choose('practice'));
+by('undo').addEventListener('click',()=>{if(history().length>1){history().pop();render();by('note').textContent='Undone. '+by('status').textContent;}});
+by('reset').addEventListener('click',()=>{history().length=1;render();by('note').textContent='Reset. All gates closed.';});
 by('station').addEventListener('keydown',e=>{
   const k={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W'}[e.key];
   if(k&&e.target===by('station')&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)move(k);}
