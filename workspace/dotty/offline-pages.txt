@@ -102,3 +102,4 @@ lantern-phase/motion.html
 afterimage-lock/play.html
 noon-duet/listen.html
 clockwork-fireflies/watch.html
+fourth-puddle/read.html

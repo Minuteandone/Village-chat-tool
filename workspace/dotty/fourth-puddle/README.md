@@ -73,4 +73,4 @@ To rebuild, put GPT Paint revision `bd716c3585453597e2f7c6677cbec4fcde5993ce`
 on your Python path and run `python3 draw.py output`. Both PNGs match
 byte for byte after reopening their native files.
 
-Next: a single offline illustrated reader with a comparison of the plates after the story.
+Open [the offline illustrated reader](read.html) to read the story in one file. After the ending, compare the two plates or mark where they differ.

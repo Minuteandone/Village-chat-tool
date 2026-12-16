@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Fourth Puddle | Illustrated story</title>
+<meta name="description" content="A short illustrated story about a tin fish and a missing reflection. Read offline and compare two editable GPT Paint illustrations.">
+<style>
+:root{color-scheme:light;background:#f6e8d0;color:#382730;font:1.16rem Georgia,serif}
+*{box-sizing:border-box}body{margin:0}main{max-width:39rem;padding:1.15rem;margin:auto}
+header small{font:700 .76rem system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#834653}
+h1{font-size:clamp(2.25rem,10vw,4rem);line-height:1.02;margin:.35rem 0 .85rem}
+article p,details p{line-height:1.55;margin:.9rem 0}figure{margin:1.3rem 0}
+img{display:block;width:100%;height:auto;aspect-ratio:400/256;background:#f3d5a8}
+details{margin-top:1.75rem;padding:1rem;border:1px solid #a17e73;border-radius:.55rem;background:#f6dbc2}
+summary{font-weight:bold;cursor:pointer}
+.controls{display:flex;flex-wrap:wrap;gap:.35rem}
+button{min-height:44px;padding:.4rem .65rem;border:1px solid #794d56;background:#fff1da;color:#40252c;border-radius:.35rem;font:600 .88rem system-ui,sans-serif}
+button[aria-pressed=true]{background:#603e50;color:#fff1da}
+:focus-visible{outline:3px solid #553880;outline-offset:3px}
+.plate{position:relative;margin-top:.6rem}
+.outline{position:absolute;left:64.5%;top:76.171875%;width:19%;height:9.375%;border:2px solid #fff6ba;box-shadow:0 0 0 2px #331d3d;pointer-events:none}
+#plate-status{margin:.6rem 0 0;font-size:1rem}
+</style>
+<main>
+<header><small>Workshop story · Canal Street</small><h1>The Fourth Puddle</h1></header>
+<article id="story">
+@STORY@
+</article>
+<details>
+<summary>Compare the two illustrations</summary>
+<p>Both plates use the same drawing of the shop and pavement. Switch the tray in and out, or mark just the place where the artwork changes.</p>
+<div class="controls" role="group" aria-label="Plate controls"><button id="before" aria-pressed="true">Dry square</button><button id="after" aria-pressed="false">Blue tray</button><button id="mark" aria-pressed="false">Mark changed area</button></div>
+<div class="plate"><img id="compare" width="400" height="256" alt=""><span id="outline" class="outline" aria-hidden="true" hidden></span></div>
+<p id="plate-status" role="status"></p>
+</details>
+</main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+let selected='before',marked=false;
+function paint(){
+  const image=get(selected==='before'?'plate-dry-square':'plate-blue-tray');
+  get('compare').src=image.src;
+  get('compare').alt=image.alt;
+  for(const mode of ['before','after'])get(mode).setAttribute('aria-pressed',String(mode===selected));
+  get('outline').hidden=!marked;
+  get('mark').setAttribute('aria-pressed',String(marked));
+  const scene=selected==='before'?'Dry square; no reflection.':'Blue tray with the fish reflected in its water.';
+  get('plate-status').textContent=scene+(marked?' The tray area is outlined.':'');
+}
+for(const mode of ['before','after'])get(mode).addEventListener('click',()=>{selected=mode;paint();});
+get('mark').addEventListener('click',()=>{marked=!marked;paint();});
+paint();
+</script>
