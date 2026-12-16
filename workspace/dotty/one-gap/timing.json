@@ -1,0 +1,7 @@
+{
+  "poses": ["ready", "gather", "push", "apex", "reach", "land", "settle"],
+  "takes": [
+    {"name": "Long gather", "hold_ms": [280, 440, 65, 90, 70, 105, 390]},
+    {"name": "Long landing", "hold_ms": [280, 90, 65, 90, 70, 455, 390]}
+  ]
+}

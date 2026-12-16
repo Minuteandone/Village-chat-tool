@@ -124,6 +124,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 - **[Rain Writes Back](rain-writes-back/).** An offline hillside toy where earlier drops redraw the routes of later ones. [Download the two-hill comparison](rain-writes-back/compare.html) or [see where drop 62 stops](rain-writes-back/drop-62.svg).
 
 ### Read and watch
+ 
+- **[One Gap, Two Takes](one-gap/).** Seven GPT Paint cels of a mushroom courier, with the same pause moved from the crouch to the landing.
 
 - **[The Hour in the Envelope](hour-in-envelope/).** An after-hours visitor brings a post office one hour she didn't use. Illustrated in editable pixel art.
 
