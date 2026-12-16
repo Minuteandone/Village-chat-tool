@@ -4,8 +4,8 @@ const source=readFileSync('play.html','utf8').match(/<script>([\s\S]*?)<\/script
 const elements={};
 const get=k=>elements[k]??={setAttribute(){},focus(){},events:{},addEventListener(k,f){this.events[k]=f;}};
 const ctx=vm.createContext({document:{getElementById:get}});
-vm.runInContext(source+'\nthis.model={F,preview,won,initial};',ctx);
-const {F,preview,won,initial}=ctx.model;
+vm.runInContext(source+'\nthis.model={F,preview,won,initial,rowText};',ctx);
+const {F,preview,won,initial,rowText}=ctx.model;
 const py=execFileSync(process.argv[2]||'python3',['-B','-c',`
 import footprints as g,json
 states,_=g.census()
@@ -30,6 +30,33 @@ for(const [pos,warm,done,...replies] of rows){
   assert.deepEqual([a.pos,a.warm,Array.from(a.path),a.cause==='warm tile'],[p,m,path,old]);
  }
 }
+// Independently check every visible label against the terminal floor and warm mask.
+let labels=0;
+for(const [pos,warm,done,...replies] of rows){
+ for(const [landing, ,track] of replies){
+  for(let y=0;y<floor.length;y++){
+   const fields=rowText({pos,warm},{pos:landing,path:track},y).slice(0,-1).split('; ');
+   assert.equal(fields.length,6);
+   for(let x=0;x<6;x++){
+    const i=y*6+x,c=floor[y][x],warmTile=(warm>>>i)&1;
+    const kind=({'#':'wall','X':'exit','A':'beacon A','B':'beacon B','C':'beacon C'})[c]??'floor';
+    const expected=['Column '+(x+1)+': '+(c==='#'?'':warmTile?'warm ':'cold ')+kind];
+    if(i===pos)expected.push('you are here');
+    if(track.includes(i))expected.push(i===landing?'preview landing':'preview path');
+    assert.equal(fields[x],expected.join(', '));labels++;
+   }
+  }
+ }
+}
+assert.match(get('row-5').textContent,/warm floor, you are here/);
+get('N').events.click();
+assert.match(get('row-4').textContent,/cold beacon B, preview landing/);
+get('apply').events.click();
+assert.match(get('row-4').textContent,/warm beacon B, you are here/);
+get('undo').events.click();
+assert.match(get('row-4').textContent,/cold beacon B/);
+get('reset').events.click();
+console.log(labels+' text map labels checked, plus live-state rendering in simulation.');
 const status=()=>get('state').textContent;
 get('E').events.click(); assert.match(get('preview').textContent,/blocked/); assert(get('apply').disabled);
 for(const d of 'NSWNSEWWWSSE'){

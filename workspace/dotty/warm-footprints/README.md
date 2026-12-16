@@ -31,3 +31,6 @@ to reveal the route.
 Open [the offline board](play.html) to see each slide’s path and landing
 before committing it. It works with buttons or the keyboard. The dashed
 outline marks the path; a solid outline marks the landing.
+
+Open **Read the floor map** to inspect warmth, beacons, walls and the
+current slide preview as text. Reading the map never commits a slide.

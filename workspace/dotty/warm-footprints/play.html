@@ -9,6 +9,7 @@
 *{box-sizing:border-box}body{margin:0;color:#e9f3ee;background:#101b22;font:1rem/1.45 system-ui,sans-serif}main{max-width:34rem;margin:auto;padding:1rem}h1{line-height:1.1;margin:.25rem 0}p{margin:.65rem 0}.eyebrow{color:#8cddd1;letter-spacing:.12em;font-size:.75rem;text-transform:uppercase}
 section{padding:.65rem;border:1px solid #4d6d77;border-radius:.55rem}button{background:#223d48;color:#e9f3ee;border:1px solid #61909b;border-radius:.35rem;min-height:44px;padding:.35rem;font:inherit}button[aria-pressed=true]{background:#afeeee;color:#102326}button:disabled{opacity:.6}button:focus-visible,summary:focus-visible,section:focus-visible{outline:3px solid #fcd18a;outline-offset:3px}
 #floor{display:grid;grid-template-columns:repeat(6,1fr);gap:.2rem;max-width:23rem;margin:.55rem auto}.tile{display:grid;place-content:center;aspect-ratio:1.2;background:#203f4e;border:2px solid transparent;border-radius:.22rem;position:relative;font-weight:700}.wall{background:#0d171c}.warm{background:#4c4532;color:#ffe4a3}.trail{border:2px dashed #88e9ef}.landing{border:3px solid #88e9ef}.player{color:#112028;background:#fcd18a}.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem}.actions{display:flex;flex-wrap:wrap;gap:.3rem}#apply{min-width:6rem}#preview{min-height:3em}.small{font-size:.88rem;color:#cbddd9}summary{cursor:pointer;min-height:44px;padding:.55rem 0}
+#text-map dl{margin:.2rem 0 .7rem}#text-map dt{font-weight:700;margin-top:.5rem}#text-map dd{margin:0;color:#cbddd9}
 </style>
 </head>
 <body><main>
@@ -23,6 +24,7 @@ section{padding:.65rem;border:1px solid #4d6d77;border-radius:.55rem}button{back
 <p id="preview" role="status"></p>
 <div class="actions"><button id="apply" disabled>Slide</button><button id="undo" disabled>Undo</button><button id="reset">Reset</button></div>
 </section>
+<details id="text-map"><summary>Read the floor map</summary><p>Rows run from top to bottom, columns from left to right. An uncommitted preview marks its path and landing without warming the floor yet.</p><dl><dt>Row 1</dt><dd id="row-1"></dd><dt>Row 2</dt><dd id="row-2"></dd><dt>Row 3</dt><dd id="row-3"></dd><dt>Row 4</dt><dd id="row-4"></dd><dt>Row 5</dt><dd id="row-5"></dd></dl></details>
 <details><summary>Rules and keyboard</summary><p>Choose a direction to preview without moving. The preview shows the landing and why you stop. Slide commits the move. Undo restores the floor to its earlier warmth. You never stop on your own starting square during a slide unless you come back to it later.</p><p>With the board itself focused, arrows select a direction and Enter slides. Outside the board, those keys keep their usual behavior. Lowercase letters show warmed beacons and exit tiles.</p></details>
 </main>
 <script>
@@ -55,6 +57,15 @@ const by=id=>document.getElementById(id);
 const history=[initial];
 let direction=null;
 const current=()=>history.at(-1);
+function rowText(state,cue,y){
+  return [...F[y]].map((cell,x)=>{
+    const i=6*y+x,hot=Boolean(state.warm&bit(i));
+    const label=cell==='#'?'wall':(hot?'warm ':'cold ')+(cell==='X'?'exit':'ABC'.includes(cell)?'beacon '+cell:'floor');
+    let note=state.pos===i?', you are here':'';
+    if(cue?.path.includes(i))note+=cue.pos===i?', preview landing':', preview path';
+    return 'Column '+(x+1)+': '+label+note;
+  }).join('; ')+'.';
+}
 function render(){
   const s=current(), done=won(s), cue=direction&&!done?preview(s,direction):null;
   const cold=beacons.filter(n=>!(s.warm&bit(n))).map(n=>flat[n]).sort().join(', ');
@@ -69,6 +80,7 @@ function render(){
     !cue?'Choose a direction to preview.':
     !cue.path.length?names[direction]+': blocked by a wall.':
     names[direction]+': '+cue.path.length+' '+(cue.path.length===1?'tile':'tiles')+' to '+place(cue.pos)+'; stops '+(cue.cause==='wall'?'at the wall.':'on an old footprint.');
+  for(let y=0;y<F.length;y++)by('row-'+(y+1)).textContent=rowText(s,cue,y);
   by('apply').disabled=!cue?.path.length;
   by('undo').disabled=history.length===1;
   for(const key of Object.keys(offsets)){
