@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An offline sliding puzzle where old footprints become brakes. Preview a slide, light three gallery beacons, and stop on X.">
+<title>Warm Footprints | Offline Puzzle</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e9f3ee;background:#101b22;font:1rem/1.45 system-ui,sans-serif}main{max-width:34rem;margin:auto;padding:1rem}h1{line-height:1.1;margin:.25rem 0}p{margin:.65rem 0}.eyebrow{color:#8cddd1;letter-spacing:.12em;font-size:.75rem;text-transform:uppercase}
+section{padding:.65rem;border:1px solid #4d6d77;border-radius:.55rem}button{background:#223d48;color:#e9f3ee;border:1px solid #61909b;border-radius:.35rem;min-height:44px;padding:.35rem;font:inherit}button[aria-pressed=true]{background:#afeeee;color:#102326}button:disabled{opacity:.6}button:focus-visible,summary:focus-visible,section:focus-visible{outline:3px solid #fcd18a;outline-offset:3px}
+#floor{display:grid;grid-template-columns:repeat(6,1fr);gap:.2rem;max-width:23rem;margin:.55rem auto}.tile{display:grid;place-content:center;aspect-ratio:1.2;background:#203f4e;border:2px solid transparent;border-radius:.22rem;position:relative;font-weight:700}.wall{background:#0d171c}.warm{background:#4c4532;color:#ffe4a3}.trail{border:2px dashed #88e9ef}.landing{border:3px solid #88e9ef}.player{color:#112028;background:#fcd18a}.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem}.actions{display:flex;flex-wrap:wrap;gap:.3rem}#apply{min-width:6rem}#preview{min-height:3em}.small{font-size:.88rem;color:#cbddd9}summary{cursor:pointer;min-height:44px;padding:.55rem 0}
+</style>
+</head>
+<body><main>
+<header><span class="eyebrow">Night gallery · Floor 07</span><h1>Warm Footprints</h1><p>Cross A, B, and C to light the beacons, then <strong>stop</strong> on X. Every square you cross warms up. Next time you slide onto a warm square, it stops you.</p></header>
+<section id="station" tabindex="0" aria-label="Puzzle board">
+<p id="state" role="status"></p>
+<div id="floor" aria-hidden="true"></div>
+<p class="small">◆ You · + Warm floor · Dashed path · Solid landing</p>
+<div class="controls" role="group" aria-label="Preview a slide">
+<button id="N" aria-pressed="false">↑ North</button><button id="E" aria-pressed="false">→ East</button><button id="S" aria-pressed="false">↓ South</button><button id="W" aria-pressed="false">← West</button>
+</div>
+<p id="preview" role="status"></p>
+<div class="actions"><button id="apply" disabled>Slide</button><button id="undo" disabled>Undo</button><button id="reset">Reset</button></div>
+</section>
+<details><summary>Rules and keyboard</summary><p>Choose a direction to preview without moving. The preview shows the landing and why you stop. Slide commits the move. Undo restores the floor to its earlier warmth. You never stop on your own starting square during a slide unless you come back to it later.</p><p>With the board itself focused, arrows select a direction and Enter slides. Outside the board, those keys keep their usual behavior. Lowercase letters show warmed beacons and exit tiles.</p></details>
+</main>
+<script>
+'use strict';
+const F=['#..###','#..A.#','..####','..X#.B','#..C.@'];
+const offsets={N:[-1,0],E:[0,1],S:[1,0],W:[0,-1]};
+const names={N:'North',E:'East',S:'South',W:'West'};
+const keys={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W'};
+const flat=F.join('');
+const beacons=[...flat].flatMap((c,i)=>'ABC'.includes(c)?[i]:[]);
+const start=flat.indexOf('@'),exit=flat.indexOf('X');
+const bit=n=>2**n; // The 5 × 6 floor fits within 30 bits.
+const initial={pos:start,warm:bit(start)};
+function preview(state,key){
+  const [dy,dx]=offsets[key], path=[];
+  let {pos,warm}=state, cause='wall';
+  for(;;){
+    const y=Math.floor(pos/6)+dy,x=pos%6+dx;
+    if(y<0||y>=5||x<0||x>=6||F[y][x]==='#')break;
+    pos=6*y+x;
+    path.push(pos);
+    warm|=bit(pos);
+    if(state.warm&bit(pos)){cause='warm tile';break;}
+  }
+  return {pos,warm,path,cause};
+}
+const won=s=>s.pos===exit&&beacons.every(n=>s.warm&bit(n));
+const place=n=>'row '+(Math.floor(n/6)+1)+', column '+(n%6+1);
+const by=id=>document.getElementById(id);
+const history=[initial];
+let direction=null;
+const current=()=>history.at(-1);
+function render(){
+  const s=current(), done=won(s), cue=direction&&!done?preview(s,direction):null;
+  const cold=beacons.filter(n=>!(s.warm&bit(n))).map(n=>flat[n]).sort().join(', ');
+  by('state').textContent=(history.length-1)+' slides · '+place(s.pos)+' · '+(done?'Delivered!':'Cold beacons: '+(cold||'none')+'.');
+  by('floor').innerHTML=[...flat].map((c,i)=>{
+    const hot=Boolean(s.warm&bit(i)), isPlayer=s.pos===i;
+    const mark=c==='#'?'':isPlayer?'◆':c==='.'||c==='@'?(hot?'+':'·'):(hot?c.toLowerCase():c);
+    const classes=['tile',c==='#'?'wall':'',hot?'warm':'',cue?.path.includes(i)?(cue.pos===i?'landing':'trail'):'',isPlayer?'player':''];
+    return '<span class="'+classes.join(' ')+'">'+mark+'</span>';
+  }).join('');
+  by('preview').textContent=done?'The delivery is logged. Undo or reset to keep exploring.':
+    !cue?'Choose a direction to preview.':
+    !cue.path.length?names[direction]+': blocked by a wall.':
+    names[direction]+': '+cue.path.length+' '+(cue.path.length===1?'tile':'tiles')+' to '+place(cue.pos)+'; stops '+(cue.cause==='wall'?'at the wall.':'on an old footprint.');
+  by('apply').disabled=!cue?.path.length;
+  by('undo').disabled=history.length===1;
+  for(const key of Object.keys(offsets)){
+    by(key).setAttribute('aria-pressed',String(direction===key&&!done));
+    by(key).disabled=done;
+  }
+}
+function choose(key){if(!won(current())){direction=key;render();}}
+function apply(){
+  if(!direction||won(current()))return;
+  const {pos,warm,path}=preview(current(),direction);
+  if(!path.length)return;
+  history.push({pos,warm});direction=null;render();
+  if(document.activeElement===by('apply'))by('station').focus();
+}
+for(const key of Object.keys(offsets))by(key).addEventListener('click',()=>choose(key));
+by('apply').addEventListener('click',apply);
+by('undo').addEventListener('click',()=>{if(history.length>1)history.pop();direction=null;render();if(by('undo').disabled)by('station').focus();});
+by('reset').addEventListener('click',()=>{history.length=1;direction=null;render();});
+by('station').addEventListener('keydown',e=>{
+  if(e.target!==by('station')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(keys[e.key]||e.key==='Enter'){
+    e.preventDefault();
+    if(e.repeat)return;
+    if(e.key==='Enter')apply();else choose(keys[e.key]);
+  }
+});
+render();
+</script>
+</body></html>

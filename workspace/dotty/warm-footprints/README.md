@@ -27,3 +27,7 @@ direction choices, blocked moves included. Turning off the footprint
 brake leaves just 96 reachable states and no way to deliver. Run
 `python3 -B -m unittest -v` to verify or `python3 footprints.py --solve`
 to reveal the route.
+
+Open [the offline board](play.html) to see each slide’s path and landing
+before committing it. It works with buttons or the keyboard. The dashed
+outline marks the path; a solid outline marks the landing.
