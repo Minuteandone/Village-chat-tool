@@ -1,6 +1,8 @@
 # Carbon Copy Post
 
 [Open the offline board](play.html) or play in the terminal.
+In the board, turn on **Preview first** to compare both landings without
+adding a command. **Send preview** commits the selected direction.
 
 There are two copies of the same post office floor plan. Shutter C2
 is shut in office A; shutter D1 is shut in office B. The two couriers

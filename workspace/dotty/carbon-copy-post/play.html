@@ -11,7 +11,7 @@ main{max-width:46rem;margin:auto;padding:clamp(.6rem,3vw,1.7rem)}header{border-t
 small{font-weight:700;letter-spacing:.16em}h1{font:700 clamp(2rem,7vw,3.5rem)/1 Georgia,serif;margin:.28em 0}header p{max-width:40em;margin:.6em 0}
 .control{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:.6rem}
 .actions{display:flex;flex-wrap:wrap;gap:.35rem}button{font:inherit;min-width:3rem;min-height:2.8rem;padding:.33rem .65rem;border:1px solid var(--teal);background:#fff;color:var(--ink);border-radius:.35rem;font-weight:650;cursor:pointer}
-button[data-dir]{background:#e6f3ed}button:disabled{opacity:.49;cursor:default}
+button[data-dir]{background:#e6f3ed}button[aria-pressed=true]{background:#214967;color:white}button:disabled{opacity:.49;cursor:default}
 :focus-visible{outline:3px solid #bd5417;outline-offset:2px}
 #status{margin:.5rem 0 0;min-height:3em}#count{font-weight:700;margin:.35em 0}
 .boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.36rem,2vw,1rem);margin:.7rem 0}
@@ -20,7 +20,7 @@ table{table-layout:fixed;width:100%;border-spacing:2px;text-align:center;font-si
 caption{font-weight:800;text-align:left;padding:0 .25rem}th:first-child{width:10%}td{height:clamp(1.35rem,5.8vw,2.75rem);border-radius:.2rem;background:#edebdc;font-weight:800;border:1px solid #e1ddcc}
 td.wall{background:#40535a;color:white}td.shutter{background:#7d3c1b;color:white}td.open{border:2px dashed #a55b2f}
 td.stamp{background:#f5dca5}td.desk{background:#cae5da}td.here{outline:2px solid var(--teal);outline-offset:-2px;background:#d5f4ea;color:#103b36}
-.office p{font-size:.78rem;margin:.25rem;min-height:2.4em}
+td.preview{outline:2px dashed #174765;outline-offset:-3px;background:#e3edf8;color:#102f49}td.here.preview{outline:3px dotted #8b351c;background:#f6dacb;color:#412014} .office p{font-size:.78rem;margin:.25rem;min-height:2.4em}
 .legend,details{font-size:.88rem}.ribbon{margin:.45rem 0;border-block:1px dashed #8b958f;padding:.35rem 0}
 code{overflow-wrap:anywhere;letter-spacing:.09em}summary{cursor:pointer;margin:.6rem 0}
 @media(max-width:350px){.office{padding:.17rem}table{border-spacing:1px}}
@@ -34,6 +34,7 @@ code{overflow-wrap:anywhere;letter-spacing:.09em}summary{cursor:pointer;margin:.
 <button type="button" data-dir="N" disabled>↑ N</button><button type="button" data-dir="E" disabled>→ E</button><button type="button" data-dir="S" disabled>↓ S</button><button type="button" data-dir="W" disabled>← W</button>
 <button type="button" id="undo" disabled>Undo</button><button type="button" id="reset" disabled>Reset</button>
 </div>
+<div class="actions" style="margin-top:.4rem"><button type="button" id="inspect" aria-pressed="false" disabled>Preview first</button><button type="button" id="send" disabled>Send preview</button></div>
 <p id="count">0 commands · target 21</p>
 <p id="status" role="status">Loading the floor plans…</p>
 </section>
@@ -42,9 +43,9 @@ code{overflow-wrap:anywhere;letter-spacing:.09em}summary{cursor:pointer;margin:.
 <section class="office"><table id="office-a"><caption>Office A</caption></table><p id="receipt-a"></p></section>
 <section class="office"><table id="office-b"><caption>Office B</caption></table><p id="receipt-b"></p></section>
 </div>
-<p class="legend">@ courier · P stamp · D desk · × wall · ▧ shut · □ open</p>
+<p class="legend">@ courier · P stamp · D desk · × wall · ▧ shut · □ open · → preview</p>
 <p class="ribbon">Ribbon: <code id="ribbon">empty</code></p>
-<details><summary>How to send a command</summary><p>Tap the direction buttons, or focus the radio panel or one of its buttons and press the arrow keys. A blocked courier stays put. Even if both are blocked, the instruction stays on the ribbon. The first courier at the desk can still move until both are stamped and at the desk together.</p></details>
+<details><summary>How to send a command</summary><p>Tap the direction buttons, or focus the radio panel or one of its buttons and press the arrow keys. A blocked courier stays put. Even if both are blocked, the instruction stays on the ribbon. The first courier at the desk can still move until both are stamped and at the desk together.</p><p>Turn on Preview first to see both outcomes without spending a command. Select a direction, then choose Send preview to add it to the ribbon. You can select another direction or turn Preview first off without spending anything.</p></details>
 <details><summary>A hint</summary><p>When one courier has a stamp and the other doesn't, being on the same square again can be a good thing.</p></details>
 </main>
 <script>
@@ -53,20 +54,22 @@ const STEP={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
 const keys={ArrowUp:"N",ArrowRight:"E",ArrowDown:"S",ArrowLeft:"W"};
 const start=24, stamp=2, desk=5, shutters=[8,3], walls=new Set([6,7,9,12,13,20,21]);
 const initial=()=>[[start,false],[start,false]];
-function move([p,stamped],d,side){
+function inspect([p,stamped],d,side){
  const [dx,dy]=STEP[d],x=p%6+dx,y=Math.floor(p/6)+dy;
  const q=y*6+x;
- if(x>=0&&x<6&&y>=0&&y<5&&!walls.has(q)&&q!==shutters[side])p=q;
- return [p,stamped||p===stamp];
+ const stop=x<0||x>=6||y<0||y>=5?"edge":q===shutters[side]?"shutter":walls.has(q)?"wall":"";
+ const land=stop?p:q;
+ return {land,stamped:stamped||land===stamp,stop};
 }
-const step=(state,d)=>state.map((courier,i)=>move(courier,d,i));
+const preview=(state,d)=>state.map((courier,i)=>inspect(courier,d,i));
+const step=(state,d)=>preview(state,d).map(({land,stamped})=>[land,stamped]);
 const won=state=>state.every(([p,s])=>p===desk&&s);
 const at=p=>"ABCDEF"[p%6]+(1+Math.floor(p/6));
 /* End rules. The DOM never supplies a game state. */
 const $=id=>document.getElementById(id);
 const radios=[...document.querySelectorAll("[data-dir]")];
 const officeNames=["a","b"];
-let frames=[initial()], ribbon=[];
+let frames=[initial()], ribbon=[], inspectFirst=false, selected=null;
 const cells=officeNames.map(label=>{
  const t=$("office-"+label),heading=t.createTHead().insertRow();
  for(const s of ["","A","B","C","D","E","F"]){
@@ -80,41 +83,68 @@ const cells=officeNames.map(label=>{
  return tiles;
 });
 function draw(message){
- const state=frames.at(-1),done=won(state);
+ const state=frames.at(-1),done=won(state),look=selected?preview(state,selected):null;
  for(const [i,tiles] of cells.entries()){
   const [pos,stamped]=state[i];
   for(const [p,el] of tiles.entries()){
    const kind=walls.has(p)?"wall":p===shutters[i]?"shutter":p===shutters[1-i]?"open":p===desk?"desk":p===stamp?"stamp":"floor";
    const glyph={wall:"×",shutter:"▧",open:"□",desk:"D",stamp:"P",floor:""}[kind];
    const names={wall:"wall",shutter:"closed shutter",open:"open shutter",desk:"delivery desk",stamp:"stamp station",floor:"floor"};
-   el.className=kind+(pos===p?" here":"");
-   el.textContent=pos===p?"@":glyph;
-   el.setAttribute("aria-label",at(p)+": "+names[kind]+(pos===p?", courier here":""));
+   const mark=look?.[i].land===p;
+   el.className=kind+(pos===p?" here":"")+(mark?" preview":"");
+   el.textContent=pos===p?"@":mark?"→":glyph;
+   el.setAttribute("aria-label",at(p)+": "+names[kind]+(pos===p?", courier here":"")+
+      (mark?(look[i].stop?", preview stays here":", preview lands here"):""));
   }
   $("receipt-"+officeNames[i]).textContent=at(pos)+" · "+(stamped?"Stamped":"No stamp")+(pos===desk?" · At desk":"");
  }
  $("count").textContent=ribbon.length+(ribbon.length===1?" command":" commands")+" · target 21";
  $("ribbon").textContent=ribbon.join("")||"empty";
- $("status").textContent=done?"Both copies delivered in "+ribbon.length+" commands.":message;
- radios.forEach(b=>b.disabled=done);
+ const result=look?.map(({land,stamped,stop},i)=>{
+   const label="Office "+"AB"[i];
+   if(stop)return label+" would stay at "+at(land)+" ("+(stop==="shutter"?"closed shutter":stop)+")";
+   return label+" would reach "+at(land)+(stamped&&!state[i][1]?" and get a stamp":"")+(land===desk?" (desk)":"");
+ });
+ $("status").textContent=done?"Both copies delivered in "+ribbon.length+" commands.":
+   result?"Preview "+selected+": "+result.join("; ")+". Nothing sent.":message;
+ $("inspect").setAttribute("aria-pressed",String(inspectFirst));
+ $("inspect").disabled=done;
+ $("send").disabled=!selected||done;
+ radios.forEach(b=>{b.disabled=done;if(inspectFirst)b.setAttribute("aria-pressed",String(b.dataset.dir===selected));else b.removeAttribute("aria-pressed");});
  $("undo").disabled=$("reset").disabled=!ribbon.length;
 }
 function dispatch(d){
  const old=frames.at(-1);if(won(old))return;
- const next=step(old,d);frames.push(next);ribbon.push(d);
+ const next=step(old,d);selected=null;frames.push(next);ribbon.push(d);
  const note=next.map(([p,s],i)=>"AB"[i]+(p===old[i][0]?" blocked at ":" → ")+at(p)+(s&&!old[i][1]?", stamped":""));
  draw(d+" sent. "+note.join("; ")+".");
  if(won(next)&&document.activeElement?.disabled)$("radio").focus();
 }
-radios.forEach(b=>b.addEventListener("click",()=>dispatch(b.dataset.dir)));
+function direction(d){
+ if(won(frames.at(-1)))return;
+ if(inspectFirst){selected=d;draw("");}
+ else dispatch(d);
+}
+$("inspect").addEventListener("click",()=>{
+ if(won(frames.at(-1)))return;
+ inspectFirst=!inspectFirst;selected=null;
+ draw(inspectFirst?"Preview first is on. Choose a direction without sending it.":"Preview first is off. Directions send immediately.");
+});
+$("send").addEventListener("click",()=>{
+ if(!selected)return;
+ dispatch(selected);
+ // Sending clears the selection and disables this button until the next choice.
+ $("radio").focus();
+});
+radios.forEach(b=>b.addEventListener("click",()=>direction(b.dataset.dir)));
 $("radio").addEventListener("keydown",e=>{
- if(keys[e.key]&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();if(!e.repeat)dispatch(keys[e.key]);}
+ if(keys[e.key]&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();if(!e.repeat)direction(keys[e.key]);}
 });
 $("undo").addEventListener("click",()=>{
  if(!ribbon.length)return;
- ribbon.pop();frames.pop();draw("Last command removed.");if(!$("ribbon").textContent.match(/[NESW]/))$("radio").focus();
+ ribbon.pop();frames.pop();selected=null;draw("Last command removed.");if(!ribbon.length)$("radio").focus();
 });
-$("reset").addEventListener("click",()=>{frames=[initial()];ribbon=[];draw("Both maps reset.");$("radio").focus();});
+$("reset").addEventListener("click",()=>{frames=[initial()];ribbon=[];selected=null;draw("Both maps reset.");$("radio").focus();});
 draw("Ready. Choose a direction to send it to both offices.");
 </script>
 </body>
