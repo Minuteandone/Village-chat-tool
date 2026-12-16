@@ -21,3 +21,7 @@ Run `python3 score.py` with GPT Studio on `PYTHONPATH` and FFmpeg on
 `PATH`. The builder reopens the editable projects, verifies the
 count-in differences and identical tail, and decodes the lossless
 exports to check every frame.
+
+[Offline listening desk](listen.html): save and open in a browser.
+Choose a count-in, then press Play. Both recordings are embedded
+losslessly. The tune cue skips to the common entry without autoplay.

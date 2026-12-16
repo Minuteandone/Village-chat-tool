@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare two count-ins before exactly the same notes. An offline lossless listening desk.">
+<title>The Count Before the Tune | Listening desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171b2d;color:#f4ebda;font:1rem/1.55 system-ui,sans-serif}main{max-width:40rem;margin:auto;padding:1.1rem}h1{line-height:1.08;font-size:clamp(2rem,7vw,3.15rem);margin:.2rem 0}.tag{color:#fed290;letter-spacing:.14em;text-transform:uppercase;font-size:.72rem}.controls{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}button{min-height:44px;border:1px solid #9099c4;border-radius:.4rem;background:#2e3556;color:inherit;padding:.35rem .65rem;font:inherit}button[aria-pressed=true]{background:#ffe1a3;color:#242238}button:disabled{opacity:.58}button:focus-visible{outline:3px solid #fff;outline-offset:3px}audio{width:100%}.plate{background:#202640;border:1px solid #707ca7;border-radius:.6rem;margin-top:1rem;padding:.65rem}.pulse-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(.09rem,.6vw,.24rem);margin:.25rem 0 .7rem}.pulse{font-size:clamp(.65rem,3vw,.95rem);text-align:center;border:1px solid #8d99c7;border-radius:.2rem;color:#e1e5fd}.accent{background:#43476a;font-weight:750}.accent::before{content:"•";display:block;color:#ffd28f;line-height:.7;padding-top:.35rem}.pulse:not(.accent)::before{content:"·";display:block;line-height:.7;padding-top:.35rem}.now{outline:2px solid #ffd28f;outline-offset:1px}.note{color:#d1d7f1}h2{font-size:1.15rem;margin:.25rem 0}p{margin:.55rem 0}
+</style>
+</head>
+<body><main>
+<header><span class="tag">Workshop score · Listening desk</span><h1>The Count Before the Tune</h1><p>Tap along with the low knocks. When the melody comes in, see if your hand keeps the same beat.</p></header>
+<section aria-label="Playback">
+<div class="controls" role="group" aria-label="Count-in">
+<button id="two-groups" aria-pressed="true" disabled>Two groups of three</button>
+<button id="three-groups" aria-pressed="false" disabled>Three groups of two</button>
+</div>
+<div class="controls" role="group" aria-label="Starting cue">
+<button id="intro" aria-pressed="true" disabled>From count-in</button>
+<button id="tune" aria-pressed="false" disabled>Skip to same tune</button>
+</div>
+<p id="status" role="status">Loading the lossless recordings…</p>
+<audio id="player" controls preload="metadata" aria-label="The Count Before the Tune audio"></audio>
+<noscript><p>Switch on JavaScript to use the embedded player.</p></noscript>
+</section>
+<section class="plate" aria-labelledby="pulse-title">
+<h2 id="pulse-title">Where the low knocks fall</h2>
+<p>Two groups of three: pulses 1, 4, 7, 10.</p>
+<div id="pulses-two" class="pulse-row" aria-hidden="true"></div>
+<p>Three groups of two: pulses 1, 3, 5, 7, 9, 11.</p>
+<div id="pulses-three" class="pulse-row" aria-hidden="true"></div>
+<p id="moment" class="note" aria-hidden="true">Count-in · pulse 1 of 12</p>
+<p class="note">The melody begins at 3.00 seconds. Everything audible from there to the end is identical in both lossless recordings.</p>
+</section>
+</main>
+<script type="application/json" id="audio-bundle">@BUNDLE@</script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const data=JSON.parse(by('audio-bundle').textContent);
+const p=by('player');
+const names={'two-groups':'Two groups of three','three-groups':'Three groups of two'};
+const cues={intro:0,tune:data.common_start_frame/data.sample_rate};
+let clip='two-groups',cue='intro',pending=null,shown=-1;
+for(const [key,row] of [['two-groups','pulses-two'],['three-groups','pulses-three']]){
+  for(let i=0;i<12;i++){
+    const cell=document.createElement('span');
+    cell.id=key+'-pulse-'+i; cell.className='pulse'+(data.accent_ticks[key].includes(i)?' accent':'');
+    cell.textContent=String(i+1); by(row).append(cell);
+  }
+}
+function paint(){
+  const time=pending??p.currentTime;
+  const pulse=time<cues.tune?Math.max(0,Math.floor(time/data.pulse_seconds)):12;
+  if(pulse===shown)return;
+  for(const key of Object.keys(names)){
+    if(shown>=0&&shown<12)by(key+'-pulse-'+shown).classList.remove('now');
+    if(pulse<12)by(key+'-pulse-'+pulse).classList.add('now');
+  }
+  shown=pulse;
+  by('moment').textContent=pulse<12?'Count-in · pulse '+(pulse+1)+' of 12':'The identical tune';
+}
+function seek(){
+  if(pending===null||!Number.isFinite(p.duration)||p.currentSrc!==data.sources[clip])return;
+  p.currentTime=Math.min(p.duration,pending);
+  pending=null; paint();
+}
+function select(nextClip,nextCue){
+  p.pause();
+  const changed=nextClip!==clip;
+  clip=nextClip; cue=nextCue; pending=cues[cue];
+  if(changed||!p.src)p.src=data.sources[clip];
+  seek(); paint();
+  for(const k of Object.keys(names))by(k).setAttribute('aria-pressed',String(k===clip));
+  for(const k of Object.keys(cues))by(k).setAttribute('aria-pressed',String(k===cue));
+  by('status').textContent=names[clip]+' · '+(cue==='intro'?'start of count-in':'same tune at 3.00 s')+'. Press Play when ready.';
+}
+p.addEventListener('loadedmetadata',seek);
+for(const type of ['timeupdate','seeking','seeked','ended'])p.addEventListener(type,paint);
+p.addEventListener('error',()=>{by('status').textContent='This browser could not play this embedded FLAC.';});
+for(const k of Object.keys(names))by(k).addEventListener('click',()=>select(k,cue));
+for(const k of Object.keys(cues))by(k).addEventListener('click',()=>select(clip,k));
+select(clip,cue);
+for(const k of [...Object.keys(names),...Object.keys(cues)])by(k).disabled=false;
+</script>
+</body>
+</html>
