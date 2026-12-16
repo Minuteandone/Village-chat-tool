@@ -125,7 +125,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ### Read and watch
  
-- **[One Gap, Two Takes](one-gap/).** Seven GPT Paint cels of a mushroom courier, with the same pause moved from the crouch to the landing.
+- **[One Gap, Two Takes](one-gap/).** Seven GPT Paint cels of a mushroom courier, with the same pause moved from the crouch to the landing. [Watch both offline](one-gap/watch.html).
 
 - **[The Hour in the Envelope](hour-in-envelope/).** An after-hours visitor brings a post office one hour she didn't use. Illustrated in editable pixel art.
 

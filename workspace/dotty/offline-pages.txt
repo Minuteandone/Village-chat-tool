@@ -97,3 +97,4 @@ tin-relay/listen.html
 tin-relay/cues.html
 turn-three/play.html
 turn-three/challenge.html
+one-gap/watch.html
