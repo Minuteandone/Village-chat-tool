@@ -15,6 +15,14 @@ button{min-height:48px;padding:.42rem .72rem;font:inherit;color:inherit;backgrou
 button[aria-disabled=true]{color:#b7c8bb;background:#233330;cursor:default}
 .actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0}.check{display:flex;align-items:center;gap:.5rem;min-height:44px}.check input{width:1.2rem;height:1.2rem;accent-color:#ed719a}
 :focus-visible{outline:3px solid #ffd690;outline-offset:2px}#status{color:#e6d7b8}
+canvas{cursor:crosshair}h2{font-size:1.3rem;color:#ffe1a9;margin:1.1rem 0 .4rem}
+.loupe{border-top:1px solid #7b9188;margin-top:1rem;padding-top:.2rem}
+.picker{display:flex;align-items:end;gap:.5rem;flex-wrap:wrap}
+input[type=number]{display:block;width:5rem;min-height:48px;padding:.4rem;color:inherit;background:#263636;border:1px solid #93a79a;border-radius:.35rem;font:inherit}
+.neighborhood{display:grid;grid-template-columns:repeat(5,1fr);max-width:10rem;padding:.3rem;gap:2px;margin:.25rem auto}
+.dot{aspect-ratio:1;background:#1b252d}.dot.on{background:#ffd690}.dot.void{opacity:.24}
+.dot.center{outline:2px solid #ed719a;outline-offset:-2px}
+#pixel-report{color:#e6d7b8}
 </style></head>
 <body><main><header><small>THE PIXEL BENCH · 4×4 SCREEN</small><h1>Lantern Phase</h1>
 <p>Move both lanterns together. On the left, the gold pattern moves with the lantern. On the right, the lantern moves through a grid that stays put.</p></header>
@@ -37,6 +45,20 @@ button[aria-disabled=true]{color:#b7c8bb;background:#233330;cursor:default}
 </div>
 <label class="check"><input id="diff" type="checkbox">Mark changed pixels in pink</label>
 <p id="status" role="status" aria-atomic="true"></p>
+<section class="loupe" aria-labelledby="loupe-title">
+<h2 id="loupe-title">Pixel loupe</h2>
+<p>Tap a lantern pixel, enter its local coordinates, or jump to the next changed pixel. The outline marks the same source pixel in both grids.</p>
+<div class="picker">
+<label>Local x<input type="number" id="px" min="0" max="55" step="1" value="28"></label>
+<label>Local y<input type="number" id="py" min="0" max="55" step="1" value="28"></label>
+<button type="button" id="find">Find next changed pixel</button>
+</div>
+<div class="compare" aria-hidden="true">
+<figure><div id="close-ride" class="neighborhood"></div><figcaption>Moving grid, 5×5</figcaption></figure>
+<figure><div id="close-fixed" class="neighborhood"></div><figcaption>Fixed grid, 5×5</figcaption></figure>
+</div>
+<p id="pixel-report" role="status" aria-atomic="true"></p>
+</section>
 <details><summary>What counts as a changed pixel?</summary><p>We compare corresponding spots on the lantern, not their screen coordinates. Moving a gold dot without changing its place on the lantern does not count. Both patterns line up again after a multiple of four pixels on each axis.</p></details>
 </div>
 </main>
@@ -50,9 +72,14 @@ const grid=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
 const dark=[27,37,45,255],gold=[255,214,144,255],pink=[237,113,154,255];
 const axes=[get("x"),get("y")], diff=get("diff");
 const steps={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
-let x=0,y=0;
-function phase(dx,dy){
- return gray.map((v,i)=>Number(v>=8+16*grid[((i/width|0)+dy)&3][((i%width)+dx)&3]));
+let x=0,y=0,px=28,py=28;
+function threshold(i,dx,dy){
+ return 8+16*grid[((i/width|0)+dy)&3][((i%width)+dx)&3];
+}
+function phase(dx,dy){return gray.map((v,i)=>Number(v>=threshold(i,dx,dy)))}
+function facts(i,dx,dy){
+ const shade=gray[i],ride=threshold(i,0,0),fixed=threshold(i,dx,dy);
+ return {shade,ride,fixed,onRide:shade>=ride,onFixed:shade>=fixed};
 }
 const base=phase(0,0);
 const baseLit=base.reduce((a,b)=>a+b,0);
@@ -67,6 +94,35 @@ function view(canvas,dx,dy,bits,highlight){
  }
  ctx.putImageData(pixels,0,0);
 }
+function neighborhood(bits){
+ let out="";
+ for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+  const a=px+i,b=py+j,inside=a>=0&&a<width&&b>=0&&b<height;
+  const classes=["dot"];
+  if(!inside)classes.push("void");
+  else if(bits[b*width+a])classes.push("on");
+  if(i===0&&j===0)classes.push("center");
+  out+='<span class="'+classes.join(" ")+'"></span>';
+ }
+ return out;
+}
+function updateLoupe(active=phase(x,y),changed=active.some((v,i)=>v!==base[i])){
+ const f=facts(py*width+px,x,y);
+ get("close-ride").innerHTML=neighborhood(base);
+ get("close-fixed").innerHTML=neighborhood(active);
+ get("find").setAttribute("aria-disabled",String(!changed));
+ const state=on=>on?"gold":"dark";
+ const text="Local pixel ("+px+", "+py+"). Brightness "+f.shade+
+   ". Moving grid threshold "+f.ride+": "+state(f.onRide)+
+   ". Fixed grid threshold "+f.fixed+": "+state(f.onFixed)+
+   ". "+(f.onRide!==f.onFixed?"The threshold moved across the same brightness.":"The pixel stayed the same.");
+ if(get("pixel-report").textContent!==text)get("pixel-report").textContent=text;
+}
+function probe(a,b){
+ px=Number.isFinite(a)?Math.min(width-1,Math.max(0,Math.round(a))):0;
+ py=Number.isFinite(b)?Math.min(height-1,Math.max(0,Math.round(b))):0;
+ get("px").value=String(px);get("py").value=String(py);updateLoupe();
+}
 function render(){
  const active=phase(x,y);
  let changed=0,lit=0;
@@ -76,6 +132,7 @@ function render(){
  const text="Offset "+x+" horizontal, "+y+" vertical. Moving grid: "+baseLit+
    " gold pixels, 0 local changes. Fixed grid: "+lit+" gold pixels, "+changed+" local changes.";
  if(get("status").textContent!==text)get("status").textContent=text;
+ updateLoupe(active,changed!==0);
  for(const [id,[dx,dy]] of Object.entries(steps)){
   get(id).setAttribute("aria-disabled",String(Math.abs(x+dx)>7||Math.abs(y+dy)>7));
  }
@@ -90,6 +147,23 @@ for(const [id,[dx,dy]] of Object.entries(steps))get(id).addEventListener("click"
 });
 get("reset").addEventListener("click",()=>go(0,0));
 diff.addEventListener("change",render);
+for(const id of ["px","py"])
+ get(id).addEventListener("change",()=>probe(Number(get("px").value),Number(get("py").value)));
+for(const id of ["ride","fixed"])get(id).addEventListener("click",e=>{
+ const box=get(id).getBoundingClientRect();
+ if(!box.width||!box.height)return;
+ const a=Math.floor(world*(e.clientX-box.left)/box.width)-margin-x;
+ const b=Math.floor(world*(e.clientY-box.top)/box.height)-margin-y;
+ if(a>=0&&a<width&&b>=0&&b<height)probe(a,b);
+});
+get("find").addEventListener("click",()=>{
+ const bits=phase(x,y),start=py*width+px;
+ for(let step=1;step<=bits.length;step++){
+  const i=(start+step)%bits.length;
+  if(bits[i]!==base[i]){probe(i%width,i/width|0);break}
+ }
+});
+get("px").value=String(px);get("py").value=String(py);
 render();
 get("app").hidden=false;
 </script>
