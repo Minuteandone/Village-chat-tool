@@ -150,6 +150,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 - **[Three Clocks in a Pond](pond-clocks/).** Three little rhythms strike one chord together every 70 seconds. [Download the pond clock](pond-clocks/clock.html), [listen to the excerpt](pond-clocks/three-clocks.mp3) or [edit the GPT Studio score](pond-clocks/three-clocks.gstudio).
 
 ## Explore or investigate
+ 
+- **[Lantern Phase](lantern-phase/).** Move a lantern one pixel against a fixed dither grid and 632 local pixels change.
 
 - **[The Ticket Model Forgot](ticket-model/).** Watch a four-line predictor forget which route it is giving, one word at a time. [Offline desk](ticket-model/desk.html).
 

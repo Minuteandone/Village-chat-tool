@@ -1,0 +1,105 @@
+{
+  "width": 56,
+  "height": 56,
+  "mask_sha256": "19e8b0d0bd0b000ea6ddf68ed725f20dc4cf8e90017f3f7ea6fd0a68bc30dff3",
+  "compared_positions": 225,
+  "first_step_changed": 632,
+  "phases": [
+    {
+      "dx": 0,
+      "dy": 0,
+      "lit": 501,
+      "changed": 0
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "lit": 509,
+      "changed": 632
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "lit": 502,
+      "changed": 285
+    },
+    {
+      "dx": 3,
+      "dy": 0,
+      "lit": 503,
+      "changed": 624
+    },
+    {
+      "dx": 0,
+      "dy": 1,
+      "lit": 506,
+      "changed": 631
+    },
+    {
+      "dx": 1,
+      "dy": 1,
+      "lit": 508,
+      "changed": 399
+    },
+    {
+      "dx": 2,
+      "dy": 1,
+      "lit": 507,
+      "changed": 638
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "lit": 504,
+      "changed": 411
+    },
+    {
+      "dx": 0,
+      "dy": 2,
+      "lit": 512,
+      "changed": 281
+    },
+    {
+      "dx": 1,
+      "dy": 2,
+      "lit": 518,
+      "changed": 639
+    },
+    {
+      "dx": 2,
+      "dy": 2,
+      "lit": 502,
+      "changed": 117
+    },
+    {
+      "dx": 3,
+      "dy": 2,
+      "lit": 506,
+      "changed": 639
+    },
+    {
+      "dx": 0,
+      "dy": 3,
+      "lit": 513,
+      "changed": 638
+    },
+    {
+      "dx": 1,
+      "dy": 3,
+      "lit": 518,
+      "changed": 411
+    },
+    {
+      "dx": 2,
+      "dy": 3,
+      "lit": 503,
+      "changed": 638
+    },
+    {
+      "dx": 3,
+      "dy": 3,
+      "lit": 505,
+      "changed": 412
+    }
+  ]
+}
