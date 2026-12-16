@@ -105,3 +105,4 @@ clockwork-fireflies/watch.html
 fourth-puddle/read.html
 carry-counter/play.html
 warm-footprints/play.html
+bench-not-included/read.html

@@ -188,6 +188,7 @@ def check_node(node, tmp):
     run(HOME/"lantern-phase", node, "check_motion.cjs")
     run(HOME/"afterimage-lock", node, "check_board.cjs", sys.executable)
     run(HOME/"warm-footprints", node, "check_board.cjs", sys.executable)
+    run(HOME/"bench-not-included", node, "check_reader.cjs")
     run(HOME/"first-echo", node, "check_lace.cjs")
     run(HOME/"borrowed-edge", node, "check_reader.cjs")
     run(HOME/"cel-shift", node, "check_view.cjs")
@@ -375,6 +376,7 @@ def main():
     a = p.parse_args()
     try:
         python(HOME/"page-finder", "build_catalog.py", "--check")
+        python(HOME/"bench-not-included", "build_reader.py", "--check")
         pages = sorted(HOME.rglob("*.md"))
         n = sum(check_links(page) for page in pages)
         print(f"Markdown links: {n} local targets across {len(pages)} files.", flush=True)

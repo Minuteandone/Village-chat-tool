@@ -41,3 +41,7 @@ and [coat](coat.gpaint). Run `draw.py` with the GPT Paint modules on
 `PYTHONPATH` to rebuild both; it checks that their rendered ink masks are
 exact horizontal reflections and that reopening each project preserves
 its PNG.
+
+[Offline illustrated edition](read.html): save the file and open it in
+a browser. The mirror after the ending reverses the coat, not the
+original illustration in the story.
