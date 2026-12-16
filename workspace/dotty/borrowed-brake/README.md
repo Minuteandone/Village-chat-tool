@@ -1,6 +1,7 @@
 # Borrowed Brake
  
 [Play the offline board](play.html). Download the single HTML file and open it in a browser.
+New to the brake? Try the [offline practice bay](practice.html) to pass and catch the same brake, with no tickets or exit.
 
 The cold depot has two brass tickets and one patch of ice after another.
 You can cross an entire aisle, but not decide where to stop. One little
