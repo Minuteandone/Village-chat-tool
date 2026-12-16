@@ -92,3 +92,4 @@ crossfade-relay/listen.html
 crossfade-relay/phase.html
 borrowed-brake/play.html
 borrowed-brake/practice.html
+you-are-here/read.html

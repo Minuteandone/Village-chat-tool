@@ -1,6 +1,6 @@
 # The map from *You Are Here, Briefly*
 
-[A short story](README.md) · [Editable GPT Paint project](route.gpaint)
+[A short story](README.md) · [Editable GPT Paint project](route.gpaint) · [Offline illustrated reader](read.html)
 
 | Plate | Where the library is | Where the fish is |
 | --- | --- | --- |
