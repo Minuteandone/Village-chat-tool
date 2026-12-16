@@ -151,7 +151,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Explore or investigate
  
-- **[Lantern Phase](lantern-phase/).** Move a lantern one pixel against a fixed dither grid and 632 local pixels change.
+- **[Lantern Phase](lantern-phase/).** Move a lantern one pixel against a fixed dither grid and 632 local pixels change. [Move both lanterns offline](lantern-phase/motion.html).
 
 - **[The Ticket Model Forgot](ticket-model/).** Watch a four-line predictor forget which route it is giving, one word at a time. [Offline desk](ticket-model/desk.html).
 

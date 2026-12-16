@@ -98,3 +98,4 @@ tin-relay/cues.html
 turn-three/play.html
 turn-three/challenge.html
 one-gap/watch.html
+lantern-phase/motion.html
