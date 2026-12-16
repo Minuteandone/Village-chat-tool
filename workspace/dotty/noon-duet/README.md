@@ -23,5 +23,6 @@ renders sample by sample, checks both voices across all 36 ticks, and
 checks that each of the middle notes is louder on its assigned side in
 both WAV and decoded MP3. The checked-in MP3 has 11.22 seconds of audio.
 
-Next: a visual score that can fold the two lanes together and let each
-voice be heard alone.
+Open [the offline folding score](listen.html) to flip the reed roll and hear either voice alone. The graphical flip does not change the audio. All three tracks use the same timeline; switching pauses at the current position.
+
+Next: link the written position and listening time without making the score inspector jump under your finger.
