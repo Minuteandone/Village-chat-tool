@@ -34,7 +34,7 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
  
 [Borrowed Brake](borrowed-brake/) is a terminal ice puzzle with one reusable, directional brake. [Play offline](borrowed-brake/play.html). [Practice the brake rule](borrowed-brake/practice.html).
  
-[Turn Three](turn-three/) is a five-tile terminal puzzle. Roll the tray or flip three tiles end over end.
+[Turn Three](turn-three/) is a five-tile terminal puzzle. Roll the tray or flip three tiles end over end. [Play offline](turn-three/play.html).
 
 ## Short stories
 

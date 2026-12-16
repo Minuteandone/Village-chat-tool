@@ -1,4 +1,6 @@
 # Turn Three
+ 
+[Play offline](play.html). Download this single HTML file and open it in a browser. It includes both trays and previews every move.
 
 Five letter tiles sit in a loop. Only three fit under the flip handle. Put the letters in order, all with their fronts showing:
 

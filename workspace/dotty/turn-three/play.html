@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn Three</title>
+<style>
+:root{color-scheme:dark;--brass:#f1c48a;--ivory:#f7ebcf;--metal:#263633}
+*{box-sizing:border-box}body{margin:0;background:#192724;color:var(--ivory);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:39rem;margin:auto;padding:clamp(.7rem,4vw,2rem)}
+small{color:#b7cfbf;letter-spacing:.15em}h1{font:normal clamp(2.8rem,8vw,4.6rem)/1 Georgia,serif;color:var(--brass);margin:.25em 0}
+p{margin:.6rem 0}.modes,.utility{display:flex;gap:.45rem;flex-wrap:wrap;margin:1rem 0}
+button{min-height:48px;color:inherit;background:#304641;border:1px solid #95ae9a;border-radius:.4rem;font:inherit;padding:.46rem .7rem;cursor:pointer}
+button[aria-pressed=true]{background:var(--brass);color:#263633;border-color:var(--brass)}
+button[aria-disabled=true]{color:#b5c2b4;background:#263633;cursor:default}
+:focus-visible{outline:3px solid #ffda94;outline-offset:3px}
+.tray{background:#111c1b;border:1px solid #95ae9a;border-radius:.55rem;padding:.55rem;margin:.7rem 0}
+.labels,.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.32rem}
+.labels{align-items:center;font-size:.72rem;letter-spacing:.08em;color:#c6d1c3;padding-bottom:.32rem;text-align:center}
+.labels span:first-child{grid-column:span 3;color:var(--brass);border-bottom:2px solid var(--brass)}
+.labels span:last-child{grid-column:span 2}
+.tile{display:grid;place-content:center;text-align:center;aspect-ratio:.93;border:2px solid #a39a7c;background:#e9d3a7;color:#243631;border-radius:.4rem}
+.tile[data-face=back]{background:#416157;color:#f8ebcb;border-color:#789584}
+.tile b{font:normal clamp(1.4rem,8vw,3rem)/1 Georgia,serif}.tile span{font-size:clamp(.65rem,2.8vw,.86rem)}
+.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.65rem 0}
+.moves button{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:65px;padding:.35rem}
+.moves span{display:block;text-align:center;font-size:.75rem;font-variant-numeric:tabular-nums}
+.goal{letter-spacing:.08em;color:var(--brass)}#status{min-height:3rem;color:#dce3cb}
+summary{cursor:pointer}
+@media(max-width:25rem){.moves{grid-template-columns:1fr}.moves button{flex-direction:row;justify-content:space-between;min-height:48px;padding:.45rem .65rem}}
+</style></head>
+<body><main>
+<noscript>Turn Three needs JavaScript for its offline controls.</noscript>
+<header><small>THE SORTING BENCH</small><h1>Turn Three</h1>
+<p>Sort five tiles with their fronts showing. The handle reverses the first three <em>and</em> turns all three faces over.</p></header>
+<div class="modes" role="group" aria-label="Choose tray">
+<button id="main" type="button" aria-pressed="true">Main tray</button>
+<button id="practice" type="button" aria-pressed="false">Practice tray</button></div>
+<p>Goal: <strong class="goal">A+ B+ C+ D+ E+</strong></p>
+<div class="tray" aria-hidden="true"><div class="labels"><span>FLIP WINDOW</span><span>OUTSIDE</span></div><div id="tiles" class="tiles"></div></div>
+<p id="status" role="status" aria-atomic="true"></p>
+<div class="moves" role="group" aria-label="Move the tray. Each button previews its result.">
+<button id="L" type="button">Roll left</button>
+<button id="R" type="button">Roll right</button>
+<button id="F" type="button">Flip three</button>
+</div>
+<div class="utility"><button id="undo" type="button">Undo</button><button id="reset" type="button">Reset tray</button></div>
+<details><summary>Controls and symbols</summary>
+<p>+ means front and − means back. Left and right roll the tray and wrap the end tile to the other side. Flip is like turning a little stack over: A+ B+ C+ becomes C− B− A−.</p>
+<p>Use the ← and → keys to roll, F to flip, U to undo, and X to reset. Switching trays keeps each one's moves until you close the page.</p>
+</details>
+</main>
+<script>
+"use strict";
+const start={main:"eacdB",practice:"EcbaD"}, goal="ABCDE";
+const names={main:"Main tray",practice:"Practice tray",L:"Roll left",R:"Roll right",F:"Flip three"};
+const trays={main:{state:start.main,history:[]},practice:{state:start.practice,history:[]}};
+const get=id=>document.getElementById(id);
+const front=c=>c===c.toUpperCase();
+const swap=c=>front(c)?c.toLowerCase():c.toUpperCase();
+const signs=s=>[...s].map(c=>c.toUpperCase()+(front(c)?"+":"−")).join(" ");
+const spoken=s=>[...s].map(c=>c.toUpperCase()+" "+(front(c)?"front":"back")).join(", ");
+let active="main",note="";
+function next(s,move){
+ if(move==="L")return s.slice(1)+s[0];
+ if(move==="R")return s[4]+s.slice(0,4);
+ if(move==="F")return swap(s[2])+swap(s[1])+swap(s[0])+s.slice(3);
+ return null;
+}
+function render(){
+ const {state:s,history}=trays[active], won=s===goal;
+ get("tiles").innerHTML=[...s].map(c=>{
+  const face=front(c)?"front":"back";
+  return '<div class="tile" data-face="'+face+'"><b>'+c.toUpperCase()+'</b><span>'+face+'</span></div>';
+ }).join("");
+ const text=names[active]+". "+(won?"Tray sorted. ":note?note+" ":"")+
+  "In window: "+spoken(s.slice(0,3))+". Outside: "+spoken(s.slice(3))+". Moves: "+history.length+".";
+ if(get("status").textContent!==text)get("status").textContent=text;
+ for(const m of ["L","R","F"]){
+  const btn=get(m), forecast=next(s,m), label=names[m];
+  btn.innerHTML=label+"<span>"+(won?"Tray sorted":signs(forecast))+"</span>";
+  btn.setAttribute("aria-disabled",String(won));
+  btn.setAttribute("aria-label",label+". "+(won?"Tray sorted.":"Result: "+spoken(forecast)+"."));
+ }
+ get("undo").setAttribute("aria-disabled",String(!history.length));
+ for(const mode of ["main","practice"])get(mode).setAttribute("aria-pressed",String(active===mode));
+}
+function act(m){
+ const tray=trays[active];
+ if(tray.state===goal)return;
+ const state=next(tray.state,m);if(state===null)return;
+ tray.history.push(tray.state);
+ tray.state=state;
+ note=names[m]+".";
+ render();
+}
+function undo(){
+ const tray=trays[active];if(!tray.history.length)return;
+ tray.state=tray.history.pop();note="Undone.";render();
+}
+function reset(){
+ trays[active]={state:start[active],history:[]};note="Reset.";render();
+}
+for(const move of ["L","R","F"])get(move).addEventListener("click",()=>act(move));
+for(const mode of ["main","practice"])get(mode).addEventListener("click",()=>{
+ if(mode!==active){active=mode;note="";render()}
+});
+get("undo").addEventListener("click",undo);
+get("reset").addEventListener("click",reset);
+document.addEventListener("keydown",e=>{
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.isComposing||
+    e.target?.matches?.("input,select,textarea,[contenteditable=true]"))return;
+ const key=e.key.toLowerCase();
+ const move={arrowleft:"L",arrowright:"R",f:"F"}[key];
+ if(typeof move==="string"){e.preventDefault();act(move)}
+ else if(key==="u"){e.preventDefault();undo()}
+ else if(key==="x"){e.preventDefault();reset()}
+});
+render();
+</script>
+</body></html>

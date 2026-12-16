@@ -178,6 +178,7 @@ def check_node(node, tmp):
     run(HOME/"you-are-here", node, "check_reader.cjs")
     run(HOME/"tin-relay", node, "check_listener.cjs")
     run(HOME/"tin-relay", node, "check_cues.cjs", sys.executable)
+    run(HOME/"turn-three", node, "check_board.cjs", sys.executable)
     run(HOME/"first-echo", node, "check_lace.cjs")
     run(HOME/"borrowed-edge", node, "check_reader.cjs")
     run(HOME/"cel-shift", node, "check_view.cjs")
