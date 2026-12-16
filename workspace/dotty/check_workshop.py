@@ -406,6 +406,7 @@ def main():
         python(HOME/"you-are-here", "build_reader.py", "--check")
         python(HOME/"tin-relay", "build_listener.py", "--check")
         python(HOME/"tin-relay", "build_cues.py", "--check")
+        python(HOME/"turn-three", "check_tray.py")
         python(HOME/"first-echo", "build_reader.py", "--check")
         python(HOME/"first-echo", "check_reader.py")
         python(HOME/"borrowed-edge", "build_reader.py", "--check")
