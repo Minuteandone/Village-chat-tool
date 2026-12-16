@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carry Counter | Workshop puzzle</title>
+<meta name="description" content="Zero three clockwork dials by sending carries through their neighbors. An offline puzzle with a three-click practice tray.">
+<style>
+:root{color-scheme:dark;background:#172723;color:#f5eacc;font:1rem system-ui,sans-serif;--amber:#ffdc91;--mint:#a0e3c2}
+*{box-sizing:border-box}body{margin:0}main{max-width:43rem;padding:1.1rem;margin:auto}
+header small{letter-spacing:.17em;text-transform:uppercase;color:var(--mint)}
+h1{font:clamp(2.45rem,9vw,4rem) Georgia,serif;margin:.15rem 0}p{line-height:1.4}
+section{background:#263b33;border:1px solid #678575;border-radius:.7rem;padding:.7rem}
+.controls{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+button{min-height:44px;padding:.45rem .65rem;border:1px solid #92ab9d;border-radius:.45rem;background:#294d40;color:#fff1d1;font:inherit}
+button[aria-pressed=true]{background:#ffc984;color:#2f2b28}#apply{border-color:var(--amber);font-weight:700}
+:focus-visible{outline:3px solid #f7ce79;outline-offset:3px}
+.dials{display:grid;grid-template-columns:minmax(0,1fr) 1.2rem minmax(0,1fr) 1.2rem minmax(0,1fr);gap:.18rem;align-items:center}
+.dial{border:1px solid #84a18c;border-radius:1rem;background:#182a23;padding:.5rem .12rem;text-align:center;color:#f5eacc}
+.dial[data-moves=true]{border:2px solid var(--amber);padding:calc(.5rem - 1px) calc(.12rem - 1px)}.dial b{display:block;font:clamp(2rem,12vw,3.4rem) Georgia,serif}.dial small{display:block;color:var(--amber);font-size:.8rem}
+.arrow{text-align:center;color:var(--mint);font-weight:bold}
+#preview,#notice{min-height:2.7em}#preview{color:var(--mint)}#notice{color:var(--amber)}
+details{margin-top:1rem}
+</style>
+<main>
+<header><small>Lost-and-found · mechanical bench</small><h1>Carry Counter</h1>
+<p>Set all three dials to 0 with the clutch on Plain. You can't turn the center dial by hand.</p></header>
+<div class="controls" role="group" aria-label="Choose a tray"><button id="main" aria-pressed="true">Counter</button><button id="practice" aria-pressed="false">Practice tray</button></div>
+<section id="bench" tabindex="0" aria-label="Counter bench">
+<p id="status"></p>
+<div class="dials" aria-hidden="true">
+<div class="dial" id="dial-0">Left<b id="n-0"></b><small id="p-0"></small></div><span class="arrow" id="link-0"></span>
+<div class="dial" id="dial-1">Center<b id="n-1"></b><small id="p-1"></small></div><span class="arrow" id="link-1"></span>
+<div class="dial" id="dial-2">Right<b id="n-2"></b><small id="p-2"></small></div>
+</div>
+<p id="tips"></p>
+<div class="controls" role="group" aria-label="Preview a move"><button id="L">Preview left</button><button id="R">Preview right</button><button id="C">Preview clutch</button></div>
+<p id="preview" role="status"></p>
+<div class="controls"><button id="apply">Apply move</button><button id="undo">Undo</button><button id="reset">Reset tray</button></div>
+<p id="notice" role="status">Pick a preview, then apply it to spend one click.</p>
+</section>
+<details><summary>Rules and keyboard shortcuts</summary>
+<p>Turn either outside dial one click forward. If it lands on its carry notch, the center advances from the left or retreats from the right. When the center lands on that side's second notch, the opposite dial advances. There is no fourth movement. All dials wrap around.</p>
+<p>In Plain mode the left carry notches are 4 then 2; the right ones are 0 then 6. In Offset mode the left ones are 2 then 0; the right ones are 2 then 5. Change the clutch only when the center reads 3 or 5.</p>
+<p>Focus the bench border to preview with L, R, C or the left and right arrows, and apply with Enter. All buttons also work normally with Tab and Space.</p></details>
+</main>
+<script>
+'use strict';
+const setup={main:[1,5,1,0],practice:[2,0,5,0]};
+const modeName=b=>b?'Offset':'Plain';
+const rules=[
+  [[4,2],[0,6]],
+  [[2,0],[2,5]],
+];
+const by=id=>document.getElementById(id);
+function step([a,b,c,m],key){
+  const next=[a,b,c,m],effects=[],order=[];
+  if(key==='C')return b===3||b===5?
+    {next:[a,b,c,1-m],effects:['clutch changes notch'],order}:
+    {next:null,effects:['clutch needs center 3 or 5'],order};
+  const left=key==='L',i=left?0:2,j=2-i;
+  const [first,second]=rules[m][left?0:1];
+  const mods=[5,7,6],names=['left','center','right'];
+  function turn(d,dir){
+    next[d]=(next[d]+mods[d]+dir)%mods[d];
+    effects.push(names[d]+(dir>0?' advances':' retreats'));
+    order.push(d);
+  }
+  turn(i,1);
+  if(next[i]===first){
+    turn(1,left?1:-1);
+    if(next[1]===second)turn(j,1);
+  }
+  return {next,effects,order};
+}
+const stacks={main:[setup.main],practice:[setup.practice]};
+const choices={main:'L',practice:'R'};
+let tray='main';
+const stack=()=>stacks[tray], now=()=>stack().at(-1);
+const won=()=>now().every(n=>n===0);
+const line=s=>`Left ${s[0]}, center ${s[1]}, right ${s[2]}, ${modeName(s[3])}`;
+function render(){
+  const a=choices[tray],s=now(),next=step(s,a),count=stack().length-1;
+  const complete=won(), visible=complete?[]:next.order;
+  by('status').textContent=`${line(s)} · ${count} ${count===1?'click':'clicks'}`;
+  for(const k of Object.keys(setup))by(k).setAttribute('aria-pressed',String(k===tray));
+  for(const k of 'LRC')by(k).setAttribute('aria-pressed',String(k===a));
+  for(let i=0;i<3;i++){
+    by('n-'+i).textContent=String(s[i]);
+    by('p-'+i).textContent=visible.includes(i)?'→ '+next.next[i]:' ';
+    by('dial-'+i).setAttribute('data-moves',String(visible.includes(i)));
+  }
+  const linked=visible.length>1;
+  by('link-0').textContent=linked&&visible.includes(0)?(a==='L'?'→':'←'):'·';
+  by('link-1').textContent=linked&&visible.includes(2)?(a==='L'?'→':'←'):'·';
+  const [l,r]=rules[s[3]];
+  by('tips').textContent=`Carry notches: left ${l[0]} then center ${l[1]}; right ${r[0]} then center ${r[1]}.`;
+  by('preview').textContent=complete?'All three dials are zero and the clutch is Plain.':
+    next.next?`Preview: ${next.effects.join(' → ')}. After: ${line(next.next)}.`:
+    'Blocked: '+next.effects[0]+'. No click spent.';
+  by('apply').setAttribute('aria-disabled',String(complete));
+}
+function select(a){choices[tray]=a;render();}
+function apply(){
+  if(won())return;
+  const {next,effects}=step(now(),choices[tray]);
+  if(next)stack().push(next);
+  render();
+  by('notice').textContent=won()?'Counter zeroed!':next?
+    'Applied: '+effects.join(' → ')+'.': 'Blocked; the counter did not move.';
+}
+for(const k of 'LRC')by(k).addEventListener('click',()=>select(k));
+for(const k of Object.keys(setup))by(k).addEventListener('click',()=>{
+  if(tray===k)return;
+  tray=k;render();by('notice').textContent=k==='main'?'Counter ready.':'Practice tray ready.';
+});
+by('apply').addEventListener('click',apply);
+by('undo').addEventListener('click',()=>{
+  if(stack().length>1){stack().pop();render();by('notice').textContent='Undone. '+by('status').textContent+'.';}
+});
+by('reset').addEventListener('click',()=>{
+  stack().length=1;render();by('notice').textContent='This tray was reset.';
+});
+by('bench').addEventListener('keydown',e=>{
+  if(e.target!==by('bench')||e.ctrlKey||e.altKey||e.metaKey)return;
+  const k={ArrowLeft:'L',ArrowRight:'R',l:'L',r:'R',c:'C',L:'L',R:'R',C:'C'}[e.key];
+  if(k||e.key==='Enter'){
+    e.preventDefault();
+    if(!e.repeat)(k?select(k):apply());
+  }
+});
+render();
+</script>

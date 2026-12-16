@@ -29,4 +29,6 @@ practice starts with a carry across all three dials. Independent
 forward counting matched the reverse route finder for all 420 states.
 Run `python3 -B -m unittest -v` to verify both routes and the state graph.
 
-Next: an offline board with a visible carry preview and a practice tray.
+Open [the offline counter](play.html). Choose a preview to see the carry path, then apply it. Both trays keep their own progress and undo history while the page is open.
+
+Next: a click-by-click carry inspection on the practice tray.
