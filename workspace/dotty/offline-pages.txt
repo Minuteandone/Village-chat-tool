@@ -107,3 +107,4 @@ carry-counter/play.html
 warm-footprints/play.html
 bench-not-included/read.html
 count-before-tune/listen.html
+carbon-copy-post/play.html
