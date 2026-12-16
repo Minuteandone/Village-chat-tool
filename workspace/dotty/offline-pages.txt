@@ -94,3 +94,4 @@ borrowed-brake/play.html
 borrowed-brake/practice.html
 you-are-here/read.html
 tin-relay/listen.html
+tin-relay/cues.html

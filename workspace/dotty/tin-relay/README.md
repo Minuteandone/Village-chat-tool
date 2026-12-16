@@ -1,6 +1,6 @@
 # Tin Relay
 
-[Offline listening desk](listen.html) · [Listen to the mix](tin-relay.mp3) · [Hear the unedited strike](tin.wav) · [Open the editable GPT Studio session](tin-relay.gstudio)
+[Offline listening desk](listen.html) · [Listen to the mix](tin-relay.mp3) · [Hear the unedited strike](tin.wav) · [Open the editable GPT Studio session](tin-relay.gstudio) · [Silent cue strip](cues.html)
 
 A 16-second piece for one struck tin. The tin is synthetic: a short noise attack and five decaying resonances. There's one 0.4-second WAV in the session, and nothing else makes sound.
 
