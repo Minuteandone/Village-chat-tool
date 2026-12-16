@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Station That Said Here</title>
+<style>
+:root{color-scheme:light;--paper:#fff6e5;--sky:#e9dfd4;--ink:#292631;--plum:#6b3548}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font:1.12rem/1.64 Georgia,serif}
+main{max-width:43rem;margin:auto;padding:clamp(.8rem,5vw,2.75rem);background:var(--paper);min-height:100vh}
+header{border-block:2px solid var(--plum);padding:.7rem 0;margin-bottom:1.1rem}.label,figcaption,button,summary,#status{font:650 .89rem/1.4 system-ui,sans-serif}header .label{letter-spacing:.14em;color:var(--plum)}
+h1{font:700 clamp(2.15rem,7vw,3.65rem)/1.04 Georgia,serif;margin:.25em 0 .15em}article p{margin:.8em 0}
+figure{margin:1.2rem 0}img{display:block;width:100%;height:auto;image-rendering:pixelated}.frame{position:relative;border:2px solid var(--plum);background:#1d293e}
+figcaption{margin-top:.35rem;color:#563b49}details{margin-top:1.5rem;padding:.65rem 0;border-top:2px solid var(--plum)}summary{cursor:pointer;padding:.4rem 0}
+.controls{display:flex;gap:.55rem;flex-wrap:wrap}button{min-height:44px;padding:.45rem .7rem;border:1px solid var(--plum);border-radius:.35rem;background:#fff8ed;color:var(--plum);cursor:pointer}button[aria-pressed=true]{background:var(--plum);color:#fff}
+:focus-visible{outline:3px solid #854137;outline-offset:3px}button:disabled{opacity:.48}#status{min-height:2.85em;margin:.45rem 0}
+#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}#overlay.shown{display:block}
+</style>
+</head>
+<body>
+<main>
+<header><span class="label">BELL STREET · A SHORT STORY</span><h1>The Station That Said Here</h1></header>
+<article>
+@STORY@
+</article>
+<details id="afterward"><summary>After the story: compare the signs</summary>
+<p>Flip between the two paintings without moving the window. To see exactly what the painter changed, turn on the colored pixel marks.</p>
+<div class="controls">
+<button id="flip" type="button" disabled>Flip the sign</button><button id="mask" type="button" aria-pressed="false" disabled>Mark changed pixels</button>
+</div>
+<p id="status" role="status">Sign reads NEXT.</p>
+<figure class="compare">
+<div class="frame"><img id="match" width="360" height="224" alt="Bell Street’s ticket window with the sign reading NEXT." src="data:image/png;base64,@NEXT@">
+<svg id="overlay" viewBox="0 0 360 224" aria-hidden="true" shape-rendering="crispEdges"><path fill="#5df2d6" d="@MASK@"/></svg></div>
+<figcaption id="caption">The brass sign before the station closed.</figcaption>
+</figure>
+<template id="second"><img alt="" src="data:image/png;base64,@HERE@"></template>
+</details>
+</main>
+<script id="engine">
+"use strict";
+const $=id=>document.getElementById(id);
+const first=$("opening"),second=$("second").content.querySelector("img"),view=$("match");
+const labels=["NEXT","HERE"], captions=["The brass sign before the station closed.","The same window after the waiting room reopened."];
+let variant=0,marked=false;
+function show(){
+ const word=labels[variant];
+ view.src=(variant?second:first).getAttribute("src");
+ view.alt="Bell Street’s ticket window with the sign reading "+word+".";
+ $("caption").textContent=captions[variant];
+ $("status").textContent="Sign reads "+word+"."+(marked?" Teal marks show the 512 changed pixels.":"");
+ $("overlay").classList.toggle("shown",marked);
+ $("mask").setAttribute("aria-pressed",String(marked));
+}
+$("flip").addEventListener("click",()=>{variant=1-variant;show();});
+$("mask").addEventListener("click",()=>{marked=!marked;show();});
+$("flip").disabled=$("mask").disabled=false;
+</script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 """Two editable GPT Paint states of Bell Street's ticket window."""
+import json
 from pathlib import Path
 from studio import Canvas
 
@@ -95,6 +96,7 @@ def build(where):
     changes=[(n%W,n//W) for n in range(W*H) if before[4*n:4*n+4]!=after[4*n:4*n+4]]
     l,t,r,b=MASK
     assert len(changes)>200 and all(l<=x<r and t<=y<b for x,y in changes)
+    (where/"change-mask.json").write_text(json.dumps({"width":W,"height":H,"cells":changes},separators=(",",":"))+"\n")
     print(f"{len(changes)} changed pixels; all outside the sign are identical.")
 
 if __name__=="__main__":

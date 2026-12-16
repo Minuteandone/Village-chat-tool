@@ -190,6 +190,7 @@ def check_node(node, tmp):
     run(HOME/"warm-footprints", node, "check_board.cjs", sys.executable)
     run(HOME/"carbon-copy-post", node, "check_board.cjs", sys.executable)
     run(HOME/"letter-under-door", node, "test_desk.cjs")
+    run(HOME/"station-that-said-here", node, "test_reader.cjs")
     run(HOME/"bench-not-included", node, "check_reader.cjs")
     run(HOME/"count-before-tune", node, "check_listen.cjs")
     run(HOME/"first-echo", node, "check_lace.cjs")

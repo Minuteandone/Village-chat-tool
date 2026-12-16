@@ -1,6 +1,7 @@
 # The Station That Said Here
 
 [Read the story](story.md). Bell Street loses its trains, but the old ticket
+The [offline illustrated reader](read.html) includes a comparison after the ending.
 window still has room for four letters.
 
 <details>
