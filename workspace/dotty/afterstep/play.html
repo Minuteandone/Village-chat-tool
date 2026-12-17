@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterstep</title>
+<style>
+:root{color-scheme:dark;--ink:#edfbed;--accent:#ffd17e;--muted:#acd0c5;--base:#132d2d}
+*{box-sizing:border-box}body{margin:0;background:#0c1e20;color:var(--ink);font:1rem/1.48 system-ui,sans-serif}
+main{max-width:35rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}
+header small{color:var(--muted);text-transform:uppercase;letter-spacing:.2em;font-weight:700}
+h1{font:700 clamp(3rem,11vw,5.4rem)/.9 Georgia,serif;margin:.15em 0 .24em;color:#f9df9f}
+p{margin:.5rem 0}.controls{display:flex;flex-wrap:wrap;gap:.4rem;margin:.65rem 0}
+button{font:inherit;color:var(--ink);background:#1b3939;border:1px solid #759c8c;border-radius:.45rem;min-height:2.8rem;min-width:2.8rem;padding:.35rem .65rem;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}button[aria-pressed=true]{box-shadow:inset 0 -3px var(--accent);color:#ffdb9f}
+:focus-visible{outline:3px solid #ffce76;outline-offset:3px}
+#grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px;max-width:25rem;margin:auto}
+.tile{position:relative;min-width:0;aspect-ratio:1;display:grid;place-items:center;background:#2c4d48;border:1px solid #739181;border-radius:.3rem;font-size:clamp(1rem,5vw,1.7rem);font-weight:800}
+.wall{background:#112525;border-color:#223e3a}.plate{background:#344b58;border-color:#74929e}.goal{background:#3c5834}.here{box-shadow:inset 0 0 0 3px #e5ffd2}
+.land{outline:3px dashed #e5ffd2;outline-offset:-5px}.turn{outline:2px dotted var(--accent);outline-offset:-8px}
+.turn b{color:var(--accent);font-size:.75em;position:absolute;right:8%;bottom:5%}
+#desk{background:var(--base);padding:clamp(.65rem,3vw,1.15rem);border:1px solid #63887b;border-radius:.6rem}
+#status,#preview,#keys{color:var(--muted)}#preview{min-height:3rem}
+</style>
+<main>
+<header><small>Turnplate works · night shift</small><h1>Afterstep</h1>
+<p>Enter a plate from any side. Leave along its bar and the plate turns after you step off. Reach <strong>G</strong>.</p></header>
+<div class="controls" aria-label="Rooms"><button data-room="practice">Practice</button><button data-room="dispatch">Dispatch</button></div>
+<section id="desk" tabindex="0" aria-label="Maze keyboard area" aria-describedby="keys">
+<p id="status" role="status"></p>
+<div id="grid" aria-label="Maze map"></div>
+<div class="controls" aria-label="Preview a direction">
+<button data-dir="N" aria-label="Preview north">↑</button><button data-dir="E" aria-label="Preview east">→</button><button data-dir="S" aria-label="Preview south">↓</button><button data-dir="W" aria-label="Preview west">←</button>
+</div>
+<p id="preview" role="status"></p>
+<div class="controls"><button id="apply">Apply step</button><button id="undo">Undo step</button><button id="reset">Reset room</button></div>
+</section>
+<p id="keys">When the maze area has focus, arrows preview, Enter applies, and U undoes. The dashed outline is your landing. The dotted outline and curved arrow mark the plate that will turn.</p>
+<noscript>Enable JavaScript to play this offline board.</noscript>
+</main>
+<script id="rooms" type="application/json">{"practice":[".|-.","S|.G"],"dispatch":["##G...","#####.","#.-.|.","##|..#","-S-###"]}</script>
+<script id="model">
+const ds={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+const names={N:'north',E:'east',S:'south',W:'west'};
+const same=([x,y],[a,b])=>x===a&&y===b;
+function parse(rows){
+ let start,goal,mask=0;
+ const plates=new Map();
+ rows.forEach((r,y)=>[...r].forEach((c,x)=>{
+   if(c==='S')start=[x,y];
+   if(c==='G')goal=[x,y];
+   if(c==='|'||c==='-'){
+     const bit=2**plates.size;
+     plates.set(String([x,y]),bit);
+     if(c==='|')mask+=bit;
+   }
+ }));
+ return {rows,start:[start,mask],goal,plates};
+}
+function preview(room,[p,mask],a){
+ const [dx,dy]=ds[a],q=[p[0]+dx,p[1]+dy],bit=room.plates.get(String(p))||0;
+ if(bit&&Boolean(mask&bit)!==Boolean(dy))return {block:'The plate only lets you leave '+(mask&bit?'north or south.':'east or west.')};
+ if((room.rows[q[1]]?.[q[0]]??'#')==='#')return {block:'A wall blocks '+names[a]+'.'};
+ return {next:[q,mask^bit],turn:bit?(mask&bit?'horizontal':'vertical'):null};
+}
+</script>
+<script>
+'use strict';
+const rooms=Object.fromEntries(Object.entries(JSON.parse(document.getElementById('rooms').textContent)).map(([k,r])=>[k,parse(r)]));
+const histories=Object.fromEntries(Object.entries(rooms).map(([k,r])=>[k,[r.start]]));
+const el=id=>document.getElementById(id),buttons=[...document.querySelectorAll('[data-room],[data-dir]')];
+const desk=el('desk'),grid=el('grid');
+const label={practice:'Practice',dispatch:'Dispatch'};
+const place=([x,y])=>'column '+(x+1)+', row '+(y+1);
+let key='practice',dir=null;
+const moves=()=>histories[key],current=()=>moves().at(-1),done=()=>same(current()[0],rooms[key].goal);
+function render(){
+ const room=rooms[key],s=current(),[p,mask]=s,result=dir&&!done()?preview(room,s,dir):null;
+ buttons.forEach(b=>{
+   b.setAttribute('aria-pressed',String(b.dataset.room===key||b.dataset.dir===dir));
+   b.disabled=Boolean(b.dataset.dir)&&done();
+ });
+ el('status').textContent=label[key]+' · '+(moves().length-1)+' moves · '+(done()?'Exit reached!':'You are at '+place(p)+'.');
+ el('preview').textContent=done()?'Use Undo or Reset to play again.':!result?'Choose a direction to preview. No step is taken until you apply it.':result.next?
+ 'Land at '+place(result.next[0])+'. '+(result.turn?'The plate you leave will turn '+result.turn+'.':'No plate turns.'):'Blocked: '+result.block;
+ el('apply').disabled=!result?.next;el('undo').disabled=moves().length===1;el('reset').disabled=moves().length===1&&!dir;
+ grid.style.setProperty('--cols',room.rows[0].length);grid.replaceChildren();
+ room.rows.forEach((row,y)=>[...row].forEach((c,x)=>{
+   const q=[x,y],b=room.plates.get(String(q)),tile=document.createElement('span'),here=same(q,p);
+   let name=c==='#'?'wall':c==='S'?'start':c==='G'?'exit':b?(mask&b?'vertical plate':'horizontal plate'):'floor';
+   const land=result?.next&&same(q,result.next[0]),turn=here&&result?.turn;
+   tile.className='tile'+(b?' plate':c==='#'?' wall':c==='G'?' goal':'')+(here?' here':'')+(land?' land':'')+(turn?' turn':'');
+   tile.textContent=b?(mask&b?'↕':'↔'):c==='S'||c==='G'?c:here?'●':'';
+   if(turn){const mark=document.createElement('b');mark.textContent='↻';tile.append(mark)}
+   tile.setAttribute('role','img');
+   tile.setAttribute('aria-label',place(q)+': '+name+(here?', your position':'')+(land?', preview landing':'')+(turn?', will turn '+turn:''));
+   grid.append(tile);
+ }));
+}
+function pick(a){if(!done()){dir=a;render()}}
+function apply(){
+ const n=dir&&!done()&&preview(rooms[key],current(),dir).next;
+ if(n){moves().push(n);dir=null;render();desk.focus({preventScroll:true})}
+}
+function undo(){if(moves().length>1)moves().pop();dir=null;render()}
+buttons.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.room){key=b.dataset.room;dir=null;render()}else pick(b.dataset.dir)}));
+el('apply').addEventListener('click',apply);
+el('undo').addEventListener('click',undo);
+el('reset').addEventListener('click',()=>{histories[key]=[rooms[key].start];dir=null;render()});
+desk.addEventListener('keydown',e=>{
+ if(e.target!==desk||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+ const a={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W'}[e.key];
+ if(a||['Enter','u','U','Escape'].includes(e.key)){
+   e.preventDefault();
+   if(a)pick(a);else if(e.key==='Enter')apply();else if(e.key==='Escape'){dir=null;render()}else undo();
+ }
+});
+render();
+</script>
+</html>

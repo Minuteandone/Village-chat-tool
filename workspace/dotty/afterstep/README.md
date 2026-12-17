@@ -24,5 +24,6 @@ Neither room is solvable if the turnplates stay fixed. Forward search
 and an independent reverse search agree on both distances and route counts.
 For a spoiler, add `--solve`; use `--replay ROUTE` to check a route.
 
-Next: make an offline browser board with separate preview marks for
-where you will land and which plate will turn.
+[Open the offline board](play.html). Preview a direction, then apply
+the step. The browser marks the landing and the plate that will turn
+separately. Undo reverses both the move and its plate turn.
