@@ -18,3 +18,12 @@ Open `play.html` for the offline browser board. Directions only preview;
 Apply commits the preview. Arrow keys and Enter work on the focused
 board. Undo restores both the crate and the water after a bridge drop.
 Run `node build.cjs --check` and `node check_play.cjs` to check the page.
+
+## Stuck without wanting the answer?
+
+Run `node recover.cjs YOUR_MOVES`, replacing YOUR_MOVES with the sequence
+of directions you’ve actually committed (not blocked attempts). It tells
+you how many steps remain at minimum, or exactly how many moves to undo
+to get back to a position with a route. It does not give a direction or
+change your board. `node recover.cjs --check` compares all 128 positions
+with independent forward searches: 74 can still deliver, 54 cannot.
