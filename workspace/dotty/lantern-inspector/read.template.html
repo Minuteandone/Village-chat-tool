@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Lantern Inspector</title>
+<style>
+:root{background:#f2e9d6;color:#28302e;font:1.125rem/1.65 Georgia,serif}body{max-width:38rem;margin:2.8rem auto;padding:0 1rem}header p{font:700 .72rem/1.5 system-ui;letter-spacing:.18em;color:#536255}h1{font:clamp(2.6rem,9vw,4.2rem)/1.03 Georgia;margin:.18em 0 .6em}figure{margin:1.3em 0}img{display:block;width:100%;height:auto;border-radius:.2rem}article p{margin:1.1em 0}details{margin:2rem 0;padding:1rem;border:1px solid #948466;border-radius:.4rem;background:#e8dcc4}summary{cursor:pointer;font:bold 1rem/1.4 system-ui}button{min-height:44px;font:600 .9rem system-ui;padding:.45em .75em;color:#23382c;background:#f7eedb;border:1px solid #687d70;border-radius:.4rem}button[aria-pressed=true]{background:#bcd0bd}button:focus-visible,summary:focus-visible{outline:3px solid #964825;outline-offset:2px}.controls{display:flex;flex-wrap:wrap;gap:.45rem}.frame{position:relative}.paper{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:.2rem;pointer-events:none}.paper[hidden]{display:none}#state{display:block;font:.88rem/1.5 system-ui;margin-bottom:.6rem}small{display:block;color:#574c40;margin-bottom:2rem}
+</style>
+<header><p>WORKSHOP FICTION · TWO PLATES</p><h1>The Lantern Inspector</h1></header>
+<article aria-label="Story">
+@STORY@
+</article>
+<details><summary>Try Iona’s paper mask</summary>
+<p>Compare the centers with their paper collars showing, then cover the collars. You can change the plate while the mask is on.</p>
+<div class="controls" role="group" aria-label="Illustration controls">
+<button id="original" aria-pressed="true">Different collars</button>
+<button id="matching" aria-pressed="false">Matching collars</button>
+<button id="mask" aria-pressed="false">Paper mask</button>
+</div>
+<figure><div class="frame"><img id="view" alt="@ALT@" src="@COLLARS@" width="400" height="248">
+<svg id="paper" class="paper" viewBox="0 0 400 248" aria-hidden="true" hidden><path fill="#ae9e84" fill-rule="evenodd" d="@MASK@"/></svg></div></figure>
+<span id="state" role="status">Different collars. Mask off.</span>
+<small>The mask covers the illustration except where it lines up with the two amber panes. All four pane rectangles have the same actual color.</small>
+</details>
+<script>
+const illustrations=[['@COLLARS@','@ALT@'],['@PLAIN@','@ALT_PLAIN@']];
+const el=id=>document.getElementById(id),buttons=[el('original'),el('matching')],mask=el('mask'),paper=el('paper'),view=el('view'),state=el('state');
+let plate=0,covered=false;
+function refresh(){
+ const [src,alt]=illustrations[plate];
+ if(view.getAttribute('src')!==src)view.setAttribute('src',src);
+ view.alt=covered?'Two equal-sized amber panes through holes in neutral paper.':alt;
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===plate));
+ mask.setAttribute('aria-pressed',covered);
+ if(covered)paper.removeAttribute('hidden');else paper.setAttribute('hidden','');
+ state.textContent=(plate?'Matching collars.':'Different collars.')+(covered?' Mask on.':' Mask off.');
+}
+buttons.forEach((button,i)=>button.addEventListener('click',()=>{plate=i;refresh()}));
+mask.addEventListener('click',()=>{covered=!covered;refresh()});
+</script></html>

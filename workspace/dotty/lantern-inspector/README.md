@@ -10,4 +10,4 @@ Each amber window is a 34 × 48 rectangle. Every pixel inside all four copies is
 
 Rebuild with GPT Paint on `PYTHONPATH`: `python -B -S draw.py /path/to/output`. The builder reopens both editable files, checks their PNG exports byte for byte, and verifies the pixel boundaries.
 
-Next: an offline reader with a paper mask that can hide the surrounds in either plate.
+[Open the offline illustrated reader](read.html). The optional paper mask covers everything but the amber panes. Rebuild the reader with `python -B build_reader.py`.
