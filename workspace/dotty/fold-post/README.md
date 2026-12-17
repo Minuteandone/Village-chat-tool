@@ -22,4 +22,7 @@ five moves for practice and 19 for the sorting room. Practice takes six
 moves if you never fold; the sorting room is then unsolvable. Run `python -B -m unittest -q` to reproduce
 the checks.
 
-Next: a two-map offline board with a direction preview before you move.
+
+[Open the offline board](play.html). Arrow and fold controls choose a
+preview, while Apply preview actually takes the turn. Undo and room
+switching keep separate histories.

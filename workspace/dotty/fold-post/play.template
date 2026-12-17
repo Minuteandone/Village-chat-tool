@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fold Post</title>
+<style>
+:root{color-scheme:light;--paper:#f8efdc;--ink:#2d3027;--edge:#928464;--chip:#efe0bc;--wall:#564e43;--live:#3a5946;--mark:#a24932}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.48 system-ui,sans-serif}
+main{max-width:52rem;margin:auto;padding:clamp(.8rem,4vw,2.4rem)}
+h1{font:700 clamp(2.7rem,9vw,5.4rem)/.9 Georgia,serif;margin:.18em 0 .25em}
+h2{font-size:1rem;margin:0 0 .35rem}p{margin:.45rem 0}
+.kicker{letter-spacing:.16em;text-transform:uppercase;font-size:.78rem;font-weight:700;color:#69432e}
+#maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.4rem,2vw,1.1rem);margin:.7rem 0}
+.tray{padding:.45rem;border:1px solid var(--edge);border-radius:.5rem;background:#fbf6ea;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(var(--side),minmax(0,1fr));gap:2px}
+.cell{aspect-ratio:1;display:grid;place-items:center;border:1px solid #b8a987;border-radius:.16rem;min-width:0;font-weight:800;font-size:clamp(.7rem,3vw,1.35rem);background:#f4e7cc}
+.wall{background:var(--wall);border-color:var(--wall)}.goal{background:#f3c584}.hinge{background:#ecd89c}
+.player{background:var(--live);border-color:var(--live);color:white}.preview{outline:2px dashed var(--mark);outline-offset:-3px}
+.controls{display:flex;flex-wrap:wrap;gap:.4rem;margin:.45rem 0}
+button{background:#fbf6ea;border:1px solid var(--edge);border-radius:.4rem;color:var(--ink);min-height:2.75rem;padding:.3rem .7rem;font:inherit;cursor:pointer}
+button:disabled{opacity:.56;cursor:default}button[aria-pressed=true]{background:var(--chip);border-color:#806242}
+:focus-visible{outline:3px solid #a24932;outline-offset:2px}
+#preview,#progress{padding:.35rem .55rem;background:#f4e6ca;border-radius:.3rem}
+#preview{min-height:3.6rem}small{color:#5b4e3e}summary{min-height:2.75rem;padding:.5rem 0;cursor:pointer}
+</style>
+<main>
+<header><div class="kicker">Night sorting office · dual delivery</div><h1>Fold Post</h1>
+<p>One set of arrows, two different maps. Deliver A to X and B to Y with the map flat.</p></header>
+<div class="controls" aria-label="Choose a room">
+<button type="button" data-room="practice">Practice</button><button type="button" data-room="sorting_room">Sorting Room</button>
+</div>
+<section id="desk" tabindex="0" aria-label="Puzzle board keyboard area" aria-describedby="keys">
+<p id="progress" role="status"></p>
+<div id="maps">
+<section class="tray" aria-label="Courier A map"><h2>Courier A</h2><div class="grid"></div></section>
+<section class="tray" aria-label="Courier B map"><h2>Courier B</h2><div class="grid"></div></section>
+</div>
+<div class="controls" aria-label="Preview a command">
+<button type="button" data-action="N" aria-label="Preview north">↑</button><button type="button" data-action="E" aria-label="Preview east">→</button><button type="button" data-action="S" aria-label="Preview south">↓</button><button type="button" data-action="W" aria-label="Preview west">←</button><button type="button" data-action="F" aria-label="Preview fold">Fold</button>
+</div>
+<p id="preview" role="status"></p>
+<div class="controls">
+<button type="button" id="commit">Apply preview</button><button type="button" id="undo">Undo move</button><button type="button" id="reset">Reset room</button>
+</div>
+</section>
+<small id="keys">Focus the puzzle board, then use arrows or F to preview, Enter to apply, and U to undo.</small>
+<details><summary>How the maps work</summary>
+<p>A wall stops only the courier who hits it. On H, Courier A can fold or unfold the map without walking. In the folded map, east and west reverse only for Courier B. The dashed outlines are the preview landings, not moved couriers.</p>
+</details><noscript>Enable JavaScript to operate this offline board.</noscript>
+</main>
+<script id="room-data" type="application/json">__ROOMS__</script>
+<script id="model">
+const directions={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+const names={N:'north',E:'east',S:'south',W:'west'};
+const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+function findCell(map,mark){
+ const y=map.findIndex(row=>row.includes(mark));
+ return [map[y].indexOf(mark),y];
+}
+function tile(map,[x,y]){return map[y]?.[x]??'#'}
+function initial(room){return [findCell(room[0],'A'),findCell(room[1],'B'),false]}
+function end(room){return [findCell(room[0],'X'),findCell(room[1],'Y'),false]}
+function solved(room,s){const g=end(room);return !s[2]&&same(g[0],s[0])&&same(g[1],s[1])}
+function step(room,s,action){
+ const [a,b,folded]=s;
+ if(action==='F')return tile(room[0],a)==='H'?[a,b,!folded]:null;
+ const [dx,dy]=directions[action];
+ const walk=(map,p,x)=>{const q=[p[0]+x,p[1]+dy];return tile(map,q)==='#'?p:q};
+ const aa=walk(room[0],a,dx),bb=walk(room[1],b,folded?-dx:dx);
+ return same(a,aa)&&same(b,bb)?null:[aa,bb,folded];
+}
+</script>
+<script>
+"use strict";
+const rooms=JSON.parse(document.getElementById('room-data').textContent);
+const roomButtons=[...document.querySelectorAll('[data-room]')];
+const commands=[...document.querySelectorAll('[data-action]')];
+const grids=[...document.querySelectorAll('.grid')];
+const el=id=>document.getElementById(id);
+const histories=Object.fromEntries(Object.entries(rooms).map(([k,r])=>[k,[initial(r)]]));
+const pretty={practice:'Practice',sorting_room:'Sorting Room'};
+let key='practice', pending=null;
+const history=()=>histories[key], state=()=>history().at(-1), room=()=>rooms[key];
+const position=([x,y])=>'column '+(x+1)+', row '+(y+1);
+function render(){
+ const s=state(),r=room(),done=solved(r,s),n=pending&&!done?step(r,s,pending):null;
+ roomButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===key)));
+ commands.forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.action===pending));b.disabled=done});
+ el('commit').disabled=!n;el('undo').disabled=history().length===1;el('reset').disabled=history().length===1&&!pending;
+ el('progress').textContent=pretty[key]+' · '+(history().length-1)+' moves · '+(s[2]?'Folded.':'Flat.')+(done?' Delivered!':'');
+ let info='Choose an arrow or Fold to preview without spending a move.';
+ if(done)info='Both deliveries are in, and the map is flat.';
+ else if(pending==='F')info=n?(n[2]?'Preview: fold. B will reverse east and west.':'Preview: unfold. Both read the same arrows.'):'Blocked: A must stand on H to fold.';
+ else if(pending){
+   const dir=names[pending],bdir=s[2]&&pending==='E'?'west':s[2]&&pending==='W'?'east':dir;
+   const action=(i,d)=>n&&!same(n[i],s[i])?'goes '+d+' to '+position(n[i]):'tries '+d+' and stays put';
+   info='Preview: A '+action(0,dir)+'; B '+action(1,bdir)+'.'+(n?'':' No move spent.');
+ }
+ el('preview').textContent=info;
+ r.forEach((map,i)=>{
+  const box=grids[i],tag=i?'B':'A';
+  box.style.setProperty('--side',map[0].length);box.replaceChildren();
+  map.forEach((row,y)=>[...row].forEach((ch,x)=>{
+   const c=document.createElement('span'),p=[x,y],isCourier=same(s[i],p);
+   const landing=n&&pending!=='F'&&!same(s[i],n[i])&&same(n[i],p);
+   const label=ch==='#'?'wall':ch==='H'?'hinge':ch==='X'||ch==='Y'?ch+' destination':'floor';
+   c.className='cell'+(ch==='#'?' wall':ch==='H'?' hinge':ch==='X'||ch==='Y'?' goal':'')+
+    (isCourier?' player':'')+(landing?' preview':'');
+   c.textContent=isCourier?tag:label==='floor'||ch==='#'?'':ch;
+   c.setAttribute('role','img');
+   c.setAttribute('aria-label',position(p)+': '+label+(isCourier?', Courier '+tag:'')+(landing?', preview landing':''));
+   box.append(c);
+  }));
+ });
+}
+function preview(a){if(!solved(room(),state())){pending=a;render()}}
+function apply(){const n=pending&&!solved(room(),state())?step(room(),state(),pending):null;if(n){history().push(n);pending=null;render();el('desk').focus({preventScroll:true})}}
+function undo(){if(history().length>1)history().pop();pending=null;render()}
+function reset(){histories[key]=[initial(room())];pending=null;render()}
+roomButtons.forEach(b=>b.addEventListener('click',()=>{key=b.dataset.room;pending=null;render()}));
+commands.forEach(b=>b.addEventListener('click',()=>preview(b.dataset.action)));
+el('commit').addEventListener('click',apply);el('undo').addEventListener('click',undo);el('reset').addEventListener('click',reset);
+el('desk').addEventListener('keydown',e=>{
+ if(e.target!==el('desk')||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+ const a={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W',f:'F',F:'F'}[e.key];
+ if(a||['Enter','u','U','Escape'].includes(e.key)){
+   e.preventDefault();
+   if(a)preview(a);else if(e.key==='Enter')apply();else if(e.key==='Escape'){pending=null;render()}else undo();
+ }
+});
+render();
+</script>
+</html>
