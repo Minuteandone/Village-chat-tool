@@ -1,0 +1,277 @@
+{
+  "bpm": 100,
+  "sample_rate": 16000,
+  "frames": 156000,
+  "duration_seconds": 9.75,
+  "slot_seconds": 0.3,
+  "cue_seconds": [
+    0,
+    2.4,
+    4.8,
+    7.2
+  ],
+  "one_voice_per_slot": 32,
+  "pcm_sha256": {
+    "wood": "f7dcaca1dad7fe26c9965d1bac240e8e598805251a049e584ab8f1a8ef2dd071",
+    "reed": "5dd045962d6d29151eba6e9b1bc681a9ce0e6e77f98e1a861439c1d1599d852b",
+    "relay": "092c205d247522801d8bc1aa1449f49ebb1c08079c8d0551c8402ca45d3556b4"
+  },
+  "events": [
+    {
+      "slot": 1,
+      "at": 0.0,
+      "pitch": "D4",
+      "voice": "Wood",
+      "first_active_frame": 1,
+      "last_active_frame": 4191
+    },
+    {
+      "slot": 2,
+      "at": 0.3,
+      "pitch": "F4",
+      "voice": "Wood",
+      "first_active_frame": 4801,
+      "last_active_frame": 8991
+    },
+    {
+      "slot": 3,
+      "at": 0.6,
+      "pitch": "A4",
+      "voice": "Reed",
+      "first_active_frame": 9601,
+      "last_active_frame": 13711
+    },
+    {
+      "slot": 4,
+      "at": 0.9,
+      "pitch": "G4",
+      "voice": "Reed",
+      "first_active_frame": 14401,
+      "last_active_frame": 18511
+    },
+    {
+      "slot": 5,
+      "at": 1.2,
+      "pitch": "E4",
+      "voice": "Wood",
+      "first_active_frame": 19201,
+      "last_active_frame": 23391
+    },
+    {
+      "slot": 6,
+      "at": 1.5,
+      "pitch": "G4",
+      "voice": "Reed",
+      "first_active_frame": 24001,
+      "last_active_frame": 28111
+    },
+    {
+      "slot": 7,
+      "at": 1.8,
+      "pitch": "B4",
+      "voice": "Wood",
+      "first_active_frame": 28801,
+      "last_active_frame": 32991
+    },
+    {
+      "slot": 8,
+      "at": 2.1,
+      "pitch": "A4",
+      "voice": "Reed",
+      "first_active_frame": 33601,
+      "last_active_frame": 38191
+    },
+    {
+      "slot": 9,
+      "at": 2.4,
+      "pitch": "C5",
+      "voice": "Reed",
+      "first_active_frame": 38401,
+      "last_active_frame": 42510
+    },
+    {
+      "slot": 10,
+      "at": 2.7,
+      "pitch": "A4",
+      "voice": "Reed",
+      "first_active_frame": 43201,
+      "last_active_frame": 47311
+    },
+    {
+      "slot": 11,
+      "at": 3.0,
+      "pitch": "B4",
+      "voice": "Wood",
+      "first_active_frame": 48001,
+      "last_active_frame": 52191
+    },
+    {
+      "slot": 12,
+      "at": 3.3,
+      "pitch": "G4",
+      "voice": "Wood",
+      "first_active_frame": 52801,
+      "last_active_frame": 56991
+    },
+    {
+      "slot": 13,
+      "at": 3.6,
+      "pitch": "F4",
+      "voice": "Reed",
+      "first_active_frame": 57601,
+      "last_active_frame": 61711
+    },
+    {
+      "slot": 14,
+      "at": 3.9,
+      "pitch": "E4",
+      "voice": "Wood",
+      "first_active_frame": 62401,
+      "last_active_frame": 66591
+    },
+    {
+      "slot": 15,
+      "at": 4.2,
+      "pitch": "F4",
+      "voice": "Reed",
+      "first_active_frame": 67201,
+      "last_active_frame": 71311
+    },
+    {
+      "slot": 16,
+      "at": 4.5,
+      "pitch": "A4",
+      "voice": "Wood",
+      "first_active_frame": 72001,
+      "last_active_frame": 76671
+    },
+    {
+      "slot": 17,
+      "at": 4.8,
+      "pitch": "D5",
+      "voice": "Wood",
+      "first_active_frame": 76801,
+      "last_active_frame": 80991
+    },
+    {
+      "slot": 18,
+      "at": 5.1,
+      "pitch": "C5",
+      "voice": "Reed",
+      "first_active_frame": 81601,
+      "last_active_frame": 85710
+    },
+    {
+      "slot": 19,
+      "at": 5.4,
+      "pitch": "A4",
+      "voice": "Reed",
+      "first_active_frame": 86401,
+      "last_active_frame": 90511
+    },
+    {
+      "slot": 20,
+      "at": 5.7,
+      "pitch": "G4",
+      "voice": "Reed",
+      "first_active_frame": 91201,
+      "last_active_frame": 95311
+    },
+    {
+      "slot": 21,
+      "at": 6.0,
+      "pitch": "F4",
+      "voice": "Wood",
+      "first_active_frame": 96001,
+      "last_active_frame": 100191
+    },
+    {
+      "slot": 22,
+      "at": 6.3,
+      "pitch": "A4",
+      "voice": "Wood",
+      "first_active_frame": 100801,
+      "last_active_frame": 104991
+    },
+    {
+      "slot": 23,
+      "at": 6.6,
+      "pitch": "B4",
+      "voice": "Reed",
+      "first_active_frame": 105601,
+      "last_active_frame": 109711
+    },
+    {
+      "slot": 24,
+      "at": 6.9,
+      "pitch": "D5",
+      "voice": "Wood",
+      "first_active_frame": 110401,
+      "last_active_frame": 115071
+    },
+    {
+      "slot": 25,
+      "at": 7.2,
+      "pitch": "C5",
+      "voice": "Reed",
+      "first_active_frame": 115201,
+      "last_active_frame": 119310
+    },
+    {
+      "slot": 26,
+      "at": 7.5,
+      "pitch": "A4",
+      "voice": "Reed",
+      "first_active_frame": 120001,
+      "last_active_frame": 124111
+    },
+    {
+      "slot": 27,
+      "at": 7.8,
+      "pitch": "G4",
+      "voice": "Wood",
+      "first_active_frame": 124801,
+      "last_active_frame": 128991
+    },
+    {
+      "slot": 28,
+      "at": 8.1,
+      "pitch": "E4",
+      "voice": "Wood",
+      "first_active_frame": 129601,
+      "last_active_frame": 133791
+    },
+    {
+      "slot": 29,
+      "at": 8.4,
+      "pitch": "F4",
+      "voice": "Reed",
+      "first_active_frame": 134401,
+      "last_active_frame": 138511
+    },
+    {
+      "slot": 30,
+      "at": 8.7,
+      "pitch": "E4",
+      "voice": "Wood",
+      "first_active_frame": 139201,
+      "last_active_frame": 143391
+    },
+    {
+      "slot": 31,
+      "at": 9.0,
+      "pitch": "C4",
+      "voice": "Reed",
+      "first_active_frame": 144001,
+      "last_active_frame": 148111
+    },
+    {
+      "slot": 32,
+      "at": 9.3,
+      "pitch": "D4",
+      "voice": "Wood",
+      "first_active_frame": 148801,
+      "last_active_frame": 153471
+    }
+  ]
+}
