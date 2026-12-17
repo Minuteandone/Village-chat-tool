@@ -6,7 +6,7 @@
 body{max-width:48rem;margin:auto;padding:clamp(1rem,4vw,3rem) 1rem}
 header small{color:var(--reed);letter-spacing:.16em;text-transform:uppercase}h1{font:clamp(2.8rem,8vw,5rem)/.99 Georgia,serif;margin:.16em 0;color:#fff1cc}
 header p{max-width:56ch}main{background:#21312a;border:1px solid var(--line);border-radius:.8rem;padding:clamp(.8rem,3vw,1.6rem)}
-.controls{display:flex;flex-wrap:wrap;gap:.45rem}button{font:inherit;color:inherit;background:#182820;border:1px solid #809783;padding:.42rem .75rem;min-height:44px;border-radius:.42rem;cursor:pointer}button[aria-pressed=true]{background:var(--reed);color:#14281c}button:focus-visible{outline:3px solid var(--wood);outline-offset:3px}button[aria-disabled=true]{opacity:.58}
+.controls{display:flex;flex-wrap:wrap;gap:.45rem}button{font:inherit;color:inherit;background:#182820;border:1px solid #809783;padding:.42rem .75rem;min-height:44px;border-radius:.42rem;cursor:pointer}button[aria-pressed=true]{background:var(--reed);color:#14281c}button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--wood);outline-offset:3px}button[aria-disabled=true]{opacity:.58}
 audio{width:100%;margin:.7rem 0 0}#status{display:block;color:var(--reed);min-height:1.6em}
 h2{font:1.5rem Georgia,serif;margin:1.2rem 0 .35rem}.key{font-size:.9rem;margin:.2rem 0 .8rem}.key span{margin-right:1rem}.key i{width:.75em;height:.75em;display:inline-block;border-radius:50%;margin-right:.3em;background:currentColor}
 .wood{color:var(--wood)}.reed{color:var(--reed)}
@@ -14,6 +14,7 @@ h2{font:1.5rem Georgia,serif;margin:1.2rem 0 .35rem}.key{font-size:.9rem;margin:
 .phrase{display:grid;gap:.4rem;text-align:left;padding:.55rem;min-width:0}.phrase[aria-current=true]{border:2px solid var(--reed);padding:calc(.55rem - 1px)}
 .phrase small{color:#c1ccbb}.slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}.slot{display:grid;grid-template-rows:13px 13px;gap:4px;min-width:0;border-radius:2px;background:#34413b}.slot.wood{--lane:1}.slot.reed{--lane:2}.slot i{grid-row:var(--lane);display:block;border-radius:3px;background:currentColor}.slot.dim i{opacity:.27}.slot.here{outline:2px solid #fff3ce;outline-offset:1px;z-index:1}
 #cursor{min-height:1.6em;margin-bottom:0;color:#e5ebd4}
+details{border-top:1px solid var(--line);margin-top:1.2rem;padding-top:.6rem}summary{min-height:44px;line-height:44px;width:fit-content;cursor:pointer;color:var(--reed)}.field{display:flex;flex-wrap:wrap;gap:.6rem 1rem}.field label{display:grid;gap:.2rem}select{font:inherit;color:inherit;background:#182820;border:1px solid #809783;border-radius:.4rem;min-height:44px;padding:.25em .5em;max-width:100%}#cut-status{color:var(--reed)}
 @media(max-width:36rem){#phrases{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <header><small>Listening desk · 9.75 seconds</small><h1>Relay at the Reeds</h1><p>Two instruments pass one tune back and forth. Solo either player to hear the spaces they leave for the other.</p></header>
@@ -24,7 +25,40 @@ h2{font:1.5rem Georgia,serif;margin:1.2rem 0 .35rem}.key{font-size:.9rem;margin:
 <p class="key"><span class="wood"><i></i>Upper lane: Wood</span><span class="reed"><i></i>Lower lane: Reed</span></p>
 <div id="phrases">@PHRASES@</div>
 <p id="cursor">Slot 1 of 32 · Wood D4</p>
+<details id="handoffs"><summary>Inspect a single handoff</summary>
+<p>Hear just two adjacent notes, or solo either side to leave a half-beat of silence. The main recording keeps its place.</p>
+<div class="field">
+<label>Handoff<select id="handoff">@HANDOFFS@</select></label>
+<label>Excerpt mix<select id="cut-mix"><option value="relay">Both notes</option><option value="wood">Wood only</option><option value="reed">Reed only</option></select></label>
+</div>
+<audio id="excerpt" aria-label="Two-note handoff excerpt" controls preload="metadata"></audio>
+<small id="cut-status" role="status">Open the comparison to prepare the excerpt.</small>
+</details>
 </main>
+<script id="cut-rules">
+const frameRate=16000, slotFrames=4800, cutFrames=9600;
+function cutWav(decoded,firstSlot){
+  if(decoded.sampleRate!==frameRate||decoded.numberOfChannels!==2||
+     !Number.isInteger(firstSlot)||firstSlot<0||(firstSlot+2)*slotFrames>decoded.length)
+    throw Error('Unexpected excerpt geometry');
+  const start=firstSlot*slotFrames, dataBytes=cutFrames*4;
+  const buffer=new ArrayBuffer(44+dataBytes), view=new DataView(buffer);
+  function word(i,s){for(let j=0;j<s.length;j++)view.setUint8(i+j,s.charCodeAt(j));}
+  word(0,'RIFF');view.setUint32(4,36+dataBytes,true);word(8,'WAVEfmt ');
+  view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,2,true);
+  view.setUint32(24,frameRate,true);view.setUint32(28,frameRate*4,true);
+  view.setUint16(32,4,true);view.setUint16(34,16,true);
+  word(36,'data');view.setUint32(40,dataBytes,true);
+  for(let c=0;c<2;c++){
+    const samples=decoded.getChannelData(c);
+    for(let i=0;i<cutFrames;i++){
+      const q=Math.max(-32768,Math.min(32767,Math.round(samples[start+i]*32768)));
+      view.setInt16(44+4*i+2*c,q,true);
+    }
+  }
+  return buffer;
+}
+</script>
 <script>
 const clips={relay:'data:audio/flac;base64,@RELAY@',wood:'data:audio/flac;base64,@WOOD@',reed:'data:audio/flac;base64,@REED@'};
 const names={relay:'Full relay',wood:'Wood alone',reed:'Reed alone'};
@@ -81,4 +115,39 @@ for(const event of ['pause','seeking','timeupdate','ended'])audio.addEventListen
 mixes.forEach(b=>b.onclick=()=>choose(b.dataset.mix));
 phrases.forEach(b=>b.onclick=()=>{if(!pending&&mix){audio.currentTime=Number(b.dataset.cue);paint();}});
 choose('relay');
+const excerpt=document.querySelector('#excerpt'), handoff=document.querySelector('#handoff'), box=document.querySelector('#handoffs');
+const cutMix=document.querySelector('#cut-mix'), cutStatus=document.querySelector('#cut-status');
+const loaded=new Map();
+let generation=0, excerptURL=null;
+function decodeCut(name){
+  if(!loaded.has(name)){
+    const base64=clips[name].split(',')[1], binary=atob(base64);
+    const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+    const ctx=new OfflineAudioContext(2,1,frameRate);
+    loaded.set(name,ctx.decodeAudioData(bytes.buffer).catch(error=>{loaded.delete(name);throw error;}));
+  }
+  return loaded.get(name);
+}
+async function prepareCut(){
+  const revision=++generation;
+  excerpt.pause();
+  excerpt.removeAttribute('src');
+  excerpt.load();
+  if(excerptURL){URL.revokeObjectURL(excerptURL);excerptURL=null;}
+  cutStatus.textContent='Preparing the two-note excerpt…';
+  try{
+    const wav=cutWav(await decodeCut(cutMix.value),Number(handoff.value));
+    if(revision!==generation||!box.open)return;
+    excerptURL=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));
+    excerpt.src=excerptURL;
+    excerpt.setAttribute('aria-label',handoff.selectedOptions[0].textContent+', '+cutMix.selectedOptions[0].textContent);
+    cutStatus.textContent='Two-note excerpt ready. Press play to hear 0.60 seconds.';
+  }catch{
+    if(revision===generation)cutStatus.textContent='Could not prepare the excerpt in this browser. The main recording is unchanged.';
+  }
+}
+box.addEventListener('toggle',()=>{if(box.open)prepareCut();else {++generation;excerpt.pause();}});
+for(const input of [handoff,cutMix])input.addEventListener('change',prepareCut);
+audio.addEventListener('play',()=>excerpt.pause());
+excerpt.addEventListener('play',()=>audio.pause());
 </script></body></html>

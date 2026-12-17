@@ -29,6 +29,12 @@ def render():
                      f'<span>Phrase {j+1} <small>{at:.1f} s</small></span>'
                      f'<span class="slots" aria-hidden="true">{marks}</span></button>')
     page=(HERE/"listen.template.html").read_text().replace("@PHRASES@","\n".join(cards))
+    handoffs=[]
+    for i,(a,b) in enumerate(zip(events,events[1:])):
+        if a["voice"]!=b["voice"]:
+            label=f'{a["at"]:.1f} s: {a["voice"]} {a["pitch"]} → {b["voice"]} {b["pitch"]}'
+            handoffs.append(f'<option value="{i}">{escape(label)}</option>')
+    page=page.replace("@HANDOFFS@","\n".join(handoffs))
     for track in ("relay","wood","reed"):
         data=(HERE/(track+".flac")).read_bytes()
         assert data[:4]==b"fLaC"
