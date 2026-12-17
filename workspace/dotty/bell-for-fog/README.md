@@ -14,3 +14,12 @@ big fog-clearing effect, should be the only change.
 The story does not need the comparison to make sense. Put any
 interactive comparison after the ending; labels can read “Saucer” and
 “Boot,” not “before the fog clears” or “after.”
+
+## The painted plates
+
+- Saucer: [PNG](saucer.png) · [editable GPT Paint](saucer.gpaint)
+- Boot: [PNG](boot.png) · [editable GPT Paint](boot.gpaint)
+
+The same scene holds still while the boot edges forward by four pixels.
+Both layered sources export exactly. The pixel mask contains only the
+1,907 changed pixels in the boot and its shadow.
