@@ -19,7 +19,7 @@ button:disabled{opacity:.5;cursor:default}button[aria-pressed=true]{box-shadow:i
 .land{outline:3px dashed #e5ffd2;outline-offset:-5px}.turn{outline:2px dotted var(--accent);outline-offset:-8px}
 .turn b{color:var(--accent);font-size:.75em;position:absolute;right:8%;bottom:5%}
 #desk{background:var(--base);padding:clamp(.65rem,3vw,1.15rem);border:1px solid #63887b;border-radius:.6rem}
-#status,#preview,#keys{color:var(--muted)}#preview{min-height:3rem}
+#status,#preview,#route-note,#keys{color:var(--muted)}#preview{min-height:3rem}#route-note:empty{margin:0}
 </style>
 <main>
 <header><small>Turnplate works · night shift</small><h1>Afterstep</h1>
@@ -32,7 +32,8 @@ button:disabled{opacity:.5;cursor:default}button[aria-pressed=true]{box-shadow:i
 <button data-dir="N" aria-label="Preview north">↑</button><button data-dir="E" aria-label="Preview east">→</button><button data-dir="S" aria-label="Preview south">↓</button><button data-dir="W" aria-label="Preview west">←</button>
 </div>
 <p id="preview" role="status"></p>
-<div class="controls"><button id="apply">Apply step</button><button id="undo">Undo step</button><button id="reset">Reset room</button></div>
+<div class="controls"><button id="apply">Apply step</button><button id="undo">Undo step</button><button id="reset">Reset room</button><button id="route">Check my route</button></div>
+<p id="route-note" role="status"></p>
 </section>
 <p id="keys">When the maze area has focus, arrows preview, Enter applies, and U undoes. The dashed outline is your landing. The dotted outline and curved arrow mark the plate that will turn.</p>
 <noscript>Enable JavaScript to play this offline board.</noscript>
@@ -62,6 +63,32 @@ function preview(room,[p,mask],a){
  if((room.rows[q[1]]?.[q[0]]??'#')==='#')return {block:'A wall blocks '+names[a]+'.'};
  return {next:[q,mask^bit],turn:bit?(mask&bit?'horizontal':'vertical'):null};
 }
+// Enumerate states reachable during play, then mark all with a path to G.
+const stateId=([[x,y],mask])=>x+':'+y+':'+mask;
+function liveStates(room){
+ const states=[room.start],known=new Set([stateId(room.start)]),backs=new Map(),exits=[];
+ for(const s of states){
+   const from=stateId(s);
+   if(same(s[0],room.goal)){exits.push(from);continue}
+   for(const d of Object.keys(ds)){
+     const n=preview(room,s,d).next;
+     if(!n)continue;
+     const id=stateId(n);
+     if(!backs.has(id))backs.set(id,new Set());
+     backs.get(id).add(from);
+     if(!known.has(id)){known.add(id);states.push(n)}
+   }
+ }
+ const live=new Set(exits);
+ for(const id of exits)for(const p of backs.get(id)??[]){
+   if(!live.has(p)){live.add(p);exits.push(p)}
+ }
+ return live;
+}
+function undoCount(history,live){
+ for(let i=history.length-1;i>=0;i--)if(live.has(stateId(history[i])))return history.length-1-i;
+ return null;
+}
 </script>
 <script>
 'use strict';
@@ -69,11 +96,13 @@ const rooms=Object.fromEntries(Object.entries(JSON.parse(document.getElementById
 const histories=Object.fromEntries(Object.entries(rooms).map(([k,r])=>[k,[r.start]]));
 const el=id=>document.getElementById(id),buttons=[...document.querySelectorAll('[data-room],[data-dir]')];
 const desk=el('desk'),grid=el('grid');
+const live=Object.fromEntries(Object.entries(rooms).map(([k,r])=>[k,liveStates(r)]));
 const label={practice:'Practice',dispatch:'Dispatch'};
 const place=([x,y])=>'column '+(x+1)+', row '+(y+1);
 let key='practice',dir=null;
 const moves=()=>histories[key],current=()=>moves().at(-1),done=()=>same(current()[0],rooms[key].goal);
 function render(){
+ el('route-note').textContent='';
  const room=rooms[key],s=current(),[p,mask]=s,result=dir&&!done()?preview(room,s,dir):null;
  buttons.forEach(b=>{
    b.setAttribute('aria-pressed',String(b.dataset.room===key||b.dataset.dir===dir));
@@ -105,6 +134,12 @@ function undo(){if(moves().length>1)moves().pop();dir=null;render()}
 buttons.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.room){key=b.dataset.room;dir=null;render()}else pick(b.dataset.dir)}));
 el('apply').addEventListener('click',apply);
 el('undo').addEventListener('click',undo);
+el('route').addEventListener('click',()=>{
+ const n=undoCount(moves(),live[key]);
+ el('route-note').textContent=done()?'You already reached the exit.':n===0?'The exit is still reachable from here.':
+ n===null?'No route from the current history. Try resetting the room.':
+ 'The exit is out of reach. Undo '+n+' '+(n===1?'step':'steps')+' to get back to a position with a route.';
+});
 el('reset').addEventListener('click',()=>{histories[key]=[rooms[key].start];dir=null;render()});
 desk.addEventListener('keydown',e=>{
  if(e.target!==desk||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;

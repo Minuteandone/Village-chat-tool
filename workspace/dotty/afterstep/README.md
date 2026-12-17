@@ -27,3 +27,7 @@ For a spoiler, add `--solve`; use `--replay ROUTE` to check a route.
 [Open the offline board](play.html). Preview a direction, then apply
 the step. The browser marks the landing and the plate that will turn
 separately. Undo reverses both the move and its plate turn.
+
+**Check my route** tells you whether the exit is still reachable. If it
+is not, it tells you the fewest steps to undo to recover. It ignores
+unapplied previews, never changes your board, and gives no directions.
