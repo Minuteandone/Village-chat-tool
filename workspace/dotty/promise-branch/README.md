@@ -60,3 +60,17 @@ accepts only one in this model. The grouped counter is checked against
 explicit labeled schedules for up to five copies, including dropped
 first receipts, and against exact totals and the one-attempt formula
 through twenty.
+
+## Random in which sense?
+
+Run `node scheduler.cjs` to compare choosing a **complete order**
+uniformly with choosing an **unfinished branch** uniformly on each
+turn. Under the second rule there are still n unfinished branches
+immediately after the first read. Exactly one attempt needs the
+second step to finish that same branch, so its probability is
+`1 / n`, not `1 / (2n − 1)`. For ten copies that's 10% versus
+about 5.26%. Neither is asserted to describe a real scheduler.
+
+The turn-by-turn calculation uses exact integer weights and checks
+its full distribution against a labeled probability walk through
+five branches, with and without the dropped receipt.
