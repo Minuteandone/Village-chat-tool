@@ -23,3 +23,6 @@ interactive comparison after the ending; labels can read “Saucer” and
 The same scene holds still while the boot edges forward by four pixels.
 Both layered sources export exactly. The pixel mask contains only the
 1,907 changed pixels in the boot and its shadow.
+
+[Open the offline illustrated reader](read.html). The plate comparison
+and pixel marks only appear after the final paragraph.

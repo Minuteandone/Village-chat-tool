@@ -191,6 +191,8 @@ def check_node(node, tmp):
     run(HOME/"carbon-copy-post", node, "check_board.cjs", sys.executable)
     run(HOME/"letter-under-door", node, "test_desk.cjs")
     run(HOME/"station-that-said-here", node, "test_reader.cjs")
+    run(HOME/"bell-for-fog", sys.executable, "-B", "build_reader.py", "--check")
+    run(HOME/"bell-for-fog", sys.executable, "-B", "test_reader.py")
     run(HOME/"promise-branch", node, "test_replay.js")
     run(HOME/"far-bank", node, "check.cjs")
     run(HOME/"far-bank", node, "build.cjs", "--check")

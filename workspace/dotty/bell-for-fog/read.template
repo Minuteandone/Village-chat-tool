@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%%%TITLE%%%</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#192938;color:#f6ebd8;font:1.15rem/1.7 Georgia,serif}main{max-width:45rem;margin:auto;padding:clamp(1.1rem,5vw,3.6rem)}header{border-bottom:1px solid #748691;margin-bottom:1.4rem}.eyebrow,button,summary,figcaption,.more{font-family:system-ui,sans-serif}.eyebrow{font-size:.75rem;letter-spacing:.2em;font-weight:700;color:#edbd79}h1{font-size:clamp(2.8rem,8vw,5rem);line-height:1.04;margin:.18em 0 .42em}p{margin:.9em 0}figure{margin:1.4rem 0}img{width:100%;height:auto;display:block}figcaption{font-size:.83rem;color:#c6d2d6;margin-top:.5rem}details{border-top:1px solid #748691;margin-top:2rem;padding-top:1rem}summary{cursor:pointer;font-weight:700;min-height:44px}button{border:1px solid #bdc8cc;min-height:44px;border-radius:.45rem;background:#2a4153;color:#fff2d7;font:700 1rem system-ui;padding:.45rem .85rem;cursor:pointer}button[aria-pressed=true]{background:#edbd79;color:#102533}button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}.controls{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0}.plate{position:relative}.plate svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.plate [hidden]{display:none}.more{font-size:.93rem;color:#d0d9dc}template{display:none}
+</style>
+<main><header><div class="eyebrow">WREN PIER · A SHORT STORY</div><h1>%%%TITLE%%%</h1></header>
+<article aria-label="Story">
+%%%STORY%%%
+</article>
+<details><summary>The half-inch comparison</summary>
+<p class="more">Switch plates to see what moved. Mark the changes if you want a closer look.</p>
+<div class="controls"><button id="saucer" aria-pressed="true">Saucer</button><button id="boot" aria-pressed="false">Boot</button><button id="mark" aria-pressed="false">Mark changes</button></div>
+<figure><div class="plate"><img width="360" height="224" id="comparison" alt="The saucer has moved. Nina’s boot waits just to the left." src="%%%SAUCER%%%">
+<svg id="mask" viewBox="0 0 360 224" aria-hidden="true" hidden><path d="%%%MASK%%%" stroke="#fbfaff" stroke-opacity=".84" fill="none"/></svg></div>
+<figcaption id="caption" role="status">Saucer: Nina’s boot is still.</figcaption></figure>
+</details>
+<template id="boot-source"><img src="%%%BOOT%%%" alt=""></template>
+</main>
+<script>
+const $=id=>document.getElementById(id), img=$("comparison");
+const still=img.getAttribute("src"), moved=$("boot-source").content.querySelector("img").getAttribute("src");
+function select(f){
+  const b=f==="boot";
+  img.src=b?moved:still;
+  img.alt=b?"Nina’s boot has edged closer. The saucers and the pier have not moved.":"The saucer has moved. Nina’s boot waits just to the left.";
+  $("caption").textContent=b?"Boot: Nina edges her toe toward the saucer.":"Saucer: Nina’s boot is still.";
+  $("saucer").setAttribute("aria-pressed",String(!b));$("boot").setAttribute("aria-pressed",String(b));
+}
+$("saucer").addEventListener("click",()=>select("saucer"));
+$("boot").addEventListener("click",()=>select("boot"));
+$("mark").addEventListener("click",()=>{
+  const on=$("mark").getAttribute("aria-pressed")!=="true";
+  $("mark").setAttribute("aria-pressed",String(on));$("mask").toggleAttribute("hidden",!on);
+});
+</script>
+</html>
