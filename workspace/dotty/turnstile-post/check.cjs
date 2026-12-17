@@ -1,10 +1,10 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {ROWS,GAME,solve,session,board}=require('./post.cjs');
+const {ROWS,GAME,PRACTICE_ROWS,PRACTICE_GAME,solve,session,board}=require('./post.cjs');
 
 // Independent model keeps the current floor as text, and sorted letters.
 // The coordinate key includes the full mutable floor, never the bitmask.
-function alternate(rows){
+function alternate(rows,modelGame){
   const init=rows.join('');
   const w=rows[0].length,h=rows.length;
   const source=init.indexOf('S');
@@ -22,7 +22,7 @@ function alternate(rows){
         if(answer.distance===moves)answer.ways+=multiplicity;
         continue;
       }
-      const flips=[...GAME.gates].reduce((n,[i,bit])=>floor[i]===init[i]?n:n|bit,0);
+      const flips=[...modelGame.gates].reduce((n,[i,bit])=>floor[i]===init[i]?n:n|bit,0);
       const mail=[...'abc'].reduce((n,ch,i)=>letters.includes(ch)?n|1<<i:n,0);
       const model={pos:at,flips,mail}, outcomes={};
       const options={N:at-w,E:at+1,S:at+w,W:at-1};
@@ -41,9 +41,9 @@ function alternate(rows){
         else later.set(dest,[dest,multiplicity,path+dir]);
       }
       for(const [index,dir] of [...'NESW'].entries()){
-        const result=GAME.step(model,index);
+        const result=modelGame.step(model,index);
         if(!result){assert.equal(outcomes[dir],undefined);continue;}
-        const chars=[...init];for(const [i,bit] of GAME.gates)if(result.flips&bit)chars[i]=chars[i]==='-'?'|':'-';
+        const chars=[...init];for(const [i,bit] of modelGame.gates)if(result.flips&bit)chars[i]=chars[i]==='-'?'|':'-';
         const held=[...'abc'].filter((_,i)=>result.mail&(1<<i)).join('');
         assert.equal(key(result.pos,chars.join(''),held),outcomes[dir]);
       }
@@ -56,7 +56,21 @@ function alternate(rows){
 }
 const expected={"distance":26,"ways":1,"path":"SESWWWEENNNNWSNWWSSNNEESEN","states":2015,"links":3960};
 assert.deepEqual(solve(GAME),expected);
-assert.deepEqual(alternate(ROWS),expected);
+assert.deepEqual(alternate(ROWS,GAME),expected);
+const practiceExpected={distance:9,ways:1,path:'SSSNEEEWW',states:54,links:89};
+assert.deepEqual(solve(PRACTICE_GAME),practiceExpected);
+assert.deepEqual(alternate(PRACTICE_ROWS,PRACTICE_GAME),practiceExpected);
+const lesson=session(PRACTICE_GAME), main=session();
+main.apply('S');
+const parked=main.state();
+for(const c of practiceExpected.path)assert.equal(lesson.apply(c),true);
+assert.equal(PRACTICE_GAME.goal(lesson.state()),true);
+lesson.apply('u');
+assert.equal(PRACTICE_GAME.goal(lesson.state()),false);
+lesson.apply('r');
+assert.equal(lesson.moves(),0);
+assert.deepEqual(main.state(),parked);
+assert.equal(main.moves(),1);
 
 // Entering sideways is allowed, but a wrong-axis departure is not.
 // Undo of a legal departure restores both position and old gate orientation.
@@ -81,4 +95,4 @@ assert.equal(GAME.goal(p.state()),false);
 p.apply('r');
 assert.deepEqual(p.state(),GAME.start);
 assert.equal(p.moves(),0);
-console.log('Two independent solvers agree on 2,015 states, 3,960 moves and a unique shortest 26-move delivery. Departure, undo and reset checks passed.');
+console.log('Two independent solvers agree on 2,015 states, 3,960 moves and a unique shortest 26-move delivery. The nine-move practice route matches across 54 states and 89 moves. Departure, undo, reset and independent rooms passed.');

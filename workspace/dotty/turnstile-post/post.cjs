@@ -45,13 +45,15 @@ function solve(b){
 
 const ROWS=["..|E.",".#|.#","c#.S-",".##-|","#ab.."];
 const GAME=board(ROWS);
-function session(){
-  const history=[GAME.start];
+const PRACTICE_ROWS=['S..#','.##.','|Eca','b##.'];
+const PRACTICE_GAME=board(PRACTICE_ROWS);
+function session(game=GAME){
+  const history=[game.start];
   function apply(key){
     if(key==='u'){if(history.length>1)history.pop();return true;}
     if(key==='r'){history.length=1;return true;}
     if(key.length!==1||!DIRS.includes(key.toUpperCase()))return false;
-    const next=GAME.step(history.at(-1),DIRS.indexOf(key.toUpperCase()));
+    const next=game.step(history.at(-1),DIRS.indexOf(key.toUpperCase()));
     if(!next)return false;history.push(next);return true;
   }
   return {apply,state:()=>history.at(-1),moves:()=>history.length-1};
@@ -79,4 +81,4 @@ if(require.main===module){
     });
   }
 }
-module.exports={board,solve,ROWS,GAME,session};
+module.exports={board,solve,ROWS,GAME,PRACTICE_ROWS,PRACTICE_GAME,session};

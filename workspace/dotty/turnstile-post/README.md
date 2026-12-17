@@ -19,4 +19,4 @@ Run `node post.cjs`, then type directions (one or several per line), **u** to un
 
 The shortest delivery is **26 moves**. Four turnstiles are used on that route; the one near the exit is left three times. The puzzle counts only successful moves. Run `node check.cjs` for the independent audit, or `node post.cjs --audit` if you want the route spoiled.
 
-[Play the offline browser board](play.html). Preview shows the destination and the stripe that would turn without spending a move. To regenerate the page, run `node build.cjs`.
+[Play the offline browser board](play.html). Preview shows the destination and the stripe that would turn without spending a move. The separate **Practice route** has one turnstile and a nine-move solution. Switching routes preserves each route’s position, letters, stripe orientations, and undo history. To regenerate the page, run `node build.cjs`.
