@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six Squares, Eleven Boxes</title>
+<style>
+:root{background:#eee9dd;color:#22312f;font:1rem/1.55 system-ui;--paper:#f9f3e3;--ink:#284443;--rule:#7c9387}*{box-sizing:border-box}body{max-width:48rem;margin:2.4rem auto;padding:0 1rem}header p:first-child{letter-spacing:.16em;font-size:.78rem;color:#415e55;font-weight:800}h1{font:clamp(2.9rem,9vw,4.6rem)/1 Georgia;margin:.25em 0}.card{background:var(--paper);border:1px solid var(--rule);border-radius:.65rem;padding:clamp(.85rem,3vw,1.4rem);margin:1.4rem 0}.nav,.controls{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.nav label{font-weight:700}button,select{font:inherit;min-height:44px;border:1px solid #617f70;border-radius:.42rem;padding:.35em .7em;background:#fcf8ea;color:#193c35}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #a74f2c;outline-offset:2px}button:disabled{opacity:.45}.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1rem;align-items:start}@media(max-width:620px){.work{grid-template-columns:1fr}}.flat{max-width:18rem;margin:.8rem 0;display:grid;grid-auto-rows:auto;gap:2px;background:#eee6d3;padding:3px;border:1px solid #c6bea8;border-radius:.42rem}.flat span{aspect-ratio:1;border-radius:.15rem;display:grid;place-items:center}.flat .square{background:#dbe6d8;border:1px solid #7e9b8b;font-size:1.03rem;font-weight:800}.flat .collision{background:#efb57e;border:2px solid #8a3c31}.prompt{font-weight:700;margin:.7rem 0 .5rem}.hidden{display:none}.result{border-left:3px solid #638976;padding-left:.8rem;margin-top:1rem}#model{width:100%;max-width:16rem;display:block;background:#f0ecdf;border-radius:.4rem;margin:.5em 0}#model text{font:700 13px system-ui;fill:#172c27;text-anchor:middle;dominant-baseline:middle}#faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem;margin:.5em 0}#faces div{background:#e8e3d3;padding:.3rem .4rem;border-radius:.25rem}#faces dt{font-size:.74rem;color:#314d46}#faces dd{margin:0;font-weight:700}.note{font-size:.9rem;color:#465850}pre{letter-spacing:.6em;line-height:1.2}
+</style>
+<header><p>PAPER HINGE ATLAS · 35 FLAT SHAPES</p><h1>Six Squares,<br>Eleven Boxes</h1><p>All six squares stay attached. Can they cover a cube exactly once? Take a guess before turning the card over.</p></header>
+<section class="card" aria-label="Fold card">
+<div class="nav"><button id="prev" aria-label="Previous shape">←</button><label for="shape">Shape</label><select id="shape"></select><button id="next" aria-label="Next shape">→</button></div>
+<div class="work"><section aria-label="Flat shape">
+<div id="flat" class="flat" role="img" aria-label=""></div>
+<details><summary>Text layout</summary><pre id="diagram"></pre></details>
+</section><section aria-label="Guess and reveal">
+<p id="prompt" class="prompt">Can it close?</p>
+<div class="controls" id="guesses" aria-describedby="prompt"><button id="yes">It closes</button><button id="no">It doesn’t close</button><button id="show">Just show me</button></div>
+<div id="answer" class="result" hidden>
+<strong id="verdict"></strong><div id="reason"></div>
+<div id="cube-wrap" hidden>
+<svg id="model" viewBox="0 0 260 200" role="img" aria-label="Three cube faces"></svg>
+<button id="reverse">View opposite corner</button>
+<dl id="faces" aria-label="All six face assignments"></dl>
+<p class="note">This is the final placement of each square, not a folding animation.</p>
+</div></div>
+<span id="announce" role="status" class="note"></span>
+</section></div>
+</section>
+<details><summary>What counts as the same flat shape?</summary><p>Sliding, turning, or mirroring a piece of paper doesn’t make a new shape. A fold fails when two tiles need the same cube face, or when following different hinges tells one tile to sit in two incompatible positions.</p></details>
+<script>
+@GEOM@
+const DATA=@DATA@, id=n=>document.getElementById(n), svgNS='http://www.w3.org/2000/svg';
+const colors=['#b5d3c6','#e6c39c','#a9c3d7','#d7d393','#d0babc','#bcd1a6'];
+let i=5,opened=false,view=0,guess=null;
+const select=id('shape');
+DATA.shapes.forEach(card=>{const o=document.createElement('option');o.value=card.id;o.textContent=card.id+' of '+DATA.shapes.length;select.append(o)});
+function svg(tag,attrs,label){
+ const e=document.createElementNS(svgNS,tag);
+ Object.entries(attrs).forEach(([key,value])=>e.setAttribute(key,value));
+ if(label)e.textContent=label;
+ return e;
+}
+function drawSolid(faces){
+ const model=id('model'), visible=visibleFaces(faces,view);
+ model.replaceChildren();
+ model.setAttribute('aria-label',visible.map(f=>f.name+': '+(f.letters.join(' and ')||'empty')).join('; '));
+ visible.forEach(face=>{
+   const points=faceCorners(face.axis,face.value).map(p=>project(p,view));
+   const joined=points.map(p=>p.join(',')).join(' ');
+   const label=face.letters.join('+')||'—';
+   const centroid=[0,1].map(k=>points.reduce((sum,p)=>sum+p[k],0)/4);
+   const poly=svg('polygon',{points:joined,fill:face.letters.length>1?'#efb57e':face.letters.length?colors[LETTERS.indexOf(face.letters[0])]:'#e9e8e2',stroke:'#355c52','stroke-width':2});
+   model.append(poly,svg('text',{x:centroid[0],y:centroid[1]},label));
+ });
+ const list=id('faces');list.replaceChildren();
+ faces.forEach(face=>{const d=document.createElement('div'),title=document.createElement('dt'),v=document.createElement('dd');title.textContent=face.name;v.textContent=face.letters.join(' + ')||'Empty';d.append(title,v);list.append(d);});
+}
+function render(){
+ const card=DATA.shapes[i], flat=id('flat');
+ select.value=card.id;
+ id('prev').disabled=i===0;id('next').disabled=i===DATA.shapes.length-1;
+ flat.replaceChildren();flat.style.gridTemplateColumns='repeat('+card.diagram[0].length+',1fr)';
+ flat.setAttribute('aria-label','Shape '+card.id+'. Rows: '+card.diagram.map(r=>[...r].map(c=>c==='.'?'blank':c).join(', ')).join('; '));
+ card.diagram.forEach(row=>[...row].forEach(c=>{
+  const span=document.createElement('span');
+  if(c!=='.'){span.className='square'+(opened&&card.overlap.some(s=>s.includes(c))?' collision':'');span.textContent=c;}
+  flat.append(span);
+ }));
+ id('diagram').textContent=card.diagram.join('\n');
+ id('answer').hidden=!opened;
+ if(!opened){id('announce').textContent='Shape '+card.id+'. Answer hidden.';return;}
+ const yes=card.verdict==='net', collision=card.verdict==='overlap';
+ const verdict=yes?'It closes.':collision?'It overlaps.':'The hinges disagree.';
+ id('verdict').textContent=verdict;
+ id('reason').textContent=yes?'All six squares land on different faces.':collision?'Squares '+card.overlap.map(pair=>[...pair].join(' and ')).join('; ')+' share a cube face.':'Following different shared edges puts at least one square in conflicting positions.';
+ const complete=guess===null?'':guess===yes?'Your guess was right. ':'Your guess was off. ';
+ id('announce').textContent=complete+verdict;
+ id('cube-wrap').hidden=!card.corners;
+ if(card.corners)drawSolid(faceSlots(card));
+}
+function go(index){
+ if(index===i||index<0||index>=DATA.shapes.length)return;
+ i=index;opened=false;view=0;guess=null;render();
+}
+function reveal(choice){opened=true;view=0;guess=choice;render();}
+select.addEventListener('change',()=>go(Number(select.value)-1));
+id('prev').addEventListener('click',()=>go(i-1));
+id('next').addEventListener('click',()=>go(i+1));
+id('yes').addEventListener('click',()=>reveal(true));
+id('no').addEventListener('click',()=>reveal(false));
+id('show').addEventListener('click',()=>reveal(null));
+id('reverse').addEventListener('click',()=>{view^=1;drawSolid(faceSlots(DATA.shapes[i]));id('announce').textContent=id('model').getAttribute('aria-label');});
+render();
+</script></html>

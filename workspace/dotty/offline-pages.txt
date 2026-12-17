@@ -116,3 +116,4 @@ bell-for-fog/read.html
 floor-isnt-there/listen.html
 turnstile-post/play.html
 lantern-inspector/read.html
+cube-bench/inspect.html
