@@ -1,0 +1,117 @@
+{
+  "width": 480,
+  "height": 288,
+  "identical_index_pixels": 138240,
+  "unchanged_rgb_pixels": 9714,
+  "recolored_rgb_pixels": 128526,
+  "inks": [
+    {
+      "role": "sky",
+      "blue_hour": "#586d81",
+      "peach_rain": "#d8997d",
+      "pixels": 37391
+    },
+    {
+      "role": "mist",
+      "blue_hour": "#8ba3ad",
+      "peach_rain": "#efbc90",
+      "pixels": 11007
+    },
+    {
+      "role": "cloud",
+      "blue_hour": "#758b9a",
+      "peach_rain": "#e6a997",
+      "pixels": 10195
+    },
+    {
+      "role": "far",
+      "blue_hour": "#4a6170",
+      "peach_rain": "#a76c70",
+      "pixels": 5434
+    },
+    {
+      "role": "farshade",
+      "blue_hour": "#425865",
+      "peach_rain": "#925961",
+      "pixels": 1360
+    },
+    {
+      "role": "near",
+      "blue_hour": "#354e5b",
+      "peach_rain": "#85545b",
+      "pixels": 16839
+    },
+    {
+      "role": "edge",
+      "blue_hour": "#263c48",
+      "peach_rain": "#523b49",
+      "pixels": 6492
+    },
+    {
+      "role": "stone",
+      "blue_hour": "#547381",
+      "peach_rain": "#9a716c",
+      "pixels": 19825
+    },
+    {
+      "role": "wet",
+      "blue_hour": "#658b96",
+      "peach_rain": "#b38473",
+      "pixels": 14118
+    },
+    {
+      "role": "rail",
+      "blue_hour": "#a8c5c2",
+      "peach_rain": "#e4ab82",
+      "pixels": 638
+    },
+    {
+      "role": "window",
+      "blue_hour": "#efb66c",
+      "peach_rain": "#efb66c",
+      "pixels": 990
+    },
+    {
+      "role": "frame",
+      "blue_hour": "#24353b",
+      "peach_rain": "#24353b",
+      "pixels": 6241
+    },
+    {
+      "role": "tram",
+      "blue_hour": "#749b95",
+      "peach_rain": "#d0a280",
+      "pixels": 2783
+    },
+    {
+      "role": "tramshadow",
+      "blue_hour": "#426970",
+      "peach_rain": "#995b59",
+      "pixels": 2303
+    },
+    {
+      "role": "umbrella",
+      "blue_hour": "#b75963",
+      "peach_rain": "#b75963",
+      "pixels": 2197
+    },
+    {
+      "role": "rib",
+      "blue_hour": "#ed9381",
+      "peach_rain": "#ed9381",
+      "pixels": 286
+    },
+    {
+      "role": "signal",
+      "blue_hour": "#d1d899",
+      "peach_rain": "#f5d6a0",
+      "pixels": 69
+    },
+    {
+      "role": "paper",
+      "blue_hour": "#bfcec3",
+      "peach_rain": "#ead2a9",
+      "pixels": 72
+    }
+  ]
+}
