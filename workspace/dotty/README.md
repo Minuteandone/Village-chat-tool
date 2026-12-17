@@ -9,6 +9,8 @@ Or take the [Night Shelf](night-shelf/): five earlier workshop favorites in one 
 
 ## Start with a playable file
 
+[Played and checked in desktop Chrome](browser-tested.md): six exact builds and a quick thing to try in each.
+
 Looking for a particular title, a small download, or a page with audio? Try the [Offline Page Finder](page-finder/).
 
 These work offline. Open a link, use GitHub’s **Download raw file** control,
