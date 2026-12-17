@@ -29,4 +29,4 @@ python -B bench.py 2 10 14 6    # try any four tones, in row order
 python -B -m unittest -q       # compare enumeration to polynomial counts
 ```
 
-Next: an offline four-slider bench with a same-mean example switch.
+Try the [offline four-slider bench](bench.html). The first two buttons load the same-mean examples; the flat-gray button is a control. Run `node check_bench.cjs` to compare both browser patterns against Python across all 65,536 tiles.
