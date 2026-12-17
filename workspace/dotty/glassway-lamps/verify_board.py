@@ -29,10 +29,22 @@ for name,hall in HALLS.items():
                     expected=dict(blocked="edge")
             cases.append([name, {"at":at,"lights":lights}, d, expected])
 payload = json.dumps(cases,separators=(",",":"))
+pairs = []
+for name, hall in HALLS.items():
+    w, h = hall.width, len(hall.layout)
+    for mask in range(1 << (w*h//2)):
+        for i in range(w*h//2):
+            r,c = divmod(i,w)
+            answer = dict(a=i,b=(h-1-r)*w+(w-1-c),on=bool(mask >> i & 1))
+            pairs.append([name,mask,i,answer])
 subprocess.run(["node","-e",rules+"""
-const [rooms,tests]=JSON.parse(require('fs').readFileSync(0,'utf8'));
+const [rooms,tests,pairs]=JSON.parse(require('fs').readFileSync(0,'utf8'));
 for(const [id,state,dir,expected] of tests){
   require('assert').deepStrictEqual(inspect(rooms[id],state,dir),expected);
 }
+for(const [id,mask,i,expected] of pairs){
+  require('assert').deepStrictEqual(tracePair(rooms[id],mask,i),expected);
+}
+console.log(pairs.length+' lamp-pair inspections match Python (including unreachable masks).');
 console.log(tests.length+' browser-rule previews match Python: paired lamps, glass and edges.');
-"""], input="["+rooms+","+payload+"]", text=True, check=True)
+"""], input="["+rooms+","+payload+","+json.dumps(pairs,separators=(",",":"))+"]", text=True, check=True)

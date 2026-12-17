@@ -15,4 +15,4 @@ Type N/E/S/W then Enter. U undoes one valid step; R resets the room; Q quits. Us
 
 **Checked:** The practice room has exactly one shortest route in 5 steps. The gallery has exactly one in 17 steps. The forward bit-mask search and backward individual-lamp-set search independently agree, including all 7,680 reachable gallery states. The verifier also checks all 30,720 direction choices. Run `python -B verify.py`.
 
-[Open the browser board](play.html) for a two-lamp preview before every step. Both rooms keep separate progress and undo histories. Focus the board and use arrows to preview, Enter to step. Run `python -B verify_board.py` to compare the embedded preview rule against every terminal move.
+[Open the browser board](play.html) for a two-lamp preview before every step. Open Lamp-pair reference to mark either side of a circuit without moving, including lamps behind glass. Both rooms keep separate progress and undo histories. Focus the board and use arrows to preview, Enter to step. Run `python -B verify_board.py` to compare the embedded preview rule against every terminal move.

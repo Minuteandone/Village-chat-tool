@@ -9,7 +9,7 @@ main{background:#1c2b34;border:1px solid #64777e;border-radius:.85rem;padding:cl
 .group{display:flex;flex-wrap:wrap;gap:.4rem}
 button{font:inherit;color:inherit;background:#213641;border:1px solid #829b9b;border-radius:.45rem;padding:.45em .65em;min-height:44px;cursor:pointer}
 button[aria-pressed=true]{background:var(--cyan);color:#102322}
-button:disabled{opacity:.5;cursor:default}button:focus-visible,#board:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,summary:focus-visible,select:focus-visible,#board:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #board{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:.3rem;margin:.75rem 0;max-width:30rem}
 .cell{display:grid;grid-template-columns:1fr auto;min-width:0;place-items:center;min-height:clamp(2.65rem,12vw,4rem);position:relative;padding:.18rem;border:1px solid #809093;border-radius:.4rem;background:#14252d}
 .cell b{font-size:clamp(.65rem,2.5vw,.85rem);font-weight:600}.glass{background:repeating-linear-gradient(125deg,#273843,#273843 6px,#354853 6px,#354853 8px)}
@@ -17,6 +17,8 @@ button:disabled{opacity:.5;cursor:default}button:focus-visible,#board:focus-visi
 .on .lamp{background:var(--gold);border-color:var(--gold);box-shadow:0 0 .5rem #fbc26988}.here{border-bottom:4px solid var(--cyan)}.target{outline:2px solid var(--gold);outline-offset:-3px}.partner{outline:2px dashed var(--gold);outline-offset:-3px}
 #status{color:var(--cyan);font-weight:650}#preview{min-height:3em}#commit{margin-right:.2rem}
 .tip{font-size:.9em;color:#d9dad1}
+details{margin-top:1rem;border-top:1px solid #64777e;padding-top:.7rem}summary{color:var(--cyan);cursor:pointer;width:fit-content;min-height:44px;display:list-item;line-height:44px}
+select{display:block;font:inherit;color:inherit;background:#14252d;border:1px solid #829b9b;border-radius:.4rem;margin:.3rem 0;min-height:44px;max-width:100%}.traced::after{content:"";position:absolute;height:.5rem;width:.5rem;top:.28rem;left:.3rem;background:var(--cyan);border-radius:50%;pointer-events:none}
 @media(max-width:360px){button{padding:.4em}.cell{grid-template-columns:1fr}.lamp{margin:0}.group{gap:.32rem}}
 </style></head><body>
 <header><small>After hours · a route puzzle</small><h1>Glassway Lamps</h1><p>Leave through the exit with every lamp off. Step onto a tile to flip its lamp and the one a half-turn across the floor. Glass can light up, but you can’t walk on it.</p></header>
@@ -28,11 +30,21 @@ button:disabled{opacity:.5;cursor:default}button:focus-visible,#board:focus-visi
 <p id="preview" role="status"></p>
 <div class="group"><button id="commit" disabled>Take step</button><button id="undo" disabled>Undo</button><button id="reset">Reset room</button></div>
 <p class="tip" id="keys">With the board focused, use an arrow key to preview and Enter to step. Solid outline: destination. Dashed outline: the lamp it switches with.</p>
+<details id="reference"><summary>Lamp-pair reference</summary>
+<label for="pair">Choose a wired pair</label>
+<select id="pair"><option value="">Choose a pair…</option></select>
+<p id="reference-note" role="status">Choose any pair to mark both tiles in blue. This doesn’t take a step.</p>
+</details>
 </main>
 <script id="rooms" type="application/json">{"practice":{"rows":["S..",".GE"],"lights":1},"gallery":{"rows":["S...G","G....","...G.",".GG.E"],"lights":351}}</script>
 <script id="rules">
 const directions={N:[-1,0],E:[0,1],S:[1,0],W:[0,-1]};
 const lamp=(length,i)=>1<<Math.min(i,length-1-i);
+function tracePair(room,lights,i){
+  const n=room.rows.join('').length;
+  if(!Number.isInteger(i)||i<0||i>=n/2)return null;
+  return {a:i,b:n-1-i,on:Boolean(lights&lamp(n,i))};
+}
 function inspect(room,state,dir){
   const w=room.rows[0].length, h=room.rows.length, n=w*h, [dr,dc]=directions[dir];
   const r=Math.floor(state.at/w)+dr,c=state.at%w+dc;
@@ -47,7 +59,7 @@ function inspect(room,state,dir){
 const $=id=>document.getElementById(id), rooms=JSON.parse($('rooms').textContent);
 const initial=r=>({at:r.rows.join('').indexOf('S'),lights:r.lights});
 const data=Object.fromEntries(Object.entries(rooms).map(([id,r])=>[id,{state:initial(r),past:[]}]));
-let id='practice', direction=null;
+let id='practice', direction=null, referenceRoom=null;
 const names={N:'North',E:'East',S:'South',W:'West'};
 const keys={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W'};
 function view(){
@@ -57,16 +69,30 @@ function view(){
   const pairs=state.lights.toString(2).replace(/0/g,'').length;
   const location=i=>String.fromCharCode(65+Math.floor(i/w))+(1+i%w);
   const tileName=i=>tiles[i]==='G'?'glass':tiles[i]==='E'?'exit':tiles[i]==='S'?'start':'floor';
+  const select=$('pair');
+  if(referenceRoom!==id){
+    select.replaceChildren(new Option('Choose a pair…',''));
+    for(let i=0;i<tiles.length/2;i++){
+      const j=tracePair(room,0,i).b;
+      const describe=k=>location(k)+(tiles[k]==='G'?' (glass)':'');
+      select.add(new Option(describe(i)+' ↔ '+describe(j),String(i)));
+    }
+    referenceRoom=id;
+  }
+  const pair=$('reference').open&&select.value!==''?tracePair(room,state.lights,Number(select.value)):null;
+  $('reference-note').textContent=pair?location(pair.a)+' and '+location(pair.b)+' are both '+(pair.on?'on.':'off.')+
+    (tiles[pair.a]==='G'||tiles[pair.b]==='G'?' Step on '+location(tiles[pair.a]==='G'?pair.b:pair.a)+' to switch this pair.':' Either tile switches this pair.'):
+    'Choose any pair to mark both tiles in blue. This doesn’t take a step.';
   $('board').style.setProperty('--cols',w);
   $('board').replaceChildren(...[...tiles].map((k,i)=>{
     const el=document.createElement('div'), label=document.createElement('b'), dot=document.createElement('span');
     const on=Boolean(state.lights&lamp(tiles.length,i));
-    el.className='cell'+(k==='G'?' glass':'')+(on?' on':'')+(i===state.at?' here':'')+
+    el.className='cell'+(k==='G'?' glass':'')+(pair&&(i===pair.a||i===pair.b)?' traced':'')+(on?' on':'')+(i===state.at?' here':'')+
       (!next||next.blocked?'':i===next.at?' target':i===next.partner?' partner':'');
     dot.className='lamp';dot.setAttribute('aria-hidden','true');
     label.textContent=i===state.at?'You':k==='E'?'Exit':k==='G'?'Glass':location(i);
     el.setAttribute('role','img');
-    el.setAttribute('aria-label',location(i)+', '+tileName(i)+', lamp '+(on?'on':'off')+(i===state.at?', you are here':''));
+    el.setAttribute('aria-label',location(i)+', '+tileName(i)+', lamp '+(on?'on':'off')+(i===state.at?', you are here':'')+(pair&&(i===pair.a||i===pair.b)?', traced pair':''));
     el.append(label,dot);
     return el;
   }));
@@ -100,8 +126,10 @@ for(const b of document.querySelectorAll('[data-dir]'))b.onclick=()=>choose(b.da
 $('commit').onclick=()=>{step();$('board').focus();};
 $('undo').onclick=()=>{const d=data[id];if(d.past.length)d.state=d.past.pop();direction=null;view();};
 $('reset').onclick=()=>{data[id]={state:initial(rooms[id]),past:[]};direction=null;view();};
+$('pair').addEventListener('change',view);
+$('reference').addEventListener('toggle',view);
 $('board').addEventListener('keydown',e=>{
-  if(e.repeat)return;
+  if(e.repeat){if(Object.hasOwn(keys,e.key)||e.key==='Enter')e.preventDefault();return;}
   if(Object.hasOwn(keys,e.key)){e.preventDefault();if(!document.querySelector('[data-dir]').disabled)choose(keys[e.key]);}
   if(e.key==='Enter'){e.preventDefault();step();}
 });
