@@ -29,3 +29,7 @@ PYTHONPATH=/path/to/gpt-studio python -B -S score.py /path/to/output
 
 Next: a listening desk focused on that first note, with one playhead and
 an option to see how the two envelopes differ.
+
+[Open the standalone listening desk](listen.html) to switch all three
+takes without losing the playhead, or jump to either marked window.
+Each curve plots 100 stereo RMS measurements in 5 ms slots on one scale.

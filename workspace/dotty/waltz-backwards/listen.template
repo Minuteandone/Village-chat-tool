@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Waltz Walks Backwards</title>
+<style>
+:root{color-scheme:light;--ink:#253238;--paper:#f8efe0;--edge:#8f7860;--blue:#235578;--red:#903c28}
+*{box-sizing:border-box}body{margin:0;background:#eae0cf;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:45rem;margin:auto;padding:clamp(.8rem,4vw,2.8rem)}
+h1{font:700 clamp(2.7rem,8vw,5rem)/.95 Georgia,serif;margin:.18em 0 .24em}
+h2{font:700 1.4rem Georgia,serif;margin:.15rem 0}p{margin:.5rem 0}
+.kicker{text-transform:uppercase;font-size:.75rem;font-weight:800;letter-spacing:.18em;color:var(--red)}
+section{background:var(--paper);border:1px solid var(--edge);border-radius:.55rem;padding:clamp(.65rem,3vw,1.2rem);margin:.85rem 0}
+.row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.55rem 0}
+button{font:inherit;color:inherit;border:1px solid var(--edge);background:#fff9ed;border-radius:.35rem;min-height:2.8rem;padding:.3rem .7rem;cursor:pointer}
+button[aria-pressed=true]{box-shadow:inset 0 -3px var(--blue);font-weight:700}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input{display:block;width:100%;accent-color:var(--blue);min-height:2rem}
+svg{display:block;width:100%;height:auto;background:#fcf8ef;border:1px solid #c7b8a1}
+.plot{fill:none;stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.notes{color:var(--blue);stroke:var(--blue)}.audio{color:var(--red);stroke:var(--red)}.plot.audio{stroke-dasharray:6 4}
+#cursor{stroke:#313434;stroke-width:1;vector-effect:non-scaling-stroke}#clock{font-variant-numeric:tabular-nums}
+</style>
+<main>
+<header><div class="kicker">Two mallets · three takes</div><h1>A Waltz Walks Backwards</h1>
+<p>Turn the score around and the mallets still strike normally. Turn the recording around and a strike becomes a swell.</p></header>
+<section aria-labelledby="take-heading">
+<h2 id="take-heading">Listen and switch takes</h2>
+<div class="row" aria-label="Choose a take">
+<button data-take="forward">Forward</button><button data-take="notes-backwards">Notes backward</button><button data-take="audio-backwards">Recording backward</button>
+</div>
+<p id="take-note" aria-live="polite"></p>
+<div class="row"><button id="play">Play</button><button data-time="0">Start</button><button data-time=".08">First glass note</button></div>
+<label for="scrub">Shared playhead</label>
+<input id="scrub" type="range" min="0" max="7.5" step=".005" value="0">
+<output id="clock" for="scrub">0.000 / 7.500 s</output>
+<p id="media-note" role="status"></p>
+<audio id="forward" preload="metadata" src="data:audio/flac;base64,__FORWARD__"></audio>
+<audio id="notes-backwards" preload="metadata" src="data:audio/flac;base64,__NOTES__"></audio>
+<audio id="audio-backwards" preload="metadata" src="data:audio/flac;base64,__AUDIO__"></audio>
+</section>
+<section aria-labelledby="closeup">
+<h2 id="closeup">The first half-second</h2>
+<p><strong class="notes">Solid: notes backward.</strong> A quick strike fades. <strong class="audio">Dashed: recording backward.</strong> The sound rises toward the strike.</p>
+<svg viewBox="0 0 520 184" role="img" aria-label="The notes-backward sound peaks early then fades; the recording-backward sound swells to a late peak. Their amplitudes use the same scale.">
+<path d="M32 14V148H504" fill="none" stroke="#8f7860"/>
+<rect x="150" y="14" width="42.48" height="134" fill="#e7dcc7"/><rect x="371.84" y="14" width="42.48" height="134" fill="#e7dcc7"/>
+<polyline class="plot notes" points="__NOTES_PLOT__"/><polyline class="plot audio" points="__AUDIO_PLOT__"/>
+<line id="cursor" x1="32" x2="32" y1="14" y2="148"/>
+<g fill="#253238" font-size="14"><text x="32" y="171">0</text><text x="150" y="171">.125</text><text x="371.84" y="171">.360</text><text x="464" y="171">.500 s</text></g>
+</svg>
+<div class="row"><button data-time=".125">Early window</button><button data-time=".36">Late window</button></div>
+<p>In the shaded 45 ms windows, the fresh strike drops from 3,222 to 507 RMS units. The reversed recording rises from 507 to 3,559.</p>
+</section>
+<noscript>Enable JavaScript to use the shared playhead.</noscript>
+</main>
+<script>
+'use strict';
+const text={forward:'The written waltz, played normally.','notes-backwards':'The note intervals move backward. Their attacks do not.','audio-backwards':'The recording runs backward, including the attack and release.'};
+const el=id=>document.getElementById(id),range=el('scrub'),button=el('play');
+const buttons=[...document.querySelectorAll('[data-take]')];
+const media=Object.fromEntries(buttons.map(b=>[b.dataset.take,el(b.dataset.take)]));
+let chosen='forward',sequence=0,frame=0,shown=0;
+const active=()=>media[chosen];
+function show(t){
+ shown=Math.max(0,Math.min(7.5,t));
+ range.value=shown;
+ el('clock').value=shown.toFixed(3)+' / 7.500 s';
+ const cursor=el('cursor'), x=32+shown*944;
+ cursor.setAttribute('visibility',shown<=.5?'visible':'hidden');
+ cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);
+}
+function reflect(){
+ button.textContent=active().paused?'Play':'Pause';
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.take===chosen)));
+ el('take-note').textContent=text[chosen];
+}
+function track(){
+ cancelAnimationFrame(frame);
+ if(!active().paused){show(active().currentTime);frame=requestAnimationFrame(track)}
+}
+function start(){
+ const a=active(), n=++sequence;
+ el('media-note').textContent='';
+ a.play().catch(()=>{if(n===sequence)el('media-note').textContent='Could not play this take in this browser.'});
+ reflect();track();
+}
+function seek(t){
+ active().currentTime=t;show(t);
+}
+function select(key){
+ if(key===chosen)return;
+ const wasPlaying=!active().paused,t=active().currentTime;
+ ++sequence;active().pause();chosen=key;el('media-note').textContent='';
+ seek(t);reflect();
+ if(wasPlaying)start();
+}
+button.addEventListener('click',()=>{
+ if(active().paused){if(active().ended)seek(0);start()}
+ else {++sequence;active().pause();reflect()}
+});
+buttons.forEach(b=>b.addEventListener('click',()=>select(b.dataset.take)));
+document.querySelectorAll('[data-time]').forEach(b=>b.addEventListener('click',()=>seek(Number(b.dataset.time))));
+range.addEventListener('input',()=>seek(Number(range.value)));
+for(const [key,a] of Object.entries(media)){
+ for(const event of ['play','pause','ended','seeked','loadedmetadata']){
+   a.addEventListener(event,()=>{if(key===chosen){show(a.currentTime);reflect();track()}});
+ }
+ a.addEventListener('error',()=>{if(key===chosen)el('media-note').textContent='This browser could not decode the embedded FLAC.'});
+}
+show(0);reflect();
+</script>
+</html>
