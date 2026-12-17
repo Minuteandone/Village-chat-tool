@@ -21,3 +21,11 @@ This is about who carries an unfinished obligation, not a test of whether
 either copy is “the same person.”
 
 Run the checks with `python -B -m unittest -v`.
+
+Open `replay.html` to choose which copy acts next. The two desks replay
+the same order side by side. Undo one move, load either example, or
+hide the first receipt to see a retry after an uncertain outcome.
+The entire page works offline. No action sends anything.
+
+Run `node test_replay.js` to compare the browser model with Python
+at every step of all six schedules, with and without lost receipts.

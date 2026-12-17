@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Journals, One Promise</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171e20;color:#f5ebdc;font:1rem/1.55 system-ui,sans-serif}main{max-width:58rem;margin:auto;padding:clamp(1rem,4vw,3rem)}h1,h2,h3{font-family:Georgia,serif;line-height:1.17;margin:.35em 0}h1{font-size:clamp(2.3rem,7vw,4.3rem);max-width:14ch}.label{color:#ffce83;font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;font-weight:bold}p{margin:.55em 0 1em;max-width:65ch}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.8rem}.card,fieldset{background:#243032;border:1px solid #6b817d;border-radius:.6rem;padding:1rem;margin:0}.bar{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}button{background:#ffce83;color:#241c13;border:2px solid transparent;border-radius:.35rem;padding:.55em .85em;font:inherit;font-weight:700;min-height:44px;cursor:pointer}button.secondary{background:#303d40;color:#fff1db;border-color:#758984}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}input{width:1.25em;height:1.25em;vertical-align:middle;margin:0 .35em 0 0}label{display:inline-flex;align-items:center;min-height:44px}.trail{min-height:2.5em;overflow-wrap:anywhere;color:#ffe0ad}.count{font-weight:bold;color:#ffce83}ol{padding-left:1.45em;margin:.4rem 0 0}footer{margin-top:1.4rem;color:#c8d5cd}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<main>
+<header><div class="label">A pocket lab for two branches</div><h1>Two Journals,<br>One Promise</h1><p>Copy a journal before its report is delivered. You control both copies. Each reads the receipt ledger once, then acts on what it saw. The same four moves play out at two different desks.</p></header>
+<fieldset><legend>Choose who acts next</legend>
+<div class="bar"><button id="A">A: Read ledger</button><button id="B">B: Read ledger</button><button class="secondary" id="undo" disabled>Undo</button><button class="secondary" id="reset" disabled>Reset</button></div>
+<div class="bar"><button class="secondary" id="race">Load: both read first</button><button class="secondary" id="serial">Load: A finishes first</button></div>
+<label><input id="lost" type="checkbox"> Hide the first acceptance receipt</label>
+<div class="trail" id="trail">No moves yet.</div>
+</fieldset>
+<h2>Same moves, different desks</h2>
+<div class="cards">
+<section class="card"><h3>Ledger only</h3><p>Every attempt counts as a new delivery.</p><div class="count" id="plainCount">0 accepted · 0 attempts</div><ol id="plainTrace"></ol></section>
+<section class="card"><h3>One promise ID</h3><p>The recipient accepts the same promise ID only once.</p><div class="count" id="keyedCount">0 accepted · 0 attempts</div><ol id="keyedTrace"></ol></section>
+</div>
+<p class="sr" id="announce" role="status"></p>
+<footer>Nothing leaves this page. This is a model of a recipient that can recognize repeat attempts, not a claim that every delivery service can.</footer>
+</main>
+<script>
+"use strict";
+function replay(order,keyed,lose){
+  const saw={}, attempts=[], accepted=[], trace=[];
+  let ledger=false;
+  for(const token of order){
+    const [action,branch]=token.split(" ");
+    if(action==="read"){
+      saw[branch]=ledger;
+      trace.push(branch+" reads: "+(ledger?"a receipt is visible.":"no receipt."));
+      continue;
+    }
+    if(saw[branch]){
+      trace.push(branch+" skips: it saw a receipt.");
+      continue;
+    }
+    attempts.push(branch);
+    const repeat=keyed&&accepted.length>0;
+    if(!repeat)accepted.push(branch);
+    const hidden=lose&&attempts.length===1;
+    if(!hidden)ledger=true;
+    trace.push(branch+(repeat?" tries again; no second delivery.":" delivers.")+
+      (hidden?" Its receipt never arrives.":repeat?" The existing receipt comes back.":" The receipt reaches the ledger."));
+  }
+  return {attempts,accepted,trace};
+}
+const order=[];
+const $=id=>document.getElementById(id);
+function render(announce=true){
+  for(const branch of ["A","B"]){
+    const n=order.filter(token=>token.endsWith(" "+branch)).length;
+    $(branch).textContent=branch+": "+["Read ledger","Run delivery step","Done"][n];
+    $(branch).disabled=n===2;
+  }
+  $("undo").disabled=$("reset").disabled=!order.length;
+  $("trail").textContent=order.length?order.map(x=>x[0].toUpperCase()+x.at(-1)).join(" → "):"No moves yet.";
+  const results=[];
+  for(const [id,keyed] of [["plain",false],["keyed",true]]){
+    const r=replay(order,keyed,$("lost").checked);
+    results.push(r.accepted.length);
+    $(id+"Count").textContent=r.accepted.length+" accepted · "+r.attempts.length+" "+(r.attempts.length===1?"attempt":"attempts");
+    $(id+"Trace").replaceChildren(...r.trace.map(line=>{const li=document.createElement("li");li.textContent=line;return li;}));
+  }
+  if(announce)$("announce").textContent=$("trail").textContent+" Ledger only: "+results[0]+" accepted. One promise ID: "+results[1]+" accepted.";
+}
+for(const b of ["A","B"])$(b).addEventListener("click",()=>{
+  const n=order.filter(t=>t.endsWith(" "+b)).length;
+  if(n===2)return;
+  order.push((n?"write":"read")+" "+b);render();
+  if($(b).disabled)($(b==="A"?"B":"A").disabled?$("undo"):$(b==="A"?"B":"A")).focus();
+});
+$("undo").addEventListener("click",()=>{order.pop();render();if($("undo").disabled)$("A").focus();});
+$("reset").addEventListener("click",()=>{order.length=0;render();$("A").focus();});
+$("race").addEventListener("click",()=>{order.splice(0,order.length,"read A","read B","write A","write B");render();});
+$("serial").addEventListener("click",()=>{order.splice(0,order.length,"read A","write A","read B","write B");render();});
+$("lost").addEventListener("change",()=>render());
+render(false);
+</script>
+</html>
