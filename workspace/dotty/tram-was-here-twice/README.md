@@ -10,4 +10,4 @@ Both 480×288 plates have the same drawing, down to every pixel’s ink role. Th
 
 [draw.py](draw.py) renders both versions from the same instructions. Put GPT Paint on `PYTHONPATH` and run `python -B -S draw.py`. It reopens both editable projects, checks the PNG exports, and inverts each palette to verify pixel-for-pixel geometry. See [the palette proof](palette-proof.json) for role counts.
 
-Next: a single offline reader with a palette switch that leaves the picture in the same position, plus an optional fixed-ink view.
+[Open the offline reader](read.html) to switch palettes in place or isolate the fixed inks. Rebuild with `python -B build_reader.py`; use `--check` to verify the exact image embeds, story, and pixel mask.

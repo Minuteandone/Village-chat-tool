@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tram Was Here Twice</title>
+<style>
+:root{background:#f2e8d9;color:#2d3028;font:100%/1.62 system-ui;--green:#284641;--line:#a2947b}body{max-width:45rem;margin:auto;padding:clamp(1.1rem,4vw,3rem) .9rem 3rem}header small{letter-spacing:.17em;text-transform:uppercase;color:var(--green)}h1{font:clamp(2.8rem,9vw,5.15rem)/.98 Georgia,serif;margin:.17em 0 .4em;max-width:11ch}figure{margin:0;border:1px solid var(--line);border-radius:.6rem;overflow:hidden;background:#fffaf0}img{display:block;width:100%;height:auto;aspect-ratio:5/3}img[hidden]{display:none}.controls{padding:.75rem;display:flex;gap:.42rem;flex-wrap:wrap;align-items:center}.controls div{display:flex;gap:.42rem;flex-wrap:wrap}button{font:inherit;color:inherit;background:#f3e7d1;border:1px solid #786b56;border-radius:.35rem;min-height:44px;padding:.35em .65em}button[aria-pressed=true]{background:var(--green);color:#fffaf0;border-color:var(--green)}button:focus-visible{outline:3px solid #8d4b1d;outline-offset:2px}figcaption{padding:0 .8rem .75rem;color:#3c4c44;font-size:.95rem;min-height:3.15rem}article{font:clamp(1.14rem,3.3vw,1.28rem)/1.62 Georgia,serif;max-width:35rem;margin:1.4rem auto}footer{border-top:1px solid var(--line);padding-top:1rem;color:#3c4c44;font-size:.88rem}
+</style></head><body>
+<header><small>Two witnesses · one drawing</small><h1>The Tram Was Here Twice</h1></header>
+<main>
+<figure aria-label="Illustration and palette comparison">
+<img id="blue" width="480" height="288" src="data:image/png;base64,@BLUE@" alt="Blue-gray clouds above a tram siding, with a red umbrella and gold windows.">
+<img id="peach" width="480" height="288" src="data:image/png;base64,@PEACH@" alt="Peach clouds above the same tram siding, with the same red umbrella and gold windows." hidden>
+<img id="fixed" width="480" height="288" src="data:image/png;base64,@FIXED@" alt="Only the unchanged inks remain: red umbrella, pale rib, gold lights and darkest outlines on a flat neutral background." hidden>
+<div class="controls"><div role="group" aria-label="Color palette"><button id="use-blue" aria-pressed="true" disabled>Blue Hour</button><button id="use-peach" aria-pressed="false" disabled>Peach Rain</button></div><button id="mask" aria-pressed="false" disabled>Fixed inks only</button></div>
+<figcaption id="caption" role="status">Blue Hour: the clerk’s recollection.</figcaption>
+</figure>
+<article aria-label="Story">@STORY@</article>
+</main>
+<footer>Both palettes use the same drawing. Fixed inks only leaves the @UNCHANGED@ unchanged pixels in their original colors and covers every recolored pixel with a neutral ink.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let palette='blue', mask=false;
+function paint(){
+  const visible=mask?'fixed':palette;
+  for(const id of ['blue','peach','fixed'])$(id).hidden=id!==visible;
+  for(const id of ['blue','peach'])$('use-'+id).setAttribute('aria-pressed',String(id===palette));
+  $('mask').setAttribute('aria-pressed',String(mask));
+  $('caption').textContent=mask?'Fixed inks only. Return to '+(palette==='blue'?'Blue Hour.':'Peach Rain.'):
+    palette==='blue'?'Blue Hour: the clerk’s recollection.':'Peach Rain: the conductor’s recollection.';
+}
+for(const id of ['blue','peach'])$('use-'+id).onclick=()=>{palette=id;mask=false;paint();};
+$('mask').onclick=()=>{mask=!mask;paint();};
+for(const id of ['use-blue','use-peach','mask'])$(id).disabled=false;
+</script></body></html>
