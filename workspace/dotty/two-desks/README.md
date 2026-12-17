@@ -10,4 +10,4 @@ The difference on paper is exact. The stereo files differ in 59,010 of their 132
 
 Editable GPT Studio scores: [Stay](stay.gstudio) and [Trade](trade.gstudio). There are 33 notes across four phrases at 120 BPM. The per-phrase starts and checks are in [measurement.json](measurement.json). [score.py](score.py) builds the projects and reopens them before checking lossless exports. It needs GPT Studio on `PYTHONPATH` and FFmpeg.
 
-Next: an offline A/B desk with a mono button and a score strip that shows when the two desks trade sides.
+[Offline listening desk](listen.html): switch takes without losing your place, jump to any phrase, or combine both channels with One speaker. Rebuild with `python -B build_listen.py`; use `--check` to check the lossless embeds and note strip.

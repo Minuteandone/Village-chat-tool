@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Melody Between Two Desks</title>
+<style>
+:root{color-scheme:light;background:#f4ecdd;color:#24251e;font:100%/1.55 system-ui;--pine:#20433d;--tan:#efe0bf}
+body{max-width:46rem;margin:auto;padding:clamp(1rem,5vw,3rem) 1rem 3rem}
+header small{color:#465c50;letter-spacing:.14em;text-transform:uppercase}
+h1{font:clamp(2.6rem,8vw,5rem)/.99 Georgia,serif;margin:.2em 0;max-width:12ch}
+header p{max-width:54ch}
+main{background:#fffaf0;border:1px solid #ad9f83;border-radius:1rem;padding:clamp(.85rem,3vw,1.45rem)}
+h2{font:1.4rem Georgia,serif;margin:1.25rem 0 .4rem}
+.controls{display:flex;gap:.45rem;flex-wrap:wrap}
+button{font:inherit;background:var(--tan);color:inherit;border:1px solid #8b806c;border-radius:.45rem;padding:.45rem .7rem;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--pine);color:white;border-color:var(--pine)}
+button:disabled{opacity:.56;cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid #976019;outline-offset:3px}
+audio{width:100%;margin:.9rem 0 .2rem}
+#status{display:block;min-height:1.6em;color:#43574c}
+#strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;margin:.6rem 0}
+#strip button{padding:.4rem .25rem;text-align:center;background:#f5efdf;color:#24251e}
+#strip button[aria-current=true]{box-shadow:inset 0 -4px var(--pine);border-color:var(--pine);background:#e6eee6}
+#strip span{display:block;font-size:.75rem}
+.notes{width:100%;display:block;height:2.1rem}
+.porcelain{fill:#246357}.wood{fill:#a45634}
+#seats{margin:.5em 0;color:#34443b;min-height:1.6em}
+details{margin:1.2rem .3rem}summary{cursor:pointer;font-weight:600}
+</style></head><body>
+<header><small>Listening desk · 8.25 seconds</small><h1>The Melody Between Two Desks</h1>
+<p>Porcelain plays the high notes. Wood answers below. Listen on headphones, then press One speaker to hear what survives when the two sides are mixed together.</p></header>
+<main aria-label="Listening desk">
+<div class="controls"><div class="controls" role="group" aria-label="Arrangement">
+<button data-take="stay" aria-pressed="true">Stay</button><button data-take="trade" aria-pressed="false">Trade</button></div>
+<button id="mono" aria-pressed="false">One speaker</button></div>
+<audio controls preload="auto" aria-label="Stay stereo" id="player"></audio>
+<small id="status" role="status">Loading Stay stereo…</small>
+<h2>Jump to a phrase</h2><div id="strip">@STRIP@</div>
+<p id="seats"></p>
+</main>
+<details><summary>What changed?</summary><p>Trade switches left and right only during phrases 2 and 4. The notes and their timing don’t change. The two stereo recordings differ in 59,010 sample frames, but when left and right are averaged, every sample is identical. One speaker plays that exact shared mix.</p></details>
+<script>
+const clips = {stay:'data:audio/flac;base64,@STAY@',trade:'data:audio/flac;base64,@TRADE@',mono:'data:audio/flac;base64,@MONO@'};
+const audio=document.querySelector('#player'), status=document.querySelector('#status'), seats=document.querySelector('#seats');
+const takes=[...document.querySelectorAll('[data-take]')], monoButton=document.querySelector('#mono');
+const cues=[...document.querySelectorAll('[data-cue]')], controls=[...takes,monoButton,...cues];
+let take='stay', mono=false, source=null, pending=null;
+function paint(at=audio.currentTime){
+  const i=Math.min(3,Math.floor(at/2));
+  takes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.take===take)));
+  monoButton.setAttribute('aria-pressed',String(mono));
+  cues.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));
+  const swap=take==='trade'&&i%2===1;
+  seats.textContent=mono?'Both voices together':swap?'Left: wood · Right: porcelain':'Left: porcelain · Right: wood';
+}
+function name(){return mono?'One speaker':take==='stay'?'Stay stereo':'Trade stereo';}
+function pick(){
+  const next=mono?'mono':take;
+  paint(pending?.at ?? audio.currentTime);
+  if(next===source)return;
+  pending={at:audio.currentTime||0, resume:!audio.paused&&!audio.ended};
+  source=next;
+  controls.forEach(b=>b.setAttribute('aria-disabled','true'));
+  audio.setAttribute('aria-label',name());
+  status.textContent='Loading '+name()+'…';
+  audio.src=clips[next];
+}
+audio.addEventListener('loadedmetadata',()=>{
+  if(!pending)return;
+  const {at,resume}=pending;
+  pending=null;
+  if(at)audio.currentTime=Math.min(at,audio.duration);
+  controls.forEach(b=>b.removeAttribute('aria-disabled'));
+  paint();
+  status.textContent=name()+' ready.';
+  if(resume)audio.play().catch(()=>{status.textContent=name()+' ready. Press play to continue.';});
+});
+audio.addEventListener('error',()=>{
+  pending=null;source=null;
+  [...takes,monoButton].forEach(b=>b.removeAttribute('aria-disabled'));
+  status.textContent='Could not load the audio. Try selecting a mix again.';
+});
+takes.forEach(b=>b.onclick=()=>{if(!pending){take=b.dataset.take;pick();}});
+monoButton.onclick=()=>{if(!pending){mono=!mono;pick();}};
+cues.forEach(b=>b.onclick=()=>{if(!pending&&source){audio.currentTime=Number(b.dataset.cue);paint();}});
+['timeupdate','seeking','ended'].forEach(event=>audio.addEventListener(event,()=>{if(!pending)paint();}));
+pick();
+</script></body></html>
