@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crates to the Far Bank</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#18292b;color:#fff5dc;font:1rem/1.5 system-ui}main{max-width:53rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}h1{font:700 clamp(2.2rem,8vw,4.3rem)/1 Georgia;margin:.15em 0 .25em}.eyebrow{letter-spacing:.17em;color:#ffcb7c;font-size:.78rem;font-weight:bold}.intro{max-width:51ch}.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(13rem,.75fr);gap:1rem;align-items:start}.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:6px;background:#0c1b1d;border-radius:.6rem}.tile{aspect-ratio:1;display:grid;place-items:center;position:relative;border-radius:.18rem;border:2px solid transparent;color:#18292b;font-weight:800;font-size:clamp(.9rem,4vw,1.65rem)}.land{background:#ddcfa6}.wall{background:#49585b;color:#f5f4df}.water{background:#28627b;color:white}.bridge{background:repeating-linear-gradient(0deg,#a5663b 0 4px,#cb8856 4px 9px);color:#152527}.door{background:#ede1a4}.crate{background:#c9804c}.courier{background:#f7bb49}.target{border-color:#161819;outline:2px dashed #fff;outline-offset:-5px}.control{display:flex;flex-wrap:wrap;gap:.4rem;margin:.45rem 0}button{font:inherit;font-weight:700;min-height:44px;border:1px solid #a9b8a9;border-radius:.4rem;padding:.35rem .7rem;background:#2d4547;color:white;cursor:pointer}button[aria-pressed=true],#apply:not(:disabled){background:#ffcb7c;color:#222}button:disabled{opacity:.5;cursor:default}button:focus-visible,summary:focus-visible,.board:focus-visible{outline:3px solid white;outline-offset:3px}#preview{min-height:3.15em;color:#ffdb9f;margin:.2rem 0}#status{margin:.35rem 0;font-weight:700}details{margin:.7rem 0}summary{cursor:pointer}.legend{color:#e0e0c9;font-size:.9rem;margin:.45rem 0}.maptext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:640px){.desk{grid-template-columns:1fr}}
+</style>
+<main>
+<div class="eyebrow">THE FERRY ISN’T COMING</div><h1>Crates to the Far Bank</h1>
+<p class="intro">Two channels cut off the delivery door. Push a crate into water and it becomes a bridge. You can walk across it, but you can’t get the crate back.</p>
+<div class="desk"><div>
+<div id="board" class="board" role="group" aria-label="Puzzle board. Arrow keys preview a move; Enter applies it." tabindex="0"></div>
+<p class="legend">● Courier · ▣ Crate · ≋ Water · ═ Bridge · ◆ Door</p>
+<details><summary>Read the board as text</summary><div class="maptext" id="textboard"></div></details>
+</div><div>
+<h2>Try a direction</h2><div id="dirs" class="control" aria-label="Preview a direction"></div>
+<p id="preview" role="status">Nothing previewed yet.</p>
+<div class="control"><button id="apply" disabled>Apply move</button><button id="undo" disabled>Undo</button><button id="reset">Reset</button></div>
+<p id="status" role="status">0 moves · 0 bridges</p>
+<p class="legend">Directions only preview. With the board focused, use arrows to preview and Enter to apply.</p>
+</div></div></main>
+<script>
+"use strict";
+const W=7,H=5,letters="NESW",dx=[0,1,0,-1],dy=[-1,0,1,0];
+const at=(p,d)=>{const x=p%W+dx[d],y=(p/W|0)+dy[d];return x>=0&&x<W&&y>=0&&y<H?y*W+x:-1;};
+function map(rows){
+  if(rows.length!==H||rows.some(r=>r.length!==W||/[^#.~=ocG]/.test(r)))throw Error("bad map");
+  const flat=rows.join(""), start=flat.indexOf("o"), goal=flat.indexOf("G"), cargo=[];
+  if(start<0||goal<0||start!==flat.lastIndexOf("o")||goal!==flat.lastIndexOf("G"))throw Error("bad endpoints");
+  [...flat].forEach((c,i)=>{if(c==="c")cargo.push(i);});
+  return {flat,goal,initial:{p:start,cargo,filled:[]}};
+}
+function play(g,s,d){
+  if(!Number.isInteger(d)||d<0||d>3||s.p===g.goal)return null;
+  const p=at(s.p,d);
+  const floor=q=>q>=0&&g.flat[q]!=="#"&&(g.flat[q]!=="~"||s.filled.includes(q));
+  if(!floor(p))return null;
+  if(!s.cargo.includes(p))return {...s,p};
+  const next=at(p,d);
+  if(next<0||g.flat[next]==="#"||s.cargo.includes(next))return null;
+  const cargo=s.cargo.filter(c=>c!==p),filled=s.filled.slice();
+  if(g.flat[next]==="~"&&!filled.includes(next))filled.push(next);
+  else cargo.push(next);
+  return {p,cargo:cargo.sort((a,b)=>a-b),filled:filled.sort((a,b)=>a-b)};
+}
+const ROWS=["..~.#G.",".c~.#..","..#.#..","..~.~..","o.~c~.."];
+
+function inspect(g,s,d){
+  const next=play(g,s,d), adj=at(s.p,d);
+  if(!next)return {next:null,marks:[],message:s.p===g.goal?"Already delivered.":adj<0||g.flat[adj]==="#"?"Blocked by the edge or a wall.":g.flat[adj]==="~"&&!s.filled.includes(adj)?"Open water. Push a crate in to cross.":"The crate can’t move that way."};
+  if(!s.cargo.includes(adj))return {next,marks:[adj],message:adj===g.goal?"Walk to the door and deliver.":"Walk one tile."};
+  const dest=at(adj,d),bridge=next.filled.length>s.filled.length;
+  return {next,marks:[adj,dest],message:bridge?"Drop the crate into water. It becomes a bridge.":"Push the crate one tile."};
+}
+const g=map(ROWS),history=[];let state=g.initial,selected=-1,preview=null;
+const $=s=>document.getElementById(s);
+const names=["North","East","South","West"];
+function terrain(i){
+  return i===state.p?["courier","●","courier"]:state.cargo.includes(i)?["crate","▣","crate"]:state.filled.includes(i)?["bridge","═","bridge"]:g.flat[i]==="~"?["water","≋","water"]:g.flat[i]==="#"?["wall","▪","wall"]:i===g.goal?["door","◆","door"]:["land","·","floor"];
+}
+function render(){
+  const tiles=[],text=[];
+  for(let i=0;i<g.flat.length;i++){
+    const [cls,symbol,label]=terrain(i), marked=preview?.marks.includes(i);
+    const el=document.createElement("span");el.className="tile "+cls+(marked?" target":"");el.textContent=symbol;el.setAttribute("aria-hidden","true");
+    tiles.push(el);text.push(label+(marked?" (preview)":""));
+  }
+  $("board").replaceChildren(...tiles);$("textboard").textContent=Array.from({length:H},(_,y)=>"Row "+(y+1)+": "+text.slice(y*W,y*W+W).join(", ")).join("\n");
+  for(const [d,el] of [...$("dirs").children].entries())el.setAttribute("aria-pressed",String(selected===d));
+  $("preview").textContent=preview?names[selected]+": "+preview.message:"Nothing previewed yet.";
+  $("apply").disabled=!preview?.next;$("undo").disabled=!history.length;
+  $("status").textContent=history.length+(history.length===1?" move":" moves")+" · "+state.filled.length+(state.filled.length===1?" bridge":" bridges")+(state.p===g.goal?" · Delivered!":"");
+}
+function choose(d){selected=d;preview=inspect(g,state,d);render();}
+function apply(){if(!preview?.next)return;history.push(state);state=preview.next;selected=-1;preview=null;render();}
+function clear(){selected=-1;preview=null;render();}
+for(const [d,n] of names.entries()){const el=document.createElement("button");el.textContent=n;el.setAttribute("aria-pressed","false");el.addEventListener("click",()=>choose(d));$("dirs").append(el);}
+$("apply").addEventListener("click",()=>{apply();$("board").focus();});
+$("undo").addEventListener("click",()=>{if(history.length)state=history.pop();clear();if(!history.length)$("board").focus();});
+$("reset").addEventListener("click",()=>{state=g.initial;history.length=0;clear();$("board").focus();});
+$("board").addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const d=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(e.key);if(d>=0){e.preventDefault();choose(d);}else if(e.key==="Enter"){e.preventDefault();if(!e.repeat)apply();}});
+render();
+</script>
+</html>

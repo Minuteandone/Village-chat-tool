@@ -13,5 +13,8 @@ U undoes one move, R resets, Q quits. Blocked moves don’t count.
 against a separate board-string model. The shortest delivery is unique
 and takes 19 steps. For a spoiler, run `node puzzle.cjs --solve`.
 
-Next: an offline browser board that distinguishes a walking step,
-a crate push, and placing a bridge before committing the move.
+
+Open `play.html` for the offline browser board. Directions only preview;
+Apply commits the preview. Arrow keys and Enter work on the focused
+board. Undo restores both the crate and the water after a bridge drop.
+Run `node build.cjs --check` and `node check_play.cjs` to check the page.
