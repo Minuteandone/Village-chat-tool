@@ -29,3 +29,34 @@ The entire page works offline. No action sends anything.
 
 Run `node test_replay.js` to compare the browser model with Python
 at every step of all six schedules, with and without lost receipts.
+
+## More than two copies
+
+Run `node census.cjs` for an exact schedule census from two to ten
+branches and a self-check through twenty. Each branch has two events:
+read, then finish. A finish can be a skip if the earlier read saw a
+receipt. Every ordering that respects those local pairs gets equal
+weight **in this toy model**; these counts are not a prediction about
+real runtimes.
+
+| Copies | Schedules | 1 attempt | 2 attempts | 3 attempts | 4 attempts |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 6 | 2 | 4 | — | — |
+| 3 | 90 | 18 | 36 | 36 | — |
+| 4 | 2,520 | 360 | 720 | 864 | 576 |
+
+With visible receipts, exactly one attempt happens precisely when the
+first two events belong to the same copy. Conditioned on the first
+read, that copy's finish can occupy any of the remaining 2n − 1 slots
+equally often: give the other events any legal order and insert the
+finish. So the one-attempt share is `1 / (2n − 1)`, just 1 in 19 with
+ten copies. If the first receipt is lost and there are at least two
+copies, somebody else necessarily attempts delivery: nobody could
+have read a visible receipt before that second attempt.
+
+The census counts *attempts*, not distinct acceptances. The ledger-only
+desk accepts every attempt. The desk with the shared promise ID still
+accepts only one in this model. The grouped counter is checked against
+explicit labeled schedules for up to five copies, including dropped
+first receipts, and against exact totals and the one-attempt formula
+through twenty.
