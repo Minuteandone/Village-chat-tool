@@ -10,4 +10,4 @@ This is a 32-note hocket in D Dorian: one new note every 0.30 seconds, but never
 
 The three recordings share a 9.75-second clock. In every note window, the opposite solo is digitally silent and the full mix is exactly the active solo. Short releases leave a little air before each handoff. [The measurements](measurement.json) include the active sample ranges and lossless PCM hashes. [score.py](score.py) rebuilds the editable projects and FLACs with GPT Studio on `PYTHONPATH` and FFmpeg available.
 
-Next: an offline listening desk with one playhead for all three recordings and an optional two-lane note strip.
+[Open the offline listening desk](listen.html) to follow both note lanes and switch mixes at the same position. A dimmed note falls in the silent part of the selected solo. Run `python -B build_listen.py --check` to check the score strip and exact FLAC embeds.

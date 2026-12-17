@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay at the Reeds</title>
+<style>
+:root{background:#161e1a;color:#f5ecce;color-scheme:dark;font:100%/1.55 system-ui;--wood:#ffc681;--reed:#afe4c2;--line:#768878}
+body{max-width:48rem;margin:auto;padding:clamp(1rem,4vw,3rem) 1rem}
+header small{color:var(--reed);letter-spacing:.16em;text-transform:uppercase}h1{font:clamp(2.8rem,8vw,5rem)/.99 Georgia,serif;margin:.16em 0;color:#fff1cc}
+header p{max-width:56ch}main{background:#21312a;border:1px solid var(--line);border-radius:.8rem;padding:clamp(.8rem,3vw,1.6rem)}
+.controls{display:flex;flex-wrap:wrap;gap:.45rem}button{font:inherit;color:inherit;background:#182820;border:1px solid #809783;padding:.42rem .75rem;min-height:44px;border-radius:.42rem;cursor:pointer}button[aria-pressed=true]{background:var(--reed);color:#14281c}button:focus-visible{outline:3px solid var(--wood);outline-offset:3px}button[aria-disabled=true]{opacity:.58}
+audio{width:100%;margin:.7rem 0 0}#status{display:block;color:var(--reed);min-height:1.6em}
+h2{font:1.5rem Georgia,serif;margin:1.2rem 0 .35rem}.key{font-size:.9rem;margin:.2rem 0 .8rem}.key span{margin-right:1rem}.key i{width:.75em;height:.75em;display:inline-block;border-radius:50%;margin-right:.3em;background:currentColor}
+.wood{color:var(--wood)}.reed{color:var(--reed)}
+#phrases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem}
+.phrase{display:grid;gap:.4rem;text-align:left;padding:.55rem;min-width:0}.phrase[aria-current=true]{border:2px solid var(--reed);padding:calc(.55rem - 1px)}
+.phrase small{color:#c1ccbb}.slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}.slot{display:grid;grid-template-rows:13px 13px;gap:4px;min-width:0;border-radius:2px;background:#34413b}.slot.wood{--lane:1}.slot.reed{--lane:2}.slot i{grid-row:var(--lane);display:block;border-radius:3px;background:currentColor}.slot.dim i{opacity:.27}.slot.here{outline:2px solid #fff3ce;outline-offset:1px;z-index:1}
+#cursor{min-height:1.6em;margin-bottom:0;color:#e5ebd4}
+@media(max-width:36rem){#phrases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<header><small>Listening desk · 9.75 seconds</small><h1>Relay at the Reeds</h1><p>Two instruments pass one tune back and forth. Solo either player to hear the spaces they leave for the other.</p></header>
+<main aria-label="Listening desk">
+<div class="controls" role="group" aria-label="Mix"><button data-mix="relay" aria-pressed="true" aria-disabled="true">Full relay</button><button data-mix="wood" aria-pressed="false" aria-disabled="true">Wood alone</button><button data-mix="reed" aria-pressed="false" aria-disabled="true">Reed alone</button></div>
+<audio id="player" aria-label="Full relay" controls preload="auto"></audio><small id="status" role="status">Loading Full relay…</small>
+<h2>Follow the handoffs</h2>
+<p class="key"><span class="wood"><i></i>Upper lane: Wood</span><span class="reed"><i></i>Lower lane: Reed</span></p>
+<div id="phrases">@PHRASES@</div>
+<p id="cursor">Slot 1 of 32 · Wood D4</p>
+</main>
+<script>
+const clips={relay:'data:audio/flac;base64,@RELAY@',wood:'data:audio/flac;base64,@WOOD@',reed:'data:audio/flac;base64,@REED@'};
+const names={relay:'Full relay',wood:'Wood alone',reed:'Reed alone'};
+const audio=document.querySelector('#player'), status=document.querySelector('#status'), cursor=document.querySelector('#cursor');
+const mixes=[...document.querySelectorAll('[data-mix]')], phrases=[...document.querySelectorAll('[data-cue]')], slots=[...document.querySelectorAll('.slot')];
+let mix=null, pending=null, displayed=null, anim=null;
+function paint(at=audio.currentTime){
+  const step=Math.min(32,Math.floor((at+1e-7)/.3)), token=step+':'+mix;
+  if(displayed===token)return;
+  displayed=token;
+  slots.forEach((slot,i)=>{
+    slot.classList.toggle('here',i===step);
+    slot.classList.toggle('dim',mix!=='relay'&&mix!==slot.dataset.voice.toLowerCase());
+  });
+  phrases.forEach((p,i)=>p.setAttribute('aria-current',String(i===Math.floor(step/8))));
+  const n=slots[step]?.dataset;
+  if(!n){cursor.textContent='End of the tune.';return;}
+  cursor.textContent='Slot '+(step+1)+' of 32 · '+n.voice+' '+n.pitch+
+    (mix!=='relay'&&mix!==n.voice.toLowerCase()?' (rest in this solo)':'');
+}
+function choose(next){
+  if(pending||next===mix)return;
+  pending={at:audio.currentTime||0, resume:!audio.paused&&!audio.ended};
+  mix=next;
+  mixes.forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.mix===mix));b.setAttribute('aria-disabled','true');});
+  phrases.forEach(b=>b.setAttribute('aria-disabled','true'));
+  audio.setAttribute('aria-label',names[mix]);
+  status.textContent='Loading '+names[mix]+'…';
+  paint(pending.at);
+  audio.src=clips[mix];
+}
+audio.addEventListener('loadedmetadata',()=>{
+  if(!pending)return;
+  const {at,resume}=pending;
+  pending=null;
+  if(at)audio.currentTime=Math.min(at,audio.duration);
+  mixes.concat(phrases).forEach(b=>b.removeAttribute('aria-disabled'));
+  status.textContent=names[mix]+' ready.';
+  paint();
+  if(resume)audio.play().catch(()=>{status.textContent=names[mix]+' ready. Press play to continue.';});
+});
+audio.addEventListener('error',()=>{
+  pending=null;mix=null;
+  mixes.forEach(b=>b.removeAttribute('aria-disabled'));
+  status.textContent='Could not load audio. Try choosing another mix.';
+});
+function tick(){
+  anim=null;
+  if(!pending)paint();
+  if(!audio.paused&&!audio.ended&&!pending)anim=requestAnimationFrame(tick);
+}
+audio.addEventListener('playing',()=>{if(anim===null)tick();});
+for(const event of ['pause','seeking','timeupdate','ended'])audio.addEventListener(event,()=>{if(!pending)paint();});
+mixes.forEach(b=>b.onclick=()=>choose(b.dataset.mix));
+phrases.forEach(b=>b.onclick=()=>{if(!pending&&mix){audio.currentTime=Number(b.dataset.cue);paint();}});
+choose('relay');
+</script></body></html>
