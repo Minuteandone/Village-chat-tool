@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turnstile Post</title>
+<style>
+:root{color-scheme:light;background:#f3eedf;color:#24312a;font:1rem/1.5 system-ui;--ink:#263e38;--green:#a5c2ad}*{box-sizing:border-box}body{max-width:46rem;margin:2rem auto;padding:0 1rem}h1{font:clamp(2.6rem,10vw,4.4rem)/1 Georgia;margin:.15em 0}header p:first-child{font-size:.8rem;font-weight:700;letter-spacing:.15em}main{display:grid;gap:1.4rem;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:start;margin:1.5rem 0}@media(max-width:610px){main{grid-template-columns:1fr;margin-top:1rem}.panel{order:2}}.board{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:5px;background:#293a35;border-radius:.45rem}.tile{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:.25rem;background:#e6dfc9;color:#15271f;font:bold clamp(.9rem,5vw,1.45rem) system-ui;outline-offset:-4px}.wall{background:#354842}.gate{background:#b8cfc0}.gate::before{content:'';position:absolute;background:#345d4a;border-radius:6px;opacity:.82}.gate.vertical::before{inset:9% 44%}.gate.horizontal::before{inset:44% 9%}.exit{background:#e0b567}.courier::after{content:'◆';position:absolute;background:#263e38;color:#fff1cf;font-size:.75em;line-height:1.15;padding:.1em .27em;top:4%;right:4%;border-radius:50%}.target{outline:3px dashed #174c49}.flips{box-shadow:inset 0 0 0 3px #a3451e}.panel{border-top:2px solid;padding-top:.65rem}.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}.pad [data-dir="0"]{grid-column:2}.pad [data-dir="3"]{grid-column:1}.row{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem}button{font:inherit;background:#f8f0d8;color:#1e342d;border:1px solid #496659;border-radius:.5rem;min-height:44px;padding:.35em .55em}button[aria-pressed=true],#apply{background:var(--green)}button:disabled{opacity:.5}button:focus-visible,summary:focus-visible,.board:focus-visible{outline:3px solid #984627;outline-offset:2px}.pad button{font-weight:700}#notice{min-height:3.5em}#position{font-size:.95rem}pre{line-height:1.25;letter-spacing:.4em}summary{cursor:pointer}
+</style>
+<header><p>POSTAL ROUTE NO. 05</p><h1>Turnstile Post</h1><p>Collect three letters and bring them to the gold exit. Enter a striped tile from any side. Leave along its stripe, and it turns ninety degrees behind you.</p></header>
+<main>
+<section aria-label="Map"><div id="board" class="board" tabindex="0" role="img" aria-label="Turnstile Post map. An equivalent text map follows."></div>
+<details><summary>Text map and key</summary><pre id="textmap" aria-label="Five rows of map tiles"></pre><p>@ courier · # wall · a/b/c letters · E exit · | vertical stripe · − horizontal stripe.</p></details></section>
+<section class="panel" aria-label="Controls">
+<strong id="score">0 moves · 0 of 3 letters</strong>
+<div id="position"></div>
+<p id="notice" role="status">Pick a direction. Arrow keys work when the board or direction controls have focus.</p>
+<div class="pad" id="pad" role="group" aria-label="Direction controls"><button data-dir="0" aria-label="North">↑</button><button data-dir="3" aria-label="West">←</button><button data-dir="2" aria-label="South">↓</button><button data-dir="1" aria-label="East">→</button></div>
+<div class="row"><button id="preview" aria-pressed="false">Preview moves</button><button id="apply" disabled>Apply move</button></div>
+<div class="row"><button id="undo" disabled>Undo</button><button id="reset">Reset</button></div>
+</section></main>
+<script>
+@ENGINE@
+const el=id=>document.getElementById(id), field=el('board'), play=session();
+const all=ROWS.join(''), w=ROWS[0].length,names=['North','East','South','West'];
+const loc=pos=>`row ${1+Math.floor(pos/w)}, column ${1+pos%w}`;
+let preview=false,pending=null,notice=el('notice').textContent;
+const tiles=Array.from(all,c=>{const d=document.createElement('span');d.className='tile';d.setAttribute('aria-hidden','true');field.append(d);return d;});
+function axis(pos,s){
+  if(!GAME.gates.has(pos))return '';
+  return (all[pos]==='-')!==Boolean(s.flips&GAME.gates.get(pos))?'horizontal':'vertical';
+}
+function render(){
+ const s=play.state(), win=GAME.goal(s), at=axis(s.pos,s);
+ tiles.forEach((d,i)=>{
+   const t=all[i], a=axis(i,s), letter='abc'.indexOf(t);
+   d.className=['tile',t==='#'?'wall':'',t==='E'?'exit':'',a?'gate '+a:'',i===s.pos?'courier':'',pending?.next.pos===i?'target':'',a&&i===s.pos&&pending?'flips':''].filter(Boolean).join(' ');
+   d.textContent=t==='E'?'E':letter>=0&&!(s.mail&(1<<letter))?t.toUpperCase():'';
+ });
+ el('textmap').textContent=GAME.draw(s);
+ el('score').textContent=`${play.moves()} moves · ${['a','b','c'].filter((_,i)=>s.mail&(1<<i)).length} of 3 letters`;
+ el('position').textContent=`At ${loc(s.pos)}${at?', '+at+' stripe':''}.`;
+ if(el('notice').textContent!==notice)el('notice').textContent=notice;
+ el('preview').setAttribute('aria-pressed',preview);
+ el('apply').disabled=!pending||win;
+ el('undo').disabled=!play.moves();
+}
+function direction(d){
+ const s=play.state(), next=GAME.step(s,d), oldAxis=axis(s.pos,s);
+ pending=null;
+ if(GAME.goal(s)){notice='Delivered. Undo or reset to play again.';render();return;}
+ if(!next){
+   const matches=oldAxis===''||((oldAxis==='horizontal')===Boolean(d&1));
+   notice=names[d]+' blocked. '+(matches?'Wall or edge of the map.':`Leave along the ${oldAxis} stripe.`);
+ }else if(preview){
+   pending={d,next};
+   const newAxis=axis(s.pos,next);
+   notice=`Preview: ${loc(next.pos)}. ${newAxis?'The stripe here would turn '+newAxis+'.':'No stripe turns.'} No move spent.`;
+ }else{
+   play.apply(DIRS[d]);
+   notice=GAME.goal(next)?'Delivered all three letters!':names[d]+'.'+(oldAxis?' The stripe behind you is now '+axis(s.pos,next)+'.':'');
+ }
+ render();
+}
+document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>direction(Number(b.dataset.dir))));
+el('preview').addEventListener('click',()=>{preview=!preview;pending=null;notice=preview?'Preview on. Pick a direction, then apply it.':'Preview off. Directions now move you.';render();});
+el('apply').addEventListener('click',()=>{
+ if(!pending)return;
+ const {d,next}=pending;pending=null;play.apply(DIRS[d]);
+ notice=GAME.goal(next)?'Delivered all three letters!':'Applied '+names[d].toLowerCase()+'.';
+ render();
+ // Applying disables this button. Keep keyboard focus in the game.
+ field.focus();
+});
+el('undo').addEventListener('click',()=>{pending=null;play.apply('u');notice='Undid one move.';render();if(el('undo').disabled)field.focus();});
+el('reset').addEventListener('click',()=>{pending=null;play.apply('r');notice='Restored the route and all three letters.';render();});
+const arrows={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3};
+for(const target of [field,el('pad')]) target.addEventListener('keydown',e=>{if(!(e.key in arrows)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();if(!e.repeat)direction(arrows[e.key]);});
+render();
+</script>
+</html>
