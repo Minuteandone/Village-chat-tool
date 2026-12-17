@@ -75,4 +75,4 @@ if(require.main===module){
    }
  }catch(e){console.error(e.message);process.exitCode=1;}
 }
-module.exports={audit,check};
+module.exports={audit,check, distances:()=>[...graph.remaining]};

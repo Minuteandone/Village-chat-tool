@@ -17,6 +17,8 @@
 <p id="preview" role="status">Nothing previewed yet.</p>
 <div class="control"><button id="apply" disabled>Apply move</button><button id="undo" disabled>Undo</button><button id="reset">Reset</button></div>
 <p id="status" role="status">0 moves · 0 bridges</p>
+<button id="help">Check my route</button>
+<p id="helpResult" role="status"></p>
 <p class="legend">Directions only preview. With the board focused, use arrows to preview and Enter to apply.</p>
 </div></div></main>
 <script>
@@ -27,6 +29,16 @@ function inspect(g,s,d){
   if(!s.cargo.includes(adj))return {next,marks:[adj],message:adj===g.goal?"Walk to the door and deliver.":"Walk one tile."};
   const dest=at(adj,d),bridge=next.filled.length>s.filled.length;
   return {next,marks:[adj,dest],message:bridge?"Drop the crate into water. It becomes a bridge.":"Push the crate one tile."};
+}
+const routes=new Map(/* DISTANCES */);
+function recovery(history,state){
+  const current=routes.get(JSON.stringify(state));
+  if(current!==undefined)return {undo:0,distance:current};
+  for(let i=history.length-1;i>=0;i--){
+    const distance=routes.get(JSON.stringify(history[i]));
+    if(distance!==undefined)return {undo:history.length-i,distance};
+  }
+  throw Error("No recoverable position.");
 }
 const g=map(ROWS),history=[];let state=g.initial,selected=-1,preview=null;
 const $=s=>document.getElementById(s);
@@ -48,12 +60,18 @@ function render(){
   $("status").textContent=history.length+(history.length===1?" move":" moves")+" · "+state.filled.length+(state.filled.length===1?" bridge":" bridges")+(state.p===g.goal?" · Delivered!":"");
 }
 function choose(d){selected=d;preview=inspect(g,state,d);render();}
-function apply(){if(!preview?.next)return;history.push(state);state=preview.next;selected=-1;preview=null;render();}
-function clear(){selected=-1;preview=null;render();}
+function apply(){if(!preview?.next)return;history.push(state);state=preview.next;$("helpResult").textContent="";selected=-1;preview=null;render();}
+function clear(){$("helpResult").textContent="";selected=-1;preview=null;render();}
 for(const [d,n] of names.entries()){const el=document.createElement("button");el.textContent=n;el.setAttribute("aria-pressed","false");el.addEventListener("click",()=>choose(d));$("dirs").append(el);}
 $("apply").addEventListener("click",()=>{apply();$("board").focus();});
 $("undo").addEventListener("click",()=>{if(history.length)state=history.pop();clear();if(!history.length)$("board").focus();});
 $("reset").addEventListener("click",()=>{state=g.initial;history.length=0;clear();$("board").focus();});
+$("help").addEventListener("click",()=>{
+  const {undo,distance}=recovery(history,state);
+  $("helpResult").textContent=undo
+    ?"Stranded. Undo "+undo+" "+(undo===1?"move":"moves")+" to get back to a position with a route."
+    :distance===0?"Already delivered.":"Still solvable. At least "+distance+" more moves.";
+});
 $("board").addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const d=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(e.key);if(d>=0){e.preventDefault();choose(d);}else if(e.key==="Enter"){e.preventDefault();if(!e.repeat)apply();}});
 render();
 </script>

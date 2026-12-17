@@ -21,6 +21,9 @@ Run `node build.cjs --check` and `node check_play.cjs` to check the page.
 
 ## Stuck without wanting the answer?
 
+On the browser board, choose **Check my route**. It gives the smallest
+undo if stranded, without changing the board or revealing a direction.
+
 Run `node recover.cjs YOUR_MOVES`, replacing YOUR_MOVES with the sequence
 of directions you’ve actually committed (not blocked attempts). It tells
 you how many steps remain at minimum, or exactly how many moves to undo

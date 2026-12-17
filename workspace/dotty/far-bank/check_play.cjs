@@ -20,3 +20,20 @@ for(const s of queue)for(let d=0;d<4;d++){
 assert.equal(queue.length,128);
 assert.ok(Object.values(counts).every(n=>n>0));
 console.log("512 choices matched terminal; preview classes:",counts);
+const browserRecovery=vm.runInNewContext(text+"\nrecovery");
+const {audit,check}=require("./recover.cjs");
+const trails=[[g.initial,[],""]], visited=new Set([JSON.stringify(g.initial)]);
+for(const [s,h,r] of trails){
+  const a=audit(r), b=browserRecovery(h,s);
+  assert.equal(a.undo,b.undo);
+  assert.equal(a.distance,b.distance);
+  for(let d=0;d<4;d++){
+    const t=terminal.play(g,s,d);
+    if(t&&!visited.has(JSON.stringify(t))){
+      visited.add(JSON.stringify(t));trails.push([t,[...h,s],r+"NESW"[d]]);
+    }
+  }
+}
+assert.equal(trails.length,128);
+assert.deepEqual(check(),{states:128,winning:74,stranded:54,longest:9});
+console.log("Browser recovery and terminal agree from all 128 states; independent forward distances checked.");
