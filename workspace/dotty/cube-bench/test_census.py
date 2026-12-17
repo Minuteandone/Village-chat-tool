@@ -14,6 +14,20 @@ def main():
     assert d["shapes"][5]["overlap"]==["EF"]
     assert d["shapes"][5]["diagram"]==["AE","B.","CF","D."]
     assert [r["id"] for r in d["shapes"] if r["verdict"]=="net"]==[19,20,26,27,28,30,31,32,33,34,35]
+    assert sum(len(r["witnesses"]) for r in d["shapes"])==9
+    assert [r["path"] for r in d["shapes"][4]["witnesses"][0]]==["AEF","ABF"]
+    for card in d["shapes"]:
+        for pair in card["witnesses"]:
+            by_letter={chr(65+i):p for i,p in enumerate(card["cells"])}
+            ends=set()
+            for row in pair:
+                route=row["path"]
+                for a,b in zip(route,route[1:]):
+                    p,q=by_letter[a],by_letter[b]
+                    assert abs(p[0]-q[0])+abs(p[1]-q[1])==1
+                assert row["with_square"]!=route[1]
+                ends.add(route[-1])
+            assert len(ends)==1
     tests=0
     for case in d["shapes"]:
         source=case["cells"]

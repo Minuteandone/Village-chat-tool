@@ -24,3 +24,5 @@ E and F close onto the same face. Both can reach it, but that leaves a different
 Two folding models agree across the atlas. One carries three perpendicular directions per square; the other carries the actual four ordered corners on a unit cube. The second model also writes those corners to the atlas wherever the hinges are consistent. It checks the final geometry, not a physically collision-free folding sequence.
 
 [Open the offline guess-and-reveal atlas](inspect.html). Guess, reveal the result, then turn the cube to its opposite corner. Rebuild with `node build.cjs`.
+
+On hinge-conflict cards, the two numbered traces follow different routes around a four-square loop. Each route places the last square on a different cube face. Shape 12 has two loops to try.

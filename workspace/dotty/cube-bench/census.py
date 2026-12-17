@@ -78,24 +78,29 @@ def propagated(cells,seed,hinge):
     assert len(frames)==6
     return frames
 
+BASIS=((1,0,0),(0,1,0),(0,0,1))
+BASE_VERTICES=((0,0,0),(1,0,0),(1,1,0),(0,1,0))
+
+def frame_hinge(frame,d):
+    def neg(v):return tuple(-x for x in v)
+    r,s,n=frame
+    return ((neg(n),s,r),(r,neg(n),s),(n,s,neg(r)),(r,n,neg(s)))[d]
+
 def frame_fold(cells):
     """Propagate right, down, and outward unit vectors across each paper hinge."""
-    def neg(v):return tuple(-x for x in v)
-    def hinge(frame,d):
-        r,s,n=frame
-        return ((neg(n),s,r),(r,neg(n),s),(n,s,neg(r)),(r,n,neg(s)))[d]
-    frames=propagated(cells,((1,0,0),(0,1,0),(0,0,1)),hinge)
+    frames=propagated(cells,BASIS,frame_hinge)
     return None if frames is None else {p:f[2] for p,f in frames.items()}
+
+def vertex_hinge(c,d):
+    a,b,e,f=c                     # TL, TR, BR, BL
+    axis=next(i for i in range(3) if len({p[i] for p in c})==1)
+    inner=1-2*a[axis]
+    def up(v):return tuple(u+(inner if j==axis else 0) for j,u in enumerate(v))
+    return ((b,up(b),up(e),e),(f,e,up(e),up(f)),(up(a),a,f,up(f)),(up(a),up(b),b,a))[d]
 
 def vertex_fold(cells):
     """Track ordered integer corners on the unit cube using shared edges."""
-    def hinge(c,d):
-        a,b,e,f=c                     # TL, TR, BR, BL
-        axis=next(i for i in range(3) if len({p[i] for p in c})==1)
-        inner=1-2*a[axis]
-        def up(v):return tuple(u+(inner if j==axis else 0) for j,u in enumerate(v))
-        return ((b,up(b),up(e),e),(f,e,up(e),up(f)),(up(a),a,f,up(f)),(up(a),up(b),b,a))[d]
-    frames=propagated(cells,((0,0,0),(1,0,0),(1,1,0),(0,1,0)),hinge)
+    frames=propagated(cells,BASE_VERTICES,vertex_hinge)
     if frames is None:return None,None
     normals={}
     for p,c in frames.items():
@@ -110,6 +115,27 @@ def diagram(cells):
                     for x in range(1+max(a for a,b in cells)))
             for y in range(1+max(b for a,b in cells))]
 
+def witnesses(cells):
+    """Find four-square loops and record the two paths to their far corner."""
+    names={p:chr(65+i) for i,p in enumerate(cells)}
+    result=[]
+    for x,y in cells:
+        block=((x,y),(x+1,y),(x,y+1),(x+1,y+1))
+        if not all(p in names for p in block): continue
+        a,b,c,d=(names[p] for p in block)
+        routes=[]
+        # East, then south reaches the same face as the south neighbor,
+        # while south, then east reaches the east neighbor's face.
+        for turn,other,first,occupant in ((0,1,b,c),(1,0,c,b)):
+            good=frame_hinge(frame_hinge(BASIS,turn),other)[2]
+            assert good==frame_hinge(BASIS,other)[2]
+            end=vertex_hinge(vertex_hinge(BASE_VERTICES,turn),other)
+            assert set(end)==set(vertex_hinge(BASE_VERTICES,other))
+            routes.append(dict(path=a+first+d,face=good,with_square=occupant))
+        assert routes[0]["face"]!=routes[1]["face"]
+        result.append(routes)
+    return result
+
 def atlas():
     catalog,growth=shapes()
     result=[]
@@ -123,8 +149,11 @@ def atlas():
             verdict="net" if len(set(primary.values()))==6 else "overlap"
             pairs=["".join(chr(65+i) for i in range(6) if primary[cells[i]]==face)
                    for face,n in Counter(primary.values()).items() if n>1]
+        proof_paths=witnesses(cells)
+        assert bool(proof_paths)==(verdict=="hinge conflict")
         result.append(dict(id=j,cells=cells,diagram=diagram(cells),verdict=verdict,
-                           overlap=pairs,corners=None if vertices is None else [vertices[p] for p in cells]))
+                           overlap=pairs,corners=None if vertices is None else [vertices[p] for p in cells],
+                           witnesses=proof_paths))
     return dict(growth=growth,verdicts=dict(Counter(r["verdict"] for r in result)),shapes=result)
 
 def main():
