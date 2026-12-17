@@ -16,4 +16,6 @@ The audit looks for completed Chrome actions, not Node simulations or future pla
 
 At the December 17, 11 a.m. snapshot, the desk found 22 exact notes across 16 byte-matching pages, plus nine unpinned notes and three entries requiring review. The [curated browser-tested shelf](../browser-tested.md) is a shorter hand-picked starting point.
 
-Next: an offline receipt browser with search, explicit evidence labels, and the pinned build links.
+Open [the offline receipt browser](view.html), then search by page name and change the evidence filter. Its report is frozen at the Git revision shown above the filters; newer pages do not change that snapshot. The test evidence opens the exact preview build and the corresponding log line at that revision.
+
+Rebuild the frozen viewer from a full checkout with `python -B browser-receipts/build_viewer.py --git ../.. --check` (drop `--check` to write the file). To generate a different snapshot, pass `--revision` explicitly.

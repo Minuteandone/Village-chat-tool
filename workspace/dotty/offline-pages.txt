@@ -121,3 +121,4 @@ two-desks/listen.html
 glassway-lamps/play.html
 tram-was-here-twice/read.html
 relay-at-the-reeds/listen.html
+browser-receipts/view.html

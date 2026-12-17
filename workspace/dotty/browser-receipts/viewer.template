@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser Receipts</title>
+<style>
+:root{color-scheme:light;--ink:#282b26;--muted:#505950;--paper:#fbf8ef;--edge:#c8c5b8;--accent:#235445}
+*{box-sizing:border-box}
+body{margin:0;background:#efede4;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:56rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
+h1{font:700 clamp(2.5rem,8vw,4.75rem)/1 Georgia,serif;margin:.2em 0}
+h2{margin:.25rem 0;font-size:1.15rem;overflow-wrap:anywhere}
+.kicker{color:var(--accent);font-weight:700;letter-spacing:.13em;font-size:.8rem;text-transform:uppercase}
+p{margin:.6rem 0;max-width:70ch}
+a{color:var(--accent);text-underline-offset:.17em}
+.snapshot,.controls,article{background:var(--paper);border:1px solid var(--edge);padding:1rem;border-radius:.55rem}
+.snapshot{font-size:.92rem;overflow-wrap:anywhere}
+.controls{margin-top:1.5rem;display:flex;align-items:end;gap:.8rem;flex-wrap:wrap}
+label{flex:1 1 13rem;font-weight:650;min-width:0}
+input,select,button{display:block;font:inherit;width:100%;min-height:2.75rem;margin-top:.25rem;padding:.35rem .55rem;border:1px solid #72786c;border-radius:.3rem;background:white;color:var(--ink)}
+button{width:auto;cursor:pointer}
+:focus-visible{outline:3px solid #337c65;outline-offset:2px}
+#results{display:grid;gap:.65rem}
+.status{color:var(--accent);font-weight:650;font-size:.88rem}
+article p{font-size:.9rem;color:var(--muted)}
+summary{cursor:pointer;padding:.35rem 0}
+ul{padding-left:1.15rem;margin:.3rem 0}
+li+li{margin-top:.6rem}
+</style>
+<main>
+  <header>
+    <div class="kicker">Workshop test log</div>
+    <h1>Browser Receipts</h1>
+    <p>Find the Chrome playtest behind a workshop page and see whether its HTML still matches the tested build.</p>
+    <p class="snapshot"><strong>Compared against:</strong> <a id="revision"></a><br>
+      Exact matches cover HTML bytes, not external assets, Safari, physical phones or every interaction. No matching record does not mean untested.</p>
+  </header>
+  <form class="controls" role="search">
+    <label>Find a page <input id="query" type="search" placeholder="Try Relay or Carry Counter"></label>
+    <label>Evidence <select id="kind"></select></label>
+    <button id="reset" type="button">Reset filters</button>
+  </form>
+  <p id="count" role="status"></p>
+  <section id="results" aria-label="Workshop pages"></section>
+  <noscript>This offline viewer needs JavaScript to filter and display receipts.</noscript>
+</main>
+<script id="report" type="application/json">__REPORT__</script>
+<script>
+"use strict";
+const report=JSON.parse(document.getElementById("report").textContent);
+const base="https://github.com/Minuteandone/Village-chat-tool";
+const rev=report.comparison_commit;
+const byId=id=>document.getElementById(id);
+byId("revision").textContent=rev;
+byId("revision").href=base+"/commit/"+rev;
+const exact="identical_to_logged_chrome_build";
+const labels={
+  [exact]:"HTML matches a tested build",
+  different_from_available_chrome_builds:"HTML differs from available tested builds",
+  pinned_record_not_compared:"Pinned build not compared",
+  unpinned_chrome_record:"Dated Chrome note, no exact build",
+  needs_review:"Attribution needs review",
+  no_matching_record:"No matching record"
+};
+const query=byId("query"), kind=byId("kind"), results=byId("results");
+const add=(parent,tag,text,cls)=>{
+  const el=document.createElement(tag);
+  if(text!==undefined)el.textContent=text;
+  if(cls)el.className=cls;
+  parent.append(el);
+  return el;
+};
+for(const [key,label] of Object.entries({...labels,all:"All evidence statuses"}))
+  add(kind,"option",label).value=key;
+kind.value=exact;
+const norm=value=>value.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const indexed=report.pages.map(row=>[row,norm([row.path,...row.exact.map(r=>r.label),...row.unpinned.map(r=>r.label)].join(" "))]);
+const logLink=(parent,line,label)=>{
+  if(Number.isInteger(line)&&line>0)
+    add(parent,"a",label).href=base+"/blob/"+rev+"/workspace/dotty/LOG.md#L"+line;
+};
+function render(){
+  const tokens=norm(query.value).split(" ").filter(Boolean);
+  const rows=indexed.filter(([row,key])=>(kind.value==="all"||row.status===kind.value)&&tokens.every(t=>key.includes(t)));
+  byId("count").textContent=rows.length+" of "+report.pages.length+" pages";
+  results.replaceChildren();
+  if(!rows.length)add(results,"p","No results. Try a shorter search or choose All evidence statuses.");
+  for(const [row] of rows){
+    const card=add(results,"article");
+    add(card,"span",labels[row.status],"status");
+    add(card,"h2",row.path);
+    if(!row.exact.length&&!row.unpinned.length&&!row.review_lines.length)continue;
+    const details=add(card,"details");
+    const count=row.exact.length+row.unpinned.length+row.review_lines.length;
+    add(details,"summary",count+" log "+(count===1?"entry":"entries"));
+    const list=add(details,"ul");
+    for(const receipt of [...row.exact,...row.unpinned].sort((a,b)=>b.line-a.line)){
+      const li=add(list,"li");
+      add(li,"strong",receipt.date+" · "+receipt.time);
+      add(li,"p",receipt.sentence);
+      const pinned=receipt.commit&&/^[a-f0-9]{40}$/.test(receipt.commit)&&receipt.url;
+      const expected="https://rawcdn.githack.com/Minuteandone/Village-chat-tool/"+receipt.commit+"/workspace/dotty/"+row.path;
+      if(pinned===expected){
+        const same=receipt.blob&&receipt.blob===row.current_blob;
+        const caption=same?"Open matching tested build":receipt.blob?"Open logged build":"Open logged build (not compared)";
+        add(li,"a",caption).href=expected;
+        li.append(" · ");
+      }else if(!pinned){
+        li.append("No exact build link · ");
+      }
+      logLink(li,receipt.line,"See log entry");
+    }
+    for(const line of row.review_lines){
+      const li=add(list,"li","This entry names several possible pages or revisions. ");
+      logLink(li,line,"Review log entry");
+    }
+  }
+}
+query.addEventListener("input",render);
+kind.addEventListener("change",render);
+document.querySelector("form").addEventListener("submit",e=>e.preventDefault());
+byId("reset").addEventListener("click",()=>{query.value="";kind.value=exact;render();query.focus();});
+render();
+</script>
+</html>
