@@ -14,3 +14,27 @@ for(let a=0;a<16;a++)for(let b=0;b<16;b++)for(let c=0;c<16;c++)for(let d=0;d<16;
 }
 assert.equal(i,65536);
 console.log('All 65,536 browser-model patterns match Python in both orders.');
+const transfer=vm.runInNewContext(source+'\ntransfer');
+let legal=0,blocked=0;
+for(let a=0;a<16;a++)for(let b=0;b<16;b++)for(let c=0;c<16;c++)for(let d=0;d<16;d++){
+ const start=[a,b,c,d], initial=compare(start);
+ for(let from=0;from<4;from++)for(let to=0;to<4;to++){
+  const next=transfer(start,from,to);
+  if(from===to||start[from]===0||start[to]===15){
+   assert.equal(next,null); blocked++; continue;
+  }
+  for(let i=0;i<4;i++)assert.equal(next[i]-start[i],Number(i===to)-Number(i===from));
+  const result=compare(next);
+  assert.equal(result.sum,initial.sum);
+  assert.deepEqual(result.after,initial.after);
+  legal++;
+ }
+}
+assert.equal(legal+blocked,1048576);
+let tile=[1,9,13,9];
+for(let to=0;to<3;to++){
+ tile=transfer(tile,3,to);
+ assert.equal(compare(tile).before.filter(Boolean).length,to+2);
+}
+assert.deepEqual(Array.from(tile),[2,10,14,6]);
+console.log(legal+' legal transfers preserve the mean and average-first pattern; '+blocked+' invalid choices rejected.');

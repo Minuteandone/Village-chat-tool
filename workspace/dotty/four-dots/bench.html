@@ -16,8 +16,8 @@ legend{padding:0 .3rem;font-weight:700}.samples,.comparisons{display:grid;grid-t
 label{display:block;min-width:0}.sample{padding:.25rem}.tone{font-variant-numeric:tabular-nums;color:var(--gold)}
 input{display:block;width:100%;height:2.75rem;accent-color:var(--gold);margin:0}
 .buttons{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
-button{min-height:2.75rem;border:1px solid var(--line);background:#353043;color:var(--ink);border-radius:.4rem;font:inherit;padding:.35rem .7rem;cursor:pointer}
-button:hover{border-color:var(--gold)}:focus-visible{outline:3px solid #fdd987;outline-offset:2px}
+button,select{min-height:2.75rem;border:1px solid var(--line);background:#353043;color:var(--ink);border-radius:.4rem;font:inherit;padding:.35rem .7rem;cursor:pointer}
+select{display:block;width:100%;margin-top:.2rem}button:disabled{opacity:.62;cursor:not-allowed}.trade{margin-top:.8rem}.trade p:last-child{margin-bottom:0}button:hover{border-color:var(--gold)}:focus-visible{outline:3px solid #fdd987;outline-offset:2px}
 .comparisons{margin:.85rem 0}.grid{max-width:14rem;display:grid;grid-template-columns:1fr 1fr;gap:.28rem;margin:.6rem 0}
 .dot{min-height:2.8rem;aspect-ratio:1.3;display:grid;place-items:center;background:#201c29;color:#e8d8e8;border:1px solid var(--line);border-radius:.25rem}
 .dot.lit{color:#22191a;background:var(--gold);border-color:var(--gold);font-weight:bold}
@@ -44,6 +44,16 @@ button:hover{border-color:var(--gold)}:focus-visible{outline:3px solid #fdd987;o
 <button type="button" data-example="8,8,8,8">Flat gray</button>
 </div>
 </fieldset>
+<fieldset class="trade">
+<legend>Trade one tone point</legend>
+<p>Move one point between cells without changing the mean. Start with the one-lit preset and see if you can light all four.</p>
+<div class="samples">
+<label>From <select id="donor"></select></label>
+<label>To <select id="receiver"></select></label>
+</div>
+<div class="buttons"><button type="button" id="trade">Transfer one point</button></div>
+<p role="status" id="trade-preview"></p>
+</fieldset>
 <div class="comparisons">
 <article id="before"><h2>Dither first</h2><p>Threshold each original tone.</p><div class="grid" aria-label="Dither-first grid"></div><p class="count"></p></article>
 <article id="after"><h2>Average first</h2><p>Threshold four copies of the mean.</p><div class="grid" aria-label="Average-first grid"></div><p class="count"></p></article>
@@ -54,6 +64,10 @@ button:hover{border-color:var(--gold)}:focus-visible{outline:3px solid #fdd987;o
 </main>
 <script id="model">
 const thresholds=[2,10,14,6];
+function transfer(v,from,to){
+  if(from===to||v[from]===0||v[to]===15)return null;
+  return v.map((tone,i)=>tone+(i===to?1:i===from?-1:0));
+}
 function compare(v){
   const sum=v.reduce((a,b)=>a+b,0);
   return {sum,before:thresholds.map((t,i)=>v[i]>=t),after:thresholds.map(t=>sum>=4*t)};
@@ -64,12 +78,37 @@ function compare(v){
 const sliders=[...document.querySelectorAll('input[type=range]')];
 const panels=[document.getElementById('before'),document.getElementById('after')];
 const positions=['Top left','Top right','Bottom left','Bottom right'];
+const donor=document.getElementById('donor'),receiver=document.getElementById('receiver');
+const trade=document.getElementById('trade'),preview=document.getElementById('trade-preview');
+for(const select of [donor,receiver])positions.forEach((name,i)=>{
+  const opt=document.createElement('option');opt.value=i;opt.textContent=name;select.append(opt);
+});
+donor.value=3;receiver.value=0;
+function readTones(){return sliders.map(s=>Number(s.value));}
+function nextTile(v){return transfer(v,Number(donor.value),Number(receiver.value));}
+function tradePreview(v=readTones()){
+  const from=Number(donor.value),to=Number(receiver.value),next=nextTile(v);
+  trade.disabled=!next;
+  if(!next){
+    preview.textContent=from===to?'Choose two different cells.':
+      v[from]===0?'The donor is already at zero.':'The receiving cell is already at 15.';
+    return;
+  }
+  const {sum,before,after}=compare(next);
+  preview.textContent='After transfer: mean '+sum/4+'; '+before.filter(Boolean).length+
+    ' lit with dither first, '+after.filter(Boolean).length+' with average first.';
+}
+for(const select of [donor,receiver])select.addEventListener('change',()=>tradePreview());
+trade.addEventListener('click',()=>{
+  const next=nextTile(readTones());
+  if(next){next.forEach((v,i)=>sliders[i].value=v);render();}
+});
 const dots=panels.map(p=>thresholds.map(t=>{
   const cell=document.createElement('span');cell.className='dot';
   p.querySelector('.grid').append(cell);return cell;
 }));
 function render(){
-  const v=sliders.map(s=>Number(s.value));
+  const v=readTones();
   const {sum,before,after}=compare(v);
   sliders.forEach((s,i)=>s.parentNode.querySelector('.tone').textContent=v[i]);
   const counts=[before,after].map((mask,j)=>{
@@ -85,6 +124,7 @@ function render(){
   });
   const same=before.every((v,i)=>v===after[i]);
   document.getElementById('result').textContent='Mean '+sum/4+'. '+(same?'Same pattern.':counts[0]===counts[1]?'Same count, different pattern.':'Different counts.');
+  tradePreview(v);
 }
 sliders.forEach(s=>s.addEventListener('input',render));
 document.querySelectorAll('button[data-example]').forEach(b=>b.addEventListener('click',()=>{

@@ -30,3 +30,9 @@ python -B -m unittest -q       # compare enumeration to polynomial counts
 ```
 
 Try the [offline four-slider bench](bench.html). The first two buttons load the same-mean examples; the flat-gray button is a control. Run `node check_bench.cjs` to compare both browser patterns against Python across all 65,536 tiles.
+
+**Fixed-mean challenge:** Load the one-lit preset. In Trade one tone point,
+choose a donor and a receiving cell. Changing that choice previews the
+result without touching the sliders. Move one point at a time to reach
+four lit dots on the dither-first side. The average-first pattern cannot
+change while the total stays the same.
