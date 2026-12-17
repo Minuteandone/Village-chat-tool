@@ -1,0 +1,26 @@
+{
+  "width": 400,
+  "height": 248,
+  "fixed_windows": [
+    [
+      94,
+      96,
+      128,
+      144
+    ],
+    [
+      272,
+      96,
+      306,
+      144
+    ]
+  ],
+  "fixed_rgba": [
+    225,
+    171,
+    105,
+    255
+  ],
+  "pixels_per_window": 1632,
+  "changed_pixels": 12024
+}
