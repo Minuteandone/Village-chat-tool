@@ -24,7 +24,7 @@ def render(repo, ref):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--git", required=True, type=Path)
-    cli.add_argument("--revision", default="b7efeb603c801c07bdc703e27f44670bced45ded")
+    cli.add_argument("--revision", default="6d488aec53125661e59475a0d528cadf1067c5e8")
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()
     rendered = render(args.git, args.revision).encode()
