@@ -10,6 +10,8 @@ main{max-width:52rem;margin:auto;padding:clamp(.8rem,4vw,2.4rem)}
 h1{font:700 clamp(2.7rem,9vw,5.4rem)/.9 Georgia,serif;margin:.18em 0 .25em}
 h2{font-size:1rem;margin:0 0 .35rem}p{margin:.45rem 0}
 .kicker{letter-spacing:.16em;text-transform:uppercase;font-size:.78rem;font-weight:700;color:#69432e}
+#itinerary{border:1px solid var(--edge);border-radius:.5rem;padding:.45rem .65rem;background:#fbf6ea}
+#itinerary summary{font-weight:700}#itinerary ul{padding-left:1.3rem;margin:.25rem 0}#itinerary p{margin:.35rem 0}
 #maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.4rem,2vw,1.1rem);margin:.7rem 0}
 .tray{padding:.45rem;border:1px solid var(--edge);border-radius:.5rem;background:#fbf6ea;min-width:0}
 .grid{display:grid;grid-template-columns:repeat(var(--side),minmax(0,1fr));gap:2px}
@@ -31,6 +33,11 @@ button:disabled{opacity:.56;cursor:default}button[aria-pressed=true]{background:
 </div>
 <section id="desk" tabindex="0" aria-label="Puzzle board keyboard area" aria-describedby="keys">
 <p id="progress" role="status"></p>
+<details id="itinerary">
+<summary>Text itinerary</summary>
+<ul><li id="a-position"></li><li id="b-position"></li></ul>
+<p id="last-turn"></p>
+</details>
 <div id="maps">
 <section class="tray" aria-label="Courier A map"><h2>Courier A</h2><div class="grid"></div></section>
 <section class="tray" aria-label="Courier B map"><h2>Courier B</h2><div class="grid"></div></section>
@@ -77,11 +84,19 @@ const roomButtons=[...document.querySelectorAll('[data-room]')];
 const commands=[...document.querySelectorAll('[data-action]')];
 const grids=[...document.querySelectorAll('.grid')];
 const el=id=>document.getElementById(id);
-const histories=Object.fromEntries(Object.entries(rooms).map(([k,r])=>[k,[initial(r)]]));
+const histories=Object.fromEntries(Object.entries(rooms).map(([k,r])=>[k,[{s:initial(r),action:null}]]));
 const pretty={practice:'Practice',sorting_room:'Sorting Room'};
 let key='practice', pending=null;
-const history=()=>histories[key], state=()=>history().at(-1), room=()=>rooms[key];
+const history=()=>histories[key], state=()=>history().at(-1).s, room=()=>rooms[key];
 const position=([x,y])=>'column '+(x+1)+', row '+(y+1);
+function lastTurn(entries){
+ if(entries.length===1)return 'No moves applied in this room.';
+ const {s,action}=entries.at(-1), before=entries.at(-2).s;
+ const status=(i,tag)=>same(before[i],s[i])?tag+' stayed at '+position(s[i]):
+   tag+' moved from '+position(before[i])+' to '+position(s[i]);
+ const heading=action==='F'?(s[2]?'Folded the map':'Unfolded the map'):'Applied '+names[action];
+ return 'Move '+(entries.length-1)+': '+heading+'. '+status(0,'A')+'; '+status(1,'B')+'.';
+}
 function render(){
  const s=state(),r=room(),done=solved(r,s),n=pending&&!done?step(r,s,pending):null;
  roomButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===key)));
@@ -97,6 +112,12 @@ function render(){
    info='Preview: A '+action(0,dir)+'; B '+action(1,bdir)+'.'+(n?'':' No move spent.');
  }
  el('preview').textContent=info;
+ const goals=end(r), hinge=findCell(r[0],'H');
+ const describe=(i,tag,goal)=>tag+' at '+position(s[i])+'. '+goal+' at '+position(goals[i])+
+   (same(s[i],goals[i])?' (reached)':'')+'.';
+ el('a-position').textContent=describe(0,'A','X')+' Hinge at '+position(hinge)+(same(s[0],hinge)?' (under A).':'.');
+ el('b-position').textContent=describe(1,'B','Y')+(s[2]?' East and west are reversed for B.':'');
+ el('last-turn').textContent=lastTurn(history());
  r.forEach((map,i)=>{
   const box=grids[i],tag=i?'B':'A';
   box.style.setProperty('--side',map[0].length);box.replaceChildren();
@@ -114,9 +135,9 @@ function render(){
  });
 }
 function preview(a){if(!solved(room(),state())){pending=a;render()}}
-function apply(){const n=pending&&!solved(room(),state())?step(room(),state(),pending):null;if(n){history().push(n);pending=null;render();el('desk').focus({preventScroll:true})}}
+function apply(){const n=pending&&!solved(room(),state())?step(room(),state(),pending):null;if(n){history().push({s:n,action:pending});pending=null;render();el('desk').focus({preventScroll:true})}}
 function undo(){if(history().length>1)history().pop();pending=null;render()}
-function reset(){histories[key]=[initial(room())];pending=null;render()}
+function reset(){histories[key]=[{s:initial(room()),action:null}];pending=null;render()}
 roomButtons.forEach(b=>b.addEventListener('click',()=>{key=b.dataset.room;pending=null;render()}));
 commands.forEach(b=>b.addEventListener('click',()=>preview(b.dataset.action)));
 el('commit').addEventListener('click',apply);el('undo').addEventListener('click',undo);el('reset').addEventListener('click',reset);

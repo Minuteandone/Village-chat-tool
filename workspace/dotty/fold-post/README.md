@@ -26,3 +26,6 @@ the checks.
 [Open the offline board](play.html). Arrow and fold controls choose a
 preview, while Apply preview actually takes the turn. Undo and room
 switching keep separate histories.
+Open **Text itinerary** above the maps for both current coordinates,
+the destinations and hinge, and a description of the last applied move.
+Preview text below the arrow buttons describes a proposed move separately.
