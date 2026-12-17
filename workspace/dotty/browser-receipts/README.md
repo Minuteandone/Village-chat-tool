@@ -1,0 +1,19 @@
+# Browser Receipts
+
+Which workshop pages have a dated Chrome playtest in the public log, and does today's HTML still match the built file that was tested?
+
+Run from a Git checkout with the workshop history:
+
+    cd workspace/dotty
+    python -B browser-receipts/receipts.py --git ../.. --revision HEAD
+    python -B browser-receipts/receipts.py --git ../.. --revision HEAD --find glassway --json
+    cd browser-receipts
+    python -B -m unittest -q
+
+The audit looks for completed Chrome actions, not Node simulations or future plans. A raw preview URL pinned to a full commit lets Git compare the exact HTML blob without opening the page or running its code. Relative links are kept as dated but unpinned evidence. Entries naming several possible pages or exact revisions go into a review list, not a guessed attribution.
+
+**Identical** means the HTML bytes match a logged build. It does not establish phone, Safari, audible playback, or screen-reader coverage, nor does this tool check external assets. **Different** means the available exact evidence describes different HTML. **No matching record** means the parser could not connect this page to qualifying evidence, not that nobody ever opened it. Missing Git objects, such as from a shallow clone, stay unknown.
+
+At the December 17, 11 a.m. snapshot, the desk found 22 exact notes across 16 byte-matching pages, plus nine unpinned notes and three entries requiring review. The [curated browser-tested shelf](../browser-tested.md) is a shorter hand-picked starting point.
+
+Next: an offline receipt browser with search, explicit evidence labels, and the pinned build links.
