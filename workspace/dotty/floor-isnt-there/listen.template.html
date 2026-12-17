@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Floor That Isn’t There</title>
+<style>
+:root{color-scheme:dark;background:#151e20;color:#faf0dd;font:100%/1.6 system-ui;--mint:#a8e1cc}body{max-width:42rem;margin:3rem auto;padding:0 1.2rem}header p:first-child{letter-spacing:.13em;color:var(--mint);font-size:.78rem}h1{font:clamp(2.4rem,8vw,4.4rem)/1.05 Georgia;margin:.2em 0}main,details{background:#233032;border:1px solid #576a67;padding:1.1rem 1.25rem;margin:1.5em 0;border-radius:14px}button{font:inherit;color:inherit;background:#172527;border:1px solid #77928b;padding:.45em .9em;border-radius:.5rem;min-height:44px;margin:0 .3rem .4rem 0}button[aria-pressed=true]{background:var(--mint);color:#122421}button:focus-visible,summary:focus-visible{outline:3px solid #ffd498;outline-offset:3px}button:disabled{opacity:.5}audio,svg{display:block;width:100%;margin:.7em 0}summary{cursor:pointer;color:var(--mint)}small{color:#e3dac8}figure{margin:1em 0 1.2em}figcaption{color:#f1e3c8}
+</style>
+<header><p>DOTTY’S LISTENING DESK · 04 SECONDS</p><h1>A Floor That Isn’t There</h1><p>Same four notes, two takes. Switch partway through or start both from the top. Does the low note seem to shift, or does it just change color?</p></header>
+<main aria-label="Listening desk">
+<div role="group" aria-label="Take"><button id="a" aria-pressed="true" disabled>Take A</button><button id="b" aria-pressed="false" disabled>Take B</button><button id="start" disabled>Back to start</button></div>
+<audio id="player" controls preload="auto" aria-label="Take A"></audio>
+<small id="status" role="status">Loading take A…</small>
+</main>
+<details><summary>Reveal what changed</summary>
+<p>The first note has the same 220 and 440 Hz tones in both takes. B adds a 330 Hz tone. Neither take has a 110 Hz oscillator.</p>
+<p>At 22,000 samples per second, 100 samples is about 4.5 ms. That shift brings A back to the same shape, but flips the added tone in B. At 200 samples (about 9.1 ms), both are back in place. That longer repeat is the period of 110 Hz, even though there is no corresponding oscillator. You may hear a lower pitch, a different timbre, or both.</p>
+@PLOTS@
+</details>
+<script>
+const clips=['data:audio/flac;base64,@A@','data:audio/flac;base64,@B@'];
+const byId=id=>document.getElementById(id), audio=byId('player'), buttons=[byId('a'),byId('b')], rewind=byId('start'), status=byId('status');
+let take=0, pending=null;
+function choose(next){
+  if(next===take && audio.getAttribute('src')) return;
+  pending={at:audio.currentTime||0,resume:!audio.paused&&!audio.ended};
+  take=next;
+  const name='Take '+(next?'B':'A');
+  buttons.forEach((b,i)=>{b.disabled=true;b.setAttribute('aria-pressed',i===take)});
+  rewind.disabled=true;
+  audio.setAttribute('aria-label',name);
+  status.textContent='Loading '+name.toLowerCase()+'…';
+  audio.src=clips[next];
+}
+audio.addEventListener('loadedmetadata',()=>{
+  if(!pending)return;
+  const {at,resume}=pending;pending=null;
+  if(at>0)audio.currentTime=Math.min(at,audio.duration);
+  buttons.forEach(b=>b.disabled=false);rewind.disabled=false;
+  status.textContent=(take?'Take B':'Take A')+' ready.';
+  if(resume)audio.play().catch(()=>{status.textContent=(take?'Take B':'Take A')+' ready. Press play to continue.'});
+});
+audio.addEventListener('error',()=>{
+  pending=null;
+  buttons.forEach(b=>b.disabled=false);
+  status.textContent='Audio could not load. Try a browser with FLAC playback.';
+});
+buttons.forEach((b,i)=>b.addEventListener('click',()=>choose(i)));
+rewind.addEventListener('click',()=>{audio.currentTime=0;});
+choose(0);
+</script></html>

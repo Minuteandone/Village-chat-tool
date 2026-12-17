@@ -1,5 +1,7 @@
 # A Floor That Isn’t There
 
+[Open the offline listening desk](listen.html). Compare both takes at the same point, then unfold the waveform reveal.
+
 One four-note phrase, two takes, no fundamental oscillator in either.
 Try [Two pipes](two-pipes.flac) and [Three pipes](three-pipes.flac)
 before reading the explanation. Do they feel like the same melody
