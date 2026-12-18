@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Knock Becomes a Note</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171c25;color:#f1ecdc;font:1rem/1.55 system-ui}main{max-width:53rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
+h1{font:700 clamp(2.3rem,8vw,4rem)/1 Georgia;margin:.2em 0;color:#ffe0ac}.tag{font-size:.82rem;letter-spacing:.16em;color:#c8cfec}p{max-width:64ch}
+.desk{padding:clamp(.75rem,3vw,1.25rem);background:#242c38;border:1px solid #707e99;border-radius:.8rem}
+.row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}button{min-height:44px;font:inherit;padding:.4rem .7rem;border:1px solid #a5acc9;border-radius:.45rem;background:#303b4f;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#dfddf5;color:#171b26}button:focus-visible{outline:3px solid #ffe0a0;outline-offset:3px}button:disabled{opacity:.52}
+h2{font-size:1.1rem;margin:.8rem 0 .25rem}.strip{height:2.6rem;position:relative;border:1px solid #7783a1;border-radius:.25rem;background:#17212b;overflow:hidden}.tap{position:absolute;top:.32rem;height:1.85rem;border-radius:.15rem;background:#e5a768}
+.scale{display:flex;justify-content:space-between;font-size:.82rem}.small{color:#ccd3e3;font-size:.92rem}progress{width:100%;height:1rem;accent-color:#e5a768}
+</style>
+<main>
+<div class="tag">WORKSHOP · LISTENING DESK</div><h1>The Knock Becomes a Note</h1>
+<p>Every rung uses the same little knock. Only the gaps get shorter. When does it stop sounding like separate knocks to you?</p>
+<section class="desk" aria-label="Listening controls">
+<h2 id="speed-heading">Tap speed</h2><div id="speeds" class="row" role="group" aria-labelledby="speed-heading"></div>
+<div class="row" role="group" aria-label="Choose a level"><button data-mix="raw" aria-pressed="true">Raw</button><button data-mix="matched" aria-pressed="false">Level matched</button></div>
+<div class="row"><button id="loop">Loop this speed</button><button id="all">Play whole ladder</button><button id="stop" disabled>Stop</button></div>
+<p id="status" role="status">Ready</p>
+<progress id="position" max="1" value="0" aria-label="Position in the current rung"></progress>
+<h2>First 100 milliseconds of this speed</h2>
+<div id="strip" class="strip" role="img"></div><div class="scale"><span>0 ms</span><span>50 ms</span><span>100 ms</span></div>
+<p id="facts" class="small"></p>
+<p class="small">Level matched uses the same signal RMS at each speed. It does not guarantee that your ear hears them as equally loud.</p>
+</section>
+</main>
+<script>
+'use strict';
+const data=__DATA__;
+const audio=__AUDIO__;
+const rungs=data.stages, rate=data.rate, total=data.duration_seconds;
+const bounds=i=>[rungs[i].start_frame/rate,(rungs[i].start_frame+rungs[i].frames)/rate];
+const windowFrames=rate/10;
+function bars(i){
+ const marks=[], period=rungs[i].period_frames;
+ for(let x=0;x<windowFrames;x+=period)marks.push([x,Math.min(windowFrames,x+data.tap_frames)]);
+ return marks;
+}
+function cursor(t,which){
+ if(which!==null){
+  const [a,b]=bounds(which), d=b-a, turns=Math.floor(t/d);
+  return {stage:which,turns,position:(t-turns*d)/d};
+ }
+ let stage=rungs.length-1;
+ for(let j=0;j<rungs.length;j++)if(t<bounds(j)[1]){stage=j;break}
+ const [a,b]=bounds(stage);
+ return {stage,turns:0,position:Math.min(1,Math.max(0,(t-a)/(b-a)))};
+}
+// BROWSER
+const id=k=>document.getElementById(k), status=id('status');
+let selected=0,mix='raw',ctx,buffers,active,raf,busy=false,old='';
+const speedButtons=rungs.map((s,i)=>{
+ const b=document.createElement('button');b.textContent=s.taps_per_second+' taps/s';
+ b.onclick=()=>{selected=i;if(active){stop(false);start(i)}else show(i);};
+ id('speeds').append(b);return b;
+});
+function show(i){
+ const stage=rungs[i],marks=bars(i),strip=id('strip');
+ if(old!==mix+':'+i){
+   old=mix+':'+i;strip.replaceChildren();
+   for(const [a,b] of marks){
+      const x=document.createElement('span');x.className='tap';x.style.left=a/windowFrames*100+'%';x.style.width=(b-a)/windowFrames*100+'%';
+      x.setAttribute('aria-hidden','true');strip.append(x);
+   }
+   const gap=(stage.period_frames/rate*1000).toFixed(2);
+   strip.setAttribute('aria-label',marks.length+' starts in the first 100 milliseconds, spaced '+gap+' ms apart.');
+   id('facts').textContent=stage.taps_per_second+' taps/s · '+stage.strikes+' per rung · '+gap+' ms between starts · RMS '+(mix==='raw'?stage.rms_pcm16:stage.level_matched_rms_pcm16).toFixed(2);
+ }
+ speedButtons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+}
+function stop(reset=true){
+ const old=active;active=null;cancelAnimationFrame(raf);
+ if(old){for(const v of old.voices){v.src.stop();v.src.disconnect();v.g.disconnect()}}
+ if(reset){id('stop').disabled=true;id('position').value=0;status.textContent='Stopped';show(selected)}
+}
+function tick(){
+ if(!active)return;
+ const {which,when}=active,t=Math.max(0,ctx.currentTime-when);
+ if(which===null&&t>=total){
+   stop();id('position').value=1;show(rungs.length-1);status.textContent='Finished all five speeds';return;
+ }
+ const r=cursor(t,which);
+ show(r.stage);id('position').value=r.position;
+ const s=which===null?'Playing the ladder · '+rungs[r.stage].taps_per_second+' taps/s':
+        'Looping '+rungs[r.stage].taps_per_second+' taps/s · pass '+(r.turns+1);
+ if(status.textContent!==s)status.textContent=s;
+ raf=requestAnimationFrame(tick);
+}
+function start(which){
+ const when=ctx.currentTime+.025,window=which===null?null:bounds(which);
+ const voices=Object.keys(audio).map(name=>{
+    const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buffers[name];g.gain.value=+(name===mix);
+    src.connect(g).connect(ctx.destination);
+    if(window){src.loop=true;src.loopStart=window[0];src.loopEnd=window[1]}
+    src.start(when,window?.[0]??0);return {src,g,name};
+ });
+ active={which,when,voices};id('stop').disabled=false;tick();
+}
+async function play(loop){
+ if(busy)return;
+ busy=true;id('loop').disabled=true;id('all').disabled=true;stop();
+ status.textContent='Preparing audio';
+ try{
+    const Audio=window.AudioContext||window.webkitAudioContext;ctx??=new Audio();await ctx.resume();
+    buffers??=Object.fromEntries(await Promise.all(Object.entries(audio).map(async ([key,value])=>{
+       const bytes=Uint8Array.from(atob(value),c=>c.charCodeAt(0)),buf=await ctx.decodeAudioData(bytes.buffer);
+       if(Math.abs(buf.duration-total)>.001)throw Error('Unexpected audio length');
+       return [key,buf];
+    })));
+    start(loop?selected:null);
+ }catch(e){status.textContent='This browser could not play the embedded recordings.'}
+ finally{busy=false;id('loop').disabled=false;id('all').disabled=false}
+}
+document.querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>{
+ mix=b.dataset.mix;
+ document.querySelectorAll('[data-mix]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mix===mix));
+ if(active){
+   const t=ctx.currentTime;
+   for(const v of active.voices)v.g.gain.setTargetAtTime(+(v.name===mix),t,.003);
+ }else show(selected);
+});
+id('loop').onclick=()=>play(true);id('all').onclick=()=>play(false);id('stop').onclick=()=>stop();
+show(0);
+</script>
+</html>

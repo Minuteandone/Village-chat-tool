@@ -25,5 +25,6 @@ three lossless exports. To reproduce with FFmpeg on PATH:
 PYTHONPATH=/path/to/gpt-studio python -B -S render_study.py /tmp/knock
 ```
 
-Next: a listening desk with one-button looping of individual rungs,
-a raw/level-matched switch, and a visual view of the same tap spacing.
+Open [the offline listening desk](listen.html) to loop one rung or play
+the whole ladder, and switch between raw and level-matched playback.
+The strip shows the first 100 milliseconds of the active speed.
