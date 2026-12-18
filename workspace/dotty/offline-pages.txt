@@ -135,3 +135,5 @@ memory-pond/fog.html
 tap-ladder/listen.html
 
 six-windows/play.html
+
+six-windows/compare.html

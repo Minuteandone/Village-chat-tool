@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five Windows, Six Windows</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:linear-gradient(128deg,#24243c,#132d37);min-height:100vh;color:#f6eee0;font:16px/1.5 system-ui,sans-serif}
+main{max-width:67rem;padding:1.5rem 1rem;margin:auto}h1{font:clamp(2rem,6vw,4rem)/1.1 Georgia,serif;margin:.3rem 0}h2{font:1.5rem Georgia,serif;margin:.3rem 0}.kicker{color:#ffcb86;text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;font-weight:bold}p{margin:.45rem 0}.intro{max-width:44rem}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}article{background:#15212f;border:1px solid #7a8ca4;border-radius:1rem;padding:.95rem}label{font-weight:700;margin-right:.4rem}
+button,select{font:inherit;color:inherit;background:#27384a;border:1px solid #8ba1b1;border-radius:.5rem;min-height:2.65rem;padding:.35rem .55rem}button:not(:disabled){cursor:pointer}button:disabled{opacity:.5}:focus-visible{outline:3px solid #ffcb86;outline-offset:3px}
+.actions,.menu{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:1rem 0}.ring{display:grid;gap:.32rem;margin:.95rem 0}.light{padding:.28rem .12rem}.light b{display:block}.light span{display:block;font-size:.69rem;line-height:1.3}.light span::before{content:"";display:block;border-radius:.3rem;width:1.1rem;height:.78rem;border:1px solid #9bb0c1;background:#111c28;margin:.24rem auto .1rem}.light span[data-v="1"]::before{background:#efa44c}.light span[data-v="2"]::before{background:#fff0df}
+.status{min-height:3.6em;border-left:3px solid #ffcb86;background:#121b28;padding:.55rem .7rem}.evidence{color:#d5e6ec;min-height:3em}
+@media(max-width:780px){.cols{grid-template-columns:1fr}}@media(max-width:370px){main{padding:.85rem .55rem}article{padding:.65rem}}
+</style>
+<main><div class="kicker">Lamplighter's side room</div><h1>Five Windows, Six Windows</h1>
+<p class="intro">Press a window to cycle it and its two neighbors: dark → amber → white → dark. The ends touch. Try the same idea at two sizes. Adding one window changes which patterns are possible.</p>
+<div class="menu"><label for="card">Experiment</label><select id="card"><option value="0">Add one dark window</option><option value="1">Make every window amber</option></select></div>
+<div class="cols" id="boards"></div>
+<noscript>This experiment needs JavaScript.</noscript>
+</main>
+<template id="panel"><article><h2></h2><div class="ring"></div><p class="status" role="status"></p><div class="actions"><button class="undo">Undo</button><button class="reset">Reset</button><button class="claim">Call it impossible</button></div><details><summary>Show the remainders</summary><p class="evidence"></p></details></article></template>
+<script>
+"use strict";
+const palette=["Dark","Amber","White"];
+const cards=[[2,1,0,0,0,0],[1,1,1,1,1,1]];
+const turn=(s,i)=>s.map((v,j)=>(v+Number([i,(i+s.length-1)%s.length,(i+1)%s.length].includes(j)))%3);
+const residue=s=>s.length%3?[s.reduce((a,v)=>a+v,0)%3]:[0,1,2].map(k=>s.reduce((a,v,j)=>a+(j%3===k?v:0),0)%3);
+const viable=(s,g)=>{const a=residue(s),d=residue(g).map((v,i)=>(v-a[i]+3)%3);return d.length===1?d[0]===0:d.every(v=>v===d[0])};
+const card=document.querySelector("#card"), boards=document.querySelector("#boards"), panels=[];
+const makeState=n=>({now:Array(n).fill(0),past:[],claim:false});
+for(const n of [5,6]){
+ const pane=document.querySelector("#panel").content.firstElementChild.cloneNode(true);
+ const h=pane.querySelector("h2"),ring=pane.querySelector(".ring"),status=pane.querySelector(".status"),evidence=pane.querySelector(".evidence");
+ const undo=pane.querySelector(".undo"),reset=pane.querySelector(".reset"),claim=pane.querySelector(".claim");
+ h.textContent=n===5?"Five windows":"Six windows";h.id="ring-"+n;pane.setAttribute("aria-labelledby",h.id);ring.style.gridTemplateColumns="repeat("+n+", minmax(0,1fr))";
+ const runs=cards.map(()=>makeState(n)), tiles=[];
+ const draw=()=>{
+  const k=Number(card.value), s=runs[k],g=cards[k].slice(0,n), matched=s.now.every((v,i)=>v===g[i]), cost=s.past.length;
+  tiles.forEach((b,i)=>{b.setAttribute("aria-label","Window "+(i+1)+": "+palette[s.now[i]]+", goal "+palette[g[i]]);
+    b.querySelectorAll("span").forEach((x,j)=>{const v=j?g[i]:s.now[i];x.dataset.v=v;x.textContent=(j?"Goal ":"Now ")+palette[v];});
+  });
+  status.textContent=s.claim?(viable(s.now,g)?"This pattern is reachable.":"Correct. This pattern is impossible."):(matched?"Matched in "+cost+(cost===1?" press.":" presses."):cost+(cost===1?" press.":" presses.")+" "+s.now.filter((v,i)=>v===g[i]).length+" of "+n+" match.");
+  undo.disabled=!cost;
+  const a=residue(s.now),b=residue(g),diff=b.map((v,i)=>(v-a[i]+3)%3);
+  evidence.textContent=n===5?"Overall remainder: "+a[0]+" → "+b[0]+". Each press adds three, so the remainder must stay the same.":"Opposite-pair remainders (1/4, 2/5, 3/6): "+a.join(", ")+" → "+b.join(", ")+". Needed changes: "+diff.join(", ")+". Each press raises all three together.";
+ };
+ for(let i=0;i<n;i++){const b=document.createElement("button");b.className="light";b.innerHTML="<b></b><span></span><span></span>";b.firstChild.textContent=i+1;
+  b.addEventListener("click",()=>{const s=runs[card.value];s.past.push(s.now);s.now=turn(s.now,i);s.claim=false;draw();});ring.append(b);tiles.push(b);}
+ undo.addEventListener("click",()=>{const s=runs[card.value];if(s.past.length)s.now=s.past.pop();s.claim=false;draw();});
+ reset.addEventListener("click",()=>{runs[card.value]=makeState(n);draw();});
+ claim.addEventListener("click",()=>{runs[card.value].claim=true;draw();});
+ panels.push(draw);boards.append(pane);draw();
+}
+card.addEventListener("change",()=>panels.forEach(render=>render()));
+</script></html>
