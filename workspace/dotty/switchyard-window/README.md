@@ -1,5 +1,7 @@
 # Switchyard Window
 
+[Play in a browser](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/5fcee85048e84789c8452bdbf67acea50b5706e9/workspace/dotty/switchyard-window/play.html) or save `play.html` for offline play. The paper edition is below.
+
 At closing, six lost-property tags are hanging in a single row. Three witnesses wrote down what they saw. **Exactly one of them stood behind the glass**, where left and right are reversed. Nobody is lying.
 
 Put **Acorn, Bell, Cup, Drum, Envelope, Fan** in order as seen from the lobby. Then name the witness on the other side of the glass. Each tag occupies one slot. “Two slots to the right” means a difference of two positions, with one slot in between.
