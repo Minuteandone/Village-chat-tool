@@ -16,10 +16,10 @@ h1{font:700 clamp(2rem,6vw,3.4rem)/1.05 Georgia;margin:.2em 0}.eyebrow{color:#9c
 <main>
 <div class="eyebrow">Workshop / Lift puzzles</div><h1>Rain in the Lift</h1>
 <p>Tilt both drops together. Each slides until blocked or caught by its matching wick. A caught drop stays put and can stop the other.</p>
-<div class="row" aria-label="Rooms" role="group"><button data-room="practice">Practice</button><button data-room="freight">Freight</button></div>
+<div class="row" aria-label="Rooms" role="group"><button data-room="practice">Practice</button><button data-room="freight">Freight</button><button data-room="sorting">Sorting</button></div>
 <div class="panels"><section class="card" id="play" tabindex="0" aria-label="Lift puzzle controls">
 <div id="board" class="grid" role="img"></div>
-<p id="score" role="status"></p>
+<p id="score" role="status"></p><p id="catch" class="faint"></p>
 <div class="row" role="group" aria-label="Preview a tilt">
 <button data-dir="N">North</button><button data-dir="E">East</button><button data-dir="S">South</button><button data-dir="W">West</button></div>
 <div class="row"><button id="apply">Apply tilt</button><button id="undo">Undo</button><button id="reset">Reset room</button></div>
@@ -80,6 +80,10 @@ function render(){
  }));
  const score=(r.history.length-1)+' tilts · '+caught.filter(Boolean).length+'/2 caught'+(caught.every(Boolean)?' · Lift clear!':'');
  if(id('score').textContent!==score)id('score').textContent=score;
+ const first=r.history.findIndex(pair=>pair.some((q,i)=>same(q,r.goal[i])));
+ const firstCatch=first<0?'':r.history[first].map((q,i)=>same(q,r.goal[i])?letter(i):'').filter(Boolean).join(' and ');
+ const catchText=first<0?'First catch: neither yet': 'First catch: '+firstCatch+' on tilt '+first;
+ if(id('catch').textContent!==catchText)id('catch').textContent=catchText;
  const panel=id('preview');panel.replaceChildren();
  if(paths){
    panel.append(el('strong','',names[r.dir]));

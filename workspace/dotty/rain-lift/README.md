@@ -31,3 +31,11 @@ Open [the offline browser board](play.html) to preview both paths before
 applying a tilt. Each room keeps its own moves and preview until reset.
 Run `python -B build_page.py` to rebuild it from the room maps and
 `python -B check_board.py` to compare every browser path with Python.
+
+**Sorting** allows either drop to catch first. The shortest route takes
+10 tilts if B catches first and 14 if A catches first. Both routes are
+unique at their respective lengths; catching both for the first time on
+the same tilt cannot clear this room. The browser remembers the first
+catch for each room, including after undo. For spoilers and route counts,
+run `python -B catch_order.py` or `python -B puzzle.py sorting --solve`.
+The expanded three-room test covers 4,432 placements and tilts.

@@ -4,6 +4,7 @@ import json
 import unittest
 
 from puzzle import DATA, DIRECTIONS, Room, scan
+from catch_order import scan_orders
 
 ROOMS=json.loads(DATA.read_text())
 
@@ -47,7 +48,7 @@ def reverse(room,states):
 class RainLift(unittest.TestCase):
     def test_occupancy_and_routes(self):
         cases=0
-        for name,expected in [('practice',('SENW',22)),('freight',('WSESWNWNESESW',33))]:
+        for name,expected in [('practice',('SENW',22)),('freight',('WSESWNWNESESW',33)),('sorting',('ENWSENWSEN',46))]:
             with self.subTest(name=name):
                 r=Room(tuple(ROOMS[name]))
                 states=list(permutations(r.cells,2))
@@ -58,7 +59,43 @@ class RainLift(unittest.TestCase):
                 route, size=expected
                 self.assertEqual(scan(r),(route,1,size))
                 self.assertEqual(reverse(r,states),(len(route),1))
-        self.assertEqual(cases,2752)
+        self.assertEqual(cases,4432)
+
+    def test_sorting_has_two_catch_orders(self):
+        r=Room(tuple(ROOMS['sorting']))
+        states=list(permutations(r.cells,2))
+        # Independently walk backwards over microstep edges, rejecting only
+        # first-catch edges that don't match the requested order.
+        for order, route in [('A','ENWSENWNESWNES'),('B','ENWSENWSEN'),('AB',None)]:
+            parent=defaultdict(list)
+            for st in states:
+                for d in DIRECTIONS:
+                    t=microstep(r,st,d)
+                    if t==st:
+                        continue
+                    prior=any(st[i]==r.goal[i] for i in range(2))
+                    caught=''.join(c for i,c in enumerate('AB') if t[i]==r.goal[i])
+                    if not prior and caught and caught!=order:
+                        continue
+                    parent[t].append(st)
+            q=[r.goal]
+            distances={r.goal:0}
+            counts={r.goal:1}
+            for t in q:
+                for st in parent[t]:
+                    if st not in distances:
+                        distances[st]=distances[t]+1
+                        counts[st]=0
+                        q.append(st)
+                    if distances[st]==distances[t]+1:
+                        counts[st]+=counts[t]
+            observed=scan_orders(r).get(order)
+            if route is None:
+                self.assertIsNone(observed)
+                self.assertNotIn(r.start,distances)
+            else:
+                self.assertEqual(observed,(route,1))
+                self.assertEqual((distances[r.start],counts[r.start]),(len(route),1))
 
     def test_freight_uses_caught_drop_as_a_stop(self):
         r=Room(tuple(ROOMS['freight']))
