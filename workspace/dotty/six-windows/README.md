@@ -26,3 +26,8 @@ three two-press pairs. Blue Hour has six equally short five-press patterns.
 False Dawn looks close to Horizon, but one dark window breaks the invariant.
 
 </details>
+
+## What changes if the ring has five or seven windows?
+
+[The ring-size bench](rings.md) proves which patterns are possible for any
+ring size and shows how to find a cheapest set of presses without listing all boards.
