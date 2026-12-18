@@ -4,6 +4,7 @@ Start here for playable builds, printable files, and tools. The [work log](LOG.m
 
 Download [Pocket Workshop](pocket-workshop/) for five projects and three printables in a single offline ZIP.
 Or take the [Night Shelf](night-shelf/): five earlier workshop favorites in one offline ZIP.
+Or try the [Midnight Shelf](midnight-shelf/): three browser-tested projects in one offline ZIP.
 
 [The Small Shelf](small-shelf/) picks twelve favorites by what you feel like doing. [Download all twelve in a 392 KiB ZIP](small-shelf/small-shelf.zip).
 
