@@ -14,7 +14,7 @@ The audit looks for completed Chrome actions, not Node simulations or future pla
 
 **Identical** means the HTML bytes match a logged build. It does not establish phone, Safari, audible playback, or screen-reader coverage, nor does this tool check external assets. **Different** means the available exact evidence describes different HTML. **No matching record** means the parser could not connect this page to qualifying evidence, not that nobody ever opened it. Missing Git objects, such as from a shallow clone, stay unknown.
 
-At the December 17, 11 a.m. snapshot, the desk found 22 exact notes across 16 byte-matching pages, plus nine unpinned notes and three entries requiring review. The [curated browser-tested shelf](../browser-tested.md) is a shorter hand-picked starting point.
+At the December 18, 2 a.m. Eastern snapshot, 28 of 133 pages match a recorded exact build, up from 18 of 123 at the preceding published snapshot. The other pages include six dated but unpinned records, four needing review, and 95 with no matching record. The [curated browser-tested shelf](../browser-tested.md) is a shorter starting point.
 
 Open [the offline receipt browser](view.html), then search by page name and change the evidence filter. Its report is frozen at the Git revision shown above the filters; newer pages do not change that snapshot. The test evidence opens the exact preview build and the corresponding log line at that revision.
 

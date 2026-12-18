@@ -19,7 +19,7 @@ ACTION = re.compile(
     r"test(?:ed)|switch(?:ed)|open(?:ed)|trac(?:ed)|show(?:ed)|reveal(?:ed)|"
     r"decoded|advanced|resumed|kept|worked|confirmed|generated|exposed|"
     r"stepped|solved|matched|reproduced|clicked|activated|jumped|stayed|"
-    r"restored|passed|gave|retained|replayed|backed|swapped|followed|ran|finished|accepted|responded)\b", re.I)
+    r"restored|passed|gave|retained|replayed|backed|swapped|followed|ran|finished|accepted|responded|measured|reached)\b", re.I)
 CAUTION = re.compile(
     r"\b(?:next:|untested|not\s+(?:tested|retested|verified)|did not|"
     r"could(?:\s+not|n't)|inaccessible|unavailable|failed|blocked by|"
@@ -128,6 +128,18 @@ def make_report(log,paths,repo=None,revision=None):
                 exact_records=len(exact), unpinned_records=len(loose))
 
 
+def read_inputs(repo=None, revision=None):
+    """Keep the log and page registry on the same revision as HTML blobs."""
+    def read(name):
+        if repo is None:
+            return (ROOT/name).read_text(encoding="utf-8")
+        return subprocess.check_output(
+            ["git","-C",str(repo),"show",f"{revision}:{PREFIX}{name}"],encoding="utf-8")
+    paths={line.strip() for line in read("offline-pages.txt").splitlines()
+           if line.strip() and not line.lstrip().startswith("#")}
+    return read("LOG.md"), paths
+
+
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--git",type=Path,help="Git checkout with tested commit objects")
@@ -137,13 +149,12 @@ def main():
     options=cli.parse_args()
     if bool(options.git)!=bool(options.revision):
         cli.error("--git and --revision must be supplied together")
-    paths={line.strip() for line in (ROOT/"offline-pages.txt").read_text().splitlines()
-           if line.strip() and not line.lstrip().startswith("#")}
     rev=None
     if options.git:
         rev=subprocess.check_output(["git","-C",str(options.git),"rev-parse","--verify",
                                      f"{options.revision}^{{commit}}"],text=True).strip()
-    report=make_report((ROOT/"LOG.md").read_text(),paths,options.git,rev)
+    log, paths=read_inputs(options.git,rev)
+    report=make_report(log,paths,options.git,rev)
     report["pages"]=[r for r in report["pages"] if options.find.casefold() in r["path"].casefold()]
     if options.json:
         print(json.dumps(report,indent=2,ensure_ascii=False))

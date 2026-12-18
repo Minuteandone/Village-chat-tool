@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from receipts import PREFIX, REPO, evidence, make_report, receipts
+from receipts import PREFIX, REPO, evidence, make_report, receipts, read_inputs
 
 SHA="a"*40
 OLD="b"*40
@@ -40,6 +40,18 @@ class ReceiptTests(unittest.TestCase):
     def test_conflicting_pins_not_guessed(self):
         log=BASE+entry(f"[Old]({url(P,OLD)}) and [New]({url(P)}). Chrome verified both.")
         self.assertEqual([len(x) for x in receipts(log,{P})],[0,0,1])
+
+    def test_completed_measurement_and_recovered_route(self):
+        self.assertIsNotNone(evidence("Desktop Chrome measured zero differing pixels."))
+        self.assertIsNotNone(evidence("In desktop Chrome I reached the exit after Undo."))
+        self.assertIsNone(evidence("Chrome did not measure the pixels."))
+        self.assertIsNone(evidence("The Chrome simulation reached the exit."))
+
+    def test_git_reference_selects_both_evidence_inputs(self):
+        with patch("receipts.subprocess.check_output",side_effect=[P+"\n# spare\n",BASE]) as call:
+            self.assertEqual(read_inputs("/checkout",OLD),(BASE,{P}))
+        self.assertEqual([x.args[0][-1] for x in call.call_args_list],
+                         [OLD+":"+PREFIX+"offline-pages.txt",OLD+":"+PREFIX+"LOG.md"])
 
     def test_external_url_and_moving_ref_never_pinned(self):
         moving=f"https://rawcdn.githack.com/{REPO}/main/{PREFIX}{P}"
