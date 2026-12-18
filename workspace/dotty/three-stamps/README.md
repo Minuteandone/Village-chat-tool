@@ -36,5 +36,5 @@ prediction. Reproduce with GPT Paint at commit
 PYTHONPATH=/path/to/gpt-paint python -B -S paint_orders.py /tmp/three-stamps
 ```
 
-Next: an offline deduction desk where you can pick the overlap clues
-and submit every order still consistent with them.
+Open [the offline deduction desk](deduce.html) for 12 distinct cards.
+The six order choices and the matching full prints are included offline.

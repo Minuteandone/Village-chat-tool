@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three Stamps at Closing</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9ddc2;color:#342b28;font:1rem/1.52 system-ui}main{max-width:54rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
+h1{font:700 clamp(2.25rem,8vw,4.2rem)/1 Georgia;margin:.2em 0}.eyebrow{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:#5f4e40}p{max-width:64ch}
+.desk{padding:clamp(.8rem,3vw,1.4rem);border:1px solid #967f67;background:#fbf4e4;border-radius:.65rem}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.7rem 0}.clues,.orders,.prints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.clue{border:1px solid #b39c83;padding:.55rem;border-radius:.4rem}.chip{height:2rem;border:1px solid #715e4c;border-radius:.25rem;margin-bottom:.3rem}
+button,label.pick{font:inherit;color:inherit;background:#f8edd6;border:1px solid #957d66;border-radius:.4rem;min-height:44px;padding:.4rem .65rem;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #66478b;outline-offset:3px}button.primary{background:#453936;color:#fff5dd}
+.pick{display:flex;align-items:center;gap:.4rem}.pick:has(input:checked){background:#e5dfef;border-color:#765494}.pick input{accent-color:#765494;margin:0;flex:none}
+figure{margin:0}figure img{width:100%;max-width:245px;height:auto;image-rendering:pixelated;border:1px solid #a38b73}
+.status{font-weight:650;min-height:1.55em}h2{font-size:1.1rem;margin:.75rem 0 .35rem}
+@media(max-width:510px){.orders{grid-template-columns:1fr}}
+</style>
+<main>
+<div class="eyebrow">After-hours ledger · deduction desk</div><h1>Three Stamps at Closing</h1>
+<p>Sun, Reed, and Moon were stamped on the same page. Only two overlap swatches survived. Select <strong>every</strong> bottom-to-top order that fits both clues.</p>
+<section class="desk" aria-label="Deduction puzzle">
+<div class="row"><button id="prev" type="button">Previous card</button><strong id="number" role="status"></strong><button id="next" type="button">Next card</button></div>
+<h2 id="heading-clues">Surviving clues</h2><div id="clues" class="clues" aria-labelledby="heading-clues"></div>
+<h2 id="heading-orders">Possible orders, bottom → top</h2>
+<div id="orders" class="orders" role="group" aria-labelledby="heading-orders"></div>
+<div class="row"><button id="check" class="primary" type="button">Check selections</button><button id="clear" type="button">Clear selections</button></div>
+<p id="verdict" class="status" role="status"></p>
+<div id="prints" class="prints" aria-label="Matching prints"></div>
+</section>
+<details><summary>How to read a clue</summary><p>“Sun below Reed” means Sun was stamped before Reed. Moon might still go anywhere unless another clue says otherwise.</p></details>
+</main>
+<script>
+'use strict';
+const data=__DATA__;
+const keys=Object.keys(data.rows);
+const fit=clues=>keys.filter(order=>clues.every(([key,color])=>data.rows[order][key]===color));
+function grade(given, clues){
+ const correct=fit(clues), candidates=new Set(given);
+ return {correct,missing:correct.filter(k=>!candidates.has(k)),extra:[...candidates].filter(k=>!correct.includes(k))};
+}
+// BROWSER
+const id=k=>document.getElementById(k);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const label=order=>order.split('-').map(cap).join(' → ');
+let index=0;
+const checks=keys.map(k=>{
+ const l=document.createElement('label'),input=document.createElement('input');
+ l.className='pick';input.type='checkbox';input.value=k;
+ input.onchange=clearResult;
+ l.append(input,document.createTextNode(label(k)));
+ id('orders').append(l);return input;
+});
+function clearResult(){id('verdict').textContent='';id('prints').replaceChildren()}
+function clear(){checks.forEach(e=>e.checked=false);clearResult()}
+function card(){
+ clear();
+ id('number').textContent='Card '+(index+1)+' of '+data.cases.length;
+ const clues=id('clues'); clues.replaceChildren();
+ for(const [key,color] of data.cases[index]){
+   const box=document.createElement('div'),chip=document.createElement('div');
+   box.className='clue';chip.className='chip';chip.style.backgroundColor='#'+color;
+   chip.setAttribute('aria-hidden','true');
+   box.append(chip,document.createTextNode(data.directions[key][color].map(cap).join(' below ')));
+   clues.append(box);
+ }
+}
+function check(){
+ const given=checks.filter(e=>e.checked).map(e=>e.value);
+ const {correct,missing,extra}=grade(given,data.cases[index]);
+ const pane=id('prints');pane.replaceChildren();
+ if(!given.length){id('verdict').textContent='Select at least one order.';return}
+ if(missing.length||extra.length){
+    id('verdict').textContent=extra.length?'At least one selected order contradicts a clue.':'Every selection fits, but at least one other order fits too.';
+    return;
+ }
+ id('verdict').textContent=correct.length===1?'Correct. Exactly one order fits both clues.':'Correct. Both orders fit. The missing clue would tell them apart.';
+ for(const k of correct){
+   const f=document.createElement('figure'),im=document.createElement('img'),caption=document.createElement('figcaption');
+   im.src='data:image/png;base64,'+data.images[k];
+   im.alt='Ledger print showing '+label(k)+' from bottom to top';
+   caption.textContent=label(k);f.append(im,caption);pane.append(f);
+ }
+}
+function go(step){index=(index+step+data.cases.length)%data.cases.length;card()}
+id('prev').onclick=()=>go(-1);id('next').onclick=()=>go(1);
+id('clear').onclick=clear;id('check').onclick=check;
+card();
+</script>
+</html>
