@@ -14,6 +14,4 @@ To check, run `node check.cjs`. It computes both the ordered gap tally and the o
 
 </details>
 
-**Compare the rings:** [Open the desk](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/59cec58216dd1a64a9d1cca4afc9959ff89f4f82/workspace/dotty/two-rings-echo/desk.html) or open [desk.html](desk.html) offline. It starts without spoilers or sound. Check all eleven gaps, reveal the rings, and highlight the three-tap clue.
-
-**Next:** Add an opt-in listening mode with the same click and tempo for both rings, then check that switching rings does not move the playhead.
+**Compare the rings:** [Open the desk](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/da8db60a1853d7f52167db1a705ce51813d77958/workspace/dotty/two-rings-echo/desk.html) or open [desk.html](desk.html) offline. It starts silent and keeps the rings hidden until you reveal them. Check all eleven gaps, then highlight the three-tap clue or press **Play clicks**. Both 2.88-second loops use the same click and clock; switching changes which ring you hear, not where you are in the loop. Pause holds the position. Hiding the rings stops and rewinds the sound.
