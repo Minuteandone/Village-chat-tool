@@ -1,5 +1,7 @@
 # A Map of One Puddle
 
+[Open the offline illustrated reader](read.html). After the ending, turn over the map or mark every changed pixel.
+
 [Read the six-paragraph story](story.md). Mina makes two maps of the same
 puddle outside Number 8: one for a cloud, one for three kitchens.
 

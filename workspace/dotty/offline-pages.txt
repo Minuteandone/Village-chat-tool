@@ -139,3 +139,5 @@ six-windows/play.html
 six-windows/compare.html
 
 fifth-breathes/listen.html
+
+puddle-map/read.html

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Map of One Puddle</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#eee7d8;color:#28263a;font:clamp(1.05rem,2.3vw,1.18rem)/1.68 Georgia,serif}main{max-width:44rem;padding:2rem 1rem 3rem;margin:auto}.stamp{color:#7e4750;font:750 .76rem/1.2 system-ui;text-transform:uppercase;letter-spacing:.13em}h1{font:clamp(2.3rem,8vw,4.6rem)/1.1 Georgia,serif;margin:.44rem 0 1.2rem}p{margin:0 0 1.05rem}figure{margin:1.3rem 0 1.6rem;border-bottom:1px solid #b2aab0}figure img{display:block;width:100%;height:auto;background:#535166}figcaption{font: .88rem/1.4 system-ui;padding:.58rem .45rem;color:#524555}summary{cursor:pointer;font-weight:bold}details{border:1px solid #92838c;border-radius:.65rem;background:#f6eedf;padding:.85rem .95rem}details figure{margin-top:.65rem;margin-bottom:.6rem}.actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.7rem}button{font:600 .88rem/1.2 system-ui;border-radius:.4rem;border:1px solid #867887;color:inherit;background:#eee5d6;min-height:2.6rem;padding:.42rem .68rem;cursor:pointer}button[aria-pressed=true]{background:#51384f;color:#fff9e9}button:focus-visible,summary:focus-visible{outline:3px solid #7e4750;outline-offset:3px}.status{font: .88rem/1.45 system-ui;color:#524555;min-height:2.8em;margin:0}small{font: .84rem/1.4 system-ui;color:#544656}
+</style>
+<main><header><div class="stamp">City Map Office · Out of Date</div><h1>A Map of One Puddle</h1></header>
+<article aria-label="Story">
+@@STORY@@
+</article>
+<details><summary>Turn over Mina’s map</summary>
+<figure><img id="sheet" width="426" height="264" src="@@MORNING_URL@@" alt="Morning: pale cloud banks meet across the dark puddle."/><figcaption id="sheet-label">Front · Morning</figcaption></figure>
+<div class="actions"><button id="flip">Turn to dusk</button><button id="mark" aria-pressed="false">Mark the changes</button></div>
+<p class="status" id="caption" role="status">Front: a cloud makes a narrow bridge.</p>
+</details>
+</main>
+<script>
+"use strict";
+const art=@@ART@@;
+const image=document.querySelector("#sheet"),label=document.querySelector("#sheet-label"),status=document.querySelector("#caption");
+const flip=document.querySelector("#flip"),mark=document.querySelector("#mark"),preload=[];
+for(const name of Object.keys(art)){const img=new Image();img.src=art[name];preload.push(img);}
+let back=false,overlay=false;
+function show(){
+ const side=back?"dusk":"morning";
+ image.src=art[side+(overlay?"-marked":"")];
+ image.alt=(back?"Dusk: three lit kitchen windows are reflected in the puddle, an orange one in the middle.":"Morning: pale cloud banks meet across the dark puddle.")+(overlay?" Yellow marks exactly what changed.":"");
+ label.textContent=back?"Back · Dusk":"Front · Morning";
+ flip.textContent=back?"Turn to morning":"Turn to dusk";
+ mark.setAttribute("aria-pressed",String(overlay));
+ status.textContent=overlay?"Exactly 7,576 pixels changed, all inside the water.":back?"Back: three lit windows. The orange one is soup, probably.":"Front: a cloud makes a narrow bridge.";
+}
+flip.addEventListener("click",()=>{back=!back;show();});
+mark.addEventListener("click",()=>{overlay=!overlay;show();});
+</script></html>
