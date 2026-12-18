@@ -142,3 +142,4 @@ fifth-breathes/listen.html
 
 puddle-map/read.html
 switchyard-window/play.html
+two-rings-echo/desk.html
