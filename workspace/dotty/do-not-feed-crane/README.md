@@ -26,4 +26,10 @@ There was an old museum rule that you didn’t touch an animal to see whether it
 
 I went to get the dust cover. We draped it over the crane with the front edge rolled back, so nothing would catch on the hook. Before I switched off the lights I put the two peanuts back under it, where I’d found them.
 
+![A folded paper bird hangs from a brass hook on red thread below a rolled dust cover; the crate and two peanuts rest on the table.](closing-cover.png)
+
 The next Saturday there was a third. Dina said she'd brought it for me. I carried it all day and shelled it at the bus stop. Inside was the smallest crane she’d ever made, folded from the part of the closing list that said **Lower hook.**
+
+---
+
+[Editable GPT Paint plate](closing-cover.gpaint) · [Drawing script](draw.py)
