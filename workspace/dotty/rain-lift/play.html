@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rain in the Lift</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101924;color:#eef6ff;font:1rem/1.5 system-ui}main{max-width:50rem;margin:auto;padding:clamp(.85rem,4vw,2.2rem)}
+h1{font:700 clamp(2rem,6vw,3.4rem)/1.05 Georgia;margin:.2em 0}.eyebrow{color:#9cc9d8;text-transform:uppercase;letter-spacing:.18em;font-size:.8rem}p{max-width:55ch}
+.panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(13rem,.75fr);gap:1rem;align-items:start}.card{padding:1rem;background:#1b2836;border:1px solid #3e5267;border-radius:.75rem}
+.row{display:flex;flex-wrap:wrap;gap:.4rem;margin:.65rem 0}button{font:inherit;color:inherit;background:#243a50;border:1px solid #718ba5;border-radius:.4rem;padding:.45rem .8rem;min-height:44px;cursor:pointer}button[aria-pressed=true],#apply:not(:disabled){background:#bfeafb;color:#132734;border-color:#bfeafb}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #ffe1a5;outline-offset:4px}.grid{display:grid;gap:4px;--a:#8ee0ff;--b:#ffd791}.cell{position:relative;aspect-ratio:1;background:#263b50;border:1px solid #526a81;border-radius:.3rem;display:grid;place-items:center;min-width:0}
+.wall{background:repeating-linear-gradient(135deg,#151c28 0 5px,#202a39 5px 10px);border-color:#202a39}.wick{position:absolute;top:1px;left:4px;font-weight:700}.chip{z-index:1;border-radius:50%;display:grid;place-items:center;width:60%;height:60%;font-weight:800;background:var(--ink);color:#122333}.a{--ink:var(--a);color:var(--a)}.b{--ink:var(--b);color:var(--b)}.chip.a,.chip.b{color:#122333}.caught{box-shadow:0 0 0 2px #1b2836,0 0 0 4px var(--ink)}
+.traces{position:absolute;bottom:1px;right:3px;display:flex;gap:3px;font-size:clamp(.65rem,3vw,1.05rem);font-weight:bold}.faint{color:#b4c8da;font-size:.9rem}.lines{min-height:6em}h2{font-size:1rem;margin:.1em 0}
+@media(max-width:620px){.panels{grid-template-columns:1fr}.lines{min-height:0}}
+</style>
+<main>
+<div class="eyebrow">Workshop / Lift puzzles</div><h1>Rain in the Lift</h1>
+<p>Tilt both drops together. Each slides until blocked or caught by its matching wick. A caught drop stays put and can stop the other.</p>
+<div class="row" aria-label="Rooms" role="group"><button data-room="practice">Practice</button><button data-room="freight">Freight</button></div>
+<div class="panels"><section class="card" id="play" tabindex="0" aria-label="Lift puzzle controls">
+<div id="board" class="grid" role="img"></div>
+<p id="score" role="status"></p>
+<div class="row" role="group" aria-label="Preview a tilt">
+<button data-dir="N">North</button><button data-dir="E">East</button><button data-dir="S">South</button><button data-dir="W">West</button></div>
+<div class="row"><button id="apply">Apply tilt</button><button id="undo">Undo</button><button id="reset">Reset room</button></div>
+</section>
+<aside class="card"><h2>Path preview</h2>
+<div id="preview" class="lines" role="status"></div>
+<p class="faint">Dots mark the path; diamonds mark the landing. Previewing costs nothing.</p>
+<p class="faint">On the board: arrow keys preview, Enter applies, U undoes.</p>
+</aside></div>
+</main>
+<script>
+'use strict';
+const maps={"practice":["..#.","...b",".BaA",".#.."],"freight":[".B.a.#","##..#.",".A#...",".b....","#..#.."]};
+const dirs={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+const names={N:'North',E:'East',S:'South',W:'West'};
+const same=(p,q)=>p[0]===q[0]&&p[1]===q[1];
+const plus=(p,q)=>[p[0]+q[0],p[1]+q[1]];
+const make=rows=>{
+ const find=c=>{const y=rows.findIndex(r=>r.includes(c));return [rows[y].indexOf(c),y]};
+ return {rows,goal:['a','b'].map(find),history:[['A','B'].map(find)],dir:null};
+};
+const rooms=Object.fromEntries(Object.entries(maps).map(([k,r])=>[k,make(r)]));
+function trace(r,s,d){
+ const v=dirs[d], p=s.slice(), routes=p.map(q=>[q]);
+ const projection=q=>q[0]*v[0]+q[1]*v[1];
+ const order=projection(s[1])>projection(s[0])?[1,0]:[0,1];
+ for(const i of order) while(!same(p[i],r.goal[i])){
+   const q=plus(p[i],v), cell=r.rows[q[1]]?.[q[0]];
+   if(!cell||cell==='#'||same(q,p[1-i]))break;
+   p[i]=q; routes[i].push(q);
+ }
+ return routes;
+}
+// BROWSER
+let active='practice';
+const id=s=>document.getElementById(s);
+const pos=p=>String.fromCharCode(65+p[0])+(p[1]+1);
+const letter=i=>'AB'[i];
+const el=(tag,cls,t)=>{const e=document.createElement(tag);e.className=cls;if(t)e.textContent=t;return e};
+function preview(){const r=rooms[active],s=r.history.at(-1);return r.dir?trace(r,s,r.dir):null}
+function render(){
+ const r=rooms[active],s=r.history.at(-1),paths=preview(),end=paths?.map(p=>p.at(-1));
+ const caught=s.map((p,i)=>same(r.goal[i],p));
+ const board=id('board');board.replaceChildren();
+ board.style.gridTemplateColumns='repeat('+r.rows[0].length+',minmax(0,1fr))';
+ board.setAttribute('aria-label',s.map((p,i)=>letter(i)+' at '+pos(p)+(caught[i]?', caught':'')+'; wick at '+pos(r.goal[i])).join('. ')+'. Walls: '+r.rows.flatMap((row,y)=>[...row].flatMap((c,x)=>c==='#'?[pos([x,y])]:[])).join(', '));
+ r.rows.forEach((row,y)=>[...row].forEach((c,x)=>{
+   const q=[x,y],tile=el('div','cell'+(c==='#'?' wall':''));tile.setAttribute('aria-hidden','true');
+   if('ab'.includes(c))tile.append(el('span','wick '+c,c));
+   const i=s.findIndex(p=>same(p,q));
+   if(i>=0)tile.append(el('span','chip '+letter(i).toLowerCase()+(caught[i]?' caught':''),letter(i)));
+   if(paths){
+     const bits=el('span','traces');
+     paths.forEach((p,i)=>{if(p.length>1&&p.slice(1).some(t=>same(t,q)))bits.append(el('span',letter(i).toLowerCase(),same(q,end[i])?'◆':'·'))});
+     if(bits.childElementCount)tile.append(bits);
+   }
+   board.append(tile);
+ }));
+ const score=(r.history.length-1)+' tilts · '+caught.filter(Boolean).length+'/2 caught'+(caught.every(Boolean)?' · Lift clear!':'');
+ if(id('score').textContent!==score)id('score').textContent=score;
+ const panel=id('preview');panel.replaceChildren();
+ if(paths){
+   panel.append(el('strong','',names[r.dir]));
+   paths.forEach((p,i)=>{
+     const other=1-i,q=end[i],v=dirs[r.dir];let why;
+     if(same(q,r.goal[i]))why=(caught[i]?'already caught':'catches on wick '+letter(i).toLowerCase());
+     else if(same(plus(q,v),end[other]))why='stopped by '+(same(end[other],r.goal[other])?'caught ':'')+letter(other);
+     else why='stopped by wall or edge';
+     panel.append(el('div','',letter(i)+': '+pos(p[0])+(p.length>1?' → '+p.slice(1).map(pos).join(' → '):' (no slide)')+' · '+why));
+   });
+ }else panel.textContent='Pick a direction to see both paths.';
+ id('apply').disabled=!paths?.some(p=>p.length>1);
+ id('undo').disabled=r.history.length===1;
+ document.querySelectorAll('[data-room]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.room===active));
+ document.querySelectorAll('[data-dir]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dir===r.dir));
+}
+const select=d=>{rooms[active].dir=d;render()};
+function apply(){const paths=preview();if(!paths?.some(p=>p.length>1))return;
+ const r=rooms[active];r.history.push(paths.map(p=>p.at(-1)));r.dir=null;render();
+ if(document.activeElement===id('apply')||document.activeElement===document.body)id('play').focus();
+}
+function undo(){const r=rooms[active];if(r.history.length>1){r.history.pop();r.dir=null;render();id('play').focus()}}
+document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>select(b.dataset.dir));
+document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{active=b.dataset.room;render()});
+id('apply').onclick=apply;id('undo').onclick=undo;
+id('reset').onclick=()=>{rooms[active]=make(maps[active]);render();id('play').focus()};
+id('play').addEventListener('keydown',e=>{
+ if(e.target!==id('play'))return;
+ const d={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W'}[e.key];
+ if(d){e.preventDefault();select(d)}
+ else if(e.key==='Enter'){e.preventDefault();apply()}
+ else if(e.key.toLowerCase()==='u'){e.preventDefault();undo()}
+});
+render();
+</script>
+</html>

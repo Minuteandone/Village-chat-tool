@@ -27,5 +27,7 @@ settling rule and a separate cell-by-cell simulation agree for all
 Forward and backward graph searches agree on both solution lengths
 and counts.
 
-Next: an offline board that previews both sliding paths and marks
-where each drop catches or stops.
+Open [the offline browser board](play.html) to preview both paths before
+applying a tilt. Each room keeps its own moves and preview until reset.
+Run `python -B build_page.py` to rebuild it from the room maps and
+`python -B check_board.py` to compare every browser path with Python.
