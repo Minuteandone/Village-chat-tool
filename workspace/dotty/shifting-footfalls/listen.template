@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shifting Footfalls</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121917;color:#edf4e9;font:1rem/1.55 system-ui}main{max-width:49rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
+h1{font:700 clamp(2.3rem,8vw,4.4rem)/1 Georgia;margin:.2em 0;color:#f5eccc}.eyebrow{color:#b6ceb8;letter-spacing:.18em;font-size:.8rem;text-transform:uppercase}p{max-width:55ch}.desk{background:#202b27;border:1px solid #536859;border-radius:1rem;padding:clamp(.8rem,3vw,1.35rem)}
+.row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.65rem 0}button{font:inherit;min-height:44px;color:inherit;background:#304238;border:1px solid #879f8b;border-radius:.45rem;padding:.4rem .75rem;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #ffdb82;outline-offset:3px}button[aria-pressed=true]{background:#dfefcd;color:#182617}button:disabled{opacity:.6}
+input[type=range]{width:100%;accent-color:#d6e9b9}.timing{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}.dim{color:#bccdc1;font-size:.92rem}
+.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:.35em 0 1em}.pulse{min-height:2.6rem;display:grid;place-items:center;border-radius:.3rem;background:#142019;border-bottom:3px solid #546c5f;font-size:clamp(.78rem,3vw,1rem);font-variant-numeric:tabular-nums}.accent{background:#475235;border-color:#e8c978;font-weight:700}.hot{outline:2px solid #fff4d1;outline-offset:-2px}.on{color:#ffdf8c}#title332,#title233{margin:0}details{margin-top:1rem}h2{font-size:1.05rem}
+</style>
+<main>
+<div class="eyebrow">Workshop · Listening desk</div><h1>Shifting Footfalls</h1>
+<p>One little bell tune. Two ways of walking under it. Switch the footfalls while it plays without restarting the tune.</p>
+<section class="desk" aria-label="Listening controls">
+<div class="row" role="group" aria-label="Choose a mix">
+<button data-take="bare" aria-pressed="true">Bell alone</button><button data-take="332" aria-pressed="false">3 + 3 + 2</button><button data-take="233" aria-pressed="false">2 + 3 + 3</button>
+</div>
+<div class="row"><button id="play">Play</button><button id="reset">Back to start</button></div>
+<div class="timing"><label for="seek">Shared playhead</label><output id="time" for="seek">0.00 s / 7.20 s</output></div>
+<input id="seek" type="range" value="0" min="0" max="7.2" step=".01">
+<div class="row" role="group" aria-label="Jump to a phrase"><button data-jump="0">Phrase 1</button><button data-jump="8">Phrase 2</button><button data-jump="16">Phrase 3</button></div>
+<div id="transport" role="status" class="dim">Ready</div>
+</section>
+<p id="location">Phrase 1 · pulse 1 · D5</p>
+<h2 id="title332">3 + 3 + 2</h2><div class="strip" id="strip332" aria-hidden="true"></div>
+<h2 id="title233">2 + 3 + 3</h2><div class="strip" id="strip233" aria-hidden="true"></div>
+<p class="dim">Gold tiles mark footfalls. The pale outline shows the same pulse on both strips.</p>
+<details><summary>What actually changes?</summary>
+<p>Each phrase has eight equally spaced bell notes. Both walks accent pulse 1. The first walk adds pulses 4 and 7; the second adds pulses 3 and 6. The two lossless recordings match sample for sample outside those four pulse windows.</p>
+</details>
+</main>
+<script>
+'use strict';
+const data=__MEASUREMENT__;
+const source=__AUDIO__;
+const pulse=data.samples_per_pulse/data.sample_rate, total=data.duration_seconds, takes=['bare','332','233'];
+const end=Math.round(total*100);
+const accent={332:[0,3,6],233:[0,2,5]};
+const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
+function cursor(t){
+ const i=Math.min(data.tune.length*8-1,Math.floor((Math.max(0,t)+1e-9)/pulse));
+ return [Math.floor(i/8), i%8];
+}
+// BROWSER
+const id=k=>document.getElementById(k);
+const input=id('seek'), button=id('play'), status=id('transport');
+let ctx,buffers,active,offset=0, take='bare', loading=false, raf=0, last='';
+for(const name of ['332','233']){
+ const strip=id('strip'+name);
+ for(let i=0;i<8;i++){
+   const cell=document.createElement('span');cell.className='pulse';
+   cell.textContent=i+1; if(accent[name].includes(i))cell.classList.add('accent');
+   strip.append(cell);
+ }
+}
+function render(t){
+ const hundredths=clamp(Math.round(t*100),0,end);
+ input.value=String(hundredths/100);
+ id('time').value=(hundredths/100).toFixed(2)+' s / '+total.toFixed(2)+' s';
+ const [group,n]=cursor(t);
+ const at=group+':'+n;
+ if(at!==last){
+   last=at; id('location').textContent='Phrase '+(group+1)+' · pulse '+(n+1)+' · '+data.tune[group][n];
+   for(const name of ['332','233'])Array.from(id('strip'+name).children).forEach((e,i)=>e.classList.toggle('hot',i===n));
+ }
+}
+function current(){return active?clamp(active.offset+Math.max(0,ctx.currentTime-active.when),0,total):offset}
+function stopNodes(){
+ const prior=active;active=null;
+ if(prior)for(const {node,gain} of prior.voices){node.onended=null;node.stop();node.disconnect();gain.disconnect()}
+ cancelAnimationFrame(raf);
+}
+function tick(){
+ if(!active)return;
+ const t=current();
+ if(t>=total){offset=total;stopNodes();button.textContent='Play';status.textContent='Finished';render(total);return}
+ render(t);raf=requestAnimationFrame(tick);
+}
+function start(at){
+ const when=ctx.currentTime+.018;
+ const voices=takes.map(name=>{
+   const node=ctx.createBufferSource(),gain=ctx.createGain();
+   node.buffer=buffers[name];gain.gain.value= +(name===take);
+   node.connect(gain).connect(ctx.destination);
+   node.start(when,at);
+   return {node,gain,name};
+ });
+ active={when,offset:at,voices};
+ button.textContent='Pause';status.textContent='Playing';tick();
+}
+function seek(at){
+ offset=clamp(at,0,total);
+ if(active){stopNodes();if(offset<total)start(offset);else{button.textContent='Play';status.textContent='Finished'}}
+ render(offset);
+}
+async function toggle(){
+ if(loading)return;
+ if(active){offset=current();stopNodes();button.textContent='Play';status.textContent='Paused';render(offset);return}
+ loading=true;button.disabled=true;status.textContent='Preparing audio';
+ try{
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   ctx??=new Audio();
+   await ctx.resume();
+   if(!buffers){
+     const entries=await Promise.all(takes.map(async n=>{
+       const bytes=Uint8Array.from(atob(source[n]),c=>c.charCodeAt(0));
+       const buffer=await ctx.decodeAudioData(bytes.buffer);
+       if(Math.abs(buffer.duration-total)>.001)throw Error('Unexpected audio length');
+       return [n,buffer];
+     }));
+     buffers=Object.fromEntries(entries);
+   }
+   if(offset>=total)offset=0;
+   start(offset);
+ }catch(err){status.textContent='This browser could not play the embedded audio.'}
+ finally{loading=false;button.disabled=false}
+}
+function select(name){
+ take=name;
+ document.querySelectorAll('[data-take]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.take===name));
+ for(const tag of ['332','233'])id('title'+tag).classList.toggle('on',name===tag);
+ if(active){
+   const now=ctx.currentTime;
+   for(const v of active.voices)v.gain.gain.setTargetAtTime(+(v.name===name),now,.003);
+ }
+}
+document.querySelectorAll('[data-take]').forEach(e=>e.onclick=()=>select(e.dataset.take));
+document.querySelectorAll('[data-jump]').forEach(e=>e.onclick=()=>seek(Number(e.dataset.jump)*pulse));
+button.onclick=toggle;id('reset').onclick=()=>seek(0);input.oninput=()=>seek(Number(input.value));
+render(0);
+</script>
+</html>

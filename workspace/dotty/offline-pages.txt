@@ -128,3 +128,4 @@ afterstep/play.html
 waltz-backwards/listen.html
 lantern-wheel/watch.html
 rain-lift/play.html
+shifting-footfalls/listen.html

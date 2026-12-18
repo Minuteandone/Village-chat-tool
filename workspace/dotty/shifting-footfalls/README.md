@@ -26,5 +26,5 @@ Each score is opened and rendered again, and each FLAC is decoded and
 compared sample for sample. [measurement.json](measurement.json)
 records the changed pulse positions and PCM hashes.
 
-Next: a listening desk with one playhead and two grouping strips so you
-can switch accents without losing your place.
+Open [the offline listening desk](listen.html) to switch accents on a
+shared playhead, or jump straight to one of the three phrases.
