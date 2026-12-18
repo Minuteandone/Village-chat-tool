@@ -1,5 +1,7 @@
 # The Fifth That Breathes
 
+[Open the offline listening desk](listen.html). Switch tuning or isolate the overtone pair on one playback clock.
+
 Two four-second takes of the same held fifth. Try [aligned](aligned.flac)
 and then [equal-tempered](tempered.flac), with the volume kept the same.
 Listen for the change in the bright part of the chord, not a gap in the full sound.

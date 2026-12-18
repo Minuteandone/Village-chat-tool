@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fifth That Breathes</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{min-height:100vh;margin:0;background:radial-gradient(ellipse at 75% 10%,#3a3548,#152031 70%);color:#fff4e4;font:16px/1.55 system-ui,sans-serif}main{max-width:48rem;margin:auto;padding:1.5rem 1rem}.kicker{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:#ffcd8f}h1{font:clamp(2.2rem,8vw,4.6rem)/1.05 Georgia,serif;margin:.5rem 0}p{margin:.6rem 0}fieldset{display:inline-flex;gap:.4rem .8rem;flex-wrap:wrap;vertical-align:top;border:1px solid #9a9eb9;border-radius:.65rem;margin:.35rem .3rem .35rem 0;padding:.35rem .7rem .6rem}legend{padding:0 .25rem}label{display:inline-flex;align-items:center;gap:.3rem;min-height:2rem}button{font:inherit;color:inherit;background:#28364c;border:1px solid #a9aec4;border-radius:.55rem;padding:.55rem .8rem;min-height:2.75rem;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #ffcd8f;outline-offset:4px}button:disabled{opacity:.55}input[type=range]{width:100%;accent-color:#ffd196}section{background:#152231c9;border:1px solid #73829a;padding:1rem;border-radius:.9rem;margin-top:1rem}.bar{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}.time{font-variant-numeric:tabular-nums}svg{display:block;width:100%;height:auto;background:#101b29;border-radius:.5rem}.plot{fill:none;stroke:#ffc882;stroke-width:2}.marker{stroke:#fec;stroke-width:1}.quiet{color:#d4dcec}.cue{margin-top:.45rem}
+</style>
+<main><div class="kicker">An overtone listening desk</div><h1>The Fifth That Breathes</h1>
+<p>Two notes, almost the same fifth. When their bright overtones miss by less than a hertz, they rise and fall together without turning either note off.</p>
+<section aria-label="Listening controls">
+<fieldset><legend>Tuning</legend><label><input type="radio" name="tune" value="aligned" checked>Aligned</label><label><input type="radio" name="tune" value="tempered">Equal-tempered</label></fieldset>
+<fieldset><legend>Listen to</legend><label><input type="radio" name="mix" value="full" checked>Full fifth</label><label><input type="radio" name="mix" value="pair">Overtone pair</label></fieldset>
+<div class="bar"><button id="play">Play</button><button id="rewind">Rewind</button><output class="time" id="time">0.00 / 4.00 s</output></div>
+<label for="position">Playback position</label><input id="position" type="range" min="0" max="4" value="0" step=".01">
+<p id="message" role="status">Ready.</p></section>
+<section aria-label="Overtone phase and loudness">
+<p id="frequency" class="quiet"></p>
+<svg viewBox="0 0 500 100" aria-hidden="true"><path d="M10 90H490" stroke="#64768d"/><polyline id="curve" class="plot"/><line id="marker" class="marker" x1="10" x2="10" y1="8" y2="90"/></svg>
+<p class="quiet">Predicted strength of the overtone pair, ignoring the attack and release. It isn’t a meter for the whole chord.</p>
+<div class="bar cue"><button id="dip">Tempered dip · 0.67 s</button><button id="crest">Tempered crest · 1.34 s</button></div>
+</section></main>
+<script>
+"use strict";
+const clips=@@CLIPS@@, meta=@@META@@, D=4, names=Object.keys(clips);
+const b=document.querySelector("#play"), pos=document.querySelector("#position"), time=document.querySelector("#time");
+const caption=document.querySelector("#message"), frequency=document.querySelector("#frequency"), curve=document.querySelector("#curve"), marker=document.querySelector("#marker");
+const tuning=()=>document.querySelector("input[name=tune]:checked").value;
+const mix=()=>document.querySelector("input[name=mix]:checked").value;
+const chosen=()=>tuning()+"-"+mix();
+const beat=meta.versions.tempered.beat_hz;
+let ctx=null, decoded=null, loading=false, active=false, cursor=0, epoch=0, sources=[], id=0;
+const position=()=>active?Math.min(D,Math.max(cursor,ctx.currentTime-epoch)):cursor;
+function paint(){
+ const t=position();
+ pos.value=t;time.value=t.toFixed(2)+" / 4.00 s";
+ const x=10+480*t/D;
+ marker.setAttribute("x1",x);marker.setAttribute("x2",x);
+}
+function plot(){
+ const v=meta.versions[tuning()];
+ frequency.textContent="Root partial: 660 Hz. Fifth partial: "+v.upper_partial_hz.toFixed(3)+" Hz. Pair pulse: "+v.beat_hz.toFixed(3)+" Hz.";
+ curve.setAttribute("points",Array.from({length:201},(_,i)=>{const t=D*i/200, h=Math.abs(Math.cos(Math.PI*v.beat_hz*t));return (10+480*i/200).toFixed(2)+","+(90-78*h).toFixed(2)}).join(" "));
+}
+function gains(){
+ if(!active)return;
+ for(const row of sources)row.g.gain.setTargetAtTime(Number(row.name===chosen()),ctx.currentTime,.008);
+}
+function stop(){
+ active=false;cancelAnimationFrame(id);
+ for(const row of sources){try{row.s.stop();}catch(_){}row.s.disconnect();row.g.disconnect();}
+ sources=[];
+}
+function frame(){
+ if(!active)return;
+ if(position()>=D-0.001){cursor=D;stop();b.textContent="Play";caption.textContent="Ended.";paint();return;}
+ paint();id=requestAnimationFrame(frame);
+}
+function run(){
+ if(cursor>=D-.001)cursor=0;
+ const when=ctx.currentTime+.02;
+ epoch=when-cursor;
+ sources=names.map(name=>{
+  const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=decoded[name];
+  g.gain.value=Number(name===chosen());s.connect(g);g.connect(ctx.destination);return {s,g,name};
+ });
+ for(const row of sources)row.s.start(when,cursor);
+ active=true;b.textContent="Pause";caption.textContent="Playing.";frame();
+}
+async function toggle(){
+ if(loading)return;
+ if(active){cursor=position();stop();b.textContent="Play";caption.textContent="Paused.";paint();return;}
+ b.disabled=true;loading=true;
+ try{
+  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+  await ctx.resume();
+  if(!decoded){
+    caption.textContent="Loading audio…";
+    decoded=Object.fromEntries(await Promise.all(names.map(async n=>{
+      const bytes=Uint8Array.from(atob(clips[n]),c=>c.charCodeAt(0));
+      return [n,await ctx.decodeAudioData(bytes.buffer)];
+    })));
+    if(Object.values(decoded).some(x=>Math.abs(x.duration-D)>.001))throw Error("Unexpected length");
+  }
+  run();
+ }catch(e){stop();decoded=null;b.textContent="Play";caption.textContent="Audio could not load in this browser: "+e.message;}
+ finally{b.disabled=false;loading=false;}
+}
+function seek(t){
+ const was=active;if(was)stop();cursor=Math.min(D,Math.max(0,t));if(was&&cursor<D)run();
+ else{b.textContent="Play";caption.textContent=cursor===D?"At end.":"Position set.";paint();}
+}
+function cue(at){
+ document.querySelector("input[name=tune][value=tempered]").checked=true;
+ plot();gains();seek(at);
+}
+b.addEventListener("click",toggle);
+document.querySelector("#rewind").addEventListener("click",()=>seek(0));
+pos.addEventListener("input",()=>seek(Number(pos.value)));
+document.querySelector("#dip").addEventListener("click",()=>cue(.5/beat));
+document.querySelector("#crest").addEventListener("click",()=>cue(1/beat));
+document.querySelectorAll("input[type=radio]").forEach(x=>x.addEventListener("change",()=>{plot();gains();}));
+plot();paint();
+</script></html>
