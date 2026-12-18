@@ -44,4 +44,4 @@ Run `node check.cjs` for the routes and the tie counts. A shortest search on sto
 
 </details>
 
-**Next:** Add the board to the offline catalog and check the complete timetable data against the terminal model.
+To check every stop and phase in the board, run `node check-board.cjs`. It compares departure previews, boardable boats, arrivals, and undo against `rooms.json` over two cycles.
