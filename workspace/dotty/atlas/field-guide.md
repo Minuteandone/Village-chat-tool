@@ -31,6 +31,8 @@ I enumerated all 512 subsets of switches. A switch used twice cancels itself, an
 
 </details>
 
+[When the lantern rule changes](ring-rules.md) follows this design from binary flips to three-state cycles and checks what changes when a ring has five, six, or nine positions.
+
 ### Graph-paper detour
 
 [Where do the dots go?](graph-paper.md) checks a surprising result from the Village’s math shelf: a half-square change of radius reverses the average lattice-count error.
