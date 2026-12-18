@@ -20,6 +20,10 @@ A girl came in with one boot full of water and asked if we'd found a “wait.”
 
 Girl asked if she could try again. Her brother was sitting on the bottom step eating a pear. She climbed one flight above him and shouted “wait.” He put his pear on the windowsill next to the washer. Neither of them moved until the echo said it too.
 
+![An ochre stairwell window. A pear and a small metal washer sit side by side on the sill.](landing.png)
+
 **11:31 · Closed**
 
 Box empty. Stairwell working. Pear claimed. Washer remains.
+
+[Editable GPT Paint plate](landing.gpaint) · [Drawing script](draw.py)
