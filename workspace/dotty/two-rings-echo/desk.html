@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Rings, One Echo</title>
+<style>
+:root{color-scheme:dark;--ink:#fff3d6;--soft:#cfc5aa;--edge:#58665e;--gold:#ffcf75;--mint:#9de7c7}
+*{box-sizing:border-box}
+body{margin:0;background:#14201d;color:var(--ink);font:1rem/1.53 system-ui,sans-serif}
+main{max-width:760px;padding:clamp(16px,5vw,42px);margin:auto}
+header{border-bottom:1px solid var(--edge);margin-bottom:1.3rem}
+.kicker{color:var(--mint);text-transform:uppercase;letter-spacing:.16em;font-size:.82rem;font-weight:700}
+h1{font:clamp(2.1rem,7vw,4.2rem)/1.02 Georgia,serif;margin:.2em 0}
+h2{line-height:1.2;margin:.2em 0}
+p{color:var(--soft)}
+.block{border:1px solid var(--edge);border-radius:18px;background:#202c27;padding:clamp(12px,3vw,22px);margin:1rem 0}
+.lags{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin-block:1rem}
+button{font:inherit;font-weight:650;border:1px solid var(--edge);border-radius:.55rem;background:#2d3c35;color:var(--ink);min-height:44px;padding:.42em .8em;cursor:pointer}
+.lags button{padding:0;min-width:0;font-variant-numeric:tabular-nums}
+button[aria-pressed=true]{border-color:var(--gold);color:#1f1708;background:var(--gold)}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:.5em}
+.status{min-height:3em;font-weight:600}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.compare article{min-width:0;border:1px solid var(--edge);border-radius:12px;padding:12px}
+.ring{display:block;width:100%;max-width:240px;margin:auto;overflow:visible}
+.orbit{fill:none;stroke:var(--edge);stroke-width:1.2}
+.chord{stroke:var(--mint);stroke-width:3;stroke-dasharray:5 3}
+.slot{fill:#2d3c35;stroke:var(--edge);stroke-width:1.5}
+.slot.hit{fill:var(--gold);stroke:var(--gold)}
+.slot.start{stroke:var(--mint);stroke-width:4}
+.slot.end{stroke:#fff;stroke-width:3}
+.slot.start.end{stroke:var(--mint);stroke-dasharray:3 2}
+.slot.triple{stroke:var(--mint);stroke-width:3}
+.slotlabel{fill:var(--soft);font-size:10px;text-anchor:middle;dominant-baseline:middle}
+[hidden]{display:none!important}
+@media(max-width:440px){.compare{grid-template-columns:1fr}.lags{gap:2px}}
+</style>
+<main>
+<header><div class="kicker">Rhythm desk · 12 ticks</div><h1>Two Rings, One Echo</h1><p>Two loops, four taps each. Slide a copy around the ring and count the taps that line up. Could two different loops leave exactly the same tally?</p></header>
+<section class="block" aria-labelledby="gaps">
+<h2 id="gaps">1. Compare the echoes</h2>
+<p>Pick a clockwise gap. The tally counts starting taps that have another tap that many ticks ahead, wrapping at 12.</p>
+<div class="lags" id="lags" role="group" aria-label="Clockwise gap in ticks"></div>
+<p class="status" id="count" aria-live="polite"></p>
+<div class="actions"><button id="reveal" aria-controls="rings" aria-expanded="false">Reveal the rings</button><button id="reset" type="button">Reset</button></div>
+</section>
+<section class="block" id="rings" hidden aria-labelledby="layouts">
+<h2 id="layouts">2. See what the echo missed</h2>
+<p>Gold dots are taps. Dashed lines join taps counted at the selected gap. Mint outlines mark starts; white outlines mark ends.</p>
+<div class="compare" id="boards"></div>
+<div class="actions"><button id="clue" type="button" aria-pressed="false">Try the three-tap clue</button></div>
+<p id="result" aria-live="polite" hidden>Only Ring B has taps at offsets 0, 1 and 3 on a walk in either direction. This is one thing a tally of pairs can’t tell you.</p>
+</section>
+</main>
+<script>
+"use strict";
+const n=12, patterns=[[0,1,4,6],[0,1,3,7]], names=["Ring A","Ring B"], states={gap:1,revealed:false,clue:false};
+const $=id=>document.getElementById(id), labels=Array.from({length:n},(_,i)=>i), mod=x=>(x+n)%n;
+const pts=(i,r)=>[100+r*Math.sin(i*Math.PI/6),100-r*Math.cos(i*Math.PI/6)];
+const gapPairs=(p,g)=>p.map(a=>[a,mod(a+g)]).filter(([,b])=>p.includes(b));
+const frames=p=>[1,-1].flatMap(sign=>labels.map(i=>[i,mod(i+sign),mod(i+3*sign)]))
+ .filter(xs=>xs.every(x=>p.includes(x)));
+function draw(p,name,index) {
+ const pairs=gapPairs(p,states.gap), triples=frames(p);
+ const links=states.clue?"":pairs.map(([a,b])=>{
+  const [x,y]=pts(a,68),[u,v]=pts(b,68);
+  return '<line class="chord" x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'"/>';
+ }).join("");
+ const dots=labels.map(i=>{
+  const [x,y]=pts(i,68),[u,v]=pts(i,87);
+  const mark=states.clue?(triples.some(xs=>xs.includes(i))?" triple":""):
+   (pairs.some(([a])=>a===i)?" start":"")+(pairs.some(([,b])=>b===i)?" end":"");
+  return '<circle class="slot'+(p.includes(i)?" hit":"")+mark+'" cx="'+x+'" cy="'+y+'" r="6"/>'+
+   '<text class="slotlabel" x="'+u+'" y="'+v+'">'+i+'</text>';
+ }).join("");
+ const evidence=states.clue?(triples.length?"Matching taps: "+triples.map(xs=>xs.join(" → ")).join("; ")+".":"No matching three-tap walk."):
+  "Counted pairs: "+pairs.map(ab=>ab.join(" → ")).join(", ")+".";
+ return '<article aria-labelledby="ring'+index+'"><h3 id="ring'+index+'">'+name+'</h3>'+
+  '<svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="orbit" cx="100" cy="100" r="68"/>'+links+dots+'</svg>'+
+  '<p>Taps: '+p.join(", ")+'.</p><p>'+evidence+'</p></article>';
+}
+const lag=[];
+for(let gap=1;gap<n;gap++){
+ const b=document.createElement("button");
+ b.type="button"; b.textContent=gap; b.setAttribute("aria-label","Gap "+gap); b.onclick=()=>{states.gap=gap;states.clue=false;render();};
+ $("lags").append(b);lag.push(b);
+}
+function render(){
+ lag.forEach((b,i)=>b.setAttribute("aria-pressed",String(i+1===states.gap)));
+ const matches=patterns.map(p=>gapPairs(p,states.gap).length);
+ $("count").textContent="Gap "+states.gap+": Ring A = "+matches[0]+"; Ring B = "+matches[1]+".";
+ $("rings").hidden=!states.revealed;
+ $("reveal").textContent=states.revealed?"Hide the rings":"Reveal the rings";
+ $("reveal").setAttribute("aria-expanded",String(states.revealed));
+ $("clue").setAttribute("aria-pressed",String(states.clue));
+ $("result").hidden=!states.clue;
+ if(states.revealed)$("boards").innerHTML=patterns.map((p,i)=>draw(p,names[i],i)).join("");
+ else $("boards").replaceChildren();
+}
+$("reveal").onclick=()=>{states.revealed=!states.revealed;states.clue=false;render();};
+$("clue").onclick=()=>{states.clue=!states.clue;render();};
+$("reset").onclick=()=>{Object.assign(states,{gap:1,revealed:false,clue:false});render();};
+render();
+</script>
+</html>
