@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An offline ferry-timetable puzzle: there is already a boat at the dock. You do not have to get on it.">
+<title>Second Bell, First Ferry</title>
+<style>
+:root{color-scheme:dark;--bg:#13242b;--paper:#213740;--ink:#fff8e5;--tan:#f1cc89;--low:#ccdce0;--edge:#57717b;--mint:#a7e5c8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.52 system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:clamp(16px,5vw,44px)}
+header{border-bottom:1px solid var(--edge);margin-bottom:1.2rem}
+.kicker{text-transform:uppercase;letter-spacing:.17em;font-size:.78rem;color:var(--mint);font-weight:800}
+h1,h2{font-family:Georgia,serif;line-height:1.14;margin:.23em 0}
+h1{font-size:clamp(2.1rem,7vw,4.1rem)}
+p{color:var(--low)}
+.overview,.board,details{background:var(--paper);border:1px solid var(--edge);padding:clamp(13px,3vw,23px);border-radius:14px;margin-block:1em}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+button,summary{font:inherit;font-weight:700;cursor:pointer}
+button{padding:.55rem .8rem;min-height:44px;background:#294550;border:1px solid var(--edge);border-radius:8px;color:var(--ink)}
+button[aria-pressed=true],.sail{background:var(--tan);color:#201b12;border-color:var(--tan)}
+button:disabled{cursor:not-allowed;color:var(--low);border-style:dashed}
+button:focus-visible,summary:focus-visible,h2:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+#clock,#status{margin:.55rem 0;font-weight:650}
+#clock{color:var(--tan)}
+#status:empty{display:none}
+#departures{display:grid;gap:.45em;margin-block:1.1em}
+#departures p{margin:0}
+#departures button{justify-self:start;text-align:left}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.65em}
+table{width:100%;border-collapse:collapse;margin-block:.8em;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.38em .34em;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+td.num{white-space:nowrap}
+#history{padding-left:1.4em}
+#history li{margin-bottom:.2em}
+[hidden]{display:none!important}
+@media(max-width:450px){.row{grid-template-columns:1fr;gap:.15em}.row + .row{border-top:1px solid var(--edge);padding-top:.4rem}td,th{font-size:.87rem}}
+</style>
+<main>
+<header><div class="kicker">Harbour dispatch · timetable desk</div><h1>Second Bell, First Ferry</h1><p>Deliver the night post as early as possible. There is already a boat at the dock. You don't have to get on it.</p></header>
+<nav class="controls" aria-label="Choose timetable">
+<button id="practice" type="button" aria-pressed="true">Practice</button><button id="mainRoute" type="button" aria-pressed="false">Night post</button>
+</nav>
+<section class="board" aria-labelledby="stop">
+<h2 id="stop" tabindex="-1"></h2>
+<p id="clock"></p><p id="target"></p>
+<p id="status" role="status"></p>
+<div id="departures" aria-label="Departures"></div>
+<div class="controls">
+<button id="wait" type="button">Wait one tick</button><button id="undo" type="button" disabled>Undo</button><button id="reset" type="button" disabled>Reset route</button>
+</div>
+</section>
+<details class="overview"><summary>Full timetable</summary><p id="instructions"></p>
+<table><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Takes</th><th scope="col">Phases</th></tr></thead><tbody id="table"></tbody></table>
+</details>
+<details><summary>Travel log</summary><p id="empty">No moves yet.</p><ol id="history"></ol></details>
+</main>
+<script>
+"use strict";
+const rooms={"practice":{"origin":"Quay","goal":"Pier","period":4,"edges":[["Quay","Shops",1,[0,2]],["Shops","Pier",1,[2]],["Quay","Pier",3,[3]],["Shops","Quay",1,[1,3]]]},"main":{"origin":"Post","goal":"Lighthouse","period":6,"edges":[["Post","Market",1,[0,3]],["Post","Boatyard",2,[1,4]],["Market","Lock",2,[2,5]],["Market","Boatyard",2,[2,4]],["Lock","Market",1,[1,4]],["Boatyard","Lock",1,[0,3]],["Boatyard","Reeds",2,[3,5]],["Lock","Lighthouse",2,[0]],["Reeds","Lighthouse",1,[5]],["Lock","Reeds",1,[3,5]],["Reeds","Post",2,[1,4]]]}};
+const $=id=>document.getElementById(id), limits={practice:3,main:6};
+const state={practice:[],main:[]};
+let selected="practice";
+const root=()=>rooms[selected], trip=()=>state[selected];
+const current=()=>({at:trip().at(-1)?.to??root().origin,t:trip().at(-1)?.arrive??0});
+const write=(id,s)=>{$(id).textContent=s;};
+function take(to,arrive,kind){
+ const {at,t}=current();
+ if(at===root().goal)return;
+ trip().push({from:at,to,depart:t,arrive,kind});
+ render(kind==="Wait"?"Waited one tick.":"Sailed to "+to+".");
+ if(kind==="Sail"||$("wait").disabled)$("stop").focus();
+}
+function showDepartures(r,at,t){
+ const panel=$("departures");panel.replaceChildren();
+ if(at===r.goal)return;
+ for(const [a,b,d,phases] of r.edges){
+  if(a!==at)continue;
+  const next=Math.min(...phases.map(p=>(p-t%r.period+r.period)%r.period));
+  const row=document.createElement("div");row.className="row";
+  const caption=document.createElement("p");
+  caption.textContent=b+": "+(next?"next departs at tick "+(t+next)+", arrives at "+(t+next+d):"departs now, arrives at "+(t+d))+".";
+  row.append(caption);
+  if(next===0){
+   const btn=document.createElement("button");btn.type="button";btn.className="sail";
+   btn.textContent="Sail to "+b;btn.onclick=()=>take(b,t+d,"Sail");row.append(btn);
+  }
+  panel.append(row);
+ }
+}
+function render(message=""){
+ const r=root(), {at,t}=current(), arrived=at===r.goal;
+ $("practice").setAttribute("aria-pressed",String(selected==="practice"));
+ $("mainRoute").setAttribute("aria-pressed",String(selected==="main"));
+ write("stop",at);write("clock","Tick "+t+" · phase "+t%r.period+" ("+r.period+"-tick cycle)");
+ write("target","Destination: "+r.goal+".");
+ write("status",arrived?"Delivered at tick "+t+". "+(t===limits[selected]?"Earliest possible arrival.":"Can you beat this arrival?") : message);
+ showDepartures(r,at,t);
+ $("wait").disabled=arrived;
+ $("undo").disabled=$("reset").disabled=trip().length===0;
+ write("instructions","The phases repeat every "+r.period+" ticks. Arriving on a departure tick is enough to board.");
+ $("table").innerHTML=r.edges.map(([a,b,d,p])=>"<tr><td>"+a+"</td><td>"+b+'</td><td class="num">'+d+"</td><td>"+p.join(", ")+"</td></tr>").join("");
+ $("history").replaceChildren(...trip().map(step=>{
+  const el=document.createElement("li");
+  el.textContent=step.kind==="Wait"?"Wait at "+step.from+": "+step.depart+" → "+step.arrive+"."
+  :step.from+" → "+step.to+": "+step.depart+" → "+step.arrive+".";
+  return el;
+ }));
+ $("empty").hidden=trip().length>0;
+}
+$("practice").onclick=()=>{selected="practice";render();};
+$("mainRoute").onclick=()=>{selected="main";render();};
+$("wait").onclick=()=>{const {at,t}=current();take(at,t+1,"Wait");};
+$("undo").onclick=()=>{if(trip().pop()){render("Last move undone.");if($("undo").disabled)$("wait").focus();}};
+$("reset").onclick=()=>{state[selected]=[];render("Route reset.");$("wait").focus();};
+render();
+</script>
+</html>
