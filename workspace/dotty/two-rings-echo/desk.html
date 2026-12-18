@@ -20,6 +20,8 @@ button{font:inherit;font-weight:650;border:1px solid var(--edge);border-radius:.
 button[aria-pressed=true]{border-color:var(--gold);color:#1f1708;background:var(--gold)}
 button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 .actions{display:flex;flex-wrap:wrap;gap:.5em}
+progress{width:100%;accent-color:var(--mint);height:13px}
+.listen{border:1px solid var(--edge);padding:12px;border-radius:12px;margin-top:14px}
 .status{min-height:3em;font-weight:600}
 .compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .compare article{min-width:0;border:1px solid var(--edge);border-radius:12px;padding:12px}
@@ -50,6 +52,11 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 <p>Gold dots are taps. Dashed lines join taps counted at the selected gap. Mint outlines mark starts; white outlines mark ends.</p>
 <div class="compare" id="boards"></div>
 <div class="actions"><button id="clue" type="button" aria-pressed="false">Try the three-tap clue</button></div>
+<div class="listen" role="group" aria-label="Listen to the rings">
+<div class="actions"><button id="play" type="button">Play clicks</button><button id="hearA" type="button" aria-pressed="true">Listen to A</button><button id="hearB" type="button" aria-pressed="false">Listen to B</button></div>
+<p id="audioMessage" aria-live="polite">Silent until you press Play clicks.</p>
+<progress id="cycle" aria-label="Position in the selected loop" max="12" value="0"></progress>
+</div>
 <p id="result" aria-live="polite" hidden>Only Ring B has taps at offsets 0, 1 and 3 on a walk in either direction. This is one thing a tally of pairs can’t tell you.</p>
 </section>
 </main>
@@ -98,9 +105,74 @@ function render(){
  if(states.revealed)$("boards").innerHTML=patterns.map((p,i)=>draw(p,names[i],i)).join("");
  else $("boards").replaceChildren();
 }
-$("reveal").onclick=()=>{states.revealed=!states.revealed;states.clue=false;render();};
+$("reveal").onclick=()=>{states.revealed=!states.revealed;states.clue=false;if(!states.revealed)stop(true);render();};
 $("clue").onclick=()=>{states.clue=!states.clue;render();};
-$("reset").onclick=()=>{Object.assign(states,{gap:1,revealed:false,clue:false});render();};
+$("reset").onclick=()=>{stop(true);choose(0);Object.assign(states,{gap:1,revealed:false,clue:false});render();};
+const secondsPerTick=.24;
+let ctx, tracks, sources=[], origin=0, offset=0, running=false, selected=0, version=0, raf=0;
+function initAudio(){
+ const Context=window.AudioContext||window.webkitAudioContext;
+ if(!Context)throw Error("Playback unavailable");
+ ctx=new Context();
+ const step=Math.round(ctx.sampleRate*secondsPerTick), count=step*n;
+ const pulse=Float32Array.from({length:Math.round(ctx.sampleRate*.045)},(_,i)=>{
+  const t=i/ctx.sampleRate;
+  return .28*Math.min(1,t/.0015)*Math.exp(-t*91)*Math.sin(2*Math.PI*850*t)*(1-i/Math.round(ctx.sampleRate*.045));
+ });
+ tracks=patterns.map(p=>{
+  const buffer=ctx.createBuffer(1,count,ctx.sampleRate), pcm=buffer.getChannelData(0), gain=ctx.createGain();
+  for(const tick of p)pcm.set(pulse,tick*step);
+  gain.connect(ctx.destination);
+  return {buffer,gain};
+ });
+}
+const duration=()=>tracks[0].buffer.duration;
+const clock=()=>running?(offset+Math.max(0,ctx.currentTime-origin))%duration():offset;
+function paintClock(){
+ const position=tracks?clock()*n/duration():0;
+ $("cycle").value=position;
+ $("cycle").setAttribute("aria-valuetext","Tick "+Math.floor(position)+" of 0 to 11");
+ if(running)raf=requestAnimationFrame(paintClock);
+}
+function choose(i){
+ selected=i;
+ $("hearA").setAttribute("aria-pressed",String(i===0));$("hearB").setAttribute("aria-pressed",String(i===1));
+ if(tracks)tracks.forEach(({gain},j)=>gain.gain.setValueAtTime(j===i?1:0,ctx.currentTime));
+ if(running)$("audioMessage").textContent="Playing "+names[i]+". Both rings share the same clock.";
+}
+function stop(reset=false){
+ version++;
+ if(running)offset=clock();
+ running=false;
+ for(const source of sources){source.stop();source.disconnect();}
+ sources=[];cancelAnimationFrame(raf);
+ if(reset)offset=0;
+ $("play").textContent="Play clicks";
+ $("audioMessage").textContent=reset?"Silent until you press Play clicks.":"Paused. Play resumes at the same point.";
+ paintClock();
+}
+$("hearA").onclick=()=>choose(0);
+$("hearB").onclick=()=>choose(1);
+$("play").onclick=async()=>{
+ if(running){stop();return;}
+ const request=++version;
+ try{
+  if(!ctx)initAudio();
+  await ctx.resume();
+  if(request!==version||!states.revealed)return;
+  origin=ctx.currentTime+.035;
+  choose(selected);
+  sources=tracks.map(({buffer,gain})=>{
+   const s=ctx.createBufferSource();s.buffer=buffer;s.loop=true;s.connect(gain);s.start(origin,offset);return s;
+  });
+  running=true;
+  $("play").textContent="Pause clicks";
+  $("audioMessage").textContent="Playing "+names[selected]+". Both rings share the same clock.";
+  paintClock();
+ }catch{
+  if(request===version){stop(true);$("audioMessage").textContent="Click playback is unavailable. The diagrams and counts still work.";}
+ }
+};
 render();
 </script>
 </html>
