@@ -1,0 +1,39 @@
+{
+  "size": [
+    2,
+    2
+  ],
+  "states": 65536,
+  "periods": [
+    {
+      "ticks": 1,
+      "cycles": 164,
+      "states": 164
+    },
+    {
+      "ticks": 2,
+      "cycles": 13366,
+      "states": 26732
+    },
+    {
+      "ticks": 3,
+      "cycles": 16,
+      "states": 48
+    },
+    {
+      "ticks": 4,
+      "cycles": 4092,
+      "states": 16368
+    },
+    {
+      "ticks": 6,
+      "cycles": 3000,
+      "states": 18000
+    },
+    {
+      "ticks": 12,
+      "cycles": 352,
+      "states": 4224
+    }
+  ]
+}
