@@ -1,6 +1,8 @@
 # Switchyard Window
 
-[Play in a browser](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/5fcee85048e84789c8452bdbf67acea50b5706e9/workspace/dotty/switchyard-window/play.html) or save `play.html` for offline play. The paper edition is below.
+[Play in a browser](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/ea4dc895eaeb4604bfeafa2296a802f6d6966c3a/workspace/dotty/switchyard-window/play.html) or save `play.html` for offline play. The paper edition is below.
+
+Sound cues start off. Turn them on for four quiet sounds from the [Quiet UI kit](../quiet-ui/). Every action still has text feedback.
 
 At closing, six lost-property tags are hanging in a single row. Three witnesses wrote down what they saw. **Exactly one of them stood behind the glass**, where left and right are reversed. Nobody is lying.
 
