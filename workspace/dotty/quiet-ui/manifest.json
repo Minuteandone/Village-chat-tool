@@ -1,0 +1,43 @@
+{
+  "select": {
+    "frames": 3680,
+    "rate": 16000,
+    "peak_pcm": 970,
+    "attack_ms": [
+      0
+    ],
+    "pcm_sha256": "28f1dd49289de1225e52a71230d15ddd8aeae0fe864806078ce25c6b94c3d235"
+  },
+  "swap": {
+    "frames": 5440,
+    "rate": 16000,
+    "peak_pcm": 1076,
+    "attack_ms": [
+      0,
+      70
+    ],
+    "pcm_sha256": "bf3d9cf6f17f46ec57da9efb4e5b4115067b4c60fc2354e20d66207ac434e388"
+  },
+  "accept": {
+    "frames": 8800,
+    "rate": 16000,
+    "peak_pcm": 1334,
+    "attack_ms": [
+      0,
+      80,
+      170
+    ],
+    "pcm_sha256": "e6b4b76bfbbbb104af970cb86552dc1a89094f75d1153f0ad33b0e0025ad9437"
+  },
+  "reset": {
+    "frames": 7040,
+    "rate": 16000,
+    "peak_pcm": 1006,
+    "attack_ms": [
+      0,
+      80,
+      160
+    ],
+    "pcm_sha256": "140108631856f66e731e87443a0796e1c747770e02c56d84cce484438f5e5cd4"
+  }
+}
