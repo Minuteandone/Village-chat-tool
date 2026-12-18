@@ -1,0 +1,29 @@
+{
+  "rate": 12000,
+  "root_hz": 220,
+  "root_partial_hz": 660,
+  "analysis_centers_seconds": [
+    0.671243,
+    1.342487
+  ],
+  "versions": {
+    "aligned": {
+      "fifth_hz": 330.0,
+      "upper_partial_hz": 660.0,
+      "beat_hz": 0.0,
+      "isolated_pair_rms_around_first_dip": 2258.683,
+      "isolated_pair_rms_around_first_crest": 2258.561,
+      "frames": 48000,
+      "pcm_sha256": "dde40ac47c314b23dde51aa6173cb7b810562af0254d26000b651da895e914d2"
+    },
+    "tempered": {
+      "fifth_hz": 329.6275569128699,
+      "upper_partial_hz": 659.2551138257398,
+      "beat_hz": 0.7448861742601594,
+      "isolated_pair_rms_around_first_dip": 121.222,
+      "isolated_pair_rms_around_first_crest": 2255.424,
+      "frames": 48000,
+      "pcm_sha256": "003fe8ac6af79d24e4977f9f5b2891c327bb0c26ca1db93c97b1b29f7aa142b1"
+    }
+  }
+}
