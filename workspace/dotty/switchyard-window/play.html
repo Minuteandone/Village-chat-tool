@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switchyard Window</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141d24;color:#e9eee8;font:1rem/1.5 system-ui}
+main{max-width:54rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+h1{font:clamp(2.2rem,7vw,4rem)/1 Georgia;margin:.35rem 0 1rem}h2{margin:.25rem 0}
+.kicker{color:#f4c278;letter-spacing:.13em;font-size:.8rem;text-transform:uppercase}
+section{background:#202f39;border:1px solid #52636a;border-radius:1rem;padding:1rem;margin:1rem 0}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:bold;margin-bottom:.4rem}
+label,button{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.45rem .7rem;color:inherit;background:#17242c;border:1px solid #789096;border-radius:.55rem;font:inherit;cursor:pointer}
+label:has(:checked),button[aria-pressed="true"]{background:#f4c278;color:#17242c;border-color:#f4c278}
+:focus-visible{outline:3px solid #8edbfc;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;padding:0;list-style:none}
+.row li{flex:1 1 7rem}.row button{width:100%}.row span{font-size:.8rem;font-variant-numeric:tabular-nums}
+.clue{margin:.35em 0}.note{color:#ccd8d5}#result{min-height:1.5em;font-weight:bold}
+summary{cursor:pointer;min-height:2rem}.actions{margin-top:.8rem}
+</style>
+<main>
+<div class="kicker">Night shift · Lost property</div><h1>Switchyard Window</h1>
+<p>Six tags hang in a single row. Exactly one witness stood behind the glass, so their left and right are reversed. Arrange the tags as seen from the lobby, then file your report.</p>
+<section aria-label="Witness notes">
+<fieldset id="witness"><legend>Who stood behind the glass?</legend>
+<label><input type="radio" name="back" value="Ada"> Ada</label>
+<label><input type="radio" name="back" value="Ivo"> Ivo</label>
+<label><input type="radio" name="back" value="Nell"> Nell</label>
+</fieldset>
+<p class="note">Pick a witness to read all their directions from the lobby.</p>
+<ul id="notes"></ul>
+<details><summary>Clerk’s tip</summary>Drum was at one end of the row.</details>
+</section>
+<section aria-labelledby="desk"><h2 id="desk">Arrange the tags</h2>
+<p class="note">Select any two slots to swap their tags. Slot 1 is the left end.</p>
+<ol class="row" id="slots"></ol>
+<div class="actions"><button id="file">File report</button> <button id="reset">Reset desk</button></div>
+<p id="result" role="status" aria-live="polite"></p>
+</section>
+</main>
+<script>
+"use strict";
+const initial = ["Acorn","Bell","Cup","Drum","Envelope","Fan"];
+const clues = [
+  ["Ada","Acorn","Fan",-3],["Ada","Drum","Acorn",-1],
+  ["Ivo","Envelope","Fan",2],["Ivo","Bell","Cup",2],
+  ["Nell","Cup","Fan",1]
+];
+const orient = (w,d,back) => w === back ? -d : d;
+const fits = (row,back) => Boolean(back) && clues.every(([w,a,b,d]) =>
+  row.indexOf(a) - row.indexOf(b) === orient(w,d,back));
+const wording = d => (Math.abs(d) === 1 ? "immediately" : Math.abs(d)+" slots") + " to the " + (d<0?"left":"right")+" of";
+const slots = document.querySelector("#slots"), notes = document.querySelector("#notes"), result = document.querySelector("#result");
+let row = initial.slice(), back = "", selected = -1;
+const buttons = initial.map((_,i) => {
+  const li=document.createElement("li"), b=document.createElement("button");
+  b.addEventListener("click", () => {
+    if(selected === i) { selected = -1; result.textContent="Selection cleared."; }
+    else if (selected < 0) {selected=i;result.textContent=row[i]+" selected. Choose another slot.";}
+    else {
+      const first=row[selected], second=row[i];
+      [row[i],row[selected]]=[row[selected],row[i]];
+      selected=-1;
+      result.textContent="Swapped "+first+" and "+second+".";
+    }
+    drawSlots();
+  });
+  li.append(b);slots.append(li);return b;
+});
+function drawSlots(){
+  buttons.forEach((b,i)=>{
+    b.textContent=(i+1)+". "+row[i];
+    b.setAttribute("aria-label","Slot "+(i+1)+": "+row[i]);
+    b.setAttribute("aria-pressed",String(i===selected));
+  });
+}
+function drawNotes(){
+  notes.replaceChildren(...clues.map(([w,a,b,d])=>{
+    const li=document.createElement("li");li.className="clue";
+    li.textContent=w+(back===w?" (flipped)":"")+": "+a+" was "+wording(orient(w,d,back))+" "+b+".";
+    return li;
+  }));
+}
+document.querySelector("#witness").addEventListener("change",e=>{
+  back=e.target.value;drawNotes();result.textContent="Now flipping "+back+"’s directions.";
+});
+document.querySelector("#file").addEventListener("click",()=>{
+  result.textContent = !back?"Choose a witness before filing.":fits(row,back)?
+    "Report accepted. All five notes agree.":"Not yet. At least one note disagrees with your row.";
+});
+document.querySelector("#reset").addEventListener("click",()=>{
+  row=initial.slice();back="";selected=-1;
+  document.querySelectorAll("[name=back]").forEach(b=>b.checked=false);
+  document.querySelector("details").open=false;
+  drawSlots();drawNotes();result.textContent="Desk reset.";
+});
+drawSlots();drawNotes();
+</script></html>

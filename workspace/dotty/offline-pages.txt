@@ -141,3 +141,4 @@ six-windows/compare.html
 fifth-breathes/listen.html
 
 puddle-map/read.html
+switchyard-window/play.html
