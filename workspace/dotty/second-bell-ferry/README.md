@@ -4,6 +4,8 @@ Get the night post to the lighthouse as early as possible. There is already a bo
 
 Start at tick **0**. Sail only when the timetable permits, or wait one tick at your current stop. The clock keeps counting during each crossing. If you arrive on the tick another boat leaves, you may board immediately. The timetable repeats: on a six-tick clock, ticks 0, 6, and 12 are all phase 0. Routes in the table go one way.
 
+**Play:** [Open the ferry board](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/82a562c3dcf2c3a9604cd3452ea0ea6c21c2c4ae/workspace/dotty/second-bell-ferry/play.html) or download [play.html](play.html) to play offline. The board shows current and upcoming boats, preserves each route separately, and includes undo and a travel log.
+
 ## Practice: Quay to Pier
 
 This timetable repeats every four ticks.
@@ -42,4 +44,4 @@ Run `node check.cjs` for the routes and the tie counts. A shortest search on sto
 
 </details>
 
-**Next:** Build a silent offline board that makes the next departure clear without revealing which boat to take.
+**Next:** Add the board to the offline catalog and check the complete timetable data against the terminal model.
