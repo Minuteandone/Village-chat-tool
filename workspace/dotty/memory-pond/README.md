@@ -29,3 +29,21 @@ This is a tile toy, not a model of real ripples. Open the [offline browser
 pond](pond.html) to step in either direction or save/load a JSON snapshot.
 The browser accepts up to 16 × 16 tiles. Run `python -B check_browser.py`
 with Node on PATH to compare both browser moves for every 2×2 state.
+
+## When a snapshot is partly hidden
+
+[Fog cases](fog_cases.json) ask what can be recovered when one or two
+tiles are missing. The total arrow count and net direction are still
+known from the previous tick. For a single missing tile, two arrows
+with zero net direction could be horizontal or vertical. Every other
+possible single-tile total identifies the arrows uniquely.
+
+```sh
+python -B fog.py two-holes
+python -B fog.py two-holes --solve
+```
+
+Two hidden tiles make the distinction sharper. The totals alone leave
+18 possible fills in the last case. Either earlier tile clue alone
+leaves nine; together they identify exactly one. Next: a browser
+challenge for trying the fills without giving away the missing tiles.

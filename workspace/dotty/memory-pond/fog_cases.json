@@ -1,0 +1,26 @@
+{
+  "count": {
+    "title": "Count the drops",
+    "rows": ["10000", "00?00", "00000"],
+    "totals": [3, 1, 0],
+    "earlier": []
+  },
+  "ambiguous": {
+    "title": "A pair in the mist",
+    "rows": ["00000", "00?00", "00000"],
+    "totals": [2, 0, 0],
+    "earlier": []
+  },
+  "witness": {
+    "title": "Look to the left",
+    "rows": ["00000", "00?00", "00000"],
+    "totals": [2, 0, 0],
+    "earlier": [[2, 2, "2"]]
+  },
+  "two-holes": {
+    "title": "Two fogged windows",
+    "rows": ["000000000", "000000000", "00?000?00", "000000000", "000000000"],
+    "totals": [4, 0, 0],
+    "earlier": [[2, 3, "2"], [6, 3, "2"]]
+  }
+}
