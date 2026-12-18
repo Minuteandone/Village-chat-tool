@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six Windows at Dawn</title>
+<style>
+:root{color-scheme:dark;--night:#161d35;--ink:#f9f0e3;--muted:#c6c8de;--gold:#ffca77;--edge:#7c83a4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#663e58 0%,var(--night) 50%,#101527 100%);color:var(--ink);font:16px/1.6 system-ui,sans-serif;min-height:100vh}
+main{max-width:56rem;margin:auto;padding:2rem 1rem}.label{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;font-weight:750}h1{font:clamp(2.3rem,7vw,4.2rem)/1.08 Georgia,serif;margin:.4rem 0 1rem}p{margin:.6rem 0}header p{max-width:38rem}
+button,select{font:inherit;background:#262c48;border:1px solid var(--edge);color:var(--ink);border-radius:.6rem;min-height:2.7rem;padding:.45rem .65rem}
+button:not(:disabled){cursor:pointer}button:disabled{opacity:.5}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.toolbar{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:1.2rem 0}
+.room{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem 1rem;max-width:37rem;margin:1.1rem auto;padding:1rem .7rem;background:#1a2139;border:1px solid #666d8f;border-radius:1.3rem;box-shadow:0 0 0 .35rem #10152760}
+.window{display:grid;grid-template-columns:1fr 1fr;gap:.2rem;padding:.4rem;min-width:0;min-height:5.9rem;text-align:center}.window b{grid-column:1/-1;font:1.2rem Georgia,serif}.pane{display:grid;gap:.1rem;justify-items:center;align-content:start;color:var(--muted);line-height:1.14;font-size:clamp(.67rem,2.6vw,.85rem);overflow-wrap:anywhere}.pane i{display:block;width:min(1.55rem,100%);height:1.85rem;border:1px solid #979cb7;border-radius:45% 45% .15rem .15rem;background:#141931}.pane[data-value="1"] i{background:#f1a34f;border-color:#ffcf93}.pane[data-value="2"] i{background:#f8eee1;border-color:white}
+.window[data-match="yes"]{border-color:#c5d3a3}.window[data-preview="yes"]{box-shadow:inset 0 0 0 2px var(--gold)}
+#readout{min-height:3.35rem;background:#141a2c;padding:.68rem 1rem;border-left:3px solid var(--gold)}
+details{margin-top:1rem;color:var(--muted)}summary{cursor:pointer;color:var(--ink)}
+@media(max-width:380px){.room{gap:.45rem;padding:.6rem}.window{padding:.34rem .15rem}main{padding:1rem .7rem}}
+</style></head>
+<body><main>
+<header><div class="label">The lamplighter's rounds</div><h1>Six Windows at Dawn</h1>
+<p>Press a window to cycle it and both neighbors from dark to amber to white to dark. Follow the numbers around the room: 6 and 1 are neighbors. Can you match the dawn pattern?</p></header>
+<div class="toolbar"><label for="card">Round</label> <select id="card">
+<option value="twilight">Twilight</option><option value="horizon">Horizon</option><option value="blue-hour">Blue Hour</option><option value="false-dawn">False Dawn</option>
+</select> <button id="undo">Undo</button><button id="reset">Reset round</button></div>
+<div class="room" role="group" aria-label="Six windows">
+<!-- Controls remain in clockwise keyboard order. -->
+</div>
+<p id="readout" role="status"></p>
+<div class="toolbar"><button id="claim">Call it impossible</button><button id="compare" aria-pressed="false">Show opposite pairs</button></div>
+<p id="pairs" hidden></p>
+<details><summary>Optional: why some patterns never happen</summary>
+<p>The round buttons advance one window from each of the three opposite pairs (1 and 4, 2 and 5, 3 and 6). Divide each pair's color total by three and keep the remainder. Every press increases all three remainders together. Compare how far each pair needs to change to reach the target.</p></details>
+</main><script>
+"use strict";
+const cards={twilight:[1,2,1,2,1,2],horizon:[1,1,1,1,1,1],"blue-hour":[1,0,2,1,2,0],"false-dawn":[1,1,1,1,1,0]};
+const colors=["Dark","Amber","White"];
+const card=document.querySelector("#card"), readout=document.querySelector("#readout"), room=document.querySelector(".room");
+const undo=document.querySelector("#undo"), compare=document.querySelector("#compare"), pairs=document.querySelector("#pairs");
+const runs=Object.fromEntries(Object.keys(cards).map(k=>[k,{at:Array(6).fill(0),past:[],result:""}]));
+const lights=[];
+const nearby=i=>[(i+5)%6,i,(i+1)%6];
+const dial=(at,i)=>at.map((v,j)=>(v+Number(nearby(i).includes(j)))%3);
+const bands=at=>[0,1,2].map(i=>(at[i]+at[i+3])%3);
+const within=(at,goal)=>bands(goal).map((v,i)=>(v-bands(at)[i]+3)%3).every((v,_,a)=>v===a[0]);
+const finished=(at,goal)=>at.every((v,i)=>v===goal[i]);
+for(let i=0;i<6;i++){
+ const w=document.createElement("button");
+ w.className="window";w.style.gridColumn=(i<3?i+1:6-i);w.style.gridRow=i<3?1:2;
+ w.innerHTML="<b></b><span class='pane'><i aria-hidden='true'></i><span></span></span><span class='pane'><i aria-hidden='true'></i><span></span></span>";
+ w.querySelector("b").textContent=i+1;
+ const preview=b=>lights.forEach((x,j)=>x.dataset.preview=b&&nearby(i).includes(j)?"yes":"no");
+ w.addEventListener("pointerenter",()=>preview(true));w.addEventListener("pointerleave",()=>preview(false));
+ w.addEventListener("focus",()=>preview(true));w.addEventListener("blur",()=>preview(false));
+ w.addEventListener("click",()=>{const run=runs[card.value];run.past.push(run.at);run.at=dial(run.at,i);run.result="";draw();});
+ lights.push(w);room.append(w);
+}
+function draw(){
+ const run=runs[card.value], goal=cards[card.value];
+ lights.forEach((w,i)=>{
+  const [actual,target]=[run.at[i],goal[i]], panes=w.querySelectorAll(".pane");
+  w.dataset.match=actual===target?"yes":"no";
+  w.setAttribute("aria-label",`Window ${i+1}: ${colors[actual]}, target ${colors[target]}`);
+  panes.forEach((p,j)=>{const v=j?target:actual;p.dataset.value=v;p.lastElementChild.textContent=(j?"Goal: ":"Now: ")+colors[v];});
+ });
+ undo.disabled=!run.past.length;
+ const n=run.past.length;
+ const suffix=(n===1?" press.":" presses.");
+ const match=run.at.filter((v,i)=>v===goal[i]).length;
+ readout.textContent=run.result|| (finished(run.at,goal)?`Matched in ${n}${suffix}`:`${n}${suffix} ${match} of 6 windows match.`);
+ const a=bands(run.at), g=bands(goal);
+ pairs.textContent=[0,1,2].map(i=>`${i+1} and ${i+4}: ${a[i]} → ${g[i]}`).join("; ")+". (Remainders after dividing by 3.)";
+}
+card.addEventListener("change",draw);
+undo.addEventListener("click",()=>{const run=runs[card.value];if(run.past.length)run.at=run.past.pop();run.result="";draw();});
+document.querySelector("#reset").addEventListener("click",()=>{runs[card.value]={at:Array(6).fill(0),past:[],result:""};draw();});
+document.querySelector("#claim").addEventListener("click",()=>{const run=runs[card.value];run.result=within(run.at,cards[card.value])?"This pattern can be reached. Keep looking.":"Correct: this pattern cannot be reached.";draw();});
+compare.addEventListener("click",()=>{pairs.hidden=!pairs.hidden;compare.setAttribute("aria-pressed",String(!pairs.hidden));compare.textContent=pairs.hidden?"Show opposite pairs":"Hide opposite pairs";});
+draw();
+</script></body></html>

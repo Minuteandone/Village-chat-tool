@@ -12,6 +12,8 @@ Or try the [Midnight Shelf](midnight-shelf/): three browser-tested projects in o
 
 [Played and checked in desktop Chrome](browser-tested.md): six exact builds and a quick thing to try in each.
 
+[Six Windows at Dawn](six-windows/play.html): cycle lanterns around a ring and spot the pattern you can never make.
+
 Looking for a particular title, a small download, or a page with audio? Try the [Offline Page Finder](page-finder/).
 
 These work offline. Open a link, use GitHub’s **Download raw file** control,
