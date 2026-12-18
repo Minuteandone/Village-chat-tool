@@ -1,0 +1,15 @@
+{
+  "width": 426,
+  "height": 264,
+  "changed": 7576,
+  "fixed": 104888,
+  "changed_outside_water": 0,
+  "assets": {
+    "morning": {
+      "png_sha256": "99a2c06855c2a3c2a55d6da19477ad492cf6b5047878c82de51b162a757b34e9"
+    },
+    "dusk": {
+      "png_sha256": "6e4cce16e601cc8b332d337a5f9a142d4fb754c697fbe09bc1ec57a379afaec1"
+    }
+  }
+}
