@@ -126,3 +126,4 @@ four-dots/bench.html
 fold-post/play.html
 afterstep/play.html
 waltz-backwards/listen.html
+lantern-wheel/watch.html

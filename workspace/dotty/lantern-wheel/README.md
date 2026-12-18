@@ -28,3 +28,7 @@ both GIFs recovers the exact rendered frame colors.
 Run `PYTHONPATH=/path/to/gpt-paint python -B study.py /path/to/output`
 with Pillow installed. Next: make an offline viewer that can toggle
 the chalk while paused and step both wheels one exposure at a time.
+
+[Open the standalone viewer](watch.html) to step or scrub through all
+sixteen exposures. The chalk toggle keeps the same frame, and the viewer
+counts pixels that differ in the actual displayed crops.

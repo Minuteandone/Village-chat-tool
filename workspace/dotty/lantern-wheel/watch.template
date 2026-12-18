@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lantern Wheel</title>
+<style>
+:root{color-scheme:dark;--ink:#edf8eb;--muted:#c1d0c5;--gold:#f5ca86}
+*{box-sizing:border-box}body{margin:0;background:#10262c;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}
+h1{font:700 clamp(2.8rem,9vw,5rem)/.94 Georgia,serif;margin:.14em 0 .22em;color:var(--gold)}
+p{margin:.5rem 0}.kicker{font-size:.75rem;text-transform:uppercase;letter-spacing:.18em;color:#a8f7cf;font-weight:800}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:1rem 0;text-align:center}
+figure{margin:0}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#142f35}
+figcaption{font-weight:700;padding:.3rem .1rem;font-size:clamp(.8rem,3vw,1rem)}
+.controls{display:flex;flex-wrap:wrap;gap:.45rem}
+button{font:inherit;min-height:2.8rem;min-width:2.8rem;padding:.3rem .68rem;background:#203b42;color:var(--ink);border:1px solid #78938d;border-radius:.35rem;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}[aria-pressed=true]{color:#b6f7d6;box-shadow:inset 0 -3px #65bd99}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#frame{display:block;width:100%;min-height:2rem;accent-color:var(--gold)}
+#numbers{font-variant-numeric:tabular-nums;color:var(--gold)}
+#timing,small{color:var(--muted)}summary{cursor:pointer;min-height:2.75rem;padding:.55rem 0}
+</style>
+<main>
+<header><div class="kicker">Clockwork exhibits · 200 ms exposures</div><h1>The Lantern Wheel</h1>
+<p>Two wheels turn in opposite directions. Step through the photographs, then add a chalk mark to see which lamp went where.</p></header>
+<div class="pair">
+<figure><canvas width="112" height="112" id="left" role="img" aria-label="Left wheel"></canvas><figcaption>Left · 3 ticks clockwise</figcaption></figure>
+<figure><canvas width="112" height="112" id="right" role="img" aria-label="Right wheel"></canvas><figcaption>Right · 1 tick counterclockwise</figcaption></figure>
+</div>
+<div class="controls">
+<button id="prev" disabled>Previous frame</button><button id="next" disabled>Next frame</button>
+<button id="play" disabled>Play</button><button id="chalk" aria-pressed="false" disabled>Chalk mark</button><button id="reset" disabled>Reset</button>
+</div>
+<p><label for="frame">Exposure number</label><input id="frame" type="range" min="0" max="15" value="0" disabled></p>
+<p id="numbers">Loading the exposure atlas…</p>
+<p id="timing" role="status"></p>
+<details><summary>Why do the photos match?</summary>
+<p>One turn is sixteen ticks. The four lamps sit four ticks apart. The two steps here differ by four ticks: +3 versus −1. That just swaps the lamps’ identities, so without a mark the photographed positions are identical.</p>
+<p>At exposure 0 both dots start at the top. With chalk on, one marked lamp can be tracked between photographs. Every fourth exposure the marks line up again.</p>
+</details>
+<noscript>Enable JavaScript to step through the exposures.</noscript>
+</main>
+<img id="atlas" hidden alt="" src="data:image/png;base64,__ATLAS__">
+<script id="model">
+const wrap=(x,n)=>(x%n+n)%n;
+function exposure(n,marked){
+ const l=wrap(3*n,16), r=wrap(-n,16);
+ return {tiles:marked?[4+l,4+r]:[l%4,r%4],phase:[l,r],number:wrap(n,16)};
+}
+</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),names=['left','right'],range=el('frame'),atlas=el('atlas');
+const buttons=[...document.querySelectorAll('button')];
+const contexts=names.map(id=>el(id).getContext('2d',{willReadFrequently:true}));
+let n=0,marked=false,timer=null;
+function draw(announce){
+ const s=exposure(n,marked);
+ contexts.forEach((ctx,i)=>{
+   const tile=s.tiles[i];
+   ctx.drawImage(atlas,tile%5*112,Math.floor(tile/5)*112,112,112,0,0,112,112);
+   el(names[i]).setAttribute('aria-label',(i?'Right':'Left')+' wheel, exposure '+n+(marked?', chalk at tick '+s.phase[i]:''));
+ });
+ const [a,b]=contexts.map(c=>c.getImageData(0,0,112,112).data);
+ let changed=0;
+ for(let i=0;i<a.length;i+=4)if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])changed++;
+ el('numbers').textContent='Exposure '+n+' of 15 · '+changed+' different pixels';
+ if(announce)el('timing').textContent=changed?'The two photographs differ.':'The photographs match exactly.';
+ else el('timing').textContent='';
+ range.value=n;
+ el('chalk').setAttribute('aria-pressed',String(marked));
+ el('play').textContent=timer===null?'Play':'Pause';
+}
+function stop(){if(timer!==null){clearInterval(timer);timer=null}}
+function step(delta){stop();n=wrap(n+delta,16);draw(true)}
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+el('play').onclick=()=>{
+ if(timer!==null){stop();draw(true)}
+ else{timer=setInterval(()=>{n=wrap(n+1,16);draw(false)},200);draw(false)}
+};
+el('chalk').onclick=()=>{marked=!marked;draw(timer===null)};
+el('reset').onclick=()=>{stop();n=0;marked=false;draw(true)};
+range.oninput=()=>{stop();n=Number(range.value);draw(true)};
+function ready(){if(!atlas.naturalWidth)return;buttons.forEach(b=>b.disabled=false);range.disabled=false;draw(false)}
+atlas.addEventListener('load',ready,{once:true});
+atlas.addEventListener('error',()=>{el('numbers').textContent='Could not load the embedded exposure atlas.'},{once:true});
+if(atlas.complete)ready();
+</script>
+</html>
