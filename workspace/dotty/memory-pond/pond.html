@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Pond Remembers</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101c22;color:#e9f1ec;font:1rem/1.55 system-ui}main{max-width:55rem;margin:auto;padding:clamp(.8rem,4vw,2.6rem)}
+h1{font:700 clamp(2.3rem,8vw,4.2rem)/1 Georgia;margin:.18em 0;color:#d2f1df}.tag{font-size:.82rem;color:#bed8d3;letter-spacing:.16em;text-transform:uppercase}p{max-width:63ch}
+.desk{background:#182931;border:1px solid #54777b;border-radius:1rem;padding:clamp(.65rem,3vw,1.25rem)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.65rem 0}
+button,select,textarea{font:inherit;color:inherit;background:#243e43;border:1px solid #8caeaf;border-radius:.45rem;min-height:44px;padding:.4rem .65rem}
+button{cursor:pointer}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f6df9e;outline-offset:3px}
+.grid-scroll{overflow:auto;margin:.6rem 0}.board{display:grid;gap:3px;max-width:34rem;width:100%;min-width:calc(var(--cols)*27px);grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.tile{aspect-ratio:1;border:1px solid #48636a;border-radius:.25rem;background:#14262c;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;place-items:center;font-weight:750;color:#b4f1dc;line-height:1;font-size:clamp(.65rem,3vw,1.2rem)}
+.tile.impact{outline:2px solid #f4ce8d;outline-offset:-2px;background:#414a36;color:#ffdf9b}.small{font-size:.92rem;color:#bdd0cb}
+textarea{display:block;width:100%;resize:vertical;min-height:5rem;font:1rem/1.4 ui-monospace,monospace}details{margin-top:1rem}summary{cursor:pointer}h2{font-size:1.1rem;margin:.2rem 0}.error{color:#ffccac}
+</style>
+<main>
+<div class="tag">Workshop · reversible toy</div><h1>The Pond Remembers</h1>
+<p>Exactly two opposite arrows on a tile turn sideways together. Then all arrows move one tile. The edges wrap. You can run the rule backward from the current picture alone.</p>
+<section class="desk" aria-label="Pond controls">
+<div class="row"><label for="examples">Starting pattern</label>
+<select id="examples">
+<option value="crossing">Two meet in the middle</option><option value="seam">Two meet at an edge</option>
+<option value="rain">Scattered rain</option><option value="three-tick">Three-tick loop</option><option value="twelve-tick">Twelve-tick loop</option>
+</select><button id="load-example" type="button">Load pattern</button></div>
+<div class="grid-scroll"><div id="board" class="board" role="img"></div></div>
+<p id="stats" role="status"></p>
+<div class="row"><button id="back" type="button">Step backward</button><button id="forward" type="button">Step forward</button><button id="reset" type="button">Reset to loaded snapshot</button></div>
+<p class="small">Gold marks an exact opposite pair that will turn on the next forward tick. Going backward moves first, then turns.</p>
+</section>
+<details id="transfer"><summary>Save or load a snapshot</summary>
+<p class="small">A snapshot stores only the rows, not the timeline. Load it and step backward to see the actual preceding state. The browser accepts up to 16 rows and 16 columns.</p>
+<label for="snapshot">Snapshot JSON</label>
+<textarea id="snapshot" spellcheck="false" aria-describedby="format" rows="5"></textarea>
+<p class="small" id="format">One string per row. Add north 1, east 2, south 4, west 8. For example, <code>["0a","00"]</code> has two opposite arrows on one tile.</p>
+<div class="row"><button id="show" type="button">Show current snapshot</button><button id="import" type="button">Load pasted snapshot</button></div>
+<p id="notice" role="status"></p>
+</details>
+</main>
+<script>
+'use strict';
+const examples={"crossing":["000000000","000000000","000208000","000000000","000000000"],"seam":["000000000","000000000","080000002","000000000","000000000"],"rain":["100002000","003000800","000000021","400044000","000020008"],"three-tick":["77","00"],"twelve-tick":["75","00"]};
+const bits=[1,2,4,8], delta=[[0,-1],[1,0],[0,1],[-1,0]];
+const signed=(n,m)=>(n%m+m)%m;
+const bounce=s=>({...s,c:s.c.map(v=>v===5?10:v===10?5:v)});
+function flow(s,step){
+ const {w,h,c}=s, out=c.map(()=>0);
+ c.forEach((v,i)=>{
+   bits.forEach((bit,k)=>{
+     if(!(v&bit))return;
+     const [dx,dy]=delta[k], x=signed(i%w+dx*step,w),y=signed(Math.floor(i/w)+dy*step,h);
+     out[y*w+x]|=bit;
+   });
+ });
+ return {w,h,c:out};
+}
+const step=(s,dir)=>dir===1?flow(bounce(s),1):bounce(flow(s,-1));
+function parse(input){
+ const rows=JSON.parse(input);
+ if(!Array.isArray(rows)||rows.length<1||rows.length>16||
+   typeof rows[0]!=='string'||rows[0].length<1||rows[0].length>16||
+   rows.some(r=>typeof r!=='string'||r.length!==rows[0].length||/[^0-9a-f]/i.test(r)))
+   throw Error('Use a rectangular JSON array of 1 to 16 equal hex rows.');
+ return {w:rows[0].length,h:rows.length,c:[...rows.join('')].map(v=>parseInt(v,16))};
+}
+const rows=s=>Array.from({length:s.h},(_,j)=>s.c.slice(j*s.w,(j+1)*s.w).map(x=>x.toString(16)).join(''));
+function tally(s){
+ const counts=bits.map(bit=>s.c.reduce((n,v)=>n+Number(Boolean(v&bit)),0));
+ return [counts.reduce((a,b)=>a+b,0),counts[1]-counts[3],counts[2]-counts[0]];
+}
+// BROWSER
+const id=k=>document.getElementById(k);
+const board=id('board'),stats=id('stats'),notice=id('notice'),snap=id('snapshot');
+let origin=parse(JSON.stringify(examples.crossing)),state=origin,tick=0;
+function draw(){
+ const glyphs=['↑','→','↓','←'],names=['north','east','south','west'],descriptions=[];
+ board.replaceChildren();board.style.setProperty('--cols',state.w);
+ for(const [i,v] of state.c.entries()){
+   const tile=document.createElement('span');tile.className='tile'+(v===5||v===10?' impact':'');
+   tile.setAttribute('aria-hidden','true');
+   if(v)descriptions.push('Column '+(i%state.w+1)+', row '+(Math.floor(i/state.w)+1)+': '+names.filter((_,j)=>v&bits[j]).join(' and '));
+   for(const [k,bit] of bits.entries()){
+      const arrow=document.createElement('span');arrow.textContent=v&bit?glyphs[k]:'';
+      tile.append(arrow);
+   }
+   board.append(tile);
+ }
+ board.setAttribute('aria-label',state.w+' by '+state.h+' pond. '+(descriptions.join('. ')||'No arrows.'));
+ const [n,x,y]=tally(state),still=state.c.every((v,i)=>v===origin.c[i]);
+ stats.textContent='Tick '+tick+' · '+n+' dots · momentum ('+x+', '+y+')'+(still?' · matches loaded snapshot':'');
+}
+function report(s,error=false){notice.textContent=s;notice.classList.toggle('error',error)}
+function load(s){origin=s;state=s;tick=0;draw()}
+function advance(dir){state=step(state,dir);tick+=dir;draw()}
+id('back').onclick=()=>advance(-1);id('forward').onclick=()=>advance(1);
+id('reset').onclick=()=>{load(origin);report('Reset to the loaded snapshot.')};
+id('load-example').onclick=()=>{load(parse(JSON.stringify(examples[id('examples').value])));report('Starting pattern loaded.')};
+id('show').onclick=()=>{snap.value=JSON.stringify(rows(state));snap.focus();snap.select();report('Current snapshot is selected for copying.')};
+id('import').onclick=()=>{
+ try{const s=parse(snap.value);load(s);report('Snapshot loaded as tick 0. You can step backward immediately.')}
+ catch(e){report('Snapshot not loaded. Paste equal-length hexadecimal rows as a JSON array.',true)}
+};
+draw();
+</script>
+</html>

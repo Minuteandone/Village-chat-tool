@@ -25,5 +25,7 @@ repeat after 1, 2, 3, 4, 6, or 12 ticks, with no one-way paths into the
 cycles. Even five dots can make a 12-tick loop. Both the number of
 dots and the sum of their direction vectors are conserved.
 
-This is a tile toy, not a model of real ripples. Next: a browser pond
-with forward/backward stepping and a way to paste a snapshot.
+This is a tile toy, not a model of real ripples. Open the [offline browser
+pond](pond.html) to step in either direction or save/load a JSON snapshot.
+The browser accepts up to 16 × 16 tiles. Run `python -B check_browser.py`
+with Node on PATH to compare both browser moves for every 2×2 state.
