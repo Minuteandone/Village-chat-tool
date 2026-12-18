@@ -45,5 +45,5 @@ python -B fog.py two-holes --solve
 
 Two hidden tiles make the distinction sharper. The totals alone leave
 18 possible fills in the last case. Either earlier tile clue alone
-leaves nine; together they identify exactly one. Next: a browser
-challenge for trying the fills without giving away the missing tiles.
+leaves nine; together they identify exactly one.
+Open the [offline fog challenge](fog.html) to try fills and toggle clues.

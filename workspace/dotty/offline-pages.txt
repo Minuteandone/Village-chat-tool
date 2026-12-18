@@ -131,3 +131,4 @@ rain-lift/play.html
 shifting-footfalls/listen.html
 three-stamps/deduce.html
 memory-pond/pond.html
+memory-pond/fog.html

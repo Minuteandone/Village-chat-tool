@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Fogged Pond</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121d21;color:#e9f3f0;font:1rem/1.55 system-ui}main{max-width:56rem;margin:auto;padding:clamp(.85rem,4vw,2.6rem)}
+h1{font:700 clamp(2.3rem,8vw,4rem)/1 Georgia;margin:.25em 0;color:#dcf2df}.tag{font-size:.82rem;letter-spacing:.14em;color:#b7d8cf}p{max-width:65ch}h2{font-size:1.02rem;margin:.3em 0}
+.desk{background:#1b2c31;border:1px solid #68898a;border-radius:.8rem;padding:clamp(.75rem,3vw,1.25rem)}.row{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.65rem 0}
+label{display:inline-block}button,select{font:inherit;max-width:100%;color:inherit;min-height:44px;border:1px solid #91aead;border-radius:.4rem;background:#294147;padding:.4rem .65rem}button{cursor:pointer}.primary{background:#d6eac9;color:#172420}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffd990;outline-offset:3px}.ponds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:.8rem 0}
+.grid{display:grid;grid-template-columns:repeat(var(--w),minmax(0,1fr));gap:2px;max-width:390px}.tile{min-width:0;aspect-ratio:1;display:grid;place-items:center;line-height:1;border:1px solid #57757b;border-radius:.2rem;background:#13262d;font-size:clamp(.6rem,2.2vw,1rem);overflow:hidden;position:relative}
+.tile.fog{border:2px dashed #ffd395;color:#ffe2ab;background:#414b39}.tile small{position:absolute;top:0;left:2px;font-size:.65em}.tile.witness{color:#f5e5ad;outline:2px solid #f5e5ad;outline-offset:-2px}
+fieldset{margin:1rem 0;padding:.65rem;border:1px solid #789091}fieldset label{display:flex;align-items:center;min-height:42px;gap:.45rem}.status{font-weight:650;min-height:1.55em}.dim{font-size:.92rem;color:#bdd0cc}
+@media(max-width:680px){.ponds{grid-template-columns:1fr}.tile small{font-size:.8em}}
+</style>
+<main>
+<div class="tag">WORKSHOP · THE POND REMEMBERS</div><h1>The Fogged Pond</h1>
+<p>Fog hid one or two tiles. Try filling them using the recorded arrow count and net direction. The second pond rewinds your guess by one tick, so you can check it against earlier clues.</p>
+<section class="desk">
+<div class="row"><label for="case">Case</label><select id="case"></select></div>
+<p id="record"></p>
+<div id="fill" class="row" aria-label="Fill the fogged tiles"></div>
+<div class="ponds">
+<section><h2>Current trial</h2><div id="now" class="grid" role="img"></div></section>
+<section><h2>One tick earlier</h2><div id="past" class="grid" role="img"></div></section>
+</div>
+<fieldset id="evidence"><legend>Use earlier clues</legend><div id="clues"></div></fieldset>
+<div class="row"><button class="primary" id="check" type="button">Check this fill</button><button id="count" type="button">Count possible fills</button></div>
+<p id="verdict" class="status" role="status"></p>
+<p id="census" role="status"></p>
+<p class="dim">East and south count as positive momentum; west and north count as negative. Turning two opposite arrows preserves both their count and net direction.</p>
+</section>
+</main>
+<script>
+'use strict';
+const cases=__CASES__;
+__PHYSICS__
+const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+function prepare(c){
+ const flat=c.rows.join(''), holes=Array.from(flat).flatMap((v,i)=>v==='?'?[i]:[]);
+ const base=parse(JSON.stringify(c.rows.map(row=>row.replaceAll('?','0'))));
+ return {...c,holes,base};
+}
+function trial(p,values){
+ const now={...p.base,c:p.base.c.slice()};
+ p.holes.forEach((index,i)=>now.c[index]=values[i]);
+ const past=step(now,-1), totals=tally(now);
+ const agrees=p.earlier.map(([x,y,v])=>past.c[(y-1)*now.w+x-1]===parseInt(v,16));
+ return {now,past,totals,conserved:equal(p.totals,totals),agrees};
+}
+const matches=(r,enabled)=>r.conserved&&enabled.every((on,j)=>!on||r.agrees[j]);
+function count(p,enabled){
+ let n=0;
+ for(let i=0;i<16**p.holes.length;i++){
+  const values=Array.from({length:p.holes.length},(_,j)=>(i>>(4*j))&15);
+  if(matches(trial(p,values),enabled))n++;
+ }
+ return n;
+}
+// BROWSER
+const id=k=>document.getElementById(k), glyph=['↑','→','↓','←'], words=['north','east','south','west'];
+const names=v=>words.filter((_,i)=>v&bits[i]).join(' + ')||'empty';
+const arrows=v=>glyph.filter((_,i)=>v&bits[i]).join('');
+const letters='AB';
+const locate=(i,w)=>'column '+(i%w+1)+', row '+(Math.floor(i/w)+1);
+const option=(value,label)=>{const e=document.createElement('option');e.value=value;e.textContent=label;return e};
+let loaded,picks,clues;
+const casesMenu=id('case');
+for(const [k,c] of Object.entries(cases))casesMenu.append(option(k,c.title));
+function grid(idKey,s,marks){
+ const board=id(idKey);board.replaceChildren();board.style.setProperty('--w',s.w);
+ const positions=[];
+ s.c.forEach((v,i)=>{
+    const tile=document.createElement('div'),m=marks.get(i);
+    tile.className='tile'+(m?' '+m[0]:'');
+    tile.setAttribute('aria-hidden','true');
+    if(m?.[1]){const flag=document.createElement('small');flag.textContent=m[1];tile.append(flag)}
+    tile.append(document.createTextNode(arrows(v)));
+    if(v||m)positions.push(locate(i,s.w)+': '+names(v)+(m?.[1]?', tile '+m[1]:''));
+    board.append(tile);
+ });
+ board.setAttribute('aria-label',s.w+' by '+s.h+'. '+(positions.join('; ')||'No arrows.'));
+}
+const values=()=>picks.map(e=>Number(e.value)), enabled=()=>clues.map(e=>e.checked);
+const describe=([n,x,y])=>n+' arrows; net direction ('+x+', '+y+').';
+function draw(){
+ const r=trial(loaded,values()), w=r.now.w;
+ grid('now',r.now,new Map(loaded.holes.map((i,j)=>[i,['fog',letters[j]]])));
+ grid('past',r.past,new Map(loaded.earlier.flatMap(([x,y],i)=>clues[i].checked?[[((y-1)*w+x-1),['witness']]]:[])));
+ id('record').textContent='Recorded: '+describe(loaded.totals)+' Trial: '+describe(r.totals);
+ id('verdict').textContent='';id('census').textContent='';
+}
+function load(){
+ loaded=prepare(cases[casesMenu.value]);
+ const fill=id('fill'), cs=id('clues');fill.replaceChildren();cs.replaceChildren();
+ picks=loaded.holes.map((i,j)=>{
+    const label=document.createElement('label'),sel=document.createElement('select');
+    label.append('Tile '+letters[j]+' ('+locate(i,loaded.base.w)+') ',sel);
+    for(let v=0;v<16;v++)sel.append(option(v,v.toString(16)+' · '+names(v)));
+    sel.onchange=draw;fill.append(label);return sel;
+ });
+ clues=loaded.earlier.map(([x,y,v],i)=>{
+    const label=document.createElement('label'),check=document.createElement('input');
+    check.type='checkbox';check.checked=true;check.onchange=draw;
+    label.append(check,'Clue '+(i+1)+': column '+x+', row '+y+' was '+names(parseInt(v,16))+'.');
+    cs.append(label);return check;
+ });
+ id('evidence').hidden=!clues.length;draw();
+}
+casesMenu.onchange=load;
+id('check').onclick=()=>{
+ const r=trial(loaded,values());
+ id('verdict').textContent=!r.conserved?'This fill changes the recorded count or net direction.':
+  matches(r,enabled())?'This fill fits every enabled clue.':'The totals fit, but an enabled earlier clue disagrees.';
+};
+id('count').onclick=()=>{
+ const n=count(loaded,enabled());id('census').textContent=n===1?'Exactly one fill fits the enabled evidence.':n+' fills fit the enabled evidence.';
+};
+load();
+</script>
+</html>
