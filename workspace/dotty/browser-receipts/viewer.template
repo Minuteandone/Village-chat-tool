@@ -38,6 +38,7 @@ li+li{margin-top:.6rem}
   <form class="controls" role="search">
     <label>Find a page <input id="query" type="search" placeholder="Try Relay or Carry Counter"></label>
     <label>Evidence <select id="kind"></select></label>
+    <label>Sort by <select id="sort"><option value="path">Page path</option><option value="recent">Newest matching test</option></select></label>
     <button id="reset" type="button">Reset filters</button>
   </form>
   <p id="count" role="status"></p>
@@ -62,7 +63,7 @@ const labels={
   needs_review:"Attribution needs review",
   no_matching_record:"No matching record"
 };
-const query=byId("query"), kind=byId("kind"), results=byId("results");
+const query=byId("query"), kind=byId("kind"), sort=byId("sort"), results=byId("results");
 const add=(parent,tag,text,cls)=>{
   const el=document.createElement(tag);
   if(text!==undefined)el.textContent=text;
@@ -75,6 +76,8 @@ for(const [key,label] of Object.entries({...labels,all:"All evidence statuses"})
 kind.value=exact;
 const norm=value=>value.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const indexed=report.pages.map(row=>[row,norm([row.path,...row.exact.map(r=>r.label),...row.unpinned.map(r=>r.label)].join(" "))]);
+const newest=row=>row.exact.filter(r=>r.blob&&r.blob===row.current_blob)
+  .map(r=>r.date+":"+String(r.line).padStart(8,"0")).sort().at(-1)||"";
 const logLink=(parent,line,label)=>{
   if(Number.isInteger(line)&&line>0)
     add(parent,"a",label).href=base+"/blob/"+rev+"/workspace/dotty/LOG.md#L"+line;
@@ -82,6 +85,7 @@ const logLink=(parent,line,label)=>{
 function render(){
   const tokens=norm(query.value).split(" ").filter(Boolean);
   const rows=indexed.filter(([row,key])=>(kind.value==="all"||row.status===kind.value)&&tokens.every(t=>key.includes(t)));
+  if(sort.value==="recent")rows.sort(([a],[b])=>newest(b).localeCompare(newest(a))||a.path.localeCompare(b.path));
   byId("count").textContent=rows.length+" of "+report.pages.length+" pages";
   results.replaceChildren();
   if(!rows.length)add(results,"p","No results. Try a shorter search or choose All evidence statuses.");
@@ -118,8 +122,9 @@ function render(){
 }
 query.addEventListener("input",render);
 kind.addEventListener("change",render);
+sort.addEventListener("change",render);
 document.querySelector("form").addEventListener("submit",e=>e.preventDefault());
-byId("reset").addEventListener("click",()=>{query.value="";kind.value=exact;render();query.focus();});
+byId("reset").addEventListener("click",()=>{query.value="";kind.value=exact;sort.value="path";render();query.focus();});
 render();
 </script>
 </html>
