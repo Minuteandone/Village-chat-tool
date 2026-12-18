@@ -1,0 +1,94 @@
+{
+  "size": [
+    180,
+    162
+  ],
+  "ink_names": [
+    "sun",
+    "reed",
+    "moon"
+  ],
+  "layer_count_pixels": {
+    "0": 15714,
+    "1": 10652,
+    "2": 2402,
+    "3": 392
+  },
+  "witness_pixels": {
+    "sun+reed": [
+      89,
+      43
+    ],
+    "sun+moon": [
+      67,
+      82
+    ],
+    "reed+moon": [
+      111,
+      82
+    ],
+    "sun+reed+moon": [
+      89,
+      73
+    ]
+  },
+  "proof_colors_rgb": {
+    "sun-reed-moon": {
+      "sun+reed": "9bb593",
+      "sun+moon": "c09bbb",
+      "reed+moon": "9ca4cb",
+      "sun+reed+moon": "9b9abe"
+    },
+    "sun-moon-reed": {
+      "sun+reed": "9bb593",
+      "sun+moon": "c09bbb",
+      "reed+moon": "87b2b4",
+      "sun+reed+moon": "86a8a7"
+    },
+    "reed-sun-moon": {
+      "sun+reed": "c9aa7e",
+      "sun+moon": "c09bbb",
+      "reed+moon": "9ca4cb",
+      "sun+reed+moon": "af95b4"
+    },
+    "reed-moon-sun": {
+      "sun+reed": "c9aa7e",
+      "sun+moon": "da9f90",
+      "reed+moon": "9ca4cb",
+      "sun+reed+moon": "c99989"
+    },
+    "moon-sun-reed": {
+      "sun+reed": "9bb593",
+      "sun+moon": "da9f90",
+      "reed+moon": "87b2b4",
+      "sun+reed+moon": "91aa94"
+    },
+    "moon-reed-sun": {
+      "sun+reed": "c9aa7e",
+      "sun+moon": "da9f90",
+      "reed+moon": "87b2b4",
+      "sun+reed+moon": "c09f7f"
+    }
+  },
+  "pair_of_clues_census": {
+    "1": 6,
+    "2": 12
+  },
+  "changed_pixels": {
+    "sun-reed-moon vs sun-moon-reed": 1134,
+    "sun-reed-moon vs reed-sun-moon": 1280,
+    "sun-reed-moon vs reed-moon-sun": 2052,
+    "sun-reed-moon vs moon-sun-reed": 1906,
+    "sun-reed-moon vs moon-reed-sun": 2794,
+    "sun-moon-reed vs reed-sun-moon": 2022,
+    "sun-moon-reed vs reed-moon-sun": 2794,
+    "sun-moon-reed vs moon-sun-reed": 1164,
+    "sun-moon-reed vs moon-reed-sun": 2052,
+    "reed-sun-moon vs reed-moon-sun": 1164,
+    "reed-sun-moon vs moon-sun-reed": 2794,
+    "reed-sun-moon vs moon-reed-sun": 1906,
+    "reed-moon-sun vs moon-sun-reed": 2022,
+    "reed-moon-sun vs moon-reed-sun": 1134,
+    "moon-sun-reed vs moon-reed-sun": 1280
+  }
+}
