@@ -148,3 +148,4 @@ pairwise-post/play.html
 note-off-the-page/listen.html
 match-trade-turn/play.html
 chord-entrances/listen.html
+last-bowl-empty/play.html

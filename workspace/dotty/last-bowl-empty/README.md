@@ -37,3 +37,7 @@ The target has no empty bowl except bowl 1. A pour always leaves its own bowl em
 A forward search counted shortest routes; an independent reverse search verified the lengths over every allocation of the beads. The independent move model divides each pile into complete laps and a remainder, rather than dropping beads individually. Both models agreed on all 9,163 bowl choices, including empty bowls. Both shortest routes were replayed through the terminal controls.
 
 </details>
+
+[Offline Page Finder](../page-finder/catalog.html) · [Browser regression](check-board.cjs)
+
+Run `node check-board.cjs python3` to compare the browser model against Python and exercise the controls in a simulated DOM. Both rings were also cleared in desktop Chrome; no iPad test is claimed.
