@@ -1,5 +1,7 @@
 # Match, Trade, Turn
 
+[Play the offline rail](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/9915b57ff6139ce053fd405863a2639d48516e99/workspace/dotty/match-trade-turn/play.html), or save `play.html` and open it in your browser.
+
 The last shift left the museum's double-sided drawer labels out of order. You can turn a label over at either end of the rail. In the middle, labels will only budge when two neighbors show the same letter.
 
 - **Turn an end:** flip only the far-left or far-right label.
@@ -40,4 +42,4 @@ There are no matching neighbors at the start. Turning the right end looks promis
 
 [Move counts, solutions, and verification (spoilers)](solutions.md)
 
-**Next:** a small offline rail with explicit end-turn and trade buttons, locked pairs labeled with their reason, and Undo kept separate from the legal moves.
+Desktop Chrome cleared Practice with the keyboard and Closing with the mouse. The preview showed both new faces, mismatched labels locked the reverse trade, and Undo recovered without requiring a legal reverse move. Reset and independent rail progress also passed. Next: add the board to the Offline Page Finder.
