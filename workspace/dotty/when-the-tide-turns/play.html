@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the Tide Turns</title>
+<style>
+:root{font:16px/1.45 system-ui,sans-serif;color:#f2f6f1;background:#10242a;color-scheme:dark}
+*{box-sizing:border-box}body{max-width:780px;padding:20px 14px 48px;margin:auto}h1{font:700 clamp(2rem,7vw,4rem)/1 Georgia,serif;margin:.18em 0}.kicker{font-size:.72rem;font-weight:800;letter-spacing:.19em;color:#9bd4c8}p{margin:.6em 0 1em}.panel{background:#17343c;border:1px solid #537271;border-radius:18px;padding:clamp(12px,3.5vw,24px)}
+button{font:inherit;min-height:44px;color:inherit;border:1px solid #719693;background:#244851;border-radius:8px;cursor:pointer;padding:.45em .8em}button[aria-pressed=true]{border:2px solid #f8d37a;background:#345662}button:disabled{opacity:.55;cursor:default}button:focus-visible{outline:3px solid #fff2a4;outline-offset:3px}.bar{display:flex;flex-wrap:wrap;gap:8px}.status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin:.9rem 0}.status strong{color:#f8d37a}
+#tanks{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(4px,2vw,12px)}.tank{min-width:0;padding:5px 2px 8px;text-align:center;position:relative}.tank.destination{box-shadow:inset 0 0 0 2px #a9eee0}.level{max-width:66px;height:72px;margin:5px auto;display:flex;flex-direction:column-reverse;gap:3px;padding:4px;border:1px solid #a1c1bd;border-radius:4px 4px 9px 9px;background:#162e35}.cell{flex:1;background:#264752;border-radius:2px}.cell.wet{background:#73cdbd}.tank small{display:block;font-size:clamp(.66rem,2.6vw,.8rem)}.readout{font-variant-numeric:tabular-nums;font-weight:750}#preview{min-height:3.6em;margin:14px 0 8px}#message{margin:10px 0 0;min-height:1.5em;color:#b4eadc}.sub{color:#b8d2cf;font-size:.88rem;margin-top:16px}
+</style>
+<body><header><div class="kicker">NIGHT DOCK / WATERWORKS</div><h1>When the Tide Turns</h1><p>Pour one measure from a tank into its next neighbor. <strong>Empty a tank and the tide reverses.</strong> Match every target to open the dock.</p></header>
+<main class="panel">
+<div class="bar" aria-label="Rooms" role="group"><button type="button" data-room="inlet" aria-pressed="true">Inlet</button><button type="button" data-room="basin" aria-pressed="false">Basin</button></div>
+<div class="status"><strong id="direction"></strong><span id="count"></span></div>
+<div id="tanks" role="group" aria-label="Tank sources"></div>
+<p id="preview" aria-live="polite"></p>
+<div class="bar"><button type="button" id="pour" disabled>Pour one</button><button type="button" id="undo" disabled>Undo</button><button type="button" id="reset">Reset room</button></div>
+<p id="message" role="status"></p>
+</main>
+<p class="sub">Select any tank to preview its destination. Then choose Pour one. Each room remembers its own moves until you close the page.</p>
+<script>
+'use strict';
+const capacity = 3;
+function key(s) { return s.water.join('') + ':' + s.wind; }
+function move(s, from) {
+  const n = s.water.length;
+  if (!Number.isInteger(from) || from < 0 || from >= n) return null;
+  const to = (from + s.wind + n) % n;
+  if (!s.water[from] || s.water[to] === capacity) return null;
+  const water = s.water.slice();
+  water[from]--; water[to]++;
+  const reversed = water[from] === 0;
+  return {water, wind: reversed ? -s.wind : s.wind, to, reversed};
+}
+const rooms = {
+  inlet: {start:{water:[2,0,1],wind:1}, goal:[0,0,3]},
+  basin: {start:{water:[3,3,0,0,0],wind:1}, goal:[0,0,3,3,0]},
+};
+const letter = index => String.fromCharCode(65 + index);
+
+const $ = id => document.getElementById(id);
+const tideName = w => w === 1 ? 'Clockwise' : 'Counterclockwise';
+const sessions = Object.fromEntries(Object.entries(rooms).map(([k,r])=>[k,{history:[r.start],source:null}]));
+let room='inlet';
+const current = () => sessions[room];
+const state = () => current().history.at(-1);
+const won = () => state().water.every((v,i)=>v===rooms[room].goal[i]);
+function preview(s, from) {
+  if(from===null) return {text:'Select a tank to preview a transfer.',next:null,dest:null};
+  const to = (from+s.wind+s.water.length)%s.water.length;
+  const next = move(s,from);
+  const stem = letter(from)+' → '+letter(to);
+  if (!next) return {text:stem+': blocked. '+(!s.water[from]?'The source is empty.':'The destination is full.'),next:null,dest:to};
+  return {text:stem+': '+letter(from)+' goes to '+next.water[from]+', '+letter(to)+' goes to '+next.water[to]+'. '+(next.reversed?'Source empties. Tide reverses to '+tideName(next.wind).toLowerCase()+'.':'Tide stays '+tideName(next.wind).toLowerCase()+'.'),next,dest:to};
+}
+function makeTanks() {
+  $('tanks').replaceChildren();
+  $('tanks').style.setProperty('--n',state().water.length);
+  state().water.forEach((_,i)=>{
+    const b = document.createElement('button');
+    b.type='button';b.className='tank';b.id='tank-'+i;
+    b.addEventListener('click',()=>{current().source=i;render();});
+    $('tanks').append(b);
+  });
+}
+function render(){
+  const st=state(), {history,source}=current(), goal=rooms[room].goal;
+  const result=preview(st,source);
+  $('direction').textContent=tideName(st.wind)+' '+(st.wind===1?'↻':'↺');
+  $('count').textContent='Moves: '+(history.length-1);
+  st.water.forEach((v,i)=>{
+    const b=$('tank-'+i);
+    b.setAttribute('aria-pressed',source===i);
+    b.setAttribute('aria-label','Tank '+letter(i)+': '+v+' of 3 measures, target '+goal[i]);
+    b.classList.toggle('destination',i===result.dest);
+    b.innerHTML='<strong>'+letter(i)+'</strong><span class="level" aria-hidden="true">'+[0,1,2].map(k=>'<span class="cell'+(k<v?' wet':'')+'"></span>').join('')+'</span><span class="readout">'+v+' / 3</span><small>Target '+goal[i]+'</small>';
+  });
+  $('preview').textContent=won()?'All tanks match their targets.':result.text;
+  $('pour').disabled=won()||!result.next;
+  $('undo').disabled=history.length===1;
+  $('message').textContent=won()?'Dock ready.':'';
+}
+function redraw(){makeTanks();render();}
+$('pour').addEventListener('click',()=>{
+  const {history,source}=current();
+  const {next}=preview(state(),source);
+  if(!next||won())return;
+  history.push(next);current().source=null;render();
+  $('tank-'+source).focus();
+});
+$('undo').addEventListener('click',()=>{
+  if(current().history.length<2)return;
+  current().history.pop();current().source=null;render();
+  if($('undo').disabled)$('tank-0').focus();
+});
+$('reset').addEventListener('click',()=>{
+  current().history=[rooms[room].start];current().source=null;render();
+});
+document.querySelectorAll('[data-room]').forEach(b=>b.addEventListener('click',()=>{
+  room=b.dataset.room;
+  document.querySelectorAll('[data-room]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  redraw();
+}));
+redraw();
+</script></body></html>
