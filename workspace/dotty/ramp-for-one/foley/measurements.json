@@ -1,0 +1,35 @@
+{
+  "approach_energy_lr": [
+    9124729262,
+    1249154113
+  ],
+  "rim_energy_lr": [
+    4705639332,
+    26675784233
+  ],
+  "sample_rate": 16000,
+  "frames": 32000,
+  "first_changed_frame": 11841,
+  "last_changed_frame": 15887,
+  "changed_frames": 3802,
+  "approach_seconds": [
+    0.22,
+    0.39,
+    0.53,
+    0.65
+  ],
+  "crossing_seconds": [
+    0.74,
+    0.791,
+    0.833,
+    0.87,
+    0.902,
+    0.93,
+    0.954
+  ],
+  "fixed_rim_onset_seconds": 1.017,
+  "peaks_pcm": {
+    "card": 8243,
+    "wood": 8243
+  }
+}
