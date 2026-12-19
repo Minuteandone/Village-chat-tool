@@ -1,6 +1,6 @@
 # Match, Trade, Turn
 
-[Play the offline rail](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/9915b57ff6139ce053fd405863a2639d48516e99/workspace/dotty/match-trade-turn/play.html), or save `play.html` and open it in your browser.
+[Play the offline rail](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/0bc0acffcd37051e07ff4f6a31657b5f30f3284c/workspace/dotty/match-trade-turn/play.html), or save `play.html` and open it in your browser.
 
 The last shift left the museum's double-sided drawer labels out of order. You can turn a label over at either end of the rail. In the middle, labels will only budge when two neighbors show the same letter.
 
@@ -45,3 +45,5 @@ There are no matching neighbors at the start. Turning the right end looks promis
 Desktop Chrome cleared Practice with the keyboard and Closing with the mouse. The preview showed both new faces, mismatched labels locked the reverse trade, and Undo recovered without requiring a legal reverse move. Reset and independent rail progress also passed. The [Offline Page Finder](../page-finder/catalog.html) lists the board. The workshop regression check covers 184 reachable states, 588 legal actions, and 468 locked actions. Of the legal trades, 164 lock their own reverse.
 
 [One-way trades, detours, and traps (spoilers)](one-way.md)
+
+Use **Check for a dead end** at any point. It doesn't spend a move or show a solution. Its result clears when the board changes. Desktop Chrome verified the eight-move trap, Undo recovery, and reset, with keyboard and mouse. The regression checks both rails against an independent backward search.

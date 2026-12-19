@@ -18,7 +18,7 @@ const rounds=[
  {faces:["AC","AC","BC","AB","AB"],start:"1C2A3C4A5B",goal:"2C4A3C5A1A",size:160,min:10}
 ];
 const board=()=>Array.from(get("rack").innerHTML.matchAll(/aria-label="Label (\d) shows ([ABC])"/g),m=>m[1]+m[2]).join("");
-let total=0,legal=0,locked=0,nonReverse=0;
+let total=0,legal=0,locked=0,nonReverse=0,dead=0;
 for(const [ri,r] of rounds.entries()){
   get("choice").children[ri].onclick();
   const flip=t=>t[0]+r.faces[Number(t[0])-1].replace(t[1],"");
@@ -63,8 +63,34 @@ for(const [ri,r] of rounds.entries()){
       else if(saved.path.length===path.length+1)saved.ways+=ways;
     }
   }
+  // Independent reverse closure over the move graph already checked above.
+  const incoming=new Map(queue.map(k=>[k,[]]));
+  for(const a of queue)for(let i=0;i<=n;i++){
+    const b=expected(a,i);
+    if(b)incoming.get(b).push(a);
+  }
+  const finish=new Set([r.goal]);
+  for(const b of finish)for(const a of incoming.get(b))finish.add(a);
+  for(const [key,{path}] of seen){
+    if(!get("reset").disabled)get("reset").onclick();
+    for(const i of path)act(i).onclick();
+    assert.equal(get("route-result").textContent,"");
+    const status=get("status").textContent;
+    get("route-check").onclick();
+    const solvable=finish.has(key);
+    if(!solvable)dead++;
+    assert.equal(get("route-result").textContent,solvable?"The target is still reachable.":"Dead end. Try Undo or Reset.");
+    assert.equal(board(),key);
+    assert.equal(get("count").textContent,path.length+" moves");
+    assert.equal(get("status").textContent,status);
+    if(path.length){get("undo").onclick();assert.equal(get("route-result").textContent,"");}
+  }
+  assert.equal(finish.size,ri===0?24:144);
   assert.equal(seen.size,r.size);total+=seen.size;
   assert.equal(seen.get(r.goal).path.length,r.min);
   assert.equal(seen.get(r.goal).ways,1);
 }
 console.log(total+" reachable rail states, "+legal+" legal actions and "+locked+" locked actions checked; "+nonReverse+" trades lock their own reverse.");
+
+assert.equal(dead,16);
+console.log(total+" spoiler-free route results checked, including "+dead+" traps.");
