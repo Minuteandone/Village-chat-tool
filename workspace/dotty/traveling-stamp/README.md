@@ -18,4 +18,6 @@ Each press flips two squares, so an odd number of inked squares is never possibl
 
 Run `python3 verify.py` to compare the bitmask search with an independent enumeration of explicit coordinate sets. The two methods agreed on every first-reached picture and exact shortest-route count through each room's target depth. The test also replays both rooms through the actual terminal controls and checks invalid input, undo, and reset.
 
-Next: an offline board that previews which square gains ink and which loses it before a press.
+[Play in your browser](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/989b9e6930c925308ef6ba74abbf9d848d800736/workspace/dotty/traveling-stamp/play.html) or save [play.html](play.html) to play offline. Select an underlined anchor to preview which squares will gain or lose ink, then choose **Press stamp**. The two rooms keep independent progress while the page is open.
+
+Desktop Chrome cleared both rooms at their minimums and verified a no-move preview, simultaneous add/lift, keyboard selection, undo, reset, and retained room progress. `node check-board.cjs` matched 414,591 choices against a coordinate model through both rooms’ target depths. Live touch was not tested.

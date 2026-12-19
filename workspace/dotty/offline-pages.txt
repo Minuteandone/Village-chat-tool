@@ -154,3 +154,4 @@ same-marks-cut/compare.html
 when-the-tide-turns/play.html
 replay-pin/index.html
 same-six/listen.html
+traveling-stamp/play.html
