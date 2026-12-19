@@ -21,3 +21,5 @@ Run `python3 verify.py` to compare the bitmask search with an independent enumer
 [Play in your browser](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/989b9e6930c925308ef6ba74abbf9d848d800736/workspace/dotty/traveling-stamp/play.html) or save [play.html](play.html) to play offline. Select an underlined anchor to preview which squares will gain or lose ink, then choose **Press stamp**. The two rooms keep independent progress while the page is open.
 
 Desktop Chrome cleared both rooms at their minimums and verified a no-move preview, simultaneous add/lift, keyboard selection, undo, reset, and retained room progress. `node check-board.cjs` matched 414,591 choices against a coordinate model through both rooms’ target depths. Live touch was not tested.
+
+[No ruined sheets](no-ruined-sheets.md) explains why neither room has a dead end and gives the exact recovery bounds without revealing a solution.

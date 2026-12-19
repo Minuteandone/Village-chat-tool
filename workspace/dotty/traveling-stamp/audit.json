@@ -1,0 +1,93 @@
+{
+  "lobby": {
+    "available_anchor_count_histogram": {
+      "2": 1024,
+      "4": 512
+    },
+    "component_sizes": [
+      1536
+    ],
+    "distinct_ink_pictures_after_first": 256,
+    "first_anchors_by_component": {
+      "0": 6
+    },
+    "max_presses_to_target_from_post_start_state": 13,
+    "oriented_stamp_pairs_checked": 32,
+    "parity_upper_bound": 1536,
+    "presses_to_target_including_first_by_count": {
+      "11": 2,
+      "3": 2,
+      "7": 2
+    },
+    "remaining_press_histogram": {
+      "0": 6,
+      "1": 16,
+      "2": 32,
+      "3": 66,
+      "4": 112,
+      "5": 160,
+      "6": 220,
+      "7": 238,
+      "8": 234,
+      "9": 196,
+      "10": 132,
+      "11": 80,
+      "12": 32,
+      "13": 12
+    },
+    "states_after_at_least_one_press": 1536,
+    "states_at_target": 6,
+    "stranded_states": 0
+  },
+  "night": {
+    "available_anchor_count_histogram": {
+      "2": 196608,
+      "4": 196608
+    },
+    "component_sizes": [
+      393216
+    ],
+    "distinct_ink_pictures_after_first": 32768,
+    "first_anchors_by_component": {
+      "0": 12
+    },
+    "max_presses_to_target_from_post_start_state": 24,
+    "oriented_stamp_pairs_checked": 72,
+    "parity_upper_bound": 393216,
+    "presses_to_target_including_first_by_count": {
+      "10": 1,
+      "14": 10,
+      "18": 1
+    },
+    "remaining_press_histogram": {
+      "0": 12,
+      "1": 36,
+      "2": 84,
+      "3": 198,
+      "4": 446,
+      "5": 952,
+      "6": 2000,
+      "7": 3770,
+      "8": 6902,
+      "9": 11480,
+      "10": 18068,
+      "11": 26210,
+      "12": 34930,
+      "13": 43288,
+      "14": 48404,
+      "15": 50158,
+      "16": 46378,
+      "17": 38712,
+      "18": 28456,
+      "19": 17806,
+      "20": 9600,
+      "21": 3836,
+      "22": 1292,
+      "23": 162,
+      "24": 36
+    },
+    "states_after_at_least_one_press": 393216,
+    "states_at_target": 12,
+    "stranded_states": 0
+  }
+}
