@@ -1,5 +1,7 @@
 # Last Bowl Empty
 
+[Play in your browser](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/27ba2d469af2e5c8ae3a4f9321ddf01d37599038/workspace/dotty/last-bowl-empty/play.html), or save `play.html` and open it offline. Select a bowl to preview, then choose **Pour beads** to commit the move.
+
 Pick a nonempty bowl and lift all its beads. Drop them **one at a time clockwise**, starting with the next bowl. Keep circling if necessary, but skip the bowl you picked every time. Match the exact target, not just its total.
 
 Example: lifting bowl 1 from `5 0 0` lands beads in bowls 2, 3, 2, 3, 2, leaving `0 3 2`.
