@@ -1,5 +1,7 @@
 # A Note Off the Page
 
+[Open the listening bench](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/367b6b7bb90f69edca8ed1f9a79077d83736863d/workspace/dotty/note-off-the-page/listen.html) or save `listen.html` to use offline.
+
 Can a sound repeat 110 times a second without including a 110 Hz sine wave? Here are three short, level-matched takes to compare. The numbers describe the steady part of each recording, not what any listener is expected to hear.
 
 | Take | Sinusoids in the score | Measured cycle |
@@ -16,4 +18,4 @@ An independent sine/cosine projection on one second of decoded audio measured le
 
 To reproduce: use GPT Studio revision `91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728` on your Python path and FFmpeg on your command path, then run `python -B compose.py`.
 
-**Next:** a listening bench with instant comparisons and a steady-cycle view. Speaker output and perceived pitch haven't been checked.
+The offline bench embeds the original FLACs and plots measured samples. Desktop Chrome played the common loop, switched takes without restarting the playhead, updated the cycle guides, and reset to zero on Stop. Speaker output, perceived pitch, and Safari were not checked. Run `python -B build_bench.py --check` to verify the page against the three original files. Next: list it in the offline catalog.
