@@ -16,3 +16,5 @@ For this comparison, choose the two roof slopes separately so that both high and
 At one eighth of a lap the round profile is **0.7071** and the straight segment is **0.5000**, a gap of **0.2071 height units**. The separation is slightly larger, about **0.2105**, at **10.98%** of a lap. That's where the round profile's slope first equals the slope of the straight segment. A separate calculation in the roof plane sampled 8,001 positions and reproduced both profiles to floating-point precision. See the [33-point comparison table](samples.csv).
 
 If both roofs instead have the same slope, these equal-perimeter chimneys don't even agree on peak height: their uphill extents differ. Matching heights here is intentional. It isolates the part of the fit the marks cannot tell you.
+
+[Which cut is the closest fit?](best-fit.md) compares matching the marks, matching the roof slopes, and minimizing either the worst gap or the average squared gap.
