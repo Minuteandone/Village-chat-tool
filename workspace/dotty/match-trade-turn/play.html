@@ -13,6 +13,8 @@
 <h3>Trade neighboring slots</h3><div id="moves" class="step"></div>
 <p class="behind" id="backs"></p><p id="status" class="status" role="status"></p>
 <div class="bar"><button type="button" id="undo">Undo</button><button type="button" id="reset">Reset rail</button></div>
+<div class="bar"><button type="button" id="route-check" aria-describedby="route-help">Check for a dead end</button><span id="route-result" role="status"></span></div>
+<p class="behind" id="route-help">Checks only whether the target is still reachable. No move or solution is shown.</p>
 <details id="hint"><summary>Hint</summary><p id="hint-text"></p></details></section>
 </main><script>
 'use strict';
@@ -29,6 +31,26 @@ const pick=rails.map((r,i)=>{
  by('choice').append(b);return b;
 });
 function other(t){return t[0]+[...rails[index].faces[Number(t[0])-1]].find(c=>c!==t[1]);}
+// Inspect legal continuations without changing the current rail or its history.
+function canFinish(row){
+ const target=rails[index].goal.join('');
+ const queue=[row],seen=new Set([row.join('')]);
+ for(const tiles of queue){
+  if(tiles.join('')===target)return true;
+  const add=next=>{
+   const key=next.join('');
+   if(!seen.has(key)){seen.add(key);queue.push(next);}
+  };
+  for(const end of [0,tiles.length-1]){
+   const next=tiles.slice();next[end]=other(tiles[end]);add(next);
+  }
+  for(let i=0;i<tiles.length-1;i++){
+   if(tiles[i][1]!==tiles[i+1][1])continue;
+   const next=tiles.slice();next[i]=other(tiles[i+1]);next[i+1]=other(tiles[i]);add(next);
+  }
+ }
+ return false;
+}
 function step(kind,i){
  const s=states[index],r=[...s.row];
  let msg;
@@ -51,6 +73,7 @@ function paint(id,row){
  rack.innerHTML=row.map(t=>'<li class="tile" data-face="'+t[1]+'" aria-label="Label '+t[0]+' shows '+t[1]+'"><b>'+t[1]+'</b><em>Label '+t[0]+'</em></li>').join('');
 }
 function render(msg=''){
+ by('route-result').textContent='';
  const r=rails[index],s=states[index],row=s.row;
  pick.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
  by('heading').textContent=r.name;by('hint-text').textContent=r.hint;by('count').textContent=s.steps.length+' moves';
@@ -76,5 +99,9 @@ function restore(reset){
 }
 by('left').onclick=()=>step('turn',0);by('right').onclick=()=>step('turn',states[index].row.length-1);
 by('undo').onclick=()=>restore(false);by('reset').onclick=()=>restore(true);
+by('route-check').onclick=()=>{
+ const s=states[index], result=by('route-result');
+ result.textContent=canFinish(s.row)?'The target is still reachable.':'Dead end. Try Undo or Reset.';
+};
 makeTrades();render();
 </script></body></html>
