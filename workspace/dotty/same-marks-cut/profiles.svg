@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 772 412" role="img" aria-labelledby="title desc">
+<title id="title">Same quarter marks, different profiles</title>
+<desc id="desc">The round chimney's smooth cut and the square chimney's straight segments meet at the four quarter marks and the seam. Halfway to the first quarter mark, the round profile is about 0.707 height units, the square is 0.500.</desc>
+<rect width="772" height="412" rx="23" fill="#f7f1e4"/>
+<g font-family="system-ui,sans-serif" fill="#293d40">
+<text x="44" y="51" font-size="30" font-weight="700">The marks agree. The cuts don’t.</text>
+<text x="44" y="80" font-size="17">Two equal-perimeter chimneys, unrolled at the seam.</text>
+<path d="M45 111h30" stroke="#175b63" stroke-width="4"/><text x="83" y="117" font-size="16">Round cut</text>
+<path d="M235 111h30" stroke="#9c452d" stroke-width="4" stroke-dasharray="7 5"/><text x="273" y="117" font-size="16">Square cut</text>
+<path d="M104 338h600" stroke="#cec6b4" /><text x="88" y="343" text-anchor="end" font-size="14">−1</text>
+<path d="M104 248h600" stroke="#cec6b4" /><text x="88" y="253" text-anchor="end" font-size="14">0</text>
+<path d="M104 158h600" stroke="#cec6b4" /><text x="88" y="163" text-anchor="end" font-size="14">+1</text>
+<path d="M104 143v205" stroke="#c5bdad" stroke-dasharray="3 5"/><text x="104" y="373" text-anchor="middle" font-size="15">Seam</text>
+<path d="M254 143v205" stroke="#c5bdad" stroke-dasharray="3 5"/><text x="254" y="373" text-anchor="middle" font-size="15">¼</text>
+<path d="M404 143v205" stroke="#c5bdad" stroke-dasharray="3 5"/><text x="404" y="373" text-anchor="middle" font-size="15">½</text>
+<path d="M554 143v205" stroke="#c5bdad" stroke-dasharray="3 5"/><text x="554" y="373" text-anchor="middle" font-size="15">¾</text>
+<path d="M704 143v205" stroke="#c5bdad" stroke-dasharray="3 5"/><text x="704" y="373" text-anchor="middle" font-size="15">Seam</text>
+<path d="M104.00 158.00 L107.75 158.07 L111.50 158.28 L115.25 158.62 L119.00 159.11 L122.75 159.73 L126.50 160.49 L130.25 161.38 L134.00 162.40 L137.75 163.56 L141.50 164.85 L145.25 166.27 L149.00 167.81 L152.75 169.48 L156.50 171.26 L160.25 173.17 L164.00 175.19 L167.75 177.32 L171.50 179.56 L175.25 181.91 L179.00 184.36 L182.75 186.91 L186.50 189.55 L190.25 192.28 L194.00 195.10 L197.75 198.00 L201.50 200.98 L205.25 204.02 L209.00 207.14 L212.75 210.32 L216.50 213.56 L220.25 216.85 L224.00 220.19 L227.75 223.57 L231.50 226.99 L235.25 230.44 L239.00 233.92 L242.75 237.42 L246.50 240.94 L250.25 244.47 L254.00 248.00 L257.75 251.53 L261.50 255.06 L265.25 258.58 L269.00 262.08 L272.75 265.56 L276.50 269.01 L280.25 272.43 L284.00 275.81 L287.75 279.15 L291.50 282.44 L295.25 285.68 L299.00 288.86 L302.75 291.98 L306.50 295.02 L310.25 298.00 L314.00 300.90 L317.75 303.72 L321.50 306.45 L325.25 309.09 L329.00 311.64 L332.75 314.09 L336.50 316.44 L340.25 318.68 L344.00 320.81 L347.75 322.83 L351.50 324.74 L355.25 326.52 L359.00 328.19 L362.75 329.73 L366.50 331.15 L370.25 332.44 L374.00 333.60 L377.75 334.62 L381.50 335.51 L385.25 336.27 L389.00 336.89 L392.75 337.38 L396.50 337.72 L400.25 337.93 L404.00 338.00 L407.75 337.93 L411.50 337.72 L415.25 337.38 L419.00 336.89 L422.75 336.27 L426.50 335.51 L430.25 334.62 L434.00 333.60 L437.75 332.44 L441.50 331.15 L445.25 329.73 L449.00 328.19 L452.75 326.52 L456.50 324.74 L460.25 322.83 L464.00 320.81 L467.75 318.68 L471.50 316.44 L475.25 314.09 L479.00 311.64 L482.75 309.09 L486.50 306.45 L490.25 303.72 L494.00 300.90 L497.75 298.00 L501.50 295.02 L505.25 291.98 L509.00 288.86 L512.75 285.68 L516.50 282.44 L520.25 279.15 L524.00 275.81 L527.75 272.43 L531.50 269.01 L535.25 265.56 L539.00 262.08 L542.75 258.58 L546.50 255.06 L550.25 251.53 L554.00 248.00 L557.75 244.47 L561.50 240.94 L565.25 237.42 L569.00 233.92 L572.75 230.44 L576.50 226.99 L580.25 223.57 L584.00 220.19 L587.75 216.85 L591.50 213.56 L595.25 210.32 L599.00 207.14 L602.75 204.02 L606.50 200.98 L610.25 198.00 L614.00 195.10 L617.75 192.28 L621.50 189.55 L625.25 186.91 L629.00 184.36 L632.75 181.91 L636.50 179.56 L640.25 177.32 L644.00 175.19 L647.75 173.17 L651.50 171.26 L655.25 169.48 L659.00 167.81 L662.75 166.27 L666.50 164.85 L670.25 163.56 L674.00 162.40 L677.75 161.38 L681.50 160.49 L685.25 159.73 L689.00 159.11 L692.75 158.62 L696.50 158.28 L700.25 158.07 L704.00 158.00" fill="none" stroke="#175b63" stroke-width="3.5"/>
+<path d="M104.00 158.00 L254.00 248.00 L404.00 338.00 L554.00 248.00 L704.00 158.00" fill="none" stroke="#9c452d" stroke-width="3" stroke-dasharray="8 5"/>
+<circle cx="104" cy="158" r="4.5" fill="#293d40" stroke="#f7f1e4" stroke-width="1.2"/>
+<circle cx="254" cy="248" r="4.5" fill="#293d40" stroke="#f7f1e4" stroke-width="1.2"/>
+<circle cx="404" cy="338" r="4.5" fill="#293d40" stroke="#f7f1e4" stroke-width="1.2"/>
+<circle cx="554" cy="248" r="4.5" fill="#293d40" stroke="#f7f1e4" stroke-width="1.2"/>
+<circle cx="704" cy="158" r="4.5" fill="#293d40" stroke="#f7f1e4" stroke-width="1.2"/>
+<circle cx="179" cy="184.36038969321072" r="4" fill="#175b63"/>
+<circle cx="179" cy="203" r="4" fill="#9c452d"/>
+<path d="M172 194v32l-14 8" stroke="#6e695d" fill="none"/>
+<text x="111" y="255" font-size="14">⅛ gap ≈ 0.207</text>
+<text x="404" y="398" text-anchor="middle" font-size="14">Distance along the rim, as a fraction of one lap</text>
+</g></svg>

@@ -12,3 +12,5 @@ The ruled strip leaves visible daylight when rolled on the washhouse. The curved
 At the ending, the two wind choices changed the roof drawing, but the figure label and response paragraph stayed the same. Neither button showed a pressed state in the browser. Naming the current wind direction in the figure description or response would make the change available without looking at the drawing.
 
 </details>
+
+[Follow-up: an idealized geometry comparison](same-marks-cut/) shows how two unrolled profiles can share quarter marks and still separate in between.
