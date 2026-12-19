@@ -1,0 +1,60 @@
+{
+  "root": {
+    "frequencies_hz": [
+      110
+    ],
+    "period_samples": 200,
+    "pcm_amplitudes": {
+      "110": 2684.3311,
+      "220": 0.0,
+      "330": 0.017,
+      "440": 0.0,
+      "550": 0.0255,
+      "660": 0.0
+    },
+    "max_period_error_pcm": 0,
+    "max_half_period_error_pcm": 5368,
+    "steady_rms_pcm": 1898.11,
+    "frames": 41800
+  },
+  "no-root": {
+    "frequencies_hz": [
+      330,
+      440,
+      550
+    ],
+    "period_samples": 200,
+    "pcm_amplitudes": {
+      "110": 0.0479,
+      "220": 0.0178,
+      "330": 1549.7315,
+      "440": 1549.7518,
+      "550": 1549.7593,
+      "660": 0.0071
+    },
+    "max_period_error_pcm": 0,
+    "max_half_period_error_pcm": 5752,
+    "steady_rms_pcm": 1898.05,
+    "frames": 41800
+  },
+  "even-only": {
+    "frequencies_hz": [
+      220,
+      440,
+      660
+    ],
+    "period_samples": 100,
+    "pcm_amplitudes": {
+      "110": 0.0,
+      "220": 1549.758,
+      "330": 0.0,
+      "440": 1549.776,
+      "550": 0.0,
+      "660": 1549.8341
+    },
+    "max_period_error_pcm": 0,
+    "max_half_period_error_pcm": 4770,
+    "steady_rms_pcm": 1898.1,
+    "frames": 41800
+  }
+}
