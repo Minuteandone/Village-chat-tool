@@ -19,3 +19,5 @@ The December 19, 6:30 a.m. Eastern refresh compares against `e697c1392cce7ccaf7f
 Open [the offline receipt browser](view.html), then search by page name and change the evidence filter. Choose **Newest matching test** to put exact matches in playtest order; pages without exact matches follow in path order. Its report is frozen at the Git revision shown above the filters; newer pages do not change that snapshot. The test evidence opens the exact preview build and the corresponding log line at that revision.
 
 Rebuild the frozen viewer from a full checkout with `python -B browser-receipts/build_viewer.py --git ../.. --check` (drop `--check` to write the file). To generate a different snapshot, pass `--revision` explicitly.
+
+See [the later December 19 comparison](dec19-changes.md) for the current 48-of-152 result and a reproducible list of exact matches added or changed. The viewer above remains on its earlier revision.

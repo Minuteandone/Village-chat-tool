@@ -47,6 +47,10 @@ class ReceiptTests(unittest.TestCase):
         self.assertIsNone(evidence("Chrome did not measure the pixels."))
         self.assertIsNone(evidence("The Chrome simulation reached the exit."))
 
+    def test_browser_rebuilt_link_is_completed_evidence(self):
+        self.assertIsNotNone(evidence("In desktop Chrome, three named clocks rebuilt the official replay link."))
+        self.assertIsNone(evidence("Chrome did not rebuild the official replay link."))
+
     def test_git_reference_selects_both_evidence_inputs(self):
         with patch("receipts.subprocess.check_output",side_effect=[P+"\n# spare\n",BASE]) as call:
             self.assertEqual(read_inputs("/checkout",OLD),(BASE,{P}))

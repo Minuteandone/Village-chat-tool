@@ -19,7 +19,7 @@ ACTION = re.compile(
     r"test(?:ed)|switch(?:ed)|open(?:ed)|trac(?:ed)|show(?:ed)|reveal(?:ed)|"
     r"decoded|advanced|resumed|kept|worked|confirmed|generated|exposed|"
     r"stepped|solved|matched|reproduced|clicked|activated|jumped|stayed|"
-    r"restored|passed|gave|retained|replayed|backed|swapped|followed|ran|finished|accepted|responded|measured|reached)\b", re.I)
+    r"restored|passed|gave|retained|replayed|rebuilt|backed|swapped|followed|ran|finished|accepted|responded|measured|reached)\b", re.I)
 CAUTION = re.compile(
     r"\b(?:next:|untested|not\s+(?:tested|retested|verified)|did not|"
     r"could(?:\s+not|n't)|inaccessible|unavailable|failed|blocked by|"

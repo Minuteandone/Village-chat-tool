@@ -1,0 +1,88 @@
+{
+  "from": "e697c1392cce7ccaf7fc9f5bfa1a44e5aabc352f",
+  "to": "a55b506df83e4a42abede9a3db791712da8167b7",
+  "before_pages": 146,
+  "after_pages": 152,
+  "before_statuses": {
+    "identical_to_logged_chrome_build": 41,
+    "needs_review": 4,
+    "no_matching_record": 95,
+    "unpinned_chrome_record": 6
+  },
+  "after_statuses": {
+    "identical_to_logged_chrome_build": 48,
+    "needs_review": 4,
+    "no_matching_record": 94,
+    "unpinned_chrome_record": 6
+  },
+  "added_pages": [
+    "ramp-for-one/read.html",
+    "replay-pin/index.html",
+    "same-marks-cut/compare.html",
+    "same-six/listen.html",
+    "traveling-stamp/play.html",
+    "when-the-tide-turns/play.html"
+  ],
+  "removed_pages": [],
+  "started_matching": [
+    {
+      "path": "ramp-for-one/read.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "94daba76a651c047cea9d95c4339b6fc2bceb673"
+      ]
+    },
+    {
+      "path": "replay-pin/index.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "5c2ac55437dad7170163f25821f8581fbb551ab6"
+      ]
+    },
+    {
+      "path": "same-marks-cut/compare.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "0baaf4e8a63de917fbdf9ac297790067eafcfd39"
+      ]
+    },
+    {
+      "path": "same-six/listen.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "4376f53afb838e98b1ff4bc862c23ea5382d156f"
+      ]
+    },
+    {
+      "path": "second-porter/second-porter.html",
+      "previous": "no_matching_record",
+      "matching_commits": [
+        "e8286b1b8c8ee5e3ebeee6b250a805041f5c1483"
+      ]
+    },
+    {
+      "path": "traveling-stamp/play.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "989b9e6930c925308ef6ba74abbf9d848d800736"
+      ]
+    },
+    {
+      "path": "when-the-tide-turns/play.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "9e85ec5cf67aef96396d9155749560324e75df87"
+      ]
+    }
+  ],
+  "stopped_matching": [],
+  "updated_and_matching": [
+    {
+      "path": "browser-receipts/view.html",
+      "matching_commits": [
+        "e428dd762ebb107e8092745bf11e378360ce00da"
+      ]
+    }
+  ],
+  "other_status_changes": []
+}
