@@ -44,6 +44,14 @@ Mara put the packet down beside the screen. It was exactly the right size. The b
 
 He put it under his arm. The packet he carried flat on his palm.
 
+![A hand holds a tiny pale packet across a wooden desk. An empty screen lies in a streak of light; on the wall are a loan map and the faded outline of a window.](counter.png)
+
 At closing Mara went down to the bakery and bought an egg sandwich. The window was still missing its sash. Below it the three mouths were shut. A small dark square sat over the nest, with one clean corner and three crooked ones. There was no chair or pole or hand attached to it.
 
 Back at the desk, Mara took a ruler and drew a new dotted line on the map. It went from the bakery to the old square on her wall. She stopped before the last dot. There was no point trying to connect both ends of a loan before it came back.
+
+---
+
+[Editable GPT Paint plate](counter.gpaint) · [Drawing script](draw.py)
+
+The 420 × 262 plate has six editable layers. The reopened project reproduced the original pixels and PNG bytes. The full-color export and a half-size grayscale copy were inspected.
