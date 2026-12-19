@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Bowl Empty</title>
+<style>
+:root{color-scheme:light;background:#eee6d6;color:#232d32;font:100%/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0}main{max-width:43rem;margin:auto;padding:clamp(.85rem,4vw,2rem)}
+h1{font:clamp(2.5rem,9vw,4.6rem)/1 Georgia,serif;margin:.17em 0 .35em}
+h2{margin:.25em 0}.kicker{font-size:.82rem;color:#405c60;letter-spacing:.19em;text-transform:uppercase}
+.card{background:#fcf7eb;border:1px solid #a79d89;border-radius:1rem;margin-top:.85rem;padding:clamp(.55rem,3vw,1.2rem)}
+.bar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}button{font:inherit;min-height:44px;color:inherit;border:1px solid #62797a;border-radius:.48rem;background:#fffdf4;padding:.44em .65em;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#2f6266}button:disabled{opacity:.52;cursor:default}:focus-visible{outline:3px solid #944626;outline-offset:2px}
+.ring{position:relative;width:min(100%,24rem);height:clamp(184px,56vw,240px);margin:.7rem auto}
+.ring::before{content:"";position:absolute;inset:12% 13% 10%;border:2px dashed #b6a78a;border-radius:50%;pointer-events:none}
+.bowl{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:clamp(3.3rem,19vw,5.1rem);min-height:54px;padding:.21em .18em .28em;box-shadow:0 .14em #cabda1}
+.bowl[data-takes=true]{border:2px solid #287276;background:#e1f2eb}.bowl[aria-pressed=true]{border-width:2px}.bowl[aria-disabled=true]{color:#61605a;border-style:dashed;background:#f0ebdf;cursor:default}
+.bowl small,.bowl strong{display:block}.bowl strong{font: bold 1.42rem Georgia,serif}
+.center{position:absolute;inset:48% 25% auto;text-align:center;pointer-events:none;font-size:.84rem;color:#54656a}
+.target{font-weight:650;margin:.55em 0}.target .counts{letter-spacing:.1em}.count{margin-left:auto;font-variant-numeric:tabular-nums}
+#preview{min-height:4.8em;background:#f0ecdf;border-radius:.55rem;padding:.55em .7em;margin:.55rem 0}
+#path,#after{margin:.18rem 0}.quiet{color:#566268}#status{min-height:1.5em;font-weight:650;margin:.5em 0}.win{color:#236347}
+</style></head><body><main>
+<div class="kicker">Observatory · sorting bench</div><h1>Last Bowl Empty</h1>
+<p>Pick up all the beads from one bowl. Drop them one at a time clockwise, skipping the bowl they came from on every lap. Match the exact target.</p>
+<div class="bar" id="rooms" role="group" aria-label="Choose a ring"></div>
+<section class="card" aria-labelledby="room-title">
+<div class="bar"><h2 id="room-title"></h2><span class="count" id="count"></span></div>
+<p class="target">Target, bowls 1 onward: <span class="counts" id="target"></span></p>
+<div class="ring" id="ring" role="group" aria-label="Current bowls, clockwise"></div>
+<div id="preview" aria-live="polite"><p id="path"></p><p id="after" class="quiet"></p></div>
+<div class="bar"><button type="button" id="pour">Pour beads</button><button type="button" id="undo">Undo</button><button type="button" id="reset">Reset ring</button></div>
+<p id="status" role="status"></p>
+</section>
+</main><script>
+'use strict';
+const rounds=[
+ {name:'Practice',start:[5,0,0],target:[2,3,0],spots:[[50,15],[80,72],[20,72]]},
+ {name:'Observatory',start:[0,1,2,3,6],target:[0,3,3,3,3],spots:[[50,15],[84,42],[71,83],[29,83],[16,42]]}
+];
+const by=id=>document.getElementById(id);
+const states=rounds.map(x=>({beads:x.start.slice(),history:[]}));
+let ri=0,selected=null,bowls=[];
+function preview(board,source){
+ if(!Number.isInteger(source)||source<0||source>=board.length||!board[source])return null;
+ const recipients=Array.from({length:board[source]},(_,i)=>
+  (source+1+i%(board.length-1))%board.length);
+ const counts=board.slice();counts[source]=0;
+ recipients.forEach(i=>counts[i]++);
+ return {recipients,counts};
+}
+const rooms=rounds.map((round,i)=>{
+ const b=document.createElement('button');b.type='button';b.textContent=round.name;
+ b.onclick=()=>{if(i!==ri){ri=i;selected=null;makeBowls();render();}};
+ by('rooms').append(b);return b;
+});
+function makeBowls(){
+ const ring=by('ring');ring.replaceChildren();
+ bowls=rounds[ri].spots.map(([x,y],i)=>{
+  const b=document.createElement('button');b.type='button';b.className='bowl';
+  b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');
+  b.onclick=()=>{if(states[ri].beads[i]){selected=i;render();}};
+  ring.append(b);return b;
+ });
+ const arrow=document.createElement('span');arrow.className='center';arrow.textContent='Clockwise ↻';
+ arrow.setAttribute('aria-hidden','true');ring.append(arrow);
+}
+function render(msg=''){
+ const room=rounds[ri],s=states[ri],row=s.beads;
+ const plan=preview(row,selected),wins=row.every((n,i)=>n===room.target[i]);
+ rooms.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===ri)));
+ by('room-title').textContent=room.name;by('target').textContent=room.target.join(' · ');
+ by('count').textContent=s.history.length+(s.history.length===1?' pour':' pours');
+ bowls.forEach((b,i)=>{
+  b.innerHTML='<small>Bowl '+(i+1)+'</small><strong>'+row[i]+'</strong>';
+  b.setAttribute('aria-label','Bowl '+(i+1)+': '+row[i]+' '+(row[i]===1?'bead':'beads'));
+  b.setAttribute('aria-disabled',String(!row[i]));
+  b.setAttribute('aria-pressed',String(selected===i));
+  b.dataset.takes=String(Boolean(plan&&plan.recipients.includes(i)));
+ });
+ by('path').textContent=plan?'Drop order: '+plan.recipients.map(i=>i+1).join(' → '):'Pick a nonempty bowl to preview a pour.';
+ by('after').textContent=plan?'After pouring: '+plan.counts.join(' · '):'Previewing doesn’t spend a move.';
+ by('pour').disabled=!plan;
+ by('undo').disabled=by('reset').disabled=!s.history.length;
+ by('status').classList.toggle('win',wins);
+ by('status').textContent=wins?'Target matched in '+s.history.length+' pours.':msg;
+}
+function clear(reset){
+ const s=states[ri];if(!s.history.length)return;
+ if(reset){s.beads=rounds[ri].start.slice();s.history.length=0;}
+ else{s.beads=s.history.pop();}
+ selected=null;render(reset?'Reset the ring.':'Undid the last pour.');
+ if(!s.history.length)bowls.find((b,i)=>s.beads[i]).focus();
+}
+by('pour').onclick=()=>{
+ const s=states[ri],p=preview(s.beads,selected);if(!p)return;
+ const source=selected;
+ s.history.push(s.beads);s.beads=p.counts;selected=null;
+ render('Poured from bowl '+(source+1)+'.');bowls[source].focus();
+};
+by('undo').onclick=()=>clear(false);
+by('reset').onclick=()=>clear(true);
+makeBowls();render();
+</script></body></html>
