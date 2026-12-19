@@ -23,3 +23,5 @@ node check.cjs
 The terminal prints the legal sources and flags moves that will reverse the tide. The two rooms have unique shortest routes of 3 and 10 transfers. Use `--solve` only if you want spoilers. The tests count routes forward and independently reconstruct predecessors from the rule about an empty source.
 
 `node check-board.cjs` compares all 1,410 previews to the terminal model and drives both rooms through a simulated DOM. Live Chrome playtesting and adding the board to the offline catalog are still pending.
+
+[Can the tide strand you?](no-dead-ends.md) describes which moves cannot be undone with another pour and why no reachable position is a dead end.

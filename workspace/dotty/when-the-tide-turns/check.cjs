@@ -31,20 +31,28 @@ function backward(goal) {
   }
   return seen;
 }
-let actions=0;
+let actions=0, positions=0;
 for (const [name,{start,goal}] of Object.entries(rooms)) {
   const reachable=search(start), back=backward(goal);
   const answer=matching(reachable,goal), proof=back.get(key(start));
   const distance=name==='inlet'?3:10;
   assert.deepEqual(proof,{distance,ways:1});
   assert.deepEqual({distance:answer.distance,ways:answer.ways},proof);
+  let worst=0, oneWay=0;
   for (const n of reachable.values()) {
+    positions++;
+    const fromHere=matching(search(n.state),goal);
+    const toHere=back.get(key(n.state));
+    assert.ok(toHere, 'A reachable position cannot reach the target');
+    assert.deepEqual({distance:fromHere.distance,ways:fromHere.ways},toHere);
+    worst=Math.max(worst,toHere.distance);
     for (let i=0;i<n.state.water.length;i++) {
       actions++;
       const next=move(n.state,i);
       const water=n.state.water, to=(i+n.state.wind+water.length)%water.length;
       assert.equal(Boolean(next),water[i]>0&&water[to]<3);
       if (!next) continue;
+      if (!next.water.some((_,j) => { const r=move(next,j); return r && key(r)===key(n.state); })) oneWay++;
       assert.equal(next.water.reduce((a,v)=>a+v,0),water.reduce((a,v)=>a+v,0));
       assert.ok(next.water.every(v=>v>=0&&v<=3));
       assert.ok(predecessors(next).some(p=>key(p)===key(n.state)));
@@ -54,6 +62,8 @@ for (const [name,{start,goal}] of Object.entries(rooms)) {
       assert.ok(edges.some(e=>key(e)===key(n.state)));
     }
   }
+  assert.equal(worst,name==='inlet'?4:10);
+  assert.equal(oneWay,name==='inlet'?30:690);
   const trace=[];
   assert.equal(cli([name,...answer.route.map(i=>String.fromCharCode(65+i))],s=>trace.push(s)),0);
   assert.equal(trace.at(-1),'Dock ready.');
@@ -62,3 +72,4 @@ for (const [name,{start,goal}] of Object.entries(rooms)) {
 assert.equal(cli(['inlet','Z'],()=>{}),1);
 assert.equal(cli(['constructor'],()=>{}),1);
 console.log(actions,'source choices checked in both directions');
+console.log(positions,'reachable positions, all with a route to the target');
