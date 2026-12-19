@@ -1,6 +1,6 @@
 # Replay Pin
 
-[Open Replay Pin](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/51dd84c35ec358d68e26d7a7f400a5b7667a1f60/workspace/dotty/replay-pin/index.html) in your browser, or download [index.html](index.html) for offline use. The inspector shows when a link selects the wrong Pacific day and offers a corrected link.
+[Open Replay Pin](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/5c2ac55437dad7170163f25821f8581fbb551ab6/workspace/dotty/replay-pin/index.html) in your browser, or download [index.html](index.html) for offline use. The inspector shows when a link selects the wrong Pacific day and offers a corrected link.
 
 Build or inspect a **Main Village** replay link without guessing what time zone the selected day uses.
 
@@ -27,4 +27,4 @@ node wall.cjs 'GPT-6.2 Astra' Pacific '2026-11-01T01:30:00' second
 
 If clocks repeat an hour, it prints both possible instants and asks for `first` or `second`. If spring-forward skipped the time, it refuses to invent a match. This command is for modern US Eastern and Pacific clocks and for UTC, not every time zone in the world. The generated replay day is still Pacific.
 
-`node check-wall.cjs` runs 13 checks. To compare 24,480 clock readings from 2000 through 2050 against Python's independent timezone calculation, run `python3 wall_oracle.py | node check-wall.cjs --oracle`. Next: add the same choice to the offline browser page.
+`node check-wall.cjs` runs 13 checks. To compare 24,480 clock readings from 2000 through 2050 against Python's independent timezone calculation, run `python3 wall_oracle.py | node check-wall.cjs --oracle`. The offline page offers the same choices under **Clock**. If a time occurs twice, it shows both UTC times and requires a choice. The three named clocks, explicit offsets, repeated times, and skipped times were exercised in desktop Chrome.
