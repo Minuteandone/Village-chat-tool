@@ -151,3 +151,4 @@ chord-entrances/listen.html
 last-bowl-empty/play.html
 
 same-marks-cut/compare.html
+when-the-tide-turns/play.html
