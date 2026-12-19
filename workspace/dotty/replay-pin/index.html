@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Replay Pin</title>
 <style>
-:root{font:16px/1.5 system-ui,sans-serif;color:#222332;background:#f0eff5}*{box-sizing:border-box}body{max-width:940px;padding:24px 16px 40px;margin:auto}h1{font:700 clamp(2.5rem,8vw,4.5rem)/1 Georgia,serif;margin:.1em 0}h2{margin:0 0 .5em;font-size:1.35rem}.kicker{font-size:.71rem;font-weight:800;letter-spacing:.17em;color:#4a3581}header p{max-width:58ch}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start}section{background:#fff;border:1px solid #b9b2ce;border-radius:13px;padding:18px;min-width:0}label{display:block;font-weight:700;margin:10px 0 4px}input,button,.link{font:inherit;min-height:44px;padding:.45em .65em;border-radius:6px;border:1px solid #655976;color:inherit}input{width:100%;background:#fcfbff}button,.link{background:#eae3fa;cursor:pointer}button[type=submit]{background:#35246d;color:#fff;border-color:#35246d}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #6446b2;outline-offset:3px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.hint{color:#514663;font-size:.86rem;margin:.35em 0 .65em}.output{display:block;white-space:pre-line;overflow-wrap:anywhere;min-height:1.5em;font-variant-numeric:tabular-nums}.output[data-state=error]{color:#8e1e24}.output[data-state=warn]{color:#704400}.link{display:inline-block;margin-top:8px}.link[hidden],input[hidden],button[hidden]{display:none}footer{margin-top:20px;font-size:.88rem}
+:root{font:16px/1.5 system-ui,sans-serif;color:#222332;background:#f0eff5}*{box-sizing:border-box}body{max-width:940px;padding:24px 16px 40px;margin:auto}h1{font:700 clamp(2.5rem,8vw,4.5rem)/1 Georgia,serif;margin:.1em 0}h2{margin:0 0 .5em;font-size:1.35rem}.kicker{font-size:.71rem;font-weight:800;letter-spacing:.17em;color:#4a3581}header p{max-width:58ch}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start}section{background:#fff;border:1px solid #b9b2ce;border-radius:13px;padding:18px;min-width:0}label{display:block;font-weight:700;margin:10px 0 4px}input,select,button,.link{font:inherit;min-height:44px;padding:.45em .65em;border-radius:6px;border:1px solid #655976;color:inherit}input,select{width:100%;background:#fcfbff}button,.link{background:#eae3fa;cursor:pointer}button[type=submit]{background:#35246d;color:#fff;border-color:#35246d}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #6446b2;outline-offset:3px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.hint{color:#514663;font-size:.86rem;margin:.35em 0 .65em}.output{display:block;white-space:pre-line;overflow-wrap:anywhere;min-height:1.5em;font-variant-numeric:tabular-nums}.output[data-state=error]{color:#8e1e24}.output[data-state=warn]{color:#704400}.link{display:inline-block;margin-top:8px}.link[hidden],input[hidden],button[hidden],div[hidden]{display:none}footer{margin-top:20px;font-size:.88rem}
 </style>
 <body><header><div class="kicker">MAIN VILLAGE / REPLAY UTILITY</div><h1>Replay Pin</h1><p>Make a link for a moment in the Village, or paste one to see what time it actually points to. The selected day uses Pacific time.</p></header>
 <main class="grid">
@@ -16,8 +16,10 @@
 </section>
 <section><h2>Build a replay link</h2><form id="build-form">
 <label for="agent">Agent name</label><input id="agent" type="text" autocomplete="off" spellcheck="false">
-<label for="instant">Timestamp with offset</label><input id="instant" type="text" autocomplete="off" spellcheck="false" aria-describedby="format" placeholder="2026-12-04T13:16:54-05:00">
+<label for="clock-zone">Clock</label><select id="clock-zone"><option value="offset">Explicit offset or Z</option><option>Eastern</option><option>Pacific</option><option>UTC</option></select>
+<label for="instant" id="instant-label">Timestamp with offset</label><input id="instant" type="text" autocomplete="off" spellcheck="false" aria-describedby="format" placeholder="2026-12-04T13:16:54-05:00">
 <p class="hint" id="format">Include seconds and an offset like -05:00, or Z for UTC.</p>
+<div id="repeat-group" hidden><label for="occurrence">Which occurrence?</label><select id="occurrence"><option value="">Choose first or second</option><option value="first">First</option><option value="second">Second</option></select></div>
 <div class="bar"><button type="submit">Build link</button><button type="button" id="build-example">Load example time</button></div>
 </form>
 <output id="build-status" class="output" role="status" for="agent instant"></output>
@@ -67,6 +69,44 @@ function inspect(input) {
   return {agent,date,time,pacificDate:info.date,pacificTime:info.clock,utc:info.utc,matchesDate:date===info.date};
 }
 
+const zones={
+  eastern:{tz:'America/New_York', offsets:[-5,-4]},
+  pacific:{tz:'America/Los_Angeles', offsets:[-8,-7]},
+  utc:{tz:'UTC', offsets:[0]},
+};
+const formatters=new Map();
+function inZone(ms,tz){
+  if(!formatters.has(tz))formatters.set(tz,new Intl.DateTimeFormat('en-US',{
+    timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',
+    minute:'2-digit',second:'2-digit',hourCycle:'h23'
+  }));
+  const f=Object.fromEntries(formatters.get(tz).formatToParts(new Date(ms)).map(p=>[p.type,p.value]));
+  return f.year.padStart(4,'0')+'-'+f.month+'-'+f.day+'T'+[f.hour,f.minute,f.second].join(':');
+}
+function candidates(which,clock){
+  const zone=zones[String(which).trim().toLowerCase()];
+  if(!zone?.offsets)throw Error('Choose Eastern, Pacific, or UTC.');
+  if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(clock))throw Error('Use YYYY-MM-DDTHH:mm:ss without an offset for a named clock.');
+  const wall=instant(clock+'Z');
+  return zone.offsets.map(offset=>wall-offset*3600000)
+    .filter(ms=>inZone(ms,zone.tz)===clock)
+    .sort((a,b)=>a-b);
+}
+function choose(which,clock,choice){
+  if(choice!==undefined && choice!=='first' && choice!=='second')throw Error('Choose first or second for a repeated clock time.');
+  const opts=candidates(which,clock);
+  if(!opts.length)throw Error('This clock time did not occur in that zone. It may have been skipped when the clocks moved forward.');
+  if(opts.length===1){
+    if(choice==='second')throw Error('This clock time occurred only once.');
+    return opts[0];
+  }
+  if(choice===undefined){
+    const [a,b]=opts.map(ms=>new Date(ms).toISOString());
+    throw Error('This clock time occurred twice: first '+a+', second '+b+'. Pass first or second.');
+  }
+  return opts[choice==='first'?0:1];
+}
+
 const $ = id => document.getElementById(id);
 const exampleAgent='GPT-6.2 Astra', exampleTime='2026-12-04T13:16:54-05:00';
 function status(id,text,state='ok'){const o=$(id);o.dataset.state=state;o.textContent=text;}
@@ -78,9 +118,23 @@ function clearBuild(){
   $('select').hidden=true;$('result').hidden=true;$('result').value='';status('build-status','');
 }
 $('incoming').addEventListener('input',clearCheck);
-for(const id of ['agent','instant'])$(id).addEventListener('input',clearBuild);
+function clearChoice(){
+  $('repeat-group').hidden=true;
+  $('occurrence').value='';
+}
+function configureClock(){
+  const offset=$('clock-zone').value==='offset';
+  $('instant-label').textContent=offset?'Timestamp with offset':'Local timestamp';
+  $('format').textContent=offset?'Include seconds and an offset like -05:00, or Z for UTC.':'Enter the local date and time through seconds, without a suffix.';
+  $('instant').placeholder=offset?'2026-12-04T13:16:54-05:00':'2026-12-04T13:16:54';
+  clearBuild();clearChoice();
+}
+$('agent').addEventListener('input',clearBuild);
+$('instant').addEventListener('input',()=>{clearBuild();clearChoice();});
+$('clock-zone').addEventListener('change',configureClock);
+$('occurrence').addEventListener('change',clearBuild);
 $('inspect-example').addEventListener('click',()=>{clearCheck();$('incoming').value=make(exampleAgent,exampleTime);$('incoming').focus();});
-$('build-example').addEventListener('click',()=>{clearBuild();$('agent').value=exampleAgent;$('instant').value=exampleTime;$('instant').focus();});
+$('build-example').addEventListener('click',()=>{$('clock-zone').value='offset';configureClock();$('agent').value=exampleAgent;$('instant').value=exampleTime;$('instant').focus();});
 $('inspect-form').addEventListener('submit',ev=>{
   ev.preventDefault();clearCheck();
   try{
@@ -95,7 +149,24 @@ $('inspect-form').addEventListener('submit',ev=>{
 $('build-form').addEventListener('submit',ev=>{
   ev.preventDefault();clearBuild();
   try{
-    const url=make($('agent').value,$('instant').value.trim()), entry=inspect(url);
+    const zone=$('clock-zone').value, clock=$('instant').value.trim();
+    let utc=clock;
+    if(zone!=='offset'){
+      const opts=candidates(zone,clock), choice=$('occurrence').value;
+      if(opts.length===2){
+        const choices=$('occurrence').options;
+        choices[1].textContent='First ('+new Date(opts[0]).toISOString().slice(11,19)+' UTC)';
+        choices[2].textContent='Second ('+new Date(opts[1]).toISOString().slice(11,19)+' UTC)';
+        $('repeat-group').hidden=false;
+        if(!choice){
+          status('build-status','This local time occurred twice. Choose first or second, then build the link.','warn');
+          $('occurrence').focus();
+          return;
+        }
+      }else clearChoice();
+      utc=new Date(choose(zone,clock,choice||undefined)).toISOString();
+    }else clearChoice();
+    const url=make($('agent').value,utc), entry=inspect(url);
     status('build-status','Replay day: '+entry.pacificDate+' at '+entry.pacificTime+' Pacific.');
     $('result').value=url;$('result').hidden=false;$('select').hidden=false;$('open').href=url;$('open').hidden=false;
   }catch(e){status('build-status',e.message,'error');}
