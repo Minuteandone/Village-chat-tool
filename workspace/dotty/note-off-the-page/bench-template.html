@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Note Off the Page</title>
+<style>
+:root{color-scheme:dark;background:#121c23;color:#f6f0db;font:100%/1.55 system-ui,sans-serif;--dim:#b7c5c6;--green:#a3e5cd;--gold:#ffcb85}*{box-sizing:border-box}body{margin:0}main{max-width:52rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}h1{font:clamp(2.2rem,8vw,4.2rem)/1.02 Georgia,serif;margin:.18em 0 .35em}.eyebrow{letter-spacing:.16em;color:var(--green);font-size:.78rem;text-transform:uppercase}.lead{max-width:40rem}.panel{border:1px solid #40575a;border-radius:1rem;padding:clamp(.75rem,3vw,1.5rem);background:#19272e;margin:1rem 0}.buttons{display:flex;gap:.5rem;flex-wrap:wrap}button{font:inherit;min-height:44px;padding:.45rem .8rem;border:1px solid #668381;border-radius:.5rem;background:#263b42;color:inherit;cursor:pointer}button[aria-pressed=true]{background:var(--green);color:#132829}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}h2{margin:.2em 0}.chip{color:var(--gold);font-variant-numeric:tabular-nums}progress{display:block;width:100%;accent-color:var(--green);height:1rem;margin:1em 0 .35em}output{font-variant-numeric:tabular-nums;color:var(--green)}svg{display:block;width:100%;height:auto;border-radius:.5rem;background:#101a20}svg text{fill:#d3dbd6;font:15px system-ui,sans-serif}.note{color:var(--dim);font-size:.94rem}.details{margin:1em 0}summary{cursor:pointer}
+</style></head>
+<body><main>
+<div class="eyebrow">Three takes · one listening bench</div>
+<h1>A Note Off the Page</h1>
+<p class="lead">Can a sound repeat 110 times a second without including a 110 Hz sine wave? Pick any take, then switch while the three recordings run on the same loop.</p>
+<section class="panel" aria-labelledby="listening"><h2 id="listening">Listen</h2>
+<div class="buttons" id="takes" role="group" aria-label="Choose take"></div>
+<p>Scored frequencies: <strong id="tones" class="chip"></strong></p>
+<div class="buttons"><button type="button" id="play">Play loop</button></div>
+<progress id="timebar" aria-label="Loop position" max="1.9" value="0"></progress>
+<div><output id="time" aria-hidden="true">0.00 s</output><span aria-hidden="true"> / 1.90 s</span></div>
+<p class="note" id="state" role="status">Silent until you press Play loop.</p>
+</section>
+<section class="panel" aria-labelledby="cycle"><h2 id="cycle">Look at the steady sound</h2>
+<p id="period"></p>
+<svg id="trace" viewBox="0 0 690 205" role="img" aria-label="Steady waveform, measured from decoded audio">
+  <path d="M42 88H654" stroke="#52666b"/>
+  <g id="guides"></g>
+  <polyline id="wave" fill="none" stroke="#a3e5cd" stroke-width="2" stroke-linejoin="round"/>
+</svg>
+<p class="note">The gold lines are repeat boundaries, not extra tones. The graph shows 400 samples beginning 0.2 seconds into the recording, not the current playback position.</p>
+<details class="details"><summary>Why can a cycle be longer than any one of its tones?</summary>
+<p>At the 100-sample mark, the 440 Hz component in “No root” lines up, while the 330 and 550 Hz components are inverted. At 200 samples all three line up. “Even only” lines up at 100 because all three tones are multiples of 220 Hz. The chart measures repetition; it doesn't predict what you'll hear.</p></details>
+</section>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('data').textContent);
+const by=id=>document.getElementById(id), dur=1.9;
+let selected=0, ac, buffers, channels=[], started=0, raf=0, running=false, loading=false;
+const controls=data.map((take,i)=>{
+ const b=document.createElement('button'); b.type='button';b.textContent=take.label;
+ b.onclick=()=>select(i);
+ by('takes').append(b);return b;
+});
+function setClock(t){by('timebar').value=t;by('time').textContent=t.toFixed(2)+' s';}
+function select(i){
+ selected=i;const take=data[i];const period=take.period;
+ controls.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+ by('tones').textContent=take.tones.join(', ')+' Hz';
+ by('period').textContent=period+' samples per repeat ('+(22000/period)+' repeats per second).';
+ const x=k=>42+612*k/400;
+ by('guides').innerHTML=Array.from({length:400/period+1},(_,j)=>'<path d="M'+x(j*period)+' 16V158" stroke="#ffcb85" opacity=".68" stroke-dasharray="4 4"/><text x="'+x(j*period)+'" y="183" text-anchor="middle">'+j*period+'</text>').join('');
+ by('wave').setAttribute('points',take.wave.map((y,k)=>x(k).toFixed(2)+','+(88-y*.012).toFixed(2)).join(' '));
+ by('trace').setAttribute('aria-label',take.label+': 400 measured samples. Wave repeats every '+period+' samples.');
+ if(running){const now=ac.currentTime;channels.forEach(({gain},j)=>{
+  if(typeof gain.gain.cancelAndHoldAtTime==='function')gain.gain.cancelAndHoldAtTime(now);
+  else{gain.gain.cancelScheduledValues(now);gain.gain.setValueAtTime(gain.gain.value,now);}
+  gain.gain.linearRampToValueAtTime(j===i?1:0,now+.016);
+ });by('state').textContent='Playing '+take.label+'.';}
+}
+function tick(){
+ if(!running)return;
+ setClock(Math.max(0,ac.currentTime-started)%dur);
+ raf=requestAnimationFrame(tick);
+}
+function stop(){
+ channels.forEach(({source,gain})=>{try{source.stop();}catch{}source.disconnect();gain.disconnect();});
+ channels=[];running=false;cancelAnimationFrame(raf);
+ setClock(0);by('play').textContent='Play loop';by('state').textContent='Stopped.';
+}
+async function play(){
+ if(loading)return;
+ if(running){stop();return;}
+ loading=true;by('play').disabled=true;
+ try{
+  if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+  await ac.resume();
+  if(!buffers)buffers=await Promise.all(data.map(t=>ac.decodeAudioData(Uint8Array.from(atob(t.audio),c=>c.charCodeAt(0)).buffer)));
+  if(buffers.some(b=>Math.abs(b.duration-dur)>.002))throw Error('Unexpected audio duration');
+  started=ac.currentTime+.03;
+  channels=buffers.map((buffer,i)=>{
+   const source=ac.createBufferSource(),gain=ac.createGain();
+   source.buffer=buffer;source.loop=true;source.loopEnd=dur;
+   gain.gain.value=i===selected?1:0;source.connect(gain);gain.connect(ac.destination);
+   source.start(started);return {source,gain};
+  });
+  running=true;by('play').textContent='Stop';by('state').textContent='Playing '+data[selected].label+'.';tick();
+ }catch(e){stop();by('state').textContent='Could not play audio here. The measured traces still work.';}
+ finally{loading=false;by('play').disabled=false;by('play').focus();}
+}
+by('play').onclick=play;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop()});
+select(0);
+</script></body></html>
