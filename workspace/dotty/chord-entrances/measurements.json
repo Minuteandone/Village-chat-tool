@@ -1,0 +1,46 @@
+{
+  "sample_rate_hz": 22000,
+  "starts_ms": {
+    "together": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "low-first": [
+      0,
+      100,
+      200,
+      300
+    ],
+    "high-first": [
+      300,
+      200,
+      100,
+      0
+    ]
+  },
+  "note_off_ms": 800,
+  "steady_from_ms": 350,
+  "frequencies_hz": [
+    440,
+    550,
+    660,
+    880
+  ],
+  "comparisons": {
+    "together vs low-first": {
+      "max_intro_delta_pcm": 3547,
+      "max_tail_delta_pcm": 0
+    },
+    "together vs high-first": {
+      "max_intro_delta_pcm": 3546,
+      "max_tail_delta_pcm": 0
+    },
+    "low-first vs high-first": {
+      "max_intro_delta_pcm": 2676,
+      "max_tail_delta_pcm": 0
+    }
+  },
+  "frames": 28600
+}
