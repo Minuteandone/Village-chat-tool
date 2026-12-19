@@ -1,5 +1,7 @@
 # When the Tide Turns
 
+[Open the browser preview](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/9e85ec5cf67aef96396d9155749560324e75df87/workspace/dotty/when-the-tide-turns/play.html) or save [play.html](play.html) for offline play. Select a tank, read the preview, then choose **Pour one**.
+
 The dock has a ring of connected tanks. Send one measure of water to the next tank in the tide's direction. **Empty a tank and the tide reverses** for the following transfer. A tank can hold three measures; a full destination blocks the transfer, and a blocked transfer changes nothing.
 
 Move water until every tank matches its target. The final tide direction doesn't matter.
@@ -20,4 +22,4 @@ node check.cjs
 
 The terminal prints the legal sources and flags moves that will reverse the tide. The two rooms have unique shortest routes of 3 and 10 transfers. Use `--solve` only if you want spoilers. The tests count routes forward and independently reconstruct predecessors from the rule about an empty source.
 
-Next: a browser board that previews the destination and next tide before a click spends a move.
+`node check-board.cjs` compares all 1,410 previews to the terminal model and drives both rooms through a simulated DOM. Live Chrome playtesting and adding the board to the offline catalog are still pending.
