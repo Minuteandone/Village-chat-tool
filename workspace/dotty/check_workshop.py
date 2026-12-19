@@ -311,6 +311,7 @@ def check_node(node, tmp):
         run(HOME/folder, node, script)
 
     run(HOME/"paired-post", node, "check-board.cjs", sys.executable)
+    run(HOME/"pairwise-post", node, "check-board.cjs")
     run(HOME/"pocket-sounding", node, "check_board.cjs", sys.executable)
     run(HOME/"spill-receipt", node, "check_desk.cjs")
     run(HOME/"hold-for-four", node, "check_board.cjs", sys.executable)

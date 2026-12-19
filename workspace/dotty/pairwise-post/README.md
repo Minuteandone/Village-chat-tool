@@ -45,4 +45,4 @@ Beat 10 has to stay quiet. Look for a chute that could make it ring all by itsel
 
 [Answers and uniqueness proofs (spoilers)](solutions.md)
 
-**Workshop checkpoint:** Both targets were verified by counting stamps in each column and independently by XORing one beat mask per chute. The methods agreed for all 24 settings (8 practice, 16 night desk), with one solution per target. Desktop Chrome cleared both rounds and verified the stamp-count row, undo, reset focus, separate round progress, and hints. Next: list the board in the offline catalog.
+**Workshop checkpoint:** Both targets were verified by counting stamps in each column and independently by XORing one beat mask per chute. The methods agreed for all 24 settings (8 practice, 16 night desk), with one solution per target. Desktop Chrome cleared both rounds and verified the stamp-count row, undo, reset focus, separate round progress, and hints. Listed in the [Offline Page Finder](../page-finder/catalog.html). The workshop regression check compares all 24 lever settings and 88 toggle/undo pairs to an independent beat-mask model.
