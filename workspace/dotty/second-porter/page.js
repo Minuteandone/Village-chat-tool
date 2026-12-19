@@ -19,12 +19,31 @@
     node.style.left=(100*(x+.5)/s.l.rows[0].length)+"%";
     node.style.top=(100*(y+.5)/s.l.rows.length)+"%";
   }
+  function paintTextMap(recording,opened) {
+    const same=(at,y,x)=>at[0]===y&&at[1]===x;
+    const location=who=>{
+      const tile=cell(s.l,who);
+      const detail=plate(tile)?" (plate "+plate(tile)+")":
+        "AB".includes(tile)?" (shutter "+tile+(tile===opened?", open)":", closed)"):
+        tile==="G"?" (delivery)":"";
+      return describe(who)+detail;
+    };
+    $("actor-text").textContent="Ghost: "+location(s.echo)+". "+
+      (recording?"Porter: not on the floor yet.":"Porter: "+location(s.porter)+".")+
+      (opened?" Open shutter: "+opened+".":" No shutter is open.");
+    $("map").textContent=s.l.rows.map((r,y)=>[...r].map((tile,x)=>{
+      const e=same(s.echo,y,x), p=!recording&&same(s.porter,y,x);
+      const actor=e&&p?"&":e?"E":p?"@":" ";
+      return tile+(tile===opened?"+":" ")+actor;
+    }).join(" ")).join("\n");
+  }
   function repaint() {
     const recording=s.phase==="record", live=s.phase==="deliver";
     $("phase").textContent=recording?"1. Record the ghost":"2. Deliver the parcel";
     $("task").textContent=recording?"Find a plate (a or b) and record when the ghost reaches it. Then lock the recording.":"Before each of your moves, the ghost moves one beat and opens the matching shutter if it stands on a plate.";
     $("counts").textContent=s.beat+" / "+s.l.beats+" beats";
     const opened=recording?"":plate(cell(s.l,s.echo));
+    paintTextMap(recording,opened);
     for (const [node,g] of doors) bool(node,"data-open",opened===g);
     stage.setAttribute("data-phase",s.phase);
     bool(stage,"data-with-porter",!recording && s.porter.join()===s.echo.join());
@@ -62,7 +81,6 @@
       if(g==="A"||g==="B")doors.push([node,g]);
       return node;
     }));
-    $("map").textContent=s.l.rows.map(r=>[...r].join(" ")).join("\n");
     repaint();
     message(take?"Ghost loaded in "+s.l.name+". Deliver the parcel to G.":
       "Record your first step. Start: "+describe(s.l.start)+".");

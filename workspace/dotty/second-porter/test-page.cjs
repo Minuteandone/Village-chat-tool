@@ -34,6 +34,8 @@ function key(key,target,extra={}) {
   return handled;
 }
 assert.equal(ids.stage.a["data-phase"],"record");
+assert.match(ids["actor-text"].textContent,/Ghost: row 3, column 2.*Porter: not on the floor yet/);
+assert.match(ids.map.textContent,/P E/);
 assert(!key("ArrowUp",ids.room));
 assert(!key("ArrowUp",ids.stage,{repeat:true}));
 assert(!key(" ",ids.lock));
@@ -43,10 +45,15 @@ assert.equal(ids.counts.textContent,"1 / 4 beats");
 series("EE");assert.equal(ids.track.children[2].a["aria-label"],"Beat 3: plate A");
 click("lock");assert.equal(ids.counts.textContent,"0 / 4 beats");
 assert.equal(ids.stage.a["data-with-porter"],"true");
+assert.match(ids["actor-text"].textContent,/Ghost: row 3, column 2.*Porter: row 3, column 2/);
+assert.match(ids.map.textContent,/P &/);
 assert.equal(ids.track.children[3].a["aria-label"],"Beat 4: plate A");
 series("EE");assert.match(ids.nextbeat.textContent,/shutter A opens/);
 series("E");assert(ids.tiles.children.some(e=>e.a["data-tile"]==="A"&&e.a["data-open"]==="true"));
 assert.notEqual(ids.ghost.style.top,ids.porter.style.top);
+assert.match(ids["actor-text"].textContent,/Ghost: row 2, column 4 \(plate A\).*Porter: row 3, column 5 \(shutter A, open\)/);
+assert.match(ids.map.textContent,/a E/);
+assert.match(ids.map.textContent,/A\+@/);
 series("E");assert.match(ids.notice.textContent,/delivered on beat 4/);
 click("next");assert.equal(focused,ids.room);
 for(const [i,t,d] of [[1,"NNEEEEW","EE.EEEE"],[2,"NNEEEEEWWWE","EE.EE.EE.EE"]]) {
@@ -70,10 +77,11 @@ assert.equal(ids.takeOut.value,"SP1-2-NNEEEEW");
 assert.equal(ids.takeIn.value,"");
 click("selectTake");assert.equal(focused,ids.takeOut);assert(ids.takeOut.selected);
 series("EE");
-const unchanged=ids.counts.textContent;
+const unchanged=ids.counts.textContent, beforeMap=ids.map.textContent;
 ids.takeIn.value="SP1-2-W";
 click("loadTake");
 assert.equal(ids.counts.textContent,unchanged);
+assert.equal(ids.map.textContent,beforeMap);
 assert.equal(ids.takeOut.value,"SP1-2-NNEEEEW");
 assert.match(ids.notice.textContent,/unchanged/);
 series(".EEEE");assert.match(ids.notice.textContent,/Parcel delivered/);

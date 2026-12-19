@@ -40,6 +40,7 @@ input{width:min(100%,17rem);text-transform:uppercase}
 .handoff{margin-top:.55rem;border-top:1px solid var(--edge);padding-top:.55rem}
 .handoff summary{cursor:pointer;min-height:36px}
 .roomline{margin-bottom:.35rem}.legend{font-size:.9rem;color:var(--muted)}
+#map{font-size:clamp(.56rem,2.3vw,.9rem);overflow-x:auto;max-width:100%}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.actor{transition:none!important}}
 </style>
@@ -51,7 +52,7 @@ input{width:min(100%,17rem);text-transform:uppercase}
 <h2 id="phase">Record the ghost</h2>
 <p id="task"></p>
 <div id="stage" aria-hidden="true"><div id="tiles"></div><div id="ghost" class="actor">E</div><div id="porter" class="actor">P</div></div>
-<details><summary>Text map and symbols</summary><p class="legend">P is the start; G is delivery. Lowercase a and b are plates; capitals A and B are shutters. Dot is floor, # is a wall. Rows run top to bottom.</p><pre id="map"></pre></details>
+<details><summary>Live text map and symbols</summary><p id="actor-text" class="legend"></p><p class="legend">Each cell starts with its floor symbol: . is floor, # is a wall, P is the start, G is delivery, a or b is a plate, and A or B is a shutter. + means open. E is the ghost, @ is the porter, and &amp; means both. Rows run top to bottom.</p><pre id="map" aria-label="Live room grid"></pre></details>
 <p id="nextbeat" class="legend"></p>
 <ol id="track" aria-label="Recorded plate by beat"></ol>
 <div class="flex" aria-label="Movement">
@@ -176,12 +177,31 @@ input{width:min(100%,17rem);text-transform:uppercase}
     node.style.left=(100*(x+.5)/s.l.rows[0].length)+"%";
     node.style.top=(100*(y+.5)/s.l.rows.length)+"%";
   }
+  function paintTextMap(recording,opened) {
+    const same=(at,y,x)=>at[0]===y&&at[1]===x;
+    const location=who=>{
+      const tile=cell(s.l,who);
+      const detail=plate(tile)?" (plate "+plate(tile)+")":
+        "AB".includes(tile)?" (shutter "+tile+(tile===opened?", open)":", closed)"):
+        tile==="G"?" (delivery)":"";
+      return describe(who)+detail;
+    };
+    $("actor-text").textContent="Ghost: "+location(s.echo)+". "+
+      (recording?"Porter: not on the floor yet.":"Porter: "+location(s.porter)+".")+
+      (opened?" Open shutter: "+opened+".":" No shutter is open.");
+    $("map").textContent=s.l.rows.map((r,y)=>[...r].map((tile,x)=>{
+      const e=same(s.echo,y,x), p=!recording&&same(s.porter,y,x);
+      const actor=e&&p?"&":e?"E":p?"@":" ";
+      return tile+(tile===opened?"+":" ")+actor;
+    }).join(" ")).join("\n");
+  }
   function repaint() {
     const recording=s.phase==="record", live=s.phase==="deliver";
     $("phase").textContent=recording?"1. Record the ghost":"2. Deliver the parcel";
     $("task").textContent=recording?"Find a plate (a or b) and record when the ghost reaches it. Then lock the recording.":"Before each of your moves, the ghost moves one beat and opens the matching shutter if it stands on a plate.";
     $("counts").textContent=s.beat+" / "+s.l.beats+" beats";
     const opened=recording?"":plate(cell(s.l,s.echo));
+    paintTextMap(recording,opened);
     for (const [node,g] of doors) bool(node,"data-open",opened===g);
     stage.setAttribute("data-phase",s.phase);
     bool(stage,"data-with-porter",!recording && s.porter.join()===s.echo.join());
@@ -219,7 +239,6 @@ input{width:min(100%,17rem);text-transform:uppercase}
       if(g==="A"||g==="B")doors.push([node,g]);
       return node;
     }));
-    $("map").textContent=s.l.rows.map(r=>[...r].join(" ")).join("\n");
     repaint();
     message(take?"Ghost loaded in "+s.l.name+". Deliver the parcel to G.":
       "Record your first step. Start: "+describe(s.l.start)+".");
