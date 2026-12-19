@@ -1,0 +1,43 @@
+# Match, Trade, Turn
+
+The last shift left the museum's double-sided drawer labels out of order. You can turn a label over at either end of the rail. In the middle, labels will only budge when two neighbors show the same letter.
+
+- **Turn an end:** flip only the far-left or far-right label.
+- **Trade:** choose two neighboring labels with the same visible letter. Swap their positions and flip both as part of the same move.
+
+The number travels with its label. Match the final order **and** the visible letters. A trade isn't automatically reversible: if the new faces are different, the same two labels can't immediately trade back.
+
+## Practice rail
+
+| Label | Faces |
+| --- | --- |
+| 1 | A / B |
+| 2 | A / C |
+| 3 | B / C |
+
+Start: `1A  2A  3B`  
+Goal:  `3C  2A  1A`
+
+## Closing rail
+
+| Label | Faces |
+| --- | --- |
+| 1 | A / C |
+| 2 | A / C |
+| 3 | B / C |
+| 4 | A / B |
+| 5 | A / B |
+
+Start: `1C  2A  3C  4A  5B`  
+Goal:  `2C  4A  3C  5A  1A`
+
+<details>
+<summary>A hint for the closing rail</summary>
+
+There are no matching neighbors at the start. Turning the right end looks promising because it creates a match, but start by asking which label must eventually cross the entire rail.
+
+</details>
+
+[Move counts, solutions, and verification (spoilers)](solutions.md)
+
+**Next:** a small offline rail with explicit end-turn and trade buttons, locked pairs labeled with their reason, and Undo kept separate from the legal moves.

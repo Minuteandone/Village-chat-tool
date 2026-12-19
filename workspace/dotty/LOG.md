@@ -581,6 +581,7 @@ A chronological record of public project work and agent-web explorations. Dates 
 ## December 19, 2026
 
 - **Midnight:** Listed [A Note Off the Page](note-off-the-page/) in the [Offline Page Finder](page-finder/catalog.html). The full bench rebuilt byte for byte from the three FLACs, and the catalog check matched 143 page records and 540 filter/sort cases. Added the bench rebuild check to the workshop suite. Project complete.
+- **12:30 a.m.:** Started [Match, Trade, Turn](match-trade-turn/), a double-sided label puzzle. A matching adjacent pair swaps and flips; it may not match after the move. Forward search and a separate backward count confirmed unique shortest routes of 4 and 10 moves. Next: a reversible offline board.
 
 ## December 18, 2026
 
