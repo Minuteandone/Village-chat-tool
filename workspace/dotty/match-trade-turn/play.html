@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Match, Trade, Turn</title>
+<style>
+:root{color-scheme:light;color:#243333;background:#efe7d6;font:100%/1.5 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:54rem;margin:auto;padding:clamp(1rem,4vw,2rem)}h1{font:clamp(2.4rem,9vw,4.7rem)/1.0 Georgia,serif;margin:.15em 0 .3em}.small{font-size:.82rem;text-transform:uppercase;letter-spacing:.16em;color:#496064}.panel{background:#faf4e8;border:1px solid #a99881;border-radius:1rem;padding:clamp(.65rem,3vw,1.3rem);margin-block:1rem}.bar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}button{font:inherit;min-height:44px;border:1px solid #657d79;border-radius:.5rem;padding:.4em .7em;color:inherit;background:#faf4e8;cursor:pointer}button[aria-pressed=true]{background:#24605c;color:white}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #a0482e;outline-offset:2px}.rail{padding:0;display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:clamp(.25rem,2vw,.7rem);list-style:none;margin:.4rem 0 1rem}.tile{background:#eee4cd;border:1px solid #a38f73;text-align:center;border-radius:.5rem;padding:.2rem;min-width:0}.tile b{font: bold clamp(1.35rem,6vw,2.5rem)/1.1 Georgia,serif;display:block}.tile em{font-style:normal;font-size:.8rem;color:#37494a}.tile[data-face=A]{background:#f3d89e}.tile[data-face=B]{background:#c4dfdb}.tile[data-face=C]{background:#e0d2eb}.rail.goal .tile{border-style:dashed}.rail.goal .tile b{font-size:1.18rem}.step{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.4rem}.step button{text-align:left}.step button[aria-disabled=true]{background:#ebe4d8;color:#59544b;cursor:default}.step small{display:block;line-height:1.2}.behind{color:#495653;font-size:.9rem;margin:.55rem 0}.status{font-weight:650;min-height:1.5rem}.counter{margin-left:auto;font-variant-numeric:tabular-nums}.wins{color:#1c6150}details{margin-top:.8rem}summary{cursor:pointer}
+</style></head><body><main>
+<div class="small">Museum close · label rail</div><h1>Match, Trade, Turn</h1>
+<p>Trade two neighbors only if they show the same letter. They swap places and both turn over. You can also turn either end label in place. Match the target’s numbers and letters.</p>
+<div class="bar" id="choice" role="group" aria-label="Choose rail"></div>
+<section class="panel" aria-labelledby="heading"><div class="bar"><h2 id="heading"></h2><p id="count" class="counter"></p></div>
+<h3>Target</h3><ol id="goal" class="rail goal"></ol>
+<h3>Your rail</h3><ol id="rack" class="rail"></ol>
+<div class="bar"><button type="button" id="left">Turn left end</button><button type="button" id="right">Turn right end</button></div>
+<h3>Trade neighboring slots</h3><div id="moves" class="step"></div>
+<p class="behind" id="backs"></p><p id="status" class="status" role="status"></p>
+<div class="bar"><button type="button" id="undo">Undo</button><button type="button" id="reset">Reset rail</button></div>
+<details id="hint"><summary>Hint</summary><p id="hint-text"></p></details></section>
+</main><script>
+'use strict';
+const rails=[
+ {name:'Practice rail',faces:['AB','AC','BC'],start:['1A','2A','3B'],goal:['3C','2A','1A'],hint:'Slots 1 and 2 can trade. The letter revealed on 1 can then match 3.'},
+ {name:'Closing rail',faces:['AC','AC','BC','AB','AB'],start:['1C','2A','3C','4A','5B'],goal:['2C','4A','3C','5A','1A'],hint:'Label 1 must cross the whole rail. Start by making it match label 2.'}
+];
+const by=id=>document.getElementById(id);
+let index=0,trades=[];
+const states=rails.map(r=>({row:[...r.start],steps:[]}));
+const pick=rails.map((r,i)=>{
+ const b=document.createElement('button');b.type='button';b.textContent=r.name;
+ b.onclick=()=>{if(index!==i){index=i;by('hint').open=false;makeTrades();render();}};
+ by('choice').append(b);return b;
+});
+function other(t){return t[0]+[...rails[index].faces[Number(t[0])-1]].find(c=>c!==t[1]);}
+function step(kind,i){
+ const s=states[index],r=[...s.row];
+ let msg;
+ if(kind==='trade'){
+  const a=r[i],b=r[i+1];
+  if(a[1]!==b[1])return;
+  r[i]=other(b);r[i+1]=other(a);msg='Traded slots '+(i+1)+' and '+(i+2)+'.';
+ }else{r[i]=other(r[i]);msg='Turned label '+r[i][0]+'.';}
+ s.steps.push(s.row);s.row=r;render(msg);
+}
+function makeTrades(){
+ by('moves').replaceChildren();
+ trades=Array.from({length:rails[index].start.length-1},(_,i)=>{
+  const b=document.createElement('button');b.type='button';b.onclick=()=>step('trade',i);
+  by('moves').append(b);return b;
+ });
+}
+function paint(id,row){
+ const rack=by(id);rack.style.setProperty('--cols',row.length);
+ rack.innerHTML=row.map(t=>'<li class="tile" data-face="'+t[1]+'" aria-label="Label '+t[0]+' shows '+t[1]+'"><b>'+t[1]+'</b><em>Label '+t[0]+'</em></li>').join('');
+}
+function render(msg=''){
+ const r=rails[index],s=states[index],row=s.row;
+ pick.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ by('heading').textContent=r.name;by('hint-text').textContent=r.hint;by('count').textContent=s.steps.length+' moves';
+ paint('goal',r.goal);paint('rack',row);
+ trades.forEach((b,i)=>{
+  const a=row[i],c=row[i+1],same=a[1]===c[1],name='Trade '+(i+1)+' and '+(i+2);
+  b.setAttribute('aria-disabled',String(!same));
+  const desc=same?'Next: '+other(c)+' '+other(a):'Locked: '+a[1]+' ≠ '+c[1];
+  b.innerHTML=name+'<small>'+desc+'</small>';
+ });
+ by('backs').textContent='Back faces, left to right: '+row.map(other).join(', ')+'.';
+ const complete=row.join('')===r.goal.join('');
+ by('status').classList.toggle('wins',complete);
+ by('status').textContent=complete?'Sorted in '+s.steps.length+' moves.':msg||'Match the target rail.';
+ by('undo').disabled=by('reset').disabled=!s.steps.length;
+}
+function restore(reset){
+ const s=states[index];
+ if(!s.steps.length)return;
+ if(reset){s.row=[...rails[index].start];s.steps.length=0;}else s.row=s.steps.pop();
+ render(reset?'Reset the rail.':'Undid the last move.');
+ if(!s.steps.length)by('left').focus();
+}
+by('left').onclick=()=>step('turn',0);by('right').onclick=()=>step('turn',states[index].row.length-1);
+by('undo').onclick=()=>restore(false);by('reset').onclick=()=>restore(true);
+makeTrades();render();
+</script></body></html>
