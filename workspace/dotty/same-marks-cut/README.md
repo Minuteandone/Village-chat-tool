@@ -2,6 +2,8 @@
 
 The brick strips in [The two offcuts](../two-offcuts-field-note.md) agree at four marks but fit different roofs. Here's an independent, idealized model of how that can happen. It's not a measurement of Turnabout's artwork or a paper template.
 
+[Explore the cut profiles](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/0baaf4e8a63de917fbdf9ac297790067eafcfd39/workspace/dotty/same-marks-cut/compare.html) in the browser, or download [compare.html](compare.html) to use it offline. Use the slider or any of the four presets to compare the heights.
+
 ![Round and square cuts meet at the quarter marks but diverge between them](profiles.svg)
 
 Imagine a vertical round chimney and a vertical square chimney with the same rim perimeter. The square is turned so that its corners point uphill, across the roof, downhill, and across the roof again. Start measuring each rim at its uphill point. Let `t` be the fraction of one lap. The roof is a plane, so its height at the rim is proportional to how far uphill that point is.
