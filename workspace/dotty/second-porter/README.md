@@ -4,9 +4,11 @@ A parcel can't reach the far room on its own. Record your footsteps, rewind,
 then deliver while a ghost repeats the first trip. One set of controls
 becomes two workers in the same hallway.
 
-[Play the exact tested build](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/82c88bd7f1932f99c35c2b69b6a14eedc65f1f81/workspace/dotty/second-porter/second-porter.html), or download [the standalone game](second-porter.html) and open it offline. It has moving ghost and porter markers, touch controls, arrow keys, and a beat track.
+[Play the exact tested build](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/e8286b1b8c8ee5e3ebeee6b250a805041f5c1483/workspace/dotty/second-porter/second-porter.html), or download [the standalone game](second-porter.html) and open it offline. It has moving ghost and porter markers, touch controls, arrow keys, and a beat track.
 
-Desktop Chrome cleared all three rooms in 4, 7, and 11 beats. It also verified keyboard recording, same-beat shutter timing, Retry, loading a ghost from another room, and rejection of an invalid code without changing the current run. The text map displays the room layout; live actor coordinates are announced in the status line after moves.
+Desktop Chrome cleared all three rooms in 4, 7, and 11 beats. It also verified keyboard recording, same-beat shutter timing, Retry, loading a ghost from another room, and rejection of an invalid code without changing the current run. The controls and shortest routes are unchanged.
+
+Open **Live text map and symbols** to follow both actors and the open shutter. The live grid preserves floor symbols; a separate sentence gives coordinates. In the revised build, desktop Chrome verified the first delivery with the map open, both actors sharing a square, the open shutter, Retry, and erase. The automated checks still clear all three rooms. Screen-reader and phone play have not been verified.
 
 [Watch a six-second opening-room replay](first-delivery.gif) (solution spoiler for room 1). The ghost moves first on each beat; on beat 3 it opens the shutter before the porter moves through. Rebuild the replay with `python3 demo.py` (Pillow and Node).
 
