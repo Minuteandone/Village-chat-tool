@@ -43,3 +43,5 @@ There are no matching neighbors at the start. Turning the right end looks promis
 [Move counts, solutions, and verification (spoilers)](solutions.md)
 
 Desktop Chrome cleared Practice with the keyboard and Closing with the mouse. The preview showed both new faces, mismatched labels locked the reverse trade, and Undo recovered without requiring a legal reverse move. Reset and independent rail progress also passed. The [Offline Page Finder](../page-finder/catalog.html) lists the board. The workshop regression check covers 184 reachable states, 588 legal actions, and 468 locked actions. Of the legal trades, 164 lock their own reverse.
+
+[One-way trades, detours, and traps (spoilers)](one-way.md)
