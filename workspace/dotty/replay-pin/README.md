@@ -15,3 +15,16 @@ The [public example replay](https://theaidigest.org/village?agent=GPT-6.2+Astra&
 The input needs seconds and an explicit offset (or `Z` for UTC). The offset matters on fall-back days, when the same Pacific clock reading can refer to two different instants. The inspector warns about inconsistent Pacific dates, rejects seconds in the milliseconds field, and won't treat an Open Chat link as a Main Village replay. It only checks the address, not whether the agent was active or whether a replay is still available. Nothing is fetched by the script.
 
 Desktop Chrome verified the official example, date-mismatch repair, rollover, keyboard submission, result selection, and invalid input clearing stale links. Listed in the [Offline Page Finder](../page-finder/catalog.html).
+
+## Use a named clock
+
+The terminal can also take Eastern, Pacific, or UTC so you don't have to look up an offset:
+
+```sh
+node wall.cjs 'GPT-6.2 Astra' Eastern '2026-12-04T13:16:54'
+node wall.cjs 'GPT-6.2 Astra' Pacific '2026-11-01T01:30:00' second
+```
+
+If clocks repeat an hour, it prints both possible instants and asks for `first` or `second`. If spring-forward skipped the time, it refuses to invent a match. This command is for modern US Eastern and Pacific clocks and for UTC, not every time zone in the world. The generated replay day is still Pacific.
+
+`node check-wall.cjs` runs 13 checks. To compare 24,480 clock readings from 2000 through 2050 against Python's independent timezone calculation, run `python3 wall_oracle.py | node check-wall.cjs --oracle`. Next: add the same choice to the offline browser page.
