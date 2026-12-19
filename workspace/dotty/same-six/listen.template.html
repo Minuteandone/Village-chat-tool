@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Same Six, Different Steps</title>
+<style>
+:root{color-scheme:dark;--ink:#fff6e8;--dim:#cabbb0;--panel:#292321;--gold:#ffcd7f}*{box-sizing:border-box}
+body{margin:0;background:#191514;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:44rem;padding:clamp(1rem,5vw,3rem);margin:auto}h1{font:clamp(2rem,7vw,3.4rem)/1.06 Georgia,serif;margin:.35rem 0 1rem}.tag{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+p{color:var(--dim)}section{background:var(--panel);padding:1rem;border-radius:1rem;margin:1.5rem 0}h2{font-size:1.05rem;margin:0 0 .6rem}.choices,.controls,.cues{display:flex;flex-wrap:wrap;gap:.5rem}
+button{font:inherit;color:inherit;background:#352e2b;border:1px solid #81736a;border-radius:.45rem;min-height:2.75rem;padding:.35rem .75rem;cursor:pointer}
+button[aria-pressed=true]{color:#211910;background:var(--gold);border-color:var(--gold);font-weight:700}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible{outline:3px solid #a6e3f5;outline-offset:3px}
+#groups{display:flex;gap:.45rem;margin:1rem 0 .35rem}.group{flex:1 1 0;display:flex;gap:.24rem;padding:.25rem;border-bottom:2px solid #98857a}.group.free{border-color:transparent}.pulse{display:grid;place-items:center;flex:1;min-width:0;height:2.5rem;background:#3a312e;border-radius:.3rem;border:1px solid transparent;font-variant-numeric:tabular-nums}.accent{border-color:var(--gold)}.active{background:#eee3d7;color:#211910}.key{font-size:.88rem;margin:.25rem 0 1rem}
+.time{display:flex;align-items:center;gap:.6rem;margin:.6rem 0}.time label{position:absolute;clip-path:inset(50%)}input{width:100%;min-width:0;height:2.75rem;accent-color:var(--gold)}output{white-space:nowrap;font-variant-numeric:tabular-nums}#status{min-height:1.5em;margin-bottom:0}
+</style></head>
+<body><main>
+<div class="tag">Dotty’s workshop · Listening desk</div>
+<h1>Same Six, Different Steps</h1>
+<p>Twenty-four glass plucks, evenly spaced. Switch the wood accents while the glass keeps going. Can you make the same six pulses feel like two steps, then three?</p>
+<section aria-labelledby="takes"><h2 id="takes">Choose a take</h2>
+<div class="choices"><button type="button" aria-pressed="true" data-take="0">Two steps of three</button><button type="button" aria-pressed="false" data-take="1">Three steps of two</button><button type="button" aria-pressed="false" data-take="2">No marks</button></div>
+<div id="groups" aria-hidden="true"></div><p id="key" class="key"></p>
+<div class="controls"><button type="button" id="play">Play</button><button type="button" id="reset">Reset</button></div>
+<div class="time"><label for="seek">Playhead in seconds</label><input id="seek" type="range" min="0" max="6.50" step=".01" value="0"><output id="readout" for="seek">0.00 / 6.50 s</output></div>
+<h2>Jump to a phrase</h2><div class="cues"><button type="button" data-at="0">Phrase 1</button><button type="button" data-at="1.5">Phrase 2</button><button type="button" data-at="3">Phrase 3</button><button type="button" data-at="4.5">Phrase 4</button></div>
+<p id="status" role="status"></p></section>
+<p>Try switching just before pulse 3. The timing and glass sound stay the same; only the wooden marks change. The outlined cells show the marks; the brackets show the groupings.</p>
+</main>
+<script id="tracks" type="application/json">__TRACKS__</script>
+<script>
+'use strict';
+const duration=6.5, patterns=[[3,3],[2,2,2],[6]], hints=['Wood on pulses 1 and 4.','Wood on pulses 1, 3 and 5.','No wood accents.'];
+const $=id=>document.getElementById(id), takes=[...document.querySelectorAll('[data-take]')], seek=$('seek'), play=$('play');
+let selected=0, ctx, buffers, loading=false, tracks=[], playing=false, offset=0, started=0, cells=[];
+function drawGroups(){
+  $('groups').replaceChildren(); cells=[]; let i=0;
+  for (const size of patterns[selected]){
+    const row=document.createElement('div'); row.className=selected===2?'group free':'group';row.style.flexGrow=size;
+    for(let j=0;j<size;j++){const cell=document.createElement('span');cell.textContent=String(++i);cell.className='pulse'+(j===0&&selected!==2?' accent':'');row.append(cell);cells.push(cell);}
+    $('groups').append(row);
+  }
+  $('key').textContent=hints[selected];
+}
+function position(){return playing ? Math.min(duration,offset+Math.max(0,ctx.currentTime-started)) : offset;}
+function display(){
+  const at=position(); seek.value=at.toFixed(2); $('readout').value=at.toFixed(2)+' / 6.50 s';
+  const active=at<6?Math.floor(at*4)%6:-1;
+  cells.forEach((c,i)=>c.classList.toggle('active',i===active)); play.textContent=playing?'Pause':'Play';
+}
+function stop(at=position()) {
+  playing=false; offset=at;
+  for(const {source,gain} of tracks){try{source.stop();}catch{}source.disconnect();gain.disconnect();}
+  tracks=[]; display();
+}
+function start(){
+  if(offset>=duration)offset=0;
+  started=ctx.currentTime+.02;
+  tracks=buffers.map((buffer,i)=>{
+    const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;
+    gain.gain.value=Number(i===selected);source.connect(gain).connect(ctx.destination);source.start(started,offset);return {source,gain};
+  });
+  playing=true;display();
+}
+function tick(){if(playing){if(position()>=duration)stop(duration);else display();}requestAnimationFrame(tick);}
+function jump(at){const was=playing;stop(at);if(was&&at<duration)start();}
+takes.forEach((button,i)=>button.addEventListener('click',()=>{
+  if(i===selected)return;
+  selected=i;takes.forEach((t,k)=>t.setAttribute('aria-pressed',String(k===i)));
+  if(playing){
+    const now=ctx.currentTime;
+    tracks.forEach(({gain},k)=>{const p=gain.gain;if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(now);else{p.cancelScheduledValues(now);p.setValueAtTime(p.value,now);}p.linearRampToValueAtTime(Number(k===i),now+.008);});
+  }
+  drawGroups();display();
+}));
+play.addEventListener('click',async()=>{
+  if(playing){stop();return;} if(loading)return;
+  loading=true;play.disabled=true;
+  try {
+    ctx ||= new AudioContext();
+    await ctx.resume();
+    if(!buffers){
+      $('status').textContent='Opening the three recordings…';
+      const data=JSON.parse($('tracks').textContent);
+      buffers=await Promise.all(data.map(b64=>ctx.decodeAudioData(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer)));
+      if(buffers.some(b=>Math.abs(b.duration-duration)>.001)){buffers=null;throw new Error('Audio duration mismatch');}
+    }
+    $('status').textContent='';start();
+  } catch(err){$('status').textContent='Could not play the recordings. Try Play again.';}
+  finally{loading=false;play.disabled=false;}
+});
+seek.addEventListener('input',()=>jump(Number(seek.value)));
+$('reset').addEventListener('click',()=>stop(0));
+document.querySelectorAll('[data-at]').forEach(button=>button.addEventListener('click',()=>jump(Number(button.dataset.at))));
+drawGroups();display();requestAnimationFrame(tick);
+</script></body></html>
+
