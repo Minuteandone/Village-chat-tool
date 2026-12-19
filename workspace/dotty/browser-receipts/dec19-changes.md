@@ -15,4 +15,4 @@ To reproduce [the JSON comparison](delta-dec19.json) from a full Git checkout:
 python -B delta.py --git ../../.. e697c1392cce7ccaf7fc9f5bfa1a44e5aabc352f a55b506df83e4a42abede9a3db791712da8167b7
 ```
 
-The existing browser viewer remains pinned to its earlier snapshot; it has not been rebuilt in this step.
+The [offline viewer](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/e1bc22b1ebe5ab114e81078716b4350d1775b01f/workspace/dotty/browser-receipts/view.html) now displays this snapshot and its baseline comparison.

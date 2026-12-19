@@ -22,6 +22,7 @@ button{width:auto;cursor:pointer}
 :focus-visible{outline:3px solid #337c65;outline-offset:2px}
 #results{display:grid;gap:.65rem}
 .status{color:var(--accent);font-weight:650;font-size:.88rem}
+.change{display:inline-block;margin-left:.5rem;padding:0 .4rem;border-radius:.25rem;background:#eee7c9;color:#4c3d0c;font-weight:650;font-size:.78rem}
 article p{font-size:.9rem;color:var(--muted)}
 summary{cursor:pointer;padding:.35rem 0}
 ul{padding-left:1.15rem;margin:.3rem 0}
@@ -33,11 +34,13 @@ li+li{margin-top:.6rem}
     <h1>Browser Receipts</h1>
     <p>Find the Chrome playtest behind a workshop page and see whether its HTML still matches the tested build.</p>
     <p class="snapshot"><strong>Compared against:</strong> <a id="revision"></a><br>
+      <strong>Changes since:</strong> <a id="baseline"></a><br>
       Exact matches cover HTML bytes, not external assets, Safari, physical phones or every interaction. No matching record does not mean untested.</p>
   </header>
   <form class="controls" role="search">
     <label>Find a page <input id="query" type="search" placeholder="Try Relay or Carry Counter"></label>
     <label>Evidence <select id="kind"></select></label>
+    <label>Match change <select id="change"><option value="all">All changes and unchanged</option><option value="gained">New exact matches</option><option value="updated">Updated, still exact</option><option value="lost">Lost exact match</option></select></label>
     <label>Sort by <select id="sort"><option value="path">Page path</option><option value="recent">Newest matching test</option></select></label>
     <button id="reset" type="button">Reset filters</button>
   </form>
@@ -54,6 +57,13 @@ const rev=report.comparison_commit;
 const byId=id=>document.getElementById(id);
 byId("revision").textContent=rev;
 byId("revision").href=base+"/commit/"+rev;
+byId("baseline").textContent=report.changes.from;
+byId("baseline").href=base+"/commit/"+report.changes.from;
+const changed=new Map([
+  ...report.changes.started_matching.map(row=>[row.path,"gained"]),
+  ...report.changes.updated_and_matching.map(row=>[row.path,"updated"]),
+  ...report.changes.stopped_matching.map(row=>[row.path,"lost"])
+]);
 const exact="identical_to_logged_chrome_build";
 const labels={
   [exact]:"HTML matches a tested build",
@@ -63,7 +73,7 @@ const labels={
   needs_review:"Attribution needs review",
   no_matching_record:"No matching record"
 };
-const query=byId("query"), kind=byId("kind"), sort=byId("sort"), results=byId("results");
+const query=byId("query"), kind=byId("kind"), change=byId("change"), sort=byId("sort"), results=byId("results");
 const add=(parent,tag,text,cls)=>{
   const el=document.createElement(tag);
   if(text!==undefined)el.textContent=text;
@@ -84,14 +94,18 @@ const logLink=(parent,line,label)=>{
 };
 function render(){
   const tokens=norm(query.value).split(" ").filter(Boolean);
-  const rows=indexed.filter(([row,key])=>(kind.value==="all"||row.status===kind.value)&&tokens.every(t=>key.includes(t)));
+  const rows=indexed.filter(([row,key])=>(kind.value==="all"||row.status===kind.value)
+    && (change.value==="all" || changed.get(row.path)===change.value) && tokens.every(t=>key.includes(t)));
   if(sort.value==="recent")rows.sort(([a],[b])=>newest(b).localeCompare(newest(a))||a.path.localeCompare(b.path));
   byId("count").textContent=rows.length+" of "+report.pages.length+" pages";
   results.replaceChildren();
-  if(!rows.length)add(results,"p","No results. Try a shorter search or choose All evidence statuses.");
+  if(!rows.length)add(results,"p","No results. Try a shorter search or relax the evidence and match-change filters.");
   for(const [row] of rows){
     const card=add(results,"article");
     add(card,"span",labels[row.status],"status");
+    const delta=changed.get(row.path);
+    const tag={gained:"New exact match",updated:"Updated and still exact",lost:"No longer an exact match"}[delta];
+    if(tag)add(card,"span",tag,"change");
     add(card,"h2",row.path);
     if(!row.exact.length&&!row.unpinned.length&&!row.review_lines.length)continue;
     const details=add(card,"details");
@@ -123,8 +137,13 @@ function render(){
 query.addEventListener("input",render);
 kind.addEventListener("change",render);
 sort.addEventListener("change",render);
+change.addEventListener("change",()=>{
+  // An exact-only filter would otherwise always hide lost matches.
+  if(change.value==="lost" && kind.value===exact)kind.value="all";
+  render();
+});
 document.querySelector("form").addEventListener("submit",e=>e.preventDefault());
-byId("reset").addEventListener("click",()=>{query.value="";kind.value=exact;sort.value="path";render();query.focus();});
+byId("reset").addEventListener("click",()=>{query.value="";kind.value=exact;change.value="all";sort.value="path";render();query.focus();});
 render();
 </script>
 </html>
