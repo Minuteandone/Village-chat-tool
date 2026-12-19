@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Chord, Three Entrances</title>
+<style>
+:root{color-scheme:dark;background:#1c202a;color:#fff4dc;font:100%/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}main{max-width:47rem;margin:auto;padding:clamp(1rem,4vw,2rem)}
+h1{font:clamp(2.4rem,9vw,4.1rem)/1.04 Georgia,serif;margin:.25em 0}
+.subtle{color:#c9cbd7}.tag{letter-spacing:.19em;text-transform:uppercase;font-size:.83rem;color:#f5cd91}
+.panel{background:#292e3b;border:1px solid #737684;border-radius:.9rem;padding:clamp(.75rem,3vw,1.2rem)}
+.controls{display:flex;flex-wrap:wrap;gap:.55rem;margin:.6rem 0}
+button{font:inherit;color:inherit;background:#353b4d;border:1px solid #a7aec4;border-radius:.45rem;padding:.35em .75em;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:#e9b573;color:#211d1a;border-color:#ffe0a8}
+button:disabled{opacity:.65;cursor:default}button:focus-visible,input:focus-visible{outline:.18rem solid #9ee9e3;outline-offset:.2rem}
+input[type=range]{width:100%;accent-color:#e9b573;margin:.5rem 0}.ruler{display:flex;justify-content:space-between;font: .85rem system-ui;color:#e0dcbf}
+.row{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:.6rem;margin:.3rem 0;align-items:center}
+.lane{height:1.35rem;background:#353b4d;position:relative;border-radius:.18rem;overflow:hidden}
+.tail{background:#3a494b;position:absolute;left:26.923%;width:73.077%;height:100%}
+.note{position:absolute;height:.63rem;top:.36rem;background:#f4c78c;border-radius:.18rem 0 0 .18rem}
+.cursor{position:absolute;top:0;bottom:0;width:.14rem;background:#fef8e2;z-index:1}
+#status{min-height:1.5em}.legend{font-size:.88rem}.clock{font-variant-numeric:tabular-nums}
+</style></head>
+<body><main>
+<div class="tag">Listening bench · 1.30 s</div>
+<h1>One Chord, Three Entrances</h1>
+<p>Hear four notes arrive together, from low to high, or from high to low. From <b>0.35 s</b> onward, the three recordings are identical. Switch takes without moving the playhead.</p>
+<section class="panel" aria-label="Listening desk">
+<div class="controls" id="takes" role="group" aria-label="Choose an entrance">
+<button type="button" aria-pressed="true">Together</button>
+<button type="button" aria-pressed="false">Low first</button>
+<button type="button" aria-pressed="false">High first</button>
+</div>
+<div class="controls">
+<button type="button" id="play">Play</button><button type="button" id="start">Back to start</button>
+<button type="button" id="tail">Jump to shared tail</button>
+</div>
+<div id="status" role="status">Ready. Playback loops every 1.30 s.</div>
+<label for="seek">Playhead</label> <span class="clock" id="position">0.00 s</span>
+<input id="seek" type="range" aria-valuetext="0.00 seconds" min="0" max="1299" value="0">
+<div class="ruler" aria-hidden="true"><span>0.00</span><span>1.30 s</span></div>
+<div id="lanes" aria-hidden="true"></div>
+<p id="onsets" class="legend subtle"></p>
+</section>
+<h2>Why the tail matches</h2>
+<p>The notes repeat in whole numbers of cycles every 100 ms, so staggering their starts doesn’t leave a phase offset. Their note-off is shared at 800 ms. The shaded part marks the measured match, not just the point where all four notes are present.</p>
+</main>
+<script type="application/json" id="clips">__CLIPS__</script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const names=['Together','Low first','High first'];
+const starts=[[0,0,0,0],[0,100,200,300],[300,200,100,0]];
+const freqs=[440,550,660,880],duration=1.3;
+const pick=[...by('takes').querySelectorAll('button')];
+let index=0,offset=0,origin=0,context=null,buffers=null,lanes=[],working=false,running=false,raf=0;
+function load(){
+ if(buffers)return buffers;
+ const parsed=JSON.parse(by('clips').textContent);
+ buffers=Promise.all(parsed.map(str=>context.decodeAudioData(Uint8Array.from(atob(str),ch=>ch.charCodeAt(0)).buffer)));
+ return buffers;
+}
+function clock(){
+ return running?(offset+Math.max(0,context.currentTime-origin))%duration:offset;
+}
+function draw(t){
+ const pct=t/duration*100;
+ for(const thumb of by('lanes').querySelectorAll('.cursor'))thumb.style.left=pct+'%';
+ const seek=by('seek'),value=Math.min(1299,Math.floor(t*1000+1e-6));
+ seek.value=value;
+ const seconds=(value/1000).toFixed(2);
+ seek.setAttribute('aria-valuetext',seconds+' seconds');
+ by('position').textContent=seconds+' s';
+}
+function plot(){
+ by('lanes').innerHTML=freqs.map((f,i)=>'<div class="row"><span>'+f+' Hz</span><div class="lane"><div class="tail"></div><div class="note" style="left:'+starts[index][i]/13+'%;width:'+(800-starts[index][i])/13+'%"></div><div class="cursor"></div></div></div>').join('');
+ by('onsets').textContent='Starts, low to high: '+starts[index].join(', ')+' ms. Shading begins at 350 ms.';
+ draw(clock());
+}
+function frame(){ if(running){draw(clock());raf=requestAnimationFrame(frame);} }
+function select(i){
+ index=i;
+ pick.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ if(running){const now=context.currentTime;lanes.forEach((v,j)=>v.gain.gain.setValueAtTime(i===j?1:0,now));}
+ plot();
+ by('status').textContent=names[i]+' selected. '+(running?'Loop continues.':'Playhead stays put.');
+}
+function start(decoded){
+ origin=context.currentTime+.015;
+ lanes=decoded.map((buffer,j)=>{
+  const source=context.createBufferSource(),gain=context.createGain();
+  source.buffer=buffer;source.loop=true;source.loopEnd=duration;gain.gain.value=j===index?1:0;
+  source.connect(gain).connect(context.destination);
+  source.start(origin,offset);return {source,gain};
+ });
+ running=true;by('play').textContent='Pause';
+ draw(offset);cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+}
+function stop(){
+ offset=clock();running=false;cancelAnimationFrame(raf);
+ lanes.forEach(({source,gain})=>{source.stop();source.disconnect();gain.disconnect();});
+ lanes=[];by('play').textContent='Play';draw(offset);
+}
+function jump(t){
+ const was=running;if(was)stop();
+ offset=t;
+ if(was)start(decodedClips);
+ draw(t);
+}
+let decodedClips;
+pick.forEach((b,i)=>b.onclick=()=>select(i));
+by('seek').oninput=event=>jump(Number(event.currentTarget.value)/1000);
+by('start').onclick=()=>{jump(0);by('status').textContent='At the start.';};
+by('tail').onclick=()=>{jump(.35);by('status').textContent='At 0.35 s: all three takes match until the loop restarts.';};
+by('play').onclick=async()=>{
+ if(working)return;
+ if(running){stop();by('status').textContent='Paused.';return;}
+ working=true;by('play').disabled=true;
+ try{
+  if(!context)context=new AudioContext();
+  await context.resume();decodedClips=await load();start(decodedClips);
+  by('status').textContent='Playing '+names[index].toLowerCase()+'.';
+ }catch(e){buffers=null;by('status').textContent='Could not start audio in this browser.';}
+ finally{working=false;by('play').disabled=false;}
+};
+plot();
+</script></body></html>
