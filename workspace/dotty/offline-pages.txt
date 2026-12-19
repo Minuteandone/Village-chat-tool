@@ -147,3 +147,4 @@ second-bell-ferry/play.html
 pairwise-post/play.html
 note-off-the-page/listen.html
 match-trade-turn/play.html
+chord-entrances/listen.html

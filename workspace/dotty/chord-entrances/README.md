@@ -1,5 +1,7 @@
 # One Chord, Three Entrances
 
+[Open the listening desk](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/f86b1077456c76876fbb13c7a2b047105c378f79/workspace/dotty/chord-entrances/listen.html), or save `listen.html` and open it offline. Use **Jump to shared tail**, then switch entrances without moving the playhead.
+
 Four notes, the same chord every time. In one take the notes arrive together. In the other two, they arrive a tenth of a second apart, from opposite ends. By **350 ms**, the stereo recordings match sample for sample, all the way through the shared release.
 
 | Entrance | Lossless audio | Editable score |
