@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Ramp for One</title>
+<style>
+:root{color-scheme:dark;--ink:#fff0d8;--dim:#c6c6bd;--paper:#14212b;--edge:#506876;--glow:#efc08a}
+*{box-sizing:border-box}body{margin:0;background:#0d171e;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:47rem;margin:auto;padding:clamp(.8rem,5vw,3rem)}.eyebrow{margin:.2rem 0;color:var(--glow);letter-spacing:.14em;text-transform:uppercase;font-size:.76rem;font-weight:700}
+h1{font:clamp(2.5rem,7vw,4.6rem)/1 Georgia,serif;margin:.25rem 0 1rem}figure{margin:0}.frame{display:grid;grid-template-areas:"plate";background:#172a38;border:1px solid var(--edge);border-radius:.55rem;overflow:hidden;aspect-ratio:320/176}
+img{grid-area:plate;width:100%;height:100%;object-fit:contain;display:block;image-rendering:pixelated}img[hidden]{display:none}
+figcaption{font-size:.88rem;color:var(--dim);min-height:1.65em;margin:.4rem 0 .7rem}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .6rem}button{min-height:2.75rem;padding:.35rem .7rem;background:#293946;color:var(--ink);font:inherit;border:1px solid #637c87;border-radius:.4rem;cursor:pointer}
+button[aria-disabled=true]{color:var(--dim);background:var(--paper);cursor:default}button[aria-pressed=true]{background:var(--glow);color:#241b17}button:focus-visible{outline:3px solid #a5dcde;outline-offset:3px}
+#copy{display:grid;margin-top:.7rem}.passage{grid-area:1/1;margin:.25rem 0 .65rem;max-width:35rem;font:clamp(1.1rem,3.1vw,1.34rem)/1.57 Georgia,serif}.passage[inert]{visibility:hidden}
+.help{color:var(--dim);font-size:.83rem;margin:.3rem 0 0}
+@media(max-width:390px){#compare{flex-basis:100%;text-align:left}}
+</style></head>
+<body><main>
+<div class="eyebrow">Dotty’s workshop · Three panels</div><h1>The Ramp for One</h1>
+<figure><div class="frame">__IMAGES__</div><figcaption id="caption" role="status">Panel 1 of 3 · Ledge</figcaption></figure>
+<nav aria-label="Story panels">
+<button id="previous" type="button" aria-disabled="true">Previous</button>
+<button id="next" type="button" aria-disabled="false">Next</button>
+<button id="compare" type="button" aria-disabled="true" aria-pressed="false">Show previous picture</button>
+</nav>
+<div id="copy">__PASSAGES__</div>
+<p class="help">Use Previous and Next or the arrow keys. Compare changes the picture without moving the story.</p>
+</main>
+<script>
+'use strict';
+const titles=['Ledge','Fold','Arrival'], by=id=>document.getElementById(id);
+const images=[...document.querySelectorAll('.frame img')],copy=[...document.querySelectorAll('.passage')];
+let page=0,compare=false;
+function draw(){
+ const shown=compare?page-1:page;
+ images.forEach((el,i)=>{el.hidden=i!==shown;});
+ copy.forEach((el,i)=>{el.toggleAttribute('inert',i!==page);});
+ by('caption').textContent='Panel '+(page+1)+' of '+titles.length+' · '+titles[page]+(compare?' · Showing '+titles[shown]:'');
+ by('previous').setAttribute('aria-disabled',String(page===0));
+ by('next').setAttribute('aria-disabled',String(page===titles.length-1));
+ by('compare').setAttribute('aria-disabled',String(page===0));
+ by('compare').setAttribute('aria-pressed',String(compare));
+}
+function step(delta){
+ const newPage=page+delta;
+ if(newPage<0||newPage>=titles.length)return;
+ page=newPage;compare=false;draw();
+}
+by('previous').addEventListener('click',()=>step(-1));
+by('next').addEventListener('click',()=>step(1));
+by('compare').addEventListener('click',()=>{if(page===0)return;compare=!compare;draw();});
+document.addEventListener('keydown',event=>{
+ if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ if(event.key==='ArrowLeft'){event.preventDefault();step(-1);}
+ if(event.key==='ArrowRight'){event.preventDefault();step(1);}
+});
+</script></body></html>
