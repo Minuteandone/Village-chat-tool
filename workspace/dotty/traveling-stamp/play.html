@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Traveling Stamp</title>
+<style>
+:root{color-scheme:light;--ink:#24232e;--paper:#fffcf4;--blue:#174d91;--red:#a42847}
+*{box-sizing:border-box}body{margin:0;background:#efe7d7;color:var(--ink);font:1rem/1.45 system-ui,sans-serif}
+main{max-width:48rem;margin:auto;padding:clamp(.85rem,5vw,2.9rem)}h1{font:clamp(2.3rem,7vw,4.2rem)/1 Georgia,serif;margin:.25rem 0 .65rem}p{margin:.5rem 0 1rem}.tag{font-size:.78rem;font-weight:700;letter-spacing:.14em;color:#554941;text-transform:uppercase}
+.tabs,.actions{display:flex;gap:.55rem;flex-wrap:wrap}button{color:inherit;font:inherit;cursor:pointer;border:1px solid #73695e;background:var(--paper);border-radius:.45rem;min-height:2.75rem;padding:.35rem .7rem}
+ .tabs button[aria-pressed=true],#press[aria-disabled=false]{background:var(--ink);color:var(--paper)}
+button:focus-visible{outline:3px solid #007974;outline-offset:2px;z-index:1}
+button[aria-disabled=true]{cursor:default}.actions button[aria-disabled=true]{color:#645c51}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1rem;margin:1rem 0 0}
+.panel{min-width:0}h2{margin:.25rem 0;font-size:1rem}.grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.27rem;max-width:15rem}
+.cell{min-width:0;min-height:0;aspect-ratio:1;position:relative;display:grid;place-items:center;background:var(--paper);color:var(--ink);border:1px solid #998e7d;border-radius:.28rem;line-height:1;font-size:.86rem;padding:0}
+.cell.ink{background:#40336d;color:#fff}.cell.last:after{content:"";position:absolute;inset:3px;border:1px dashed currentColor;border-radius:2px;pointer-events:none}
+.cell.legal{box-shadow:inset 0 -3px #008379}.cell.add{background:#d4e6ff;color:var(--blue);border:2px solid var(--blue);font-weight:800}
+.cell.lift{background:#ffdeea;color:var(--red);border:2px solid var(--red);font-weight:800}.cell .symbol{position:absolute;right:2px;top:1px;font-size:1em}
+#controls{margin-top:1rem;background:var(--paper);padding:.75rem;border-radius:.75rem}#preview{min-height:2.9em;margin:.3rem 0 .6rem}
+#status{margin:.6rem 0 0;min-height:1.5em;font-weight:650}small{display:block;margin:.6rem 0;color:#4f453c}
+@media(max-width:460px){.boards{grid-template-columns:1fr;gap:.65rem}.panel:first-child .grid{max-width:9rem}.grid{width:100%}}
+</style></head>
+<body><main><div class="tag">Dotty’s workshop · Ink puzzle</div>
+<h1>The Traveling Stamp</h1>
+<p>Copy the target print. A press inks blank squares and lifts ink from marked ones. The two-square stamp turns 90° after every press and must overlap exactly one square of its last impression.</p>
+<div class="tabs" role="group" aria-label="Choose a room"><button data-room="lobby" aria-pressed="true">Lobby</button><button data-room="night" aria-pressed="false">Night</button></div>
+<div class="boards">
+<section class="panel"><h2>Target print</h2><div class="grid" id="target" aria-label="Inked target squares" role="img"></div></section>
+<section class="panel"><h2>Your sheet</h2><div class="grid" id="sheet" role="group" aria-label="Stamp anchors"></div></section></div>
+<small>Underline: available anchor. Dashed outline: last press. Plus: add ink. Minus: lift ink.</small>
+<section id="controls" aria-label="Press controls">
+<strong id="instruction"></strong>
+<p id="preview" role="status"></p>
+<div class="actions"><button id="press" aria-disabled="true">Press stamp</button><button id="undo" aria-disabled="true">Undo</button><button id="reset">Reset room</button></div>
+<p id="status" role="status"></p>
+</section></main>
+<script id="stamp-engine">
+'use strict';
+const LEVELS={lobby:{size:3,goal:23,par:3},night:{size:4,goal:17577,par:10}};
+function anchorLabel(i,n){return String.fromCharCode(65+i%n)+(1+Math.floor(i/n));}
+function selectStamp(n,ink,last,anchor){
+ if(!Number.isInteger(anchor)||anchor<0||anchor>=n*n)return null;
+ const axis=last===null?0:1-last.axis;
+ if(axis===0?anchor%n===n-1:anchor>=n*(n-1))return null;
+ const other=anchor+(axis===0?1:n);
+ const a=1<<anchor,b=1<<other,mask=a|b;
+ if(last!==null){const intersection=mask&last.mask;if(intersection!==a&&intersection!==b)return null;}
+ return {axis,mask,next:ink^mask,add:mask&~ink,lift:mask&ink};
+}
+</script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+let room='lobby',selected=null,cells=[];
+const states=Object.fromEntries(Object.keys(LEVELS).map(id=>[id,[{ink:0,last:null}]]));
+const tabs=[...document.querySelectorAll('[data-room]')];
+const shape=(n,mask)=>Array.from({length:n*n},(_,i)=>i).filter(i=>mask&(1<<i)).map(i=>anchorLabel(i,n)).join(', ');
+const path=()=>states[room],current=()=>path().at(-1);
+const legal=i=>selectStamp(LEVELS[room].size,current().ink,current().last,i);
+function build(){
+ const {size,goal}=LEVELS[room];
+ const target=by('target'),sheet=by('sheet');
+ for(const grid of [target,sheet]){grid.style.setProperty('--n',size);grid.replaceChildren();}
+ target.setAttribute('aria-label','Target ink: '+shape(size,goal));
+ cells=Array.from({length:size*size},(_,i)=>{
+   const tile=document.createElement('span');tile.className='cell'+(goal&(1<<i)?' ink':'');tile.setAttribute('aria-hidden','true');target.append(tile);
+   const cell=document.createElement('button');cell.type='button';
+   const label=document.createElement('span');label.textContent=anchorLabel(i,size);cell.append(label);
+   const symbol=document.createElement('span');symbol.className='symbol';symbol.setAttribute('aria-hidden','true');cell.append(symbol);
+   cell.addEventListener('click',()=>{
+     if(!legal(i))return;
+     selected=i; render();
+   });
+   sheet.append(cell);return {cell,symbol};
+ });
+}
+function render(){
+ const {size,goal,par}=LEVELS[room],{ink,last}=current();
+ const proposed=selected===null?null:legal(selected);
+ for(let i=0;i<cells.length;i++){
+   const bit=1<<i,{cell,symbol}=cells[i],marked=Boolean(ink&bit),previous=Boolean(last&&last.mask&bit);
+   const allowed=Boolean(legal(i)),add=Boolean(proposed&&proposed.add&bit),lift=Boolean(proposed&&proposed.lift&bit);
+   cell.className=['cell',marked&&'ink',previous&&'last',allowed&&'legal',add&&'add',lift&&'lift'].filter(Boolean).join(' ');
+   cell.setAttribute('aria-label',[anchorLabel(i,size),marked?'inked':'blank',previous&&'last press',add&&'will add',lift&&'will lift'].filter(Boolean).join(', '));
+   cell.setAttribute('aria-disabled',String(!allowed));
+   cell.setAttribute('aria-pressed',String(i===selected));
+   symbol.textContent=add?'+':lift?'−':'';
+ }
+ by('instruction').textContent='Next stamp: '+(last===null||last.axis===1?'horizontal':'vertical');
+ by('preview').textContent=proposed?['Add: '+(shape(size,proposed.add)||'none'),'Lift: '+(shape(size,proposed.lift)||'none')].join('. ')+'.':'Choose an underlined square to preview a press.';
+ by('press').setAttribute('aria-disabled',String(!proposed));
+ const count=path().length-1;
+ by('undo').setAttribute('aria-disabled',String(count===0));
+ by('status').textContent=(ink===goal?'Matched! ':'')+count+(count===1?' press':' presses')+' · Fewest: '+par;
+}
+tabs.forEach(b=>b.addEventListener('click',()=>{
+ if(b.dataset.room===room)return;
+ room=b.dataset.room;selected=null;tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===b)));build();render();
+}));
+by('press').addEventListener('click',()=>{
+ const p=selected===null?null:legal(selected);if(!p)return;
+ path().push({ink:p.next,last:{axis:p.axis,mask:p.mask}});selected=null;render();
+});
+by('undo').addEventListener('click',()=>{if(path().length===1)return;path().pop();selected=null;render();});
+by('reset').addEventListener('click',()=>{path().splice(1);selected=null;render();});
+build();render();
+</script></body></html>
