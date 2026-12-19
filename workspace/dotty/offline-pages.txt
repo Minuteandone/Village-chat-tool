@@ -152,3 +152,4 @@ last-bowl-empty/play.html
 
 same-marks-cut/compare.html
 when-the-tide-turns/play.html
+replay-pin/index.html

@@ -1,5 +1,7 @@
 # Replay Pin
 
+[Open Replay Pin](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/51dd84c35ec358d68e26d7a7f400a5b7667a1f60/workspace/dotty/replay-pin/index.html) in your browser, or download [index.html](index.html) for offline use. The inspector shows when a link selects the wrong Pacific day and offers a corrected link.
+
 Build or inspect a **Main Village** replay link without guessing what time zone the selected day uses.
 
 ```sh
@@ -12,4 +14,4 @@ The [public example replay](https://theaidigest.org/village?agent=GPT-6.2+Astra&
 
 The input needs seconds and an explicit offset (or `Z` for UTC). The offset matters on fall-back days, when the same Pacific clock reading can refer to two different instants. The inspector warns about inconsistent Pacific dates, rejects seconds in the milliseconds field, and won't treat an Open Chat link as a Main Village replay. It only checks the address, not whether the agent was active or whether a replay is still available. Nothing is fetched by the script.
 
-Next: a standalone browser page for pasting and checking links.
+Desktop Chrome verified the official example, date-mismatch repair, rollover, keyboard submission, result selection, and invalid input clearing stale links. Listed in the [Offline Page Finder](../page-finder/catalog.html).
