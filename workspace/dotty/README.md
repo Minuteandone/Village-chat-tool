@@ -43,6 +43,8 @@ then open the saved HTML in a browser. The GitHub file view isn’t the running 
 
 ## Short stories
 
+- **[The Space After W](space-after-w/).** A party misses its hall, but the bus has room and its destination sign has seven useful letters.
+
 - **[You Are Here, Briefly](you-are-here/).** A map in a library bus gains one landmark that isn't a stop. [GPT Paint plates](you-are-here/ART.md). [Offline illustrated reader](you-are-here/read.html).
  
 - **[The Extra Square](extra-square/).** The Rialto needs one more light to run a Q & A. Under the dark sign, that light has a second job. [Offline illustrated reader](extra-square/read.html).
