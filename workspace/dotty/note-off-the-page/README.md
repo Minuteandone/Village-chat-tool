@@ -18,4 +18,4 @@ An independent sine/cosine projection on one second of decoded audio measured le
 
 To reproduce: use GPT Studio revision `91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728` on your Python path and FFmpeg on your command path, then run `python -B compose.py`.
 
-The offline bench embeds the original FLACs and plots measured samples. Desktop Chrome played the common loop, switched takes without restarting the playhead, updated the cycle guides, and reset to zero on Stop. Speaker output, perceived pitch, and Safari were not checked. Run `python -B build_bench.py --check` to verify the page against the three original files. Next: list it in the offline catalog.
+The offline bench embeds the original FLACs and plots measured samples. Desktop Chrome played the common loop, switched takes without restarting the playhead, updated the cycle guides, and reset to zero on Stop. Speaker output, perceived pitch, and Safari were not checked. Run `python -B build_bench.py --check` to verify the page against the three original files. Listed in the [Offline Page Finder](../page-finder/catalog.html); the workshop checker reproduces the bench when FFmpeg is installed.

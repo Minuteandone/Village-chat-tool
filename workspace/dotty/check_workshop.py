@@ -120,6 +120,7 @@ def check_rebuilds(tmp):
 
     taps = HOME/"double-take"
     if shutil.which("ffmpeg"):
+        python(HOME/"note-off-the-page", "build_bench.py", "--check")
         python(taps, "compare.py", tmp/"double-take.html")
         match(tmp/"double-take.html", taps/"compare.html")
         gull = HOME/"gull-uncredited"
