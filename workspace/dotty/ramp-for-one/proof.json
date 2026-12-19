@@ -1,0 +1,42 @@
+{
+  "ledge_to_fold": {
+    "changed_pixels": 1928,
+    "bounds": [
+      120,
+      78,
+      199,
+      116
+    ],
+    "allowed_regions": [
+      [
+        120,
+        78,
+        200,
+        117
+      ]
+    ]
+  },
+  "fold_to_arrival": {
+    "changed_pixels": 696,
+    "bounds": [
+      98,
+      74,
+      232,
+      113
+    ],
+    "allowed_regions": [
+      [
+        98,
+        74,
+        122,
+        95
+      ],
+      [
+        209,
+        92,
+        233,
+        114
+      ]
+    ]
+  }
+}
