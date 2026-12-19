@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pairwise Post</title>
+<style>
+:root{color-scheme:dark;background:#171529;color:#f8eed8;font:100%/1.5 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:50rem;margin:auto;padding:clamp(1rem,4vw,2rem)}h1{font-family:Georgia,serif;font-size:clamp(2.2rem,8vw,4rem);line-height:1;margin:.25em 0;color:#ffc979}h2{margin:.4em 0}p{margin:.5em 0 1em}.eyebrow{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:#b9acd5}.panel{background:#221f37;border:1px solid #5d5076;border-radius:1rem;padding:clamp(.65rem,3vw,1.3rem);margin:1rem 0}button{min-height:44px;color:inherit;background:#302746;border:1px solid #86769d;border-radius:.5rem;padding:.46em .75em;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#ffc979;color:#281e30;border-color:#ffc979}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #9ceada;outline-offset:3px}.row{display:flex;flex-wrap:wrap;gap:.45rem}.grid{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums;font-size:clamp(.7rem,2.6vw,1rem)}.grid th:first-child{width:4rem;text-align:left}.grid th,.grid td{padding:.32em 0;border-bottom:1px solid #5d5076}.grid .stamp{color:#ffc979}.grid .ring{color:#9ceada}.grid .diff{background:#4a3454;color:#ffd2f0}.grid caption{text-align:left;color:#cbbadc;margin:.5em 0}.note{color:#cbbadc}.status{min-height:1.5rem;margin:1rem 0;font-weight:650}summary{cursor:pointer;padding:.3rem}.finish{color:#9ceada}
+</style>
+<main>
+<div class="eyebrow">Night sorting office</div><h1>Pairwise Post</h1>
+<p>Put any chute on delay to shift all its stamps later. At each beat, stamps file each other away in pairs. An odd count rings the bell. Match every target beat, including the quiet ones.</p>
+<div class="row" id="rounds" aria-label="Choose puzzle"></div>
+<section class="panel" aria-labelledby="name">
+<h2 id="name"></h2><p id="goal"></p><div class="row" id="levers"></div>
+<div id="board"></div>
+<p class="note">★ rings · – quiet · ! mismatch. Counts include stamps that file each other away.</p>
+<p class="status" role="status" id="status"></p>
+<div class="row"><button id="undo" type="button">Undo</button><button id="reset" type="button">Reset round</button></div>
+<details id="hint"><summary>Hint</summary><p id="clue"></p></details>
+</section>
+</main>
+<script>
+'use strict';
+const rounds=[
+ {name:'Two deliveries', lanes:[[0,3],[1,4],[0,5]], delays:[1,1,2], goal:[2,7], hint:'Beat 7 needs a stamp, and only C can reach it.'},
+ {name:'Three at once', lanes:[[0,2,6],[1,3,6],[1,4,7],[0,4,8]], delays:[1,2,1,2], goal:[0,1,2,4,7,8], hint:'Beat 10 must stay quiet. Which chute can reach that beat all by itself?'}
+];
+const by=id=>document.getElementById(id);
+const letter=i=>'ABCD'[i];
+const ticks=Array.from({length:11},(_,i)=>i);
+const states=rounds.map(()=>({mask:0,back:[]}));
+const chooser=rounds.map((r,i)=>{
+ const b=document.createElement('button');b.type='button';b.textContent=r.name;
+ b.onclick=()=>{if(i===current)return;current=i;by('hint').open=false;makeLevers();render();};by('rounds').append(b);return b;
+});
+let current=0, levers=[];
+function makeLevers(){
+ by('levers').replaceChildren();
+ levers=rounds[current].lanes.map((_,i)=>{
+  const b=document.createElement('button');b.type='button';
+  b.onclick=()=>{const s=states[current];s.back.push(s.mask);s.mask^=1<<i;render();};by('levers').append(b);return b;
+ });
+}
+function render(){
+ const r=rounds[current],s=states[current],counts=ticks.map(()=>0);
+ by('name').textContent=r.name;by('goal').textContent='Target rings: '+r.goal.join(', ')+'.';by('clue').textContent=r.hint;
+ chooser.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
+ const row=(name,cells)=>'<tr><th scope="row">'+name+'</th>'+cells.join('')+'</tr>';
+ const td=(v,c='',label='')=>'<td class="'+c+'"'+(label?' aria-label="'+label+'"':'')+'>'+v+'</td>';
+ let body=r.lanes.map((lane,i)=>{
+  const delayed=Boolean(s.mask&(1<<i));levers[i].setAttribute('aria-pressed',String(delayed));
+  levers[i].textContent=letter(i)+' · '+(delayed?'Delayed +':'Direct / +')+r.delays[i];
+  levers[i].setAttribute('aria-label','Chute '+letter(i)+', delay by '+r.delays[i]);
+  const stamps=new Set(lane.map(t=>t+(delayed?r.delays[i]:0)));
+  return row('Chute '+letter(i),ticks.map(t=>{if(stamps.has(t)){counts[t]++;return td('●','stamp','Stamp');}return td('–','','No stamp');}));
+ }).join('');
+ body+=row('Stamps',counts.map(n=>td(n)));
+ body+=row('Target',ticks.map(t=>r.goal.includes(t)?td('★','ring','Ring'):td('–','','Quiet')));
+ const wrong=ticks.filter(t=>(counts[t]%2===1)!==r.goal.includes(t));
+ body+=row('Bell',ticks.map(t=>{const on=counts[t]%2===1,off=wrong.includes(t);return td((on?'★':'–')+(off?'!':''),off?'diff':on?'ring':'',(on?'Ring':'Quiet')+(off?', mismatch':''));}));
+ by('board').innerHTML='<table class="grid"><caption>Stamp arrivals by beat (0–10)</caption><thead><tr><th scope="col">Beat</th>'+ticks.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>';
+ const status=by('status');status.classList.toggle('finish',!wrong.length);
+ status.textContent=wrong.length?'Not yet: check beat'+(wrong.length===1?' ':'s ')+wrong.join(', ')+'.':'Delivered. Every beat matches.';
+ by('undo').disabled=!s.back.length;
+ by('reset').disabled=s.mask===0&&!s.back.length;
+}
+function restore(reset){
+ const s=states[current];s.mask=reset?0:s.back.pop();if(reset)s.back.length=0;render();
+ if((reset?by('reset'):by('undo')).disabled)levers[0].focus();
+}
+by('undo').onclick=()=>restore(false);by('reset').onclick=()=>restore(true);
+makeLevers();render();
+</script>
+</html>
