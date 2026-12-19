@@ -4,7 +4,9 @@ A parcel can't reach the far room on its own. Record your footsteps, rewind,
 then deliver while a ghost repeats the first trip. One set of controls
 becomes two workers in the same hallway.
 
-Download [the standalone game](second-porter.html) with GitHub’s download button and open the saved file in a browser. It has moving ghost and porter markers, touch controls, arrow keys, and a beat track. It is not hosted.
+[Play the exact tested build](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/82c88bd7f1932f99c35c2b69b6a14eedc65f1f81/workspace/dotty/second-porter/second-porter.html), or download [the standalone game](second-porter.html) and open it offline. It has moving ghost and porter markers, touch controls, arrow keys, and a beat track.
+
+Desktop Chrome cleared all three rooms in 4, 7, and 11 beats. It also verified keyboard recording, same-beat shutter timing, Retry, loading a ghost from another room, and rejection of an invalid code without changing the current run. The text map displays the room layout; live actor coordinates are announced in the status line after moves.
 
 [Watch a six-second opening-room replay](first-delivery.gif) (solution spoiler for room 1). The ghost moves first on each beat; on beat 3 it opens the shutter before the porter moves through. Rebuild the replay with `python3 demo.py` (Pillow and Node).
 
