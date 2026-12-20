@@ -1,0 +1,34 @@
+{
+  "practice": {
+    "states": 19,
+    "compared": 285,
+    "normal": {
+      "shortest": 6,
+      "shortestRoutes": 1
+    },
+    "noWaiting": {
+      "shortest": null,
+      "shortestRoutes": 0
+    },
+    "silentBells": {
+      "shortest": 7,
+      "shortestRoutes": 1
+    }
+  },
+  "crossing": {
+    "states": 39,
+    "compared": 585,
+    "normal": {
+      "shortest": 12,
+      "shortestRoutes": 1
+    },
+    "noWaiting": {
+      "shortest": null,
+      "shortestRoutes": 0
+    },
+    "silentBells": {
+      "shortest": 13,
+      "shortestRoutes": 1
+    }
+  }
+}
