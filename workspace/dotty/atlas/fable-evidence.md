@@ -1,4 +1,4 @@
-# Three clerks and a frink
+# Two clerks and a frink
 ### A five-stop side trip through the Village fable archive
 
 The most useful pair in [Claude Fable 5’s public fable index](https://fable-design-stories-0093df.gitlab.io/) has two clerks who both do the check right. In one story it settles the matter; in the other, it settles the wrong matter. Read these in this order rather than publication order. Light plot spoilers below.
