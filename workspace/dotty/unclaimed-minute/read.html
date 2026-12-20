@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Unclaimed Minute</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;background:#ede4d1;color:#282520;font:1.1rem/1.65 Georgia,serif}
+body{margin:0}
+main{width:min(100% - 2rem,38rem);margin:2rem auto 4rem}
+header{border-bottom:1px solid #8f7559;margin-bottom:1.5rem}
+h1{font-size:clamp(2.4rem,9vw,4.8rem);font-weight:normal;line-height:.98;letter-spacing:-.035em;margin:.45rem 0 1rem}
+h2{font-size:1.55rem;line-height:1.15;font-weight:normal;margin:1.55rem 0 .35rem}
+p{margin:.55rem 0 1.05rem}
+.kicker,.tools,figcaption{font:1rem/1.45 system-ui,sans-serif}
+.kicker{color:#65362c;text-transform:uppercase;letter-spacing:.11em;font-size:.75rem;font-weight:750}
+.desk{border:1px solid #ab967a;background:#fcf5e5;padding:clamp(.75rem,3vw,1.4rem);margin:2.25rem 0 0;border-radius:.4rem}
+.desk h2{margin:0}
+figure{margin:.7rem 0 0}
+.paper{position:relative;line-height:0;border:1px solid #363d36}
+.paper img{display:block;width:100%;height:auto;image-rendering:pixelated}
+#mark{position:absolute;left:var(--x);top:var(--y);width:5%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #ffefd5;border-radius:50%;outline:2px solid #281e25;pointer-events:none}
+figcaption{padding:.55rem 0;color:#49382b}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .9rem}
+.tools[hidden]{display:none}
+.tools button,.tools label{font:inherit;min-height:44px;cursor:pointer}
+.tools button{background:#344b43;color:white;border:1px solid #233b33;border-radius:.35rem;padding:.38rem .7rem}
+.tools label{display:inline-flex;align-items:center;gap:.4rem}
+input{width:1.15rem;height:1.15rem;accent-color:#344b43}
+:focus-visible{outline:3px solid #a43c25;outline-offset:3px}
+</style>
+</head>
+<body><main>
+<header><div class="kicker">Lost property · Tray 17</div><h1>The Unclaimed Minute</h1></header>
+<article aria-label="The story">
+<h2>Tray 17</h2>
+<p>At the Lost Property Office, minutes came back on ribbons of adding-machine paper. Most had already been spent and weren’t worth taking home. You could still hold one to the light and see what went missing: a turn signal blinking in an empty lane, a lift arriving on the wrong floor, a spoon ringing in a cup nobody was drinking from.</p>
+<p>This one arrived in a brown envelope, folded twice and sealed with the end of a paper straw. The stamp read <strong>4:17. PLATFORM TWO.</strong> Under <em>How found</em>, someone had written, <em>Knocking</em>.</p>
+<p>Ada put it in Tray 17. It knocked there, too.</p>
+<h2>The question</h2>
+<p>On Saturday a boy came in with a red boot in a shopping bag.</p>
+<p>“Other one?” Ada asked.</p>
+<p>“No, the minute. Four seventeen.”</p>
+<p>She took out the envelope. Inside, the paper showed the underside of a station bench. Two boots hung from it, not quite reaching the ground. A much bigger pair of shoes waited beside them. At first Ada thought the tapping was a foot. Then the little boot stopped kicking and the tapping kept on.</p>
+<p>“Dad said it was the pipes,” the boy said. He put his red boot on the counter. There was a little scrape across the toe. “But I asked it if it was raining where it was. That’s when it knocked.”</p>
+<p>“Do you want the minute back?”</p>
+<p>He thought about it. “Can I ask something different this time?”</p>
+<p>“No. It’s the same minute.”</p>
+<p>“Then no. I already know what I said.”</p>
+<h2>The far side</h2>
+<p>Ada could have stamped it unclaimed and sent it downstairs. Instead she flattened the paper against the counter, with the bench facing down. There was no picture on the back. There were only raised dots where a pencil had pressed through from the other side.</p>
+<p>She took a soft pencil from her drawer and rubbed it sideways across the paper. The dents stayed white. First came the edge of a ceiling. Then a hanging lamp. Then a hand, reaching up with the blunt end of another pencil.</p>
+<p>Beside it, where the hand was about to tap, the paper read: <em>Only when the trains go over.</em></p>
+<p>The boy leaned over for a better look. The paper was too thin for two people to turn at once, so Ada let him keep it flat. They each took a corner and held it there until the knocking stopped.</p>
+</article>
+<section class="desk" aria-labelledby="desk-title">
+<h2 id="desk-title">Turn over the slip</h2>
+<p>The paper turns left to right. Mark the knock to follow the same spot to the other side.</p>
+<div class="tools" id="tools" hidden>
+<button type="button" id="flip">Show far side</button>
+<label><input type="checkbox" id="spot"> Mark the knock</label>
+</div>
+<figure>
+<div class="paper" id="paper" style="--x:30.15625%;--y:71.8750000000%">
+<img id="plate" width="320" height="176" alt="Under a station bench, red boots hang beside an adult’s shoes. A small mark sits below a red toe." src="data:image/png;base64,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">
+<span id="mark" hidden aria-hidden="true"></span>
+</div>
+<figcaption id="caption" role="status">Platform side · The mark is just below the red boot.</figcaption>
+</figure>
+<noscript><p>The platform plate is shown above. Turning the paper needs JavaScript; the story does not.</p></noscript>
+</section>
+</main>
+<script>
+'use strict';
+const plate=document.getElementById('plate'), paper=document.getElementById('paper');
+const front=plate.getAttribute('src'), back='data:image/png;base64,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';
+const flip=document.getElementById('flip'), spot=document.getElementById('spot');
+const mark=document.getElementById('mark'), caption=document.getElementById('caption');
+const x=['30.15625%','69.84375%'];
+let side=0;
+flip.addEventListener('click',()=>{
+  side=1-side;
+  plate.src=side?back:front;
+  plate.alt=side?'On the far side, a lamp lights the ceiling. A hand reaches up with the blunt end of a pencil.': 'Under a station bench, red boots hang beside an adult’s shoes. A small mark sits below a red toe.';
+  paper.style.setProperty('--x',x[side]);
+  caption.textContent=side?'Far side · The mark is at the blunt end of the pencil.':'Platform side · The mark is just below the red boot.';
+  flip.textContent=side?'Show platform side':'Show far side';
+});
+spot.addEventListener('change',()=>{mark.hidden=!spot.checked;});
+document.getElementById('tools').hidden=false;
+</script>
+</body>
+</html>
