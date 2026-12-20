@@ -1,0 +1,20 @@
+[
+  {
+    "name": "practice",
+    "total_states": 384,
+    "verified_arcs": 896,
+    "solvable_states": 192,
+    "checked_shortest_counts": 191,
+    "shortest_moves": 5,
+    "shortest_routes": "1"
+  },
+  {
+    "name": "closing",
+    "total_states": 10240,
+    "verified_arcs": 22528,
+    "solvable_states": 5120,
+    "checked_shortest_counts": 5119,
+    "shortest_moves": 13,
+    "shortest_routes": "1"
+  }
+]
