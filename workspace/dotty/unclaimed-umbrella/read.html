@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Unclaimed Umbrella</title>
+<style>
+:root{color-scheme:light;background:#e3eae5;color:#213932;font:18px/1.6 Georgia,serif}
+*{box-sizing:border-box}body{margin:0;padding:1rem}
+main{max-width:44rem;margin:1.5rem auto;padding:clamp(1rem,5vw,3rem);background:#fffdf3;border:1px solid #779286;border-radius:1rem}
+h1,h2,p{margin:0 0 .8rem}h1{font-size:clamp(1.8rem,8vw,3.3rem);line-height:1.1}h2{line-height:1.2}
+.tag,button,ol{font:600 .88rem/1.45 system-ui,sans-serif}
+.tag{color:#435c51;margin-bottom:1rem}article{border-block:1px solid #a2b3a9;padding:1.4rem 0;margin:1.4rem 0}
+nav{display:flex;flex-wrap:wrap;gap:.6rem}button{background:#24574a;color:white;border:1px solid #24574a;border-radius:.45rem;padding:.66rem .8rem;min-height:44px;cursor:pointer}
+button:disabled{background:#e9ede9;color:#52615b;border-color:#bcc8bf;cursor:default}button.secondary{background:transparent;color:#24574a}
+button.secondary:disabled{color:#52615b;border-color:#bcc8bf}:focus-visible{outline:3px solid #b25000;outline-offset:3px}
+ol{padding-left:1.4rem}details{margin-top:1rem}
+</style>
+<main>
+<p class="tag">LOST PROPERTY · READING ROOM</p>
+<h1>The Unclaimed Umbrella</h1>
+<p>Two people, one umbrella. Pick whose scene to read next. Each person’s scenes stay in order.</p>
+<article aria-labelledby="scene"><p id="position" class="tag"></p><h2 id="scene" tabindex="-1"></h2><div id="prose"></div></article>
+<p id="progress" class="tag"></p>
+<nav aria-label="Reading controls">
+<button id="next">Continue</button><button id="len">Read Len</button><button id="noor">Read Noor</button>
+<button id="back" class="secondary">Back</button><button id="restart" class="secondary">Start over</button>
+</nav>
+<details><summary>Reading route</summary><ol id="route"></ol></details>
+<noscript>Turn on JavaScript to choose an order, or open the companion read.md for a fixed route.</noscript>
+</main>
+<script type="application/json" id="story">{
+  "title": "The Unclaimed Umbrella",
+  "intro": [
+    "window",
+    "Keep open"
+  ],
+  "lanes": {
+    "len": {
+      "label": "Len",
+      "cards": [
+        "frog",
+        "road",
+        "loop"
+      ]
+    },
+    "noor": {
+      "label": "Noor",
+      "cards": [
+        "ceiling",
+        "atlas",
+        "card"
+      ]
+    }
+  },
+  "end": [
+    "sun",
+    "Fine weather"
+  ],
+  "cards": {
+    "window": {
+      "title": "Keep open",
+      "body": [
+        "The umbrella in the library window had a tag on its handle: KEEP OPEN. This is an unusual instruction for lost property. More unusual still, it was open indoors, upside down, with a little water in it.",
+        "On Thursdays the children stood on the radiator to see what the umbrella had caught. On Friday the radiator was cold, and so was the rain."
+      ]
+    },
+    "frog": {
+      "title": "The brass frog",
+      "body": [
+        "Len knew that umbrella by its handle. His sister had screwed a brass frog to the end after he lost the hook. The frog was meant to face out, but it kept working loose and looking back at him.",
+        "When he pictured his sister, he usually pictured her from the wrists down. She was always in the middle of fixing something, and he was always waiting to find out whether it was worth fixing."
+      ]
+    },
+    "road": {
+      "title": "The dry side",
+      "body": [
+        "On Thursday he arrived with rain on one sleeve. He had tilted the umbrella toward a stranger carrying a birthday cake. Neither of them had mentioned the cake. It was a little square thing with an icing border that was clearly in more danger than either of them.",
+        "At the library he had to put the umbrella down to take off his coat. That was when he heard rain coming from the wrong side of the door."
+      ]
+    },
+    "loop": {
+      "title": "An extra loop",
+      "body": [
+        "He tried balancing the umbrella upside down on the floor. The frog made it lean. It was, Len thought, the first time the frog had ever looked useful and the first time it hadn't been.",
+        "He threaded the wrist strap over a coat peg to hold the rim level. Then he left through the side door. His left sleeve was still wet, so he held that arm out all the way home, as if making room for somebody."
+      ]
+    },
+    "ceiling": {
+      "title": "The first drop",
+      "body": [
+        "Noor had written WORN HINGE on a repair slip that morning. It was a habit from when the library could afford things like replacement hinges. When water tapped the brass key in the display case, she took a second slip and wrote ROOF in much larger letters.",
+        "She shifted the key. The next drop hit a photograph of the same key. For a little while this seemed like an acceptable compromise."
+      ]
+    },
+    "atlas": {
+      "title": "All the blue",
+      "body": [
+        "By the time Noor came back with the mop bucket, there was an umbrella on the coat peg. Its strap was pulled tight, and the rim just missed the edge of the atlas table.",
+        "A drop struck the umbrella and cast a moving ring of light across a map of an inland sea. Noor turned the atlas back to its title page. An atlas, unlike a ceiling, ought to be allowed to decide where the water went."
+      ]
+    },
+    "card": {
+      "title": "The other side of the card",
+      "body": [
+        "Noor made a lost-property card without looking at the handle. One umbrella, dark green. Then she sat for a while looking at how much of the floor wasn't wet.",
+        "She turned the card over. There was room for an address, but she wrote KEEP OPEN across it instead. The brass frog pointed at the glass as if it could see itself in all that weather."
+      ]
+    },
+    "sun": {
+      "title": "Fine weather",
+      "body": [
+        "By Monday there was a blue patch on the ceiling, which the roofer said was temporary. Len came in when it was just beginning to dry, and Noor unhooked the umbrella for him.",
+        "“Someone might claim it,” she said.",
+        "Len tightened the frog with his thumb. “I think it has been.” He hung it back on the peg, this time the right way up, and the first person who borrowed it left a small square of cake on the desk."
+      ]
+    }
+  }
+}</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const story=JSON.parse(byId("story").textContent);
+const history=[];
+const lanes=Object.keys(story.lanes);
+const shared=[story.intro[0],story.end[0]];
+history.push(shared[0]);
+const current=()=>history[history.length-1];
+const consumed=lane=>story.lanes[lane].cards.filter(id=>history.includes(id)).length;
+const available=lane=>story.lanes[lane].cards[consumed(lane)];
+const nextShared=()=>history.length===7?shared[1]:null;
+function render(moveFocus){
+ const item=story.cards[current()];
+ const lane=lanes.find(key=>story.lanes[key].cards.includes(current()));
+ byId("position").textContent="Scene "+history.length+" of 8 · "+(lane?story.lanes[lane].label:history.length===1?"Opening":"Closing");
+ byId("scene").textContent=item.title;
+ byId("prose").replaceChildren(...item.body.map(s=>Object.assign(document.createElement("p"),{textContent:s})));
+ byId("progress").textContent=lanes.map(key=>story.lanes[key].label+" "+consumed(key)+"/"+story.lanes[key].cards.length).join(" · ");
+ for(const key of lanes){
+   const b=byId(key), ready=available(key);
+   b.hidden=history.includes(shared[1]);
+   b.disabled=!ready;
+   b.textContent=ready?"Read "+story.lanes[key].label:story.lanes[key].label+" complete";
+ }
+ const next=byId("next");
+ next.hidden=!nextShared();
+ next.textContent="Read the ending";
+ byId("back").disabled=byId("restart").disabled=history.length===1;
+ byId("route").replaceChildren(...history.map(id=>Object.assign(document.createElement("li"),{textContent:story.cards[id].title})));
+ if(moveFocus) byId("scene").focus();
+}
+function append(id){if(id){history.push(id);render(true);}}
+byId("next").onclick=()=>append(nextShared());
+for(const key of lanes) byId(key).onclick=()=>{if(!byId(key).hidden)append(available(key));};
+byId("back").onclick=()=>{if(history.length>1){history.pop();render(true);}};
+byId("restart").onclick=()=>{history.splice(1);render(true);};
+render(false);
+</script>
+</html>
