@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Missing Tide Bell</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#082c38;color:#f8f4da;font:17px/1.5 system-ui,sans-serif}
+main{max-width:48rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}h1{margin:.25rem 0;font:700 clamp(2rem,7vw,3.6rem)/1.05 Georgia,serif}p{margin:.65rem 0}.kicker{color:#8ddbdf;font-weight:750;letter-spacing:.12em;font-size:.78rem}
+#panel{background:#103d4b;border:1px solid #407787;border-radius:1rem;padding:clamp(.65rem,3vw,1.25rem);margin-top:1.2rem}
+#grid{display:grid;max-width:31rem;gap:.28rem;margin:1rem auto;grid-template-columns:repeat(var(--columns),1fr)}
+.cell{aspect-ratio:1;display:grid;place-items:center;border-radius:.35rem;background:#efda99;color:#183947;border:2px solid transparent;font-weight:800}
+.water{background:#1f586f;color:#e3fbff}.wall{background:#092d39;color:#93b3b9}.you{border-color:#f69331;box-shadow:inset 0 0 0 2px #232619}
+button{font:700 .93rem system-ui;min-height:44px;background:#d4eff0;color:#09343e;border:2px solid transparent;border-radius:.45rem;padding:.55rem .66rem;cursor:pointer}
+button[aria-pressed=true]{background:#ffd47e}button[aria-disabled=true],button:disabled{background:#23515f;color:#c3dbe1}
+button:focus-visible{outline:3px solid #ffbd69;outline-offset:2px}.bar{display:flex;gap:.5rem;flex-wrap:wrap}
+#choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr));gap:.45rem}
+#choices button span{display:block;margin-top:.25rem;font-size:.79rem}
+#status{min-height:1.6em}small{color:#cae4e5}
+</style>
+<main><p class="kicker">LAST FERRY · WALKWAY PUZZLE</p><h1>The Missing Tide Bell</h1>
+<p>Every move or wait advances the tide. Entering a bell skips one extra tide. A numbered plank must be dry <strong>when you land</strong>.</p>
+<div class="bar" aria-label="Choose a room"><button id="practice" aria-pressed="true">Practice</button><button id="crossing" aria-pressed="false">Crossing</button></div>
+<section id="panel" aria-label="Tidal walkway">
+<p id="dial"></p><div id="grid" role="img"></div>
+<small>★ you · S shore · E ferry · ♫ bell · numbered planks only dry at their tide</small>
+<p id="status" role="status">Choose a direction or wait.</p>
+<div id="choices" aria-label="Move previews"></div>
+<div class="bar" style="margin-top:.7rem"><button id="undo">Undo</button><button id="reset">Reset room</button></div>
+<p><small>Keyboard: arrows to move, W to wait, Z to undo.</small></p>
+</section><noscript>Enable JavaScript to play, or use the companion terminal edition.</noscript></main>
+<script type="application/json" id="rooms">__ROOMS__</script>
+<script>
+"use strict";
+const rooms=JSON.parse(document.getElementById('rooms').textContent), get=id=>document.getElementById(id);
+const names=['North','East','South','West','Wait'], keys=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','w'];
+const games=Object.fromEntries(Object.entries(rooms).map(([k,b])=>[k,[b.start]]));
+const choices=names.map((n,i)=>{const b=document.createElement('button'); b.id='move-'+i; b.onclick=()=>move(i);get('choices').append(b);return b;});
+let key='practice';
+function state(){const b=rooms[key], stack=games[key], s=stack[stack.length-1], p=Math.floor(s/3);return {b,stack,s,p,t:s%3,won:p===b.end};}
+function render(msg){
+ const {b,stack,s,p,t,won}=state();
+ get('dial').textContent='Tide '+t+' · Turn '+(stack.length-1)+' · '+(won?'Ferry reached':'Column '+(p%b.w+1)+', row '+(Math.floor(p/b.w)+1));
+ get('grid').style.setProperty('--columns',b.w);
+ get('grid').setAttribute('aria-label', 'Board rows: '+Array.from({length:b.cells.length/b.w},(_,y)=>Array.from(b.cells.slice(y*b.w,(y+1)*b.w),(c,x)=>((y*b.w+x===p?'you on ':'')+({'#':'wall','.':'platform','!':'bell',S:'shore',E:'ferry'}[c]??'plank '+c))).join(', ')).join('; '));
+ get('grid').replaceChildren(...Array.from(b.cells,(c,i)=>{
+  const e=document.createElement('div');e.className='cell'+(c==='#'?' wall':'012'.includes(c)&&+c!==t?' water':'')+(i===p?' you':'');
+  e.textContent=(i===p?'★':'')+({'!':'♫','.':'·','#':'×'}[c]??c);e.setAttribute('aria-hidden','true');return e;
+ }));
+ choices.forEach((btn,i)=>{
+   const q=b.next[s][i], ok=!won&&q>=0, label=won?'Finished':q<0?'Blocked':'Tide '+(q%3)+(i!==4&&b.cells[Math.floor(q/3)]==='!'?' · bell':'');
+   btn.setAttribute('aria-disabled',String(!ok));
+   btn.replaceChildren(document.createTextNode(names[i]),Object.assign(document.createElement('span'),{textContent:label}));
+ });
+ get('undo').disabled=stack.length===1;
+ get('practice').setAttribute('aria-pressed',String(key==='practice'));
+ get('crossing').setAttribute('aria-pressed',String(key==='crossing'));
+ get('status').textContent=msg;
+}
+function move(i){
+ const {b,s,stack,won}=state();if(won)return;
+ const q=b.next[s][i];
+ if(q<0){render(names[i]+' blocked. Tide stays at '+s%3+'.');return;}
+ stack.push(q);
+ render(Math.floor(q/3)===b.end?'Ferry reached in '+(stack.length-1)+' turns.':i!==4&&b.cells[Math.floor(q/3)]==='!'?'Bell rang. Tide advanced twice.':names[i]+': tide advanced once.');
+}
+function undo(){if(games[key].length>1){games[key].pop();if(document.activeElement===get('undo')&&games[key].length===1)choices[4].focus();render('Previous turn restored.');}}
+get('undo').onclick=undo;get('reset').onclick=()=>{games[key]=[rooms[key].start];render('Room reset.');};
+for(const k of Object.keys(rooms))get(k).onclick=()=>{key=k;render(k==='practice'?'Practice selected.':'Crossing selected.');};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+ const k=e.key.length===1?e.key.toLowerCase():e.key,i=keys.indexOf(k);
+ if(i>=0){e.preventDefault();move(i);}else if(k==='z'){e.preventDefault();undo();}
+});
+render('Choose a direction or wait.');
+</script></html>
