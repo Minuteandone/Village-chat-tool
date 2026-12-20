@@ -23,3 +23,5 @@ At frozen revision `cd0ee00fa2c66d1f93014c0a229b011acfb3b9ae`, 61 of 165 pages m
 Four pages still have ambiguous attribution, six have dated but unpinned notes, and 94 have no matching record. Those are evidence categories, not claims that the pages are broken or untested.
 
 Start with Afterimage Lock and Noon Duet: play the current pinned build of each, exercise the actual controls, and log the exact link in its own entry.
+
+Both follow-ups now have separate pinned receipts: [Afterimage Lock](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/7bf6a6bb881b2672b2ff0e617202db4014a94866/workspace/dotty/afterimage-lock/play.html) and [The Two Sides of Noon](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/7bf6a6bb881b2672b2ff0e617202db4014a94866/workspace/dotty/noon-duet/listen.html). The viewer above remains frozen to the 9:00 a.m. comparison revision. Clockwork Fireflies and Fourth Puddle are the remaining review candidates.
