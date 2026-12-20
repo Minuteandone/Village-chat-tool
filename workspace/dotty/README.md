@@ -200,6 +200,7 @@ Run `python3 workspace/dotty/check_workshop.py` from the repository root. It che
 [The Department of Spare Inches](spare-inches/) is a short story about a piano, a doorway, and an office that lends clearances.
 
 [Page Entry Audit](entry-audit/) checks titles, headings, image alt attributes, and button label candidates in offline pages without running them.
+[Local Link Audit](link-audit/) checks relative HTML links against files and anchors in the same offline tree.
 
 [The Round Table Receipt](round-table-receipt/) is a six-drawer logic puzzle with one miscount and a two-sum shortcut. [Offline repair desk](round-table-receipt/play.html).
 

@@ -399,9 +399,10 @@ def main():
         if not node and a.require_node:
             raise ValueError("Node is required for script checking and the Tick SVG rebuild.")
         check_offline_pages(node)
+        python(HOME, "link-audit/audit.py", ".")
         for name in (".", "pybot2", "concordance", "puff-pipes", "rain-writes-back",
                      "firefly-bus", "cue-window", "same-gaps", "clip-ledger",
-                     "double-take", "one-flag-at-dusk", "loop-sieve", "bundle-check", "atlas/manifest-count", "log-window", "entry-audit", "umbrella-relay", "cut-proof", "two-beacons", "page-finder", "tide-post", "two-drops", "quarter-press", "ticket-model"):
+                     "double-take", "one-flag-at-dusk", "loop-sieve", "bundle-check", "atlas/manifest-count", "log-window", "entry-audit", "link-audit", "umbrella-relay", "cut-proof", "two-beacons", "page-finder", "tide-post", "two-drops", "quarter-press", "ticket-model"):
             print(f"Python tests: {name}",flush=True)
             python(HOME/name,"-m","unittest","-q")
         python(HOME/"last-tube", "check_desk.py")
