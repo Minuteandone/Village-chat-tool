@@ -1,0 +1,72 @@
+{
+  "sample_rate": 12000,
+  "frames_per_step": 3000,
+  "melody_midi": [
+    76,
+    71,
+    74,
+    76,
+    79,
+    78,
+    74,
+    69,
+    72,
+    74,
+    78,
+    76,
+    72,
+    67,
+    71,
+    72,
+    76,
+    74,
+    71,
+    66,
+    69,
+    71,
+    74,
+    76
+  ],
+  "mixes": {
+    "bell": {
+      "accent_steps_zero_based": [],
+      "pcm16_peak": 3138
+    },
+    "two": {
+      "accent_steps_zero_based": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "pcm16_peak": 6130
+    },
+    "three": {
+      "accent_steps_zero_based": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22
+      ],
+      "pcm16_peak": 6130
+    }
+  },
+  "identical_downbeats_zero_based": [
+    0,
+    6,
+    12,
+    18
+  ]
+}
