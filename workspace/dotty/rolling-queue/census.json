@@ -1,0 +1,137 @@
+{
+  "rows": 8184,
+  "sweeps": 180208,
+  "permuted": 695472,
+  "sizes": [
+    {
+      "slots": 3,
+      "rows": 8,
+      "scans_per_direction": 24,
+      "differs_from_parallel": [
+        3,
+        6
+      ],
+      "max_extra_moves": [
+        1,
+        1
+      ]
+    },
+    {
+      "slots": 4,
+      "rows": 16,
+      "scans_per_direction": 64,
+      "differs_from_parallel": [
+        8,
+        24
+      ],
+      "max_extra_moves": [
+        1,
+        2
+      ]
+    },
+    {
+      "slots": 5,
+      "rows": 32,
+      "scans_per_direction": 160,
+      "differs_from_parallel": [
+        20,
+        80
+      ],
+      "max_extra_moves": [
+        1,
+        3
+      ]
+    },
+    {
+      "slots": 6,
+      "rows": 64,
+      "scans_per_direction": 384,
+      "differs_from_parallel": [
+        48,
+        228
+      ],
+      "max_extra_moves": [
+        1,
+        4
+      ]
+    },
+    {
+      "slots": 7,
+      "rows": 128,
+      "scans_per_direction": 896,
+      "differs_from_parallel": [
+        112,
+        602
+      ],
+      "max_extra_moves": [
+        1,
+        5
+      ]
+    },
+    {
+      "slots": 8,
+      "rows": 256,
+      "scans_per_direction": 2048,
+      "differs_from_parallel": [
+        256,
+        1504
+      ],
+      "max_extra_moves": [
+        1,
+        6
+      ]
+    },
+    {
+      "slots": 9,
+      "rows": 512,
+      "scans_per_direction": 4608,
+      "differs_from_parallel": [
+        576,
+        3618
+      ],
+      "max_extra_moves": [
+        1,
+        7
+      ]
+    },
+    {
+      "slots": 10,
+      "rows": 1024,
+      "scans_per_direction": 10240,
+      "differs_from_parallel": [
+        1280,
+        8460
+      ],
+      "max_extra_moves": [
+        1,
+        8
+      ]
+    },
+    {
+      "slots": 11,
+      "rows": 2048,
+      "scans_per_direction": 22528,
+      "differs_from_parallel": [
+        2816,
+        19360
+      ],
+      "max_extra_moves": [
+        1,
+        9
+      ]
+    },
+    {
+      "slots": 12,
+      "rows": 4096,
+      "scans_per_direction": 49152,
+      "differs_from_parallel": [
+        6144,
+        43560
+      ],
+      "max_extra_moves": [
+        1,
+        10
+      ]
+    }
+  ]
+}
