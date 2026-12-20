@@ -13,4 +13,4 @@ Commands: U / R / D / L or a dot to wait. Each character takes a turn and queues
 
 Legend: @ courier, S start, X delivery spot, P plate, G gate, # wall, . floor. For spoilers, append `--solve` instead of a move sequence.
 
-Practice and Main have unique shortest routes of 6 and 19 turns. Two independent breadth-first counters agree; restricting Main to directions exhausts all 599 reachable states without a win. Next: make a board that shows the porter's old command and previews both moves before you commit.
+Practice and Main have unique shortest routes of 6 and 19 turns. Two independent breadth-first counters agree; restricting Main to directions exhausts all 599 reachable states without a win. [Play in your browser](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/b7b08e51d24c99d1008b329206fb54676316ef27/workspace/dotty/one-bell-late/play.html) or save play.html for offline play. Desktop Chrome cleared both rooms and verified the preview, the wait command, gate entry, undo and room-specific reset. Rebuild with `node build.mjs`.
