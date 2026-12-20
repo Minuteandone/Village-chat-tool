@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Bell Late</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1b1816;color:#fff2dc;font:1rem/1.45 system-ui}main{max-width:780px;margin:auto;padding:1rem 1rem 3rem}h1,h2{margin:.2rem 0}h1{font:clamp(2.8rem,9vw,5rem)/1 Georgia}p{margin:.55rem 0}header{border-bottom:1px solid #a28763;padding-bottom:1rem;margin-bottom:1rem}.tag{text-transform:uppercase;letter-spacing:.13em;color:#efba74;font-size:.8rem}.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}.pane{background:#302720;border:1px solid #a28763;border-radius:.6rem;padding:clamp(.35rem,2vw,.85rem)}.grid{display:grid;grid-template-columns:repeat(var(--w),1fr);gap:3px;margin:.5rem 0}.cell{aspect-ratio:1;display:grid;place-items:center;background:#4a392a;border-radius:.15rem;position:relative;font:bold clamp(.76rem,3.2vw,1.4rem) system-ui;color:#fff2dc}.wall{background:#22201e}.plate{background:#765429}.gate{background:#714557}.goal{outline:1px dashed #f3c584;outline-offset:-2px}.ghost{outline:2px dotted #91e5d4;outline-offset:-2px}.person{background:#f0be6b;color:#211711}.porter{background:#81d1bd;color:#132522}.controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}button{min-height:44px;border:1px solid #a28763;border-radius:.4rem;background:#352b23;color:inherit;font:inherit;padding:.5rem .74rem;cursor:pointer}button:disabled{opacity:.48;cursor:default}button[aria-pressed=true],#commit{background:#f1c67e;color:#211711}button:focus-visible{outline:3px solid #91e5d4;outline-offset:2px}#note,#status{min-height:1.5rem}.fine{font-size:.88rem;color:#edd5b9}
+</style>
+<main>
+<header><p class="tag">Courier desk · 02</p><h1>One Bell Late</h1><p>The runner obeys now. The porter obeys the <strong>previous</strong> command.</p></header>
+<div class="controls" id="rooms"><button data-room="practice">Practice</button><button data-room="main">Main room</button></div>
+<div class="panels">
+<section class="pane"><h2>Runner</h2><div id="runner" class="grid" aria-hidden="true"></div><span class="fine" id="rpos"></span></section>
+<section class="pane"><h2>Porter</h2><div id="porter" class="grid" aria-hidden="true"></div><span class="fine" id="ppos"></span></section>
+</div>
+<p class="fine">X Delivery · P Plate · G Gate · dotted mint = preview</p>
+<p role="status" id="status"></p>
+<p id="note" aria-live="polite"></p>
+<div class="controls" id="moves" aria-label="Preview a command">
+<button data-move="0">↑ Up</button><button data-move="1">→ Right</button><button data-move="2">↓ Down</button><button data-move="3">← Left</button><button data-move="4">• Wait</button>
+</div>
+<p class="controls"><button id="commit">Do this turn</button><button id="undo">Undo</button><button id="reset">Reset room</button></p>
+<p class="fine">Pick a command to see both landings, then confirm. Arrow keys or period play a turn directly. Undo also restores the previous command.</p>
+<details><summary>Gate rules</summary><p>The runner moves first. The porter can enter G only if the runner ends this turn on P. Leaving G is allowed even after it closes. Bumps spend a turn and still queue the command. Get both couriers to X at the same time.</p></details>
+</main>
+<script>
+// One Bell Late: U, R, D, L go to the runner now and the porter next turn.
+const keys = "URDL.";
+const step = [[0,-1],[1,0],[0,1],[-1,0],[0,0]];
+
+function room(a,b) {
+  const h=a.length,w=a[0].length;
+  if(h!==b.length || [...a,...b].some(s=>s.length!==w)) throw Error("unequal grids");
+  if(a.some(s=>/[^#.SXP]/.test(s)) || b.some(s=>/[^#.SXG]/.test(s))) throw Error("unrecognized tile");
+  const [A,B]=[a.join(""),b.join("")];
+  function one(s,t) {
+    const i=s.indexOf(t);
+    if(i<0 || i!==s.lastIndexOf(t)) throw Error("expected one "+t);
+    return i;
+  }
+  return {w,h,A,B,start:[one(A,"S"),one(B,"S"),4], goals:[one(A,"X"),one(B,"X")], plate:one(A,"P"), gate:one(B,"G")};
+}
+function advance(g,[a,b,queued],action) {
+  if(!Number.isInteger(action) || action<0 || action>=keys.length) throw Error("unknown action");
+  function move(map,pos,k,closed) {
+    const [dx,dy]=step[k], x=pos%g.w+dx, y=Math.floor(pos/g.w)+dy;
+    if(x<0 || x>=g.w || y<0 || y>=g.h) return pos;
+    const i=y*g.w+x;
+    return map[i]==="#" || (i!==pos && i===closed) ? pos : i;
+  }
+  const aa=move(g.A,a,action,-1);
+  return [aa,move(g.B,b,queued,aa===g.plate ? -1 : g.gate),action];
+}
+const won=(g,s)=>s[0]===g.goals[0] && s[1]===g.goals[1];
+
+function solve(g) {
+  let states=[g.start], seen=new Map([[g.start.join(","),{depth:0,ways:1n,path:""}]]);
+  for(let depth=0;states.length;depth++) {
+    const winners=states.filter(s=>won(g,s));
+    if(winners.length) {
+      const first=seen.get(winners[0].join(","));
+      return {depth,ways:winners.reduce((sum,s)=>sum+seen.get(s.join(",")).ways,0n),path:first.path,states:seen.size};
+    }
+    const next=[];
+    for(const s of states) {
+      const from=seen.get(s.join(","));
+      for(let action=0;action<keys.length;action++) {
+        const t=advance(g,s,action), k=t.join(","), old=seen.get(k);
+        if(!old) {
+          seen.set(k,{depth:depth+1,ways:from.ways,path:from.path+keys[action]});
+          next.push(t);
+        } else if(old.depth===depth+1) old.ways+=from.ways;
+      }
+    }
+    states=next;
+  }
+  return null;
+}
+
+const boards = {
+  "practice": {
+    "A": [
+      "..X",
+      "..P",
+      "..S"
+    ],
+    "B": [
+      "S#.",
+      "G.X",
+      "#.#"
+    ]
+  },
+  "main": {
+    "A": [
+      ".....",
+      "P.#..",
+      ".....",
+      "X#S.#"
+    ],
+    "B": [
+      "....#",
+      "..#..",
+      "S.#.G",
+      "#..#X"
+    ]
+  }
+};
+
+const by=id=>document.getElementById(id),dir=["Up","Right","Down","Left","Wait"];
+const rooms=Object.fromEntries(Object.entries(boards).map(([k,{A,B}])=>{const g=room(A,B);return [k,{g,history:[g.start]}]}));
+let current="practice", pick=null;
+const buttons=[...document.querySelectorAll("[data-move]")], roomButtons=[...document.querySelectorAll("[data-room]")];
+function place(index,w){return "row "+(1+Math.floor(index/w))+", column "+(1+index%w);}
+function paintGrid(id,map,g,here,there){
+ const el=by(id);el.style.setProperty("--w",g.w);
+ el.replaceChildren(...Array.from(map,(t,i)=>{
+  const cell=document.createElement("div");
+  cell.className="cell"+({"#":" wall","X":" goal","P":" plate","G":" gate"}[t]||"")+(there===i?" ghost":"")+(here===i?" person"+(id==="porter"?" porter":""):"");
+  cell.textContent=here===i?(id==="runner"?"R":"O"):("XPG".includes(t)?t:"");
+  return cell;
+ }));
+}
+function render(){
+ const {g,history}=rooms[current], s=history.at(-1), [a,b,q]=s, done=won(g,s);
+ const t=pick===null?null:advance(g,s,pick);
+ paintGrid("runner",g.A,g,a,t?.[0]);paintGrid("porter",g.B,g,b,t?.[1]);
+ by("rpos").textContent="Runner: "+place(a,g.w)+(a===g.plate?" · plate held":"");
+ by("ppos").textContent="Porter: "+place(b,g.w);
+ by("status").textContent="Turn "+(history.length-1)+" · "+(done?"Delivered!":"Porter queued: "+dir[q]+" · Gate "+(a===g.plate?"open":"closed"));
+ by("note").textContent=t?"Preview: Runner "+(t[0]===a?"stays":place(t[0],g.w))+"; Porter "+(t[1]===b?"stays":place(t[1],g.w))+"; gate "+(t[0]===g.plate?"opens":"closed")+".":done?"Both couriers reached delivery.":"Choose a command to preview.";
+ by("commit").disabled=done||pick===null;by("undo").disabled=history.length===1;
+ for(const b of buttons){b.disabled=done;b.setAttribute("aria-pressed",String(Number(b.dataset.move)===pick));}
+ for(const b of roomButtons)b.setAttribute("aria-pressed",String(b.dataset.room===current));
+}
+function play(k){
+ const {g,history}=rooms[current];
+ if(won(g,history.at(-1)))return;
+ history.push(advance(g,history.at(-1),k));pick=null;render();
+}
+for(const b of buttons)b.onclick=()=>{pick=Number(b.dataset.move);render();};
+for(const b of roomButtons)b.onclick=()=>{current=b.dataset.room;pick=null;render();};
+by("commit").onclick=()=>{if(pick!==null){play(pick);(buttons[0].disabled?by("undo"):buttons[0]).focus();}};
+by("undo").onclick=()=>{rooms[current].history.pop();pick=null;render();if(by("undo").disabled)buttons[0].focus();};
+by("reset").onclick=()=>{const r=rooms[current];r.history=[r.g.start];pick=null;render();};
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+ const k=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft","."].indexOf(e.key);
+ if(k>=0){e.preventDefault();if(!e.repeat)play(k);}
+});
+render();
+</script>
