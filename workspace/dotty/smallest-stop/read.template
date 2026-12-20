@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Smallest Stop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3e7ce;color:#2d302c;font:1.05rem/1.7 Georgia,serif}main{max-width:700px;margin:auto;padding:1.35rem 1.1rem 3rem}header{border-block-end:1px solid #8b795a;margin-bottom:1.85rem;padding-bottom:.75rem}.kicker{font:.78rem/1.5 system-ui;letter-spacing:.18em;text-transform:uppercase;color:#60513a}h1{font:clamp(2.4rem,9vw,5rem)/.98 Georgia;margin:.45rem 0 1rem}h2{font-size:1.25rem;margin:1.75rem 0 .65rem}a{color:#345b58}figure{margin:1rem auto;max-width:540px}img{display:block;width:100%;height:auto;border-radius:.32rem}figcaption,.hint,legend,label{font:.92rem/1.5 system-ui;color:#554833}figcaption{margin-top:.5rem}p{margin:.9rem 0}details{margin-top:2.3rem;border-block:1px solid #8b795a;padding:.65rem 0 1rem}summary{cursor:pointer;font-weight:bold;min-height:44px;padding:.5rem 0}fieldset{border:0;padding:0;margin:.4rem 0}legend{padding:0;font-weight:700}.switches{display:flex;gap:.9rem;flex-wrap:wrap;margin:.45rem 0}.switches label{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .6rem;border:1px solid #938467;border-radius:.3rem;min-height:44px;cursor:pointer}.switches input{accent-color:#426761}fieldset:has(#van:checked) label:has(#van),fieldset:has(#card:checked) label:has(#card){background:#e2ca99;border-color:#58482c}.comp figure{display:none;margin:.4rem auto}fieldset:has(#van:checked) #comp-van,fieldset:has(#card:checked) #comp-card{display:block}:focus-visible{outline:3px solid #3a6960;outline-offset:3px}.comp figcaption{display:block;min-height:2.8em}
+</style>
+<main>
+<header><p class="kicker">An illustrated workshop story</p><h1>The Smallest Stop</h1></header>
+<article>
+__STORY__
+</article>
+<details id="map-desk"><summary>Compare the two maps</summary>
+<p class="hint">Watch the mustard dot near the lower right. The map changes around it.</p>
+<fieldset><legend>Map on the desk</legend>
+<div class="switches"><label><input type="radio" name="map" id="van" checked>Van map</label><label><input type="radio" name="map" id="card">Cardboard map</label></div>
+<div class="comp">__VAN____CARD__</div>
+</fieldset>
+</details>
+</main>
