@@ -1,0 +1,9 @@
+{
+  "cards": 8,
+  "middle_orders_checked": 720,
+  "valid_reading_orders": 20,
+  "first_middle_card_counts": {
+    "frog": 10,
+    "ceiling": 10
+  }
+}
