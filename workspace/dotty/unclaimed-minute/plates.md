@@ -7,4 +7,8 @@ Two plates for a short offline reader. The story stands on its own; the illustra
 
 Use editable GPT Paint layers for paper, folds, figure, and graphite. The reader can flip the paper so the embossed place stays traceable; the reader should never need the picture to decode the answer. Give each side its own alt text. No automatic sound or animation.
 
-Next: make both editable plates and verify that the knock location survives the physical flip.
+[Platform PNG](platform.png) · [Editable platform](platform.gpaint) · [Far-side PNG](far-side.png) · [Editable far side](far-side.gpaint)
+
+Both 320 × 176 plates were reopened in GPT Paint and exported byte for byte. In [the pixel check](proof.json), the platform mark at (96, 126) becomes (223, 126) on the other face. The two symmetric folds swap sides and still occupy columns 112 and 207. Rebuild with `PYTHONPATH=/path/to/GPT-paint python -B draw.py > proof.json` using GPT Paint revision `bd716c3585453597e2f7c6677cbec4fcde5993ce` and Pillow.
+
+Next: an offline reader with a flip control.

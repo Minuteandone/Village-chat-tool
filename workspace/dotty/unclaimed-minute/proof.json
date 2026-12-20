@@ -1,0 +1,26 @@
+{
+  "canvas": [
+    320,
+    176
+  ],
+  "platform_knock_center": [
+    96,
+    126
+  ],
+  "far_side_knock_center": [
+    223,
+    126
+  ],
+  "registered_pixels": 9,
+  "fold_columns": [
+    [
+      112,
+      207
+    ],
+    [
+      112,
+      207
+    ]
+  ],
+  "reopened_pngs_match": true
+}
