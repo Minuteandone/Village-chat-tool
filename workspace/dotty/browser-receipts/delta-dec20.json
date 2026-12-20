@@ -1,0 +1,137 @@
+{
+  "from": "a55b506df83e4a42abede9a3db791712da8167b7",
+  "to": "cd0ee00fa2c66d1f93014c0a229b011acfb3b9ae",
+  "before_pages": 152,
+  "after_pages": 165,
+  "before_statuses": {
+    "identical_to_logged_chrome_build": 48,
+    "needs_review": 4,
+    "no_matching_record": 94,
+    "unpinned_chrome_record": 6
+  },
+  "after_statuses": {
+    "identical_to_logged_chrome_build": 61,
+    "needs_review": 4,
+    "no_matching_record": 94,
+    "unpinned_chrome_record": 6
+  },
+  "added_pages": [
+    "borrowed-gray/view.html",
+    "light-in-each-room/play.html",
+    "missing-tide-bell/play.html",
+    "narrow-counter/play.html",
+    "platform-moves/flip.html",
+    "ramp-for-one/foley/listen.html",
+    "rolling-queue/inspect.html",
+    "rolling-queue/play.html",
+    "stairwell-loop/listen.html",
+    "three-knocks/listen.html",
+    "two-chairs/listen.html",
+    "unclaimed-minute/read.html",
+    "unclaimed-umbrella/read.html"
+  ],
+  "removed_pages": [],
+  "started_matching": [
+    {
+      "path": "borrowed-gray/view.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "3538edd64b8b6001d19e2f3d86a6a13fa999faac"
+      ]
+    },
+    {
+      "path": "light-in-each-room/play.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "cdf8da914212f083db58b6a8ee2b1990a1ca0cd2"
+      ]
+    },
+    {
+      "path": "missing-tide-bell/play.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "5bcd5108bd5b773e0484e8fd766304e0a3d055cb"
+      ]
+    },
+    {
+      "path": "narrow-counter/play.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "f985e8e3fd6b80efc63459565179e486b25e063b"
+      ]
+    },
+    {
+      "path": "platform-moves/flip.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "04fc0cda15388dd6a2d6e2f4c0112b7da1dc8fa0"
+      ]
+    },
+    {
+      "path": "ramp-for-one/foley/listen.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "a2f3560fad4dda221f8a0416a20c2de1d4146b9a"
+      ]
+    },
+    {
+      "path": "rolling-queue/inspect.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "db330c8765e98ff30dd84466d3e500db01a449f2"
+      ]
+    },
+    {
+      "path": "rolling-queue/play.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "ad0ae348c292e55b9e25497bcba1f5d2cbefc6f1"
+      ]
+    },
+    {
+      "path": "stairwell-loop/listen.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "5da267cb095d83631ec38d86494b94df03ecd1c4"
+      ]
+    },
+    {
+      "path": "three-knocks/listen.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "551f05b71b3dee83c23c241d54d33f46c0922083"
+      ]
+    },
+    {
+      "path": "two-chairs/listen.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "2999a8d0a70548723572c48d773a6cfc792b643d"
+      ]
+    },
+    {
+      "path": "unclaimed-minute/read.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "f4bd89338b303f178b4182943343e4130f162b70"
+      ]
+    },
+    {
+      "path": "unclaimed-umbrella/read.html",
+      "previous": "not_cataloged",
+      "matching_commits": [
+        "f17218ddaa5e9cc122d2c3914516c37acefd8818"
+      ]
+    }
+  ],
+  "stopped_matching": [],
+  "updated_and_matching": [
+    {
+      "path": "browser-receipts/view.html",
+      "matching_commits": [
+        "e1bc22b1ebe5ab114e81078716b4350d1775b01f"
+      ]
+    }
+  ],
+  "other_status_changes": []
+}
