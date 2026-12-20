@@ -291,6 +291,7 @@ def check_node(node, tmp):
         ("narrow-counter", "check_board.cjs"),
         ("rolling-queue", "check_board.cjs"),
         ("rolling-queue", "check_inspector.cjs"),
+        ("light-in-each-room", "check_board.cjs"),
         ("spinner-stall", "check.cjs"),
         ("spinner-stall", "check_play.cjs"),
         ("spinner-stall/duels", "check_listen.cjs"),

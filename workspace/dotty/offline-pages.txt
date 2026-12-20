@@ -164,3 +164,4 @@ rolling-queue/play.html
 rolling-queue/inspect.html
 borrowed-gray/view.html
 three-knocks/listen.html
+light-in-each-room/play.html
