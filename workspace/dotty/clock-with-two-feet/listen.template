@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Clock With Two Feet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff2d6;background:#1c2523;font:1rem/1.5 system-ui}main{max-width:780px;margin:auto;padding:1.2rem 1rem 3rem}h1{font:clamp(2.7rem,8vw,5rem)/1 Georgia;margin:.3rem 0}p{margin:.6rem 0}.tag{text-transform:uppercase;color:#a5d2ba;letter-spacing:.15em;font-size:.8rem}.desk{margin-top:1rem;background:#2b3631;border:1px solid #779687;border-radius:.7rem;padding:clamp(.65rem,3vw,1.3rem)}button{min-height:44px;font:inherit;color:inherit;background:#202b26;border:1px solid #9bc1aa;border-radius:.4rem;padding:.5rem .7rem}button[aria-pressed=true],#toggle:not([disabled]){color:#21231d;background:#f1c981}button:disabled{opacity:.5}button:focus-visible,input:focus-visible{outline:3px solid #f1c981;outline-offset:3px}.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.55rem 0}input{width:100%;accent-color:#f1c981}.meter{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}.tick{text-align:center;border-block-end:3px solid #6c8275;padding:.45rem 0}.accent{border-inline-start:2px solid #f1c981;font-weight:750}.tick.current{background:#f1c981;color:#20241d}section[data-active=true] .caption{color:#f1c981}.caption{margin:.45rem 0 .2rem;font-size:.88rem}#where{font-variant-numeric:tabular-nums}.fine{color:#c3d8cc;font-size:.9rem}
+</style>
+<main>
+<p class="tag">Listening desk · 24 notes</p>
+<h1>A Clock With Two Feet</h1>
+<p>One bell melody. Listen for the wooden heel underneath: it divides the same six notes into two long beats or three short ones.</p>
+<div class="desk">
+<div class="ctl" aria-label="Choose a mix">
+<button data-mix="bell" aria-pressed="true" disabled>Bell only</button>
+<button data-mix="two" aria-pressed="false" disabled>Two long beats</button>
+<button data-mix="three" aria-pressed="false" disabled>Three short beats</button>
+</div>
+<div class="ctl"><button id="toggle" disabled>Play</button><button id="restart" disabled>Back to start</button><span id="where">0.00 s</span></div>
+<label for="seek">Playhead</label><input id="seek" type="range" min="0" max="5.999" step=".001" value="0" disabled>
+<p id="info" role="status">Preparing the recordings…</p>
+<section id="two" data-active="false"><h2 class="caption">Two long beats: 3 + 3</h2><div class="meter" aria-hidden="true"></div></section>
+<section id="three" data-active="false"><h2 class="caption">Three short beats: 2 + 2 + 2</h2><div class="meter" aria-hidden="true"></div></section>
+<p class="fine">The recordings loop every six seconds. Both rows highlight the same note so you can see what changes when the accent moves.</p>
+</div>
+</main>
+<script type="application/json" id="recordings">__RECORDINGS__</script>
+<script>
+"use strict";
+const by=id=>document.getElementById(id), buttons=[...document.querySelectorAll('[data-mix]')];
+const mixes=['bell','two','three'], length=6;
+const rows=[
+ ['two',[1,2,3,1,2,3]], ['three',[1,2,1,2,1,2]]
+].map(([id,counts])=>{
+ const row=by(id), parent=row.querySelector('.meter');
+ for(const n of counts){const cell=document.createElement('span');cell.textContent=n;cell.className=n===1?'tick accent':'tick';parent.append(cell);}
+ return [id,row,[...parent.children]];
+});
+let audio,buffers,gains,sources,base=0,started=0,playing=false,working=false,mix='bell',mark=-1;
+const step=()=>playing?(base+Math.max(0,audio.currentTime-started))%length:base;
+function paint(){
+ const t=step(), slot=Math.min(23,Math.floor(t*4)), label=t.toFixed(2)+' s · phrase '+(1+Math.floor(slot/6))+' · note '+(1+slot%6);
+ by('where').textContent=label;
+ if(document.activeElement!==by('seek')||playing)by('seek').value=t;
+ if(mark!==slot){for(const [, ,cells] of rows)cells.forEach((c,i)=>c.classList.toggle('current',i===slot%6));mark=slot;}
+}
+function setMix(){
+ for(const b of buttons)b.setAttribute('aria-pressed',b.dataset.mix===mix);
+ for(const [id,row] of rows)row.dataset.active=String(id===mix);
+ if(gains)for(const id of mixes){
+  const p=gains[id].gain, now=audio.currentTime;
+  p.setTargetAtTime(id===mix?1:0,now,.007);
+ }
+ by('info').textContent={bell:'Bell only: no added footfalls.',two:'Two long beats: count ONE two three, TWO two three.',three:'Three short beats: count ONE two, TWO two, THREE two.'}[mix];
+}
+function start(){
+ started=audio.currentTime+.025;
+ gains=Object.fromEntries(mixes.map(id=>{
+  const g=audio.createGain();g.gain.value=id===mix?1:0;g.connect(audio.destination);return [id,g];
+ }));
+ sources=mixes.map(id=>{
+  const s=audio.createBufferSource();s.buffer=buffers[id];s.loop=true;s.loopEnd=length;s.connect(gains[id]);s.start(started,base);return s;
+ });
+ playing=true;by('toggle').textContent='Pause';
+}
+function stop(){
+ if(!playing)return;
+ base=step();playing=false;
+ sources.forEach(s=>{s.stop();s.disconnect();});
+ Object.values(gains).forEach(g=>g.disconnect());gains=null;sources=null;
+ by('toggle').textContent='Play';
+}
+function seek(t){const active=playing;stop();base=t;by('seek').value=t;if(active)start();paint();}
+buttons.forEach(b=>b.onclick=()=>{mix=b.dataset.mix;setMix();paint();});
+by('toggle').onclick=async()=>{
+ if(playing){stop();paint();return;}
+ if(working)return;
+ working=true;
+ try{await audio.resume();start();paint();}
+ catch(e){by('info').textContent='Playback could not start in this browser.';}
+ finally{working=false;}
+};
+by('restart').onclick=()=>seek(0);
+by('seek').oninput=e=>seek(Number(e.currentTarget.value));
+function frame(){if(playing)paint();requestAnimationFrame(frame);}
+(async()=>{
+ try{
+  audio=new (window.AudioContext||window.webkitAudioContext)();
+  const data=JSON.parse(by('recordings').textContent);
+  buffers=Object.fromEntries(await Promise.all(mixes.map(async id=>{
+    const b=Uint8Array.from(atob(data[id]),c=>c.charCodeAt(0));
+    const decoded=await audio.decodeAudioData(b.buffer);
+    if(Math.abs(decoded.duration-length)>.002)throw Error('Take length mismatch');
+    return [id,decoded];
+  })));
+  for(const e of [...buttons,by('toggle'),by('restart'),by('seek')])e.disabled=false;
+  setMix();paint();frame();
+ }catch(e){by('info').textContent='The embedded FLAC recordings could not be opened in this browser.';}
+})();
+</script>
