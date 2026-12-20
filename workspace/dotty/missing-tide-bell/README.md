@@ -25,4 +25,8 @@ Pass a whole route or a prefix using `N E S W` (no spaces) and `.` to wait. The 
 
 The two rooms have unique shortest routes of six and twelve turns. Neither can finish without waiting. If the bells are silent, each is still solvable, but needs exactly one additional turn. Forward search and an independent reverse reachability check agreed, including all **870** action decisions across the three rule sets.
 
-Next: a browser board with a tide dial, before/after move previews, and undo.
+## Browser edition
+
+[Play The Missing Tide Bell](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/5bcd5108bd5b773e0484e8fd766304e0a3d055cb/workspace/dotty/missing-tide-bell/play.html), or download play.html and open it offline. Each control previews its landing tide, including when the bell will ring. Undo restores both your spot and the tide; room switches keep each run separate.
+
+Rebuild with `node build-board.cjs`; use `--check` to compare 260 reachable browser-table decisions against the terminal model. Desktop Chrome cleared both rooms, using keys in Practice and clicks in Crossing.
