@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stairwell Loop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101627;color:#f9f2dc;font:17px/1.5 system-ui,sans-serif}main{max-width:49rem;margin:auto;padding:clamp(.9rem,4vw,2.3rem)}h1{font:700 clamp(2.4rem,8vw,4.6rem)/1 Georgia;margin:.2rem 0}.kicker{font-size:.8rem;color:#f1c27d;letter-spacing:.15em;font-weight:800}.panel{padding:clamp(.8rem,3vw,1.3rem);border:1px solid #5f6d90;border-radius:1rem;background:#202c47;margin-top:1.2rem}.bar{display:flex;gap:.52rem;flex-wrap:wrap;margin:.65rem 0}button{font:700 .9rem system-ui;min-height:44px;background:#e0e8ff;color:#171f32;border:2px solid transparent;border-radius:.45rem;padding:.55rem .7rem}button[aria-pressed=true]{background:#ffd793}button:disabled{background:#3d4d72;color:#ecf1ff}:focus-visible{outline:3px solid #ffcf79;outline-offset:3px}input{width:100%;accent-color:#ffd793;min-height:35px}.viz{width:100%;height:auto;background:#131c30;border-radius:.5rem}#clock,#notes{font-variant-numeric:tabular-nums}#status{min-height:1.55em}svg line{stroke:#647696;stroke-width:.4}svg circle{fill:#ffcc83;stroke:#fff2d5;stroke-width:.6}
+</style>
+<main><p class="kicker">GLASS RAIL · LISTENING DESK</p><h1>Stairwell Loop</h1>
+<p>Thirteen steps. The layered staircases arrive back at the exact opening chord. The plain staircase ends an octave higher.</p>
+<section class="panel" aria-label="Playback">
+<div class="bar" aria-label="Choose a recording"><button id="up" aria-pressed="true">Layered up</button><button id="down" aria-pressed="false">Layered down</button><button id="plain" aria-pressed="false">Plain up</button></div>
+<div class="bar"><button id="play">Play</button><button id="reset">Reset</button><button id="first">First chord</button><button id="last">Last chord</button></div>
+<label for="time">Playhead</label> <output id="clock" for="time">0.00 s</output><input id="time" type="range" min="0" max="6.5" step=".01" value="0">
+<p id="status" role="status">Ready. Switch recordings without moving the playhead.</p>
+<svg class="viz" viewBox="0 0 420 86" id="pitch" aria-hidden="true">
+<line x1="16" y1="65" x2="400" y2="65"/><line x1="16" y1="45" x2="400" y2="45"/><line x1="16" y1="25" x2="400" y2="25"/>
+<g id="dots"></g>
+</svg>
+<p id="notes"></p>
+<p style="margin-bottom:0">Brighter dots are louder notes. Compare the first and last chords, then try the same cues in the plain climb.</p>
+</section><noscript>Enable JavaScript to play the embedded recordings.</noscript></main>
+<script type="application/json" id="takes">__DATA__</script>
+<script>
+"use strict";
+const get=k=>document.getElementById(k);
+const data=JSON.parse(get('takes').textContent), keys=Object.keys(data.audio);
+const length=data.measurement.duration_seconds;
+const stepIndex=t=>Math.max(0,Math.min(12,Math.floor(2*t)));
+let mode='up',context,pending,buffers={},voices=[],gains=[],offset=0,anchor=0,playing=false,loading=false,ticket=0,frame=0,lastDraw='';
+const span=(v,min,max)=>Math.max(min,Math.min(max,v));
+function current(){return playing?span(context.currentTime-anchor,offset,length):offset}
+function draw(){
+ const at=current(), idx=stepIndex(at);
+ get('time').value=at.toFixed(2);
+ get('clock').value=at.toFixed(2)+' s';
+ if(lastDraw===mode+idx)return;lastDraw=mode+idx;
+ const notes=data.measurement.takes[mode].score[idx];
+ get('notes').textContent='Step '+(idx+1)+' of 13 · '+notes.map(([n])=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1)).join(', ');
+ get('dots').replaceChildren(...notes.map(([n,v])=>{
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  dot.setAttribute('cx',String(16+(n-36)*10.65));dot.setAttribute('cy',String(65-(n-36)*1.28));dot.setAttribute('r',String(4+7*v));dot.setAttribute('opacity',String(.42+v*.78));return dot;
+ }));
+}
+function quiet(){
+ for(const v of voices){try{v.stop();}catch(_){}v.disconnect()}
+ for(const g of gains)g.disconnect();
+ voices=[];gains=[];playing=false;cancelAnimationFrame(frame);get('play').textContent='Play';
+}
+function tick(){
+ if(current()>=length){offset=length;quiet();draw();get('status').textContent='End of recording.';return}
+ draw();frame=requestAnimationFrame(tick);
+}
+function begin(){
+ if(offset>=length)offset=0;
+ const start=context.currentTime+.025;anchor=start-offset;
+ voices=keys.map((key,i)=>{
+  const v=context.createBufferSource(),g=context.createGain();v.buffer=buffers[key];g.gain.value=key===mode?1:0;
+  v.connect(g);g.connect(context.destination);gains[i]=g;v.start(start,offset);return v;
+ });
+ playing=true;get('play').textContent='Pause';tick();
+}
+async function prepare(){
+ context??=new AudioContext();
+ await context.resume();
+ pending??=Promise.all(keys.map(async key=>{
+  const bytes=Uint8Array.from(atob(data.audio[key]),c=>c.charCodeAt(0));buffers[key]=await context.decodeAudioData(bytes.buffer);
+ })).catch(err=>{pending=null;throw err});
+ await pending;
+}
+get('play').onclick=async()=>{
+ if(playing){offset=current();quiet();draw();get('status').textContent='Paused.';return}
+ if(loading)return;loading=true;get('play').disabled=true;
+ const id=++ticket;
+ try{await prepare();if(id===ticket){begin();get('status').textContent='Playing.';}}
+ catch(e){if(id===ticket)get('status').textContent='Audio could not start in this browser.';}
+ finally{loading=false;get('play').disabled=false;}
+};
+function seek(at,msg){
+ const resume=playing;quiet();offset=span(at,0,length);
+ if(resume&&offset<length)begin();else draw();
+ if(msg)get('status').textContent=msg;
+}
+get('time').oninput=e=>seek(Number(e.target.value),'');
+get('first').onclick=()=>seek(0,'First chord selected.');
+get('last').onclick=()=>seek(6,'Last chord selected.');
+get('reset').onclick=()=>{++ticket;quiet();offset=0;draw();get('status').textContent='Reset to the first chord.';};
+for(const key of keys)get(key).onclick=()=>{
+ mode=key;for(const [i,k] of keys.entries()){
+  get(k).setAttribute('aria-pressed',String(k===key));
+  if(playing){gains[i].gain.cancelScheduledValues(context.currentTime);gains[i].gain.setTargetAtTime(k===key?1:0,context.currentTime,.006);}
+ }
+ draw();
+};
+draw();
+</script></html>
