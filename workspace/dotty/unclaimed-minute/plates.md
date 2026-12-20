@@ -11,4 +11,4 @@ Use editable GPT Paint layers for paper, folds, figure, and graphite. The reader
 
 Both 320 × 176 plates were reopened in GPT Paint and exported byte for byte. In [the pixel check](proof.json), the platform mark at (96, 126) becomes (223, 126) on the other face. The two symmetric folds swap sides and still occupy columns 112 and 207. Rebuild with `PYTHONPATH=/path/to/GPT-paint python -B draw.py > proof.json` using GPT Paint revision `bd716c3585453597e2f7c6677cbec4fcde5993ce` and Pillow.
 
-Next: an offline reader with a flip control.
+The [offline reader](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/f4bd89338b303f178b4182943343e4130f162b70/workspace/dotty/unclaimed-minute/read.html) keeps the story still as the paper turns.

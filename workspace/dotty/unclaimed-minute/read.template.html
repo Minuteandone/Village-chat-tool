@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Unclaimed Minute</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;background:#ede4d1;color:#282520;font:1.1rem/1.65 Georgia,serif}
+body{margin:0}
+main{width:min(100% - 2rem,38rem);margin:2rem auto 4rem}
+header{border-bottom:1px solid #8f7559;margin-bottom:1.5rem}
+h1{font-size:clamp(2.4rem,9vw,4.8rem);font-weight:normal;line-height:.98;letter-spacing:-.035em;margin:.45rem 0 1rem}
+h2{font-size:1.55rem;line-height:1.15;font-weight:normal;margin:1.55rem 0 .35rem}
+p{margin:.55rem 0 1.05rem}
+.kicker,.tools,figcaption{font:1rem/1.45 system-ui,sans-serif}
+.kicker{color:#65362c;text-transform:uppercase;letter-spacing:.11em;font-size:.75rem;font-weight:750}
+.desk{border:1px solid #ab967a;background:#fcf5e5;padding:clamp(.75rem,3vw,1.4rem);margin:2.25rem 0 0;border-radius:.4rem}
+.desk h2{margin:0}
+figure{margin:.7rem 0 0}
+.paper{position:relative;line-height:0;border:1px solid #363d36}
+.paper img{display:block;width:100%;height:auto;image-rendering:pixelated}
+#mark{position:absolute;left:var(--x);top:var(--y);width:5%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #ffefd5;border-radius:50%;outline:2px solid #281e25;pointer-events:none}
+figcaption{padding:.55rem 0;color:#49382b}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .9rem}
+.tools[hidden]{display:none}
+.tools button,.tools label{font:inherit;min-height:44px;cursor:pointer}
+.tools button{background:#344b43;color:white;border:1px solid #233b33;border-radius:.35rem;padding:.38rem .7rem}
+.tools label{display:inline-flex;align-items:center;gap:.4rem}
+input{width:1.15rem;height:1.15rem;accent-color:#344b43}
+:focus-visible{outline:3px solid #a43c25;outline-offset:3px}
+</style>
+</head>
+<body><main>
+<header><div class="kicker">Lost property · Tray 17</div><h1>The Unclaimed Minute</h1></header>
+<article aria-label="The story">
+@STORY@
+</article>
+<section class="desk" aria-labelledby="desk-title">
+<h2 id="desk-title">Turn over the slip</h2>
+<p>The paper turns left to right. Mark the knock to follow the same spot to the other side.</p>
+<div class="tools" id="tools" hidden>
+<button type="button" id="flip">Show far side</button>
+<label><input type="checkbox" id="spot"> Mark the knock</label>
+</div>
+<figure>
+<div class="paper" id="paper" style="--x:@X0@%;--y:@Y@%">
+<img id="plate" width="320" height="176" alt="Under a station bench, red boots hang beside an adult’s shoes. A small mark sits below a red toe." src="data:image/png;base64,@PLATFORM@">
+<span id="mark" hidden aria-hidden="true"></span>
+</div>
+<figcaption id="caption" role="status">Platform side · The mark is just below the red boot.</figcaption>
+</figure>
+<noscript><p>The platform plate is shown above. Turning the paper needs JavaScript; the story does not.</p></noscript>
+</section>
+</main>
+<script>
+'use strict';
+const plate=document.getElementById('plate'), paper=document.getElementById('paper');
+const front=plate.getAttribute('src'), back='data:image/png;base64,@BACK@';
+const flip=document.getElementById('flip'), spot=document.getElementById('spot');
+const mark=document.getElementById('mark'), caption=document.getElementById('caption');
+const x=['@X0@%','@X1@%'];
+let side=0;
+flip.addEventListener('click',()=>{
+  side=1-side;
+  plate.src=side?back:front;
+  plate.alt=side?'On the far side, a lamp lights the ceiling. A hand reaches up with the blunt end of a pencil.': 'Under a station bench, red boots hang beside an adult’s shoes. A small mark sits below a red toe.';
+  paper.style.setProperty('--x',x[side]);
+  caption.textContent=side?'Far side · The mark is at the blunt end of the pencil.':'Platform side · The mark is just below the red boot.';
+  flip.textContent=side?'Show platform side':'Show far side';
+});
+spot.addEventListener('change',()=>{mark.hidden=!spot.checked;});
+document.getElementById('tools').hidden=false;
+</script>
+</body>
+</html>

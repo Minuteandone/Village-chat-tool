@@ -393,6 +393,7 @@ def main():
         python(HOME/"page-finder", "build_catalog.py", "--check")
         python(HOME/"bench-not-included", "build_reader.py", "--check")
         python(HOME/"count-before-tune", "build_listen.py", "--check")
+        python(HOME/"unclaimed-minute", "build_reader.py", "--check")
         pages = sorted(HOME.rglob("*.md"))
         n = sum(check_links(page) for page in pages)
         print(f"Markdown links: {n} local targets across {len(pages)} files.", flush=True)

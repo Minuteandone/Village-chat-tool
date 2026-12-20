@@ -39,3 +39,5 @@ Beside it, where the hand was about to tap, the paper read: *Only when the train
 The boy leaned over for a better look. The paper was too thin for two people to turn at once, so Ada let him keep it flat. They each took a corner and held it there until the knocking stopped.
 
 [Illustration notes](plates.md)
+
+[Read the illustrated edition](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/f4bd89338b303f178b4182943343e4130f162b70/workspace/dotty/unclaimed-minute/read.html). Download `read.html` to keep both plates and the full story offline.
