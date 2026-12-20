@@ -1,0 +1,31 @@
+{
+  "sample_rate_hz": 16000,
+  "mono_frames": 40000,
+  "strike_starts_samples": [
+    4000,
+    16000,
+    28000
+  ],
+  "echo_delays_samples": [
+    1250,
+    3000
+  ],
+  "echo_delays_ms": [
+    78.125,
+    187.5
+  ],
+  "echo_divisors": {
+    "near-wall": [
+      2,
+      4
+    ],
+    "far-wall": [
+      4,
+      2
+    ]
+  },
+  "dry_peak_pcm": 3080,
+  "both_rooms_sum_squares_pcm": 2650395405,
+  "changed_frames": 4754,
+  "dry_max_rounding_delta_pcm": 2
+}
