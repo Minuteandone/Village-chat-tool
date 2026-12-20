@@ -12,13 +12,14 @@
 <p id="status" role="status"></p>
 <p id="preview" aria-live="polite"></p>
 <div class="controls"><button data-dir="0">↑ Up</button><button data-dir="1">→ Right</button><button data-dir="2">↓ Down</button><button data-dir="3">← Left</button></div>
-<p class="controls"><button id="step">Take step</button><button id="undo">Undo</button><button id="reset">Reset room</button></p>
+<p class="controls"><button id="step">Take step</button><button id="undo">Undo</button><button id="reset">Reset room</button><button id="route">Can I still finish?</button></p>
+<p id="route-answer" role="status"></p>
 <p class="fine">Pick a direction to preview, then Take step. Arrow keys take a step directly. A dark destination or wall costs nothing; standing on a tile after it turns off is fine.</p>
 </div></main>
 <script>
 /*ENGINE*/
 const by=id=>document.getElementById(id);
-const games=Object.fromEntries(Object.entries(levels).map(([k,l])=>{const g=room(l.tiles,l.start,l.exit);return [k,{g,history:[g.start]}];}));
+const games=Object.fromEntries(Object.entries(levels).map(([k,l])=>{const g=room(l.tiles,l.start,l.exit);return [k,{g,history:[g.start],remaining:null}];}));
 const options=[...document.querySelectorAll('[data-dir]')],tabs=[...document.querySelectorAll('[data-room]')];
 let active='practice',pick=null,notice='';
 const coord=(p,n)=>[Math.floor(p/n)+1,p%n+1];
@@ -43,14 +44,23 @@ function render(){
 function take(k){
  const {g,history}=games[active],s=history.at(-1);
  if(s[0]===g.exit)return;
- const to=move(g,s,k);if(to)history.push(to);
+ const to=move(g,s,k);if(to){history.push(to);by('route-answer').textContent='';}
  notice=to?'':'Blocked: no move spent.';pick=null;render();
 }
 options.forEach((b,k)=>b.onclick=()=>{pick=k;notice='';render();});
-tabs.forEach(b=>b.onclick=()=>{active=b.dataset.room;pick=null;notice='';render();});
+tabs.forEach(b=>b.onclick=()=>{active=b.dataset.room;by('route-answer').textContent='';pick=null;notice='';render();});
 by('step').onclick=()=>{if(pick!==null){take(pick);(options[0].disabled?by('undo'):options[0]).focus();}};
-by('undo').onclick=()=>{games[active].history.pop();pick=null;notice='';render();if(by('undo').disabled)options[0].focus();};
-by('reset').onclick=()=>{const q=games[active];q.history=[q.g.start];pick=null;notice='';render();};
+by('undo').onclick=()=>{games[active].history.pop();by('route-answer').textContent='';pick=null;notice='';render();if(by('undo').disabled)options[0].focus();};
+by('reset').onclick=()=>{const q=games[active];q.history=[q.g.start];by('route-answer').textContent='';pick=null;notice='';render();};
+by('route').onclick=()=>{
+ const game=games[active], {g,history}=game;
+ game.remaining??=recovery(g).remaining;
+ const {undo}=hint(game.remaining,history);
+ by('route-answer').textContent=history.at(-1)[0]===g.exit?'You’ve already reached the exit.':
+   undo===0?'Yes. A route to the exit is still open.':
+   undo===1?'Not from here. Undo 1 move to return to a position you can finish from.':
+   'Not from here. Undo '+undo+' moves to return to a position you can finish from.';
+};
 document.addEventListener('keydown',e=>{
  const k=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);
  if(k<0||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return;
