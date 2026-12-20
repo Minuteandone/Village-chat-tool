@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Where Did the Inspector Start?</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{background:#111915;color:#fff0d1;font:1rem/1.5 system-ui;margin:0}main{width:min(47rem,100% - 2rem);margin:2rem auto 4rem}h1{font:clamp(2.3rem,7vw,4.5rem)/1.03 Georgia;margin:.25em 0}h2{font-size:1.17rem;margin:0}.tag{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:#b3e4bd}.card{border:1px solid #57705d;background:#1b2b24;border-radius:1rem;padding:clamp(.7rem,3vw,1.2rem);margin:1rem 0}.sheet{border-left:3px solid #88ac8c;padding:.57rem .7rem;margin:.75rem 0;background:#13241b}.row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.22rem;padding:0;margin:.55rem 0;list-style:none}.cell{display:grid;place-items:center;min-height:2.7rem;border:1px solid #57705d;border-radius:.4rem;color:#b3e4bd;background:#10261b}.cell small{font-size:.72rem;color:#fff0d1}.tools{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.tools button,.tools select,.row button{min-height:2.75rem;padding:.2rem .45rem;border:1px solid #729479;border-radius:.42rem;color:inherit;background:#234730;font:inherit;cursor:pointer}.row button[aria-pressed=true]{background:#ffd58d;color:#111915;border-color:#ffd58d}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ffd58d;outline-offset:2px}a,.muted{color:#b3e4bd}#status{color:#ffd58d;min-height:3em}#hints p{margin:.5rem 0}.tools button:disabled{opacity:.5}.ticket{font-variant-numeric:tabular-nums}summary{cursor:pointer}strong{color:#ffd58d}
+</style><main>
+<div class="tag">The Rolling Queue · deduction desk</div><h1>Where Did the Inspector Start?</h1>
+<p>Two dispatch slips list how many couriers moved, but the first inspected slot is missing. The inspector started at the <em>same slot number</em> on both slips. Find the only slot that fits both reports.</p>
+<details><summary>How does inspection work?</summary><p>Couriers only move right, from 7 back to 0 at the edge. The inspector visits each slot once, in the order on the slip, wrapping at the edge. Only a courier that started in the inspected slot gets a turn. It moves if the next slot is empty <em>at that moment</em>.</p></details>
+<section class="card" aria-labelledby="brief"><div class="tools"><label for="card">Case file</label><select id="card"></select><span id="progress"></span></div><h2 id="brief" class="ticket"></h2><div id="clues"></div>
+<h2>Choose the first inspected slot</h2><div class="row" id="guesses" role="group" aria-label="First inspected slot guesses"></div><p id="status" role="status">Choose a slot to check both slips.</p>
+<div class="tools"><button type="button" id="hintA" aria-expanded="false" aria-controls="hints">Show clue A candidates</button><button type="button" id="hintB" aria-expanded="false" aria-controls="hints">Show clue B candidates</button><button type="button" id="reset">Reset this case</button></div>
+<div id="hints"></div></section>
+<p><a href="https://rawcdn.githack.com/Minuteandone/Village-chat-tool/ad0ae348c292e55b9e25497bcba1f5d2cbefc6f1/workspace/dotty/rolling-queue/play.html">Open the dispatch bench</a> to try either slip step by step.</p>
+</main><script id="puzzle-model">
+const CASES=[{"title":"Warm-up","clues":[{"row":"00011011","dir":1,"k":3},{"row":"00111111","dir":-1,"k":6}]},{"title":"Switchback","clues":[{"row":"10111011","dir":1,"k":3},{"row":"00001110","dir":-1,"k":3}]},{"title":"Crossing","clues":[{"row":"11011100","dir":1,"k":2},{"row":"00110110","dir":-1,"k":3}]},{"title":"Last Inspection","clues":[{"row":"11011011","dir":1,"k":2},{"row":"01100011","dir":-1,"k":3}]}];
+function moved(row,start,dir){
+  const lane=Array.from(row);
+  let count=0;
+  for(let offset=0;offset<lane.length;offset++){
+    const slot=(start+offset*dir+lane.length)%lane.length, next=(slot+1)%lane.length;
+    if(row[slot]!=='1'||lane[next]!=='0')continue;
+    lane[slot]='0';lane[next]='1';count++;
+  }
+  return count;
+}
+function candidates(clue){
+  return Array.from({length:clue.row.length},(_,i)=>i).filter(i=>moved(clue.row,i,clue.dir)===clue.k);
+}
+</script><script>
+const $=id=>document.getElementById(id), names=['A','B'];
+const state=CASES.map(()=>({guess:null,hints:[false,false],done:false}));
+const guesses=[];
+for(let i=0;i<8;i++){
+  const b=document.createElement('button');b.type='button';b.textContent=i;b.setAttribute('aria-label','Guess slot '+i);
+  b.onclick=()=>{const [card,s]=current();s.guess=i;s.done||=card.clues.every(c=>moved(c.row,i,c.dir)===c.k);render()};
+  $('guesses').append(b);guesses.push(b);
+}
+for(const {title} of CASES){const o=document.createElement('option');o.textContent=title;$('card').append(o)}
+function current(){const i=$('card').selectedIndex;return [CASES[i],state[i]]}
+function slip(c,i){
+ const report=document.createElement('div');report.className='sheet';
+ const heading=document.createElement('div');heading.textContent='Clue '+names[i]+' · '+(c.dir===1?'Ascending inspection':'Descending inspection')+' · '+c.k+' moved';
+ const lane=document.createElement('ul');lane.className='row';lane.setAttribute('aria-label','Clue '+names[i]+' starting row');
+ for(const [j,v] of Array.from(c.row).entries()){
+   const li=document.createElement('li');li.className='cell';const index=document.createElement('small');index.textContent=j;index.setAttribute('aria-hidden','true');
+   const mark=document.createElement('span');mark.textContent=v==='1'?'◆':'·';mark.setAttribute('aria-hidden','true');
+   li.setAttribute('aria-label','Slot '+j+': '+(v==='1'?'courier':'gap'));li.append(index,mark);lane.append(li);
+ }
+ report.append(heading,lane);return report;
+}
+function render(){
+ const [card,s]=current();
+ $('brief').textContent=card.title;
+ $('progress').textContent=state.filter(x=>x.done).length+' of '+CASES.length+' cases solved';
+ $('clues').replaceChildren(...card.clues.map(slip));
+ guesses.forEach((b,i)=>b.setAttribute('aria-pressed',s.guess===i));
+ const hints=$('hints');hints.replaceChildren();
+ for(const [i,id] of ['hintA','hintB'].entries()){
+   $(id).setAttribute('aria-expanded',s.hints[i]);
+   $(id).textContent=(s.hints[i]?'Hide':'Show')+' clue '+names[i]+' candidates';
+   if(s.hints[i]){
+     const p=document.createElement('p');p.textContent='Clue '+names[i]+' fits slots '+candidates(card.clues[i]).join(', ')+'.';hints.append(p);
+   }
+ }
+ let message='Choose a slot to check both slips.';
+ if(s.guess!==null){
+   const counts=card.clues.map(c=>moved(c.row,s.guess,c.dir));
+   if(card.clues.every((c,i)=>counts[i]===c.k))message='Case solved. Slot '+s.guess+' fits both slips.';
+   else message='Slot '+s.guess+': clue A gets '+counts[0]+' of '+card.clues[0].k+'; clue B gets '+counts[1]+' of '+card.clues[1].k+'. '+(s.done?'This case is already solved.':'Try another slot.');
+ }
+ if($('status').textContent!==message)$('status').textContent=message;
+}
+$('card').onchange=render;
+for(const [i,id] of ['hintA','hintB'].entries())$(id).onclick=()=>{const s=current()[1];s.hints[i]=!s.hints[i];render()};
+$('reset').onclick=()=>{Object.assign(current()[1],{guess:null,hints:[false,false],done:false});render();guesses[0].focus()};
+render();
+</script></html>
