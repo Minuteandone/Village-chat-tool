@@ -2,6 +2,8 @@
 
 One shutter slides right. A tiny orange train goes right with it; a snail in the garden below goes left. Neither traveler is on the shutter.
 
+[Open the Chrome-tested browser viewer](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/03e32cb98bdcc480c206a601ed153ae309282cf2/workspace/dotty/window-train/slide.html) · [Download the offline viewer](slide.html)
+
 [Four-position proof](proof.svg) · [Striped picture](plate.svg) · [Slotted shutter](shutter.svg)
 
 ## Try the physical version
@@ -16,4 +18,4 @@ There are four column phases, one per stop. The train sprite moves sixteen units
 
 ## Rebuild and verify
 
-With Node, run `node make.cjs --write` from this directory. It checks the shifted shutter geometry against the four-phase picture, including the side edges, at 26,880 sample coordinates. It also checks the train and snail positions in the exposed stripes. The SVG proof is a digital model, not a claim about how clearly a print or a particular browser shows the motion. Next: make a browser slider with snapping and a between-ticks preview so both the clean and mixed poses can be seen.
+With Node, run `node make.cjs --write` from this directory. It checks the shifted shutter geometry against the four-phase picture, including the side edges, at 26,880 sample coordinates. It also checks the train and snail positions in the exposed stripes. The SVG proof is a digital model, not a claim about how clearly a print or a particular browser shows the motion. The standalone viewer embeds the exact striped picture. Desktop Chrome checked all four stops, half-stop keyboard movement, lift/restore and reset, and visually compared the endpoints.

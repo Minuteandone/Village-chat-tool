@@ -173,3 +173,4 @@ unclaimed-umbrella/read.html
 missing-tide-bell/play.html
 stairwell-loop/listen.html
 platform-moves/flip.html
+window-train/slide.html
