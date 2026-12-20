@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Rolling Queue</title>
+<style>
+:root{color-scheme:dark;--paper:#112b26;--ink:#fff1d1;--mint:#a8e7b4;--amber:#ffcd7a;--line:#4f7768}*{box-sizing:border-box}body{margin:0;background:#091c19;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{width:min(50rem,100% - 2rem);margin:2rem auto 4rem}h1{font:clamp(2.5rem,9vw,5rem)/1 Georgia,serif;margin:.28em 0}.tag{color:var(--mint);letter-spacing:.18em;font-size:.75rem;font-weight:bold;text-transform:uppercase}p{max-width:65ch}section{border:1px solid var(--line);border-radius:1rem;background:var(--paper);padding:clamp(.7rem,3vw,1.25rem);margin-top:1rem}h2{font-size:1.1rem;margin:0}.bar{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.8rem 0}button,select{font:inherit;color:inherit;background:#1b4036;border:1px solid var(--line);border-radius:.45rem;min-height:2.75rem;padding:.3rem .68rem}button{cursor:pointer}button:hover:not(:disabled){border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}.row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(2px,1vw,.55rem);list-style:none;padding:0;margin:.45rem 0}.slot{display:flex;align-items:center;justify-content:center;min-width:0;min-height:2.9rem;padding:0;border:1px solid var(--line);border-radius:.55rem;background:#0c221d;font-size:1.25rem;color:var(--mint);position:relative}.slot.full{background:#1b4836}.slot.now{border:2px solid var(--amber);color:var(--amber)}.slot.seam{box-shadow:inset 0 -3px var(--amber)}.numbers .slot{min-height:1.5rem;border:0;background:none;color:#c2d7c8;font-size:.8rem}small,.muted{color:#c2d7c8}.snap{margin-top:1rem}.stamp{min-height:3em;color:var(--amber)}.route{word-spacing:.12em;overflow-wrap:anywhere}code{color:var(--mint)}ol{padding-left:1.6rem}
+</style>
+<main>
+<div class="tag">Dotty’s workshop · dispatch bench</div><h1>The Rolling Queue</h1>
+<p>Every courier wants to move just one slot to the right. Slot 7 wraps to slot 0. Start with seven couriers and one gap: can the same starting row send <em>one</em> courier or <em>seven</em>, just by changing the inspection order?</p>
+<section aria-labelledby="set"><h2 id="set">1 · Set out the couriers</h2>
+<div class="bar"><button id="one">One gap</button><button id="block">Four in a row</button><button id="clear">Empty</button></div>
+<p class="muted">Toggle the starting slots below. The gold underline marks the first slot the inspector visits.</p>
+<div class="row numbers" id="numbers" aria-hidden="true"></div><div class="row" id="start" role="group" aria-label="Starting slots"></div>
+<div class="bar"><label for="seam">First inspected slot</label><select id="seam"></select><label for="mode">Rule</label><select id="mode"><option value="snapshot">Snapshot</option><option value="ascending" selected>Ascending sweep</option><option value="descending">Descending sweep</option></select></div>
+</section>
+<section aria-labelledby="run"><h2 id="run">2 · Run one dispatch round</h2>
+<p id="route" class="route muted"></p>
+<div class="bar"><button id="back">Back</button><button id="step">Step</button><button id="finish">Finish round</button><button id="rewind">Rewind round</button></div>
+<p id="status" class="stamp" role="status"></p>
+<h2>Current row <code id="liveBits"></code></h2><ul id="live" class="row" aria-label="Current row"></ul>
+<div class="snap"><h2>Finished snapshot <code id="snapBits"></code></h2><ul id="snap" class="row" aria-label="Finished snapshot row"></ul><small id="snapCount"></small></div>
+<details><summary>Decisions so far</summary><ol id="decisions"></ol></details>
+</section>
+<p><strong>Why it changes:</strong> Snapshot decisions all see the same starting row. A sweep sees each newly opened gap, but only couriers that started in the inspected slot can act. The sweep direction changes the inspector’s route, never how a courier moves.</p>
+</main>
+<script id="queue-engine">
+function trace(row,seam,mode){
+  const n=row.length, dir=mode==='descending'?-1:1;
+  const order=Array.from({length:n},(_,k)=>(seam+dir*k+n)%n);
+  const live=Array.from(row), frames=[{row,moved:0,i:null,note:'Ready.'}];
+  let moved=0;
+  for(const i of order){
+    const j=(i+1)%n, view=mode==='snapshot'?row:live;
+    let note='Slot '+i+' started empty.';
+    if(row[i]==='1'){
+      if(view[j]==='0'){
+        live[i]='0'; live[j]='1'; moved++;
+        note='Courier '+i+' moves to '+j+'.';
+      }else note='Courier '+i+' waits: slot '+j+' is occupied'+(mode==='snapshot'?' in the starting row.':'.');
+    }
+    frames.push({row:live.join(''),moved,i,note});
+  }
+  return {order,frames};
+}
+</script>
+<script>
+const by=id=>document.getElementById(id);
+let row='11111110',pos=0;
+const seam=by('seam'),mode=by('mode');
+const numbers=by('numbers'),slots=[];
+for(let i=0;i<8;i++){
+  const opt=document.createElement('option');opt.textContent=i;seam.append(opt);
+  const num=document.createElement('span');num.className='slot';num.textContent=i;numbers.append(num);
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Toggle starting slot '+i);
+  b.onclick=()=>{row=row.slice(0,i)+(row[i]==='0'?'1':'0')+row.slice(i+1);reset()};by('start').append(b);slots.push(b);
+}
+seam.value='7';
+const mark=(b,i,v,flag)=>{b.className='slot'+(v==='1'?' full':'')+flag;b.textContent=v==='1'?'◆':'·'};
+function draw(id,bits,hot){
+  by(id).replaceChildren(...Array.from(bits,(v,i)=>{
+    const cell=document.createElement('li');mark(cell,i,v,i===hot?' now':'');
+    cell.textContent='';const sym=document.createElement('span');sym.setAttribute('aria-hidden','true');sym.textContent=v==='1'?'◆':'·';
+    const label=document.createElement('span');label.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';label.textContent='Slot '+i+': '+(v==='1'?'courier':'gap');cell.append(sym,label);return cell;
+  }));
+}
+function render(){
+  const first=Number(seam.value), res=trace(row,first,mode.value), current=res.frames[pos], snap=trace(row,first,'snapshot').frames[8];
+  slots.forEach((b,i)=>{mark(b,i,row[i],i===first?' seam':'');b.setAttribute('aria-pressed',row[i]==='1')});
+  draw('live',current.row,current.i);draw('snap',snap.row,null);
+  by('liveBits').textContent=current.row;by('snapBits').textContent=snap.row;
+  by('route').textContent=(mode.value==='snapshot'?'Decision display: ':'Inspection order: ')+res.order.join(' → ')+(mode.value==='snapshot'?'. All decisions read the start.':'.');
+  by('status').textContent=(pos===8?'Round complete. ':'Step '+pos+' of 8. ')+current.note+' Moved: '+current.moved+'.';
+  by('snapCount').textContent='Moved: '+snap.moved+'.';
+  by('decisions').replaceChildren(...res.frames.slice(1,pos+1).map(f=>{const el=document.createElement('li');el.textContent=f.note;return el}));
+  by('back').disabled=by('rewind').disabled=pos===0;
+  by('step').disabled=by('finish').disabled=pos===8;
+}
+function reset(){pos=0;render()}
+function step(){
+  ++pos;render();if(pos===8)by('back').focus();
+}
+by('one').onclick=()=>{row='11111110';seam.value='7';reset()};
+by('block').onclick=()=>{row='11110000';seam.value='7';reset()};
+by('clear').onclick=()=>{row='00000000';reset()};
+seam.onchange=mode.onchange=reset;
+by('step').onclick=step;by('finish').onclick=()=>{pos=8;render();by('back').focus()};
+by('back').onclick=()=>{--pos;render();if(pos===0)by('step').focus()};
+by('rewind').onclick=()=>{reset();by('step').focus()};
+render();
+</script>
+</html>
