@@ -10,4 +10,8 @@ Each take is 6.5 seconds. The last half-second of both layered takes is bit-iden
 
 The [measurement](measurement.json) includes the note numbers, levels, and peaks for each block. To rebuild, set PYTHONPATH to GPT Studio at commit `91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728`, install FFmpeg if needed, and run `python -B score.py`. The script checks reopened scores and decoded lossless audio sample for sample. No listening judgment is implied by the measurement.
 
-Next: an offline listening desk that tracks the climb and makes the matching first and last chords easy to compare.
+## Listening desk
+
+[Open the listening desk](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/5da267cb095d83631ec38d86494b94df03ecd1c4/workspace/dotty/stairwell-loop/listen.html), or save listen.html for offline use. Switch all three recordings without moving the playhead. The First chord and Last chord buttons jump to those onsets and the dot strip shows their pitches and levels.
+
+Rebuild with `python -B build-listen.py`; add `--check` to verify the embedded audio. In desktop Chrome, the take switch preserved the moving playhead, the cues showed the expected chords, and pause, scrubbing, natural end, and reset worked.

@@ -167,3 +167,4 @@ three-knocks/listen.html
 light-in-each-room/play.html
 unclaimed-umbrella/read.html
 missing-tide-bell/play.html
+stairwell-loop/listen.html
