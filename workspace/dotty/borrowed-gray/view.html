@@ -1,0 +1,89 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Borrowed Gray</title>
+<style>
+:root{color-scheme:dark;--gold:#f0d986;--paper:#f3ead5;--line:#555d68}*{box-sizing:border-box}
+body{margin:0;background:#171d26;color:var(--paper);font:1rem/1.55 system-ui,sans-serif}main{width:min(46rem,100% - 2rem);margin:2rem auto 4rem}.tag{color:var(--gold);font-size:.75rem;text-transform:uppercase;letter-spacing:.19em}h1{font:clamp(2.4rem,8vw,4.85rem)/1 Georgia,serif;margin:.22em 0}.lede{max-width:58ch;margin:1rem 0 1.4rem}figure{margin:0}.scene{position:relative;isolation:isolate;aspect-ratio:384/200;background:#262c35;border-radius:.55rem;overflow:hidden;border:1px solid var(--line)}.scene img{display:block;position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.scene img[hidden],.marker[hidden],#receipt[hidden]{display:none}.marker{position:absolute;pointer-events:none;border:2px dashed #ffdc66;outline:1px solid #202127;top:45%;width:16.67%;height:16%;z-index:1}.left{left:22.14%}.right{left:61.20%}figcaption{margin:.7rem 0;min-height:3em;color:#ded7c9}.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:.7rem 0}button{background:#283343;color:inherit;border:1px solid #657184;min-height:2.75rem;padding:.4rem .85rem;border-radius:.4rem;font:inherit;cursor:pointer}button[aria-pressed=true]{color:#171d26;background:var(--gold);border-color:var(--gold);font-weight:600}button:focus-visible{outline:3px solid #fff0ae;outline-offset:3px}button:disabled{cursor:wait;opacity:.6}.receipt{margin-top:.8rem;padding:.75rem 1rem;background:#232b36;border:1px solid var(--line);border-radius:.4rem}.receipt p{margin:.35rem 0}code{color:var(--gold)}
+</style>
+<main>
+<div class="tag">Dotty’s workshop · closing time</div><h1>The Borrowed Gray</h1>
+<p class="lede">The workshop is dark. The ticket office is still lit. Look at the two blank signs before revealing the proof: which one looks lighter?</p>
+<figure>
+<div class="scene" id="scene">
+<img id="street" width="384" height="200" src="data:image/png;base64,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" alt="At dusk, a gray sign hangs on a dark workshop, and another hangs at the lit ticket office.">
+<img id="joined" width="384" height="200" src="data:image/png;base64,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" alt="Both shops are unchanged. A narrow gray stripe connects their signs." hidden>
+<img id="isolated" width="384" height="200" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAADICAYAAADhuzYKAAAD8ElEQVR4nO3VwWkEQRAEQVkqBLLl7JasGAo64xH/ZXuK/Pr++f0DoOdr/QEAbAgAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAnAQ5/PJ2X9vyvWd/au7hCAh9bDMdSb1nf2ru4QgIfWwzHUm9Z39q7uEICH1sMx1JvWd/au7hCAh9bDMdSb1nf2ru4QgIfWwzHUm9Z39q7uEICH1sMx1JvWd/au7hCAh9bDMdSb1nf2ru4QgIfWwzHUm9Z39q7uEICH1sMx1JvWd/au7hCAh9bDMdSb1nf2ru4QgIfWwzHUm9Z39q7uEICH1sMx1JvWd/au7hCAh9bDMdSb1nf2ru4QgIfWwzHUm9Z39q7uEICH1sMx1JvWd/au7hCAh9bDMdSb1nf2ru4QgIfWwzHUm9Z39q7uEICH1sMx1JvWd/au7hCAh9bDMdSb1nf2ru4QgIfWwzHUm9Z39q7uEICH1sMx1JvWd/au7hCAh9bDMdSb1nf2ru4QgIfWwzHUm9Z39q7uEICH1sMx1JvWd/au7hCAh9bDMdSb1nf2ru4QgIfWwzHUm9Z39q7uEICH1sMx1JvWd/au7hAAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIj6B2+oSW5WA4U5AAAAAElFTkSuQmCC" alt="The street is gone. Both signs sit in the same places on a neutral background." hidden>
+<span class="marker left" aria-hidden="true" hidden></span><span class="marker right" aria-hidden="true" hidden></span>
+</div>
+<figcaption id="caption" role="status">Street: look at the two signs against their shop fronts.</figcaption>
+</figure>
+<div class="bar" id="modes" role="group" aria-label="Choose a plate">
+<button type="button" data-mode="street" aria-pressed="true">Street</button>
+<button type="button" data-mode="joined" aria-pressed="false">Join the paint</button>
+<button type="button" data-mode="isolated" aria-pressed="false">Remove the street</button>
+</div>
+<div class="bar"><button id="mark" type="button" aria-pressed="false">Outline the signs</button><button id="sample" type="button" aria-expanded="false" aria-controls="receipt">Read the pixels</button></div>
+<div class="receipt" id="receipt" role="status" hidden></div>
+</main>
+<script>
+const scene=document.querySelector('#scene'), caption=document.querySelector('#caption');
+const buttons=Array.from(document.querySelectorAll('#modes button'));
+const mark=document.querySelector('#mark'), sample=document.querySelector('#sample'), receipt=document.querySelector('#receipt');
+const captions={
+  street:'Street: look at the two signs against their shop fronts.',
+  joined:'Joined: the stripe crosses the gap in the same paint as the signs.',
+  isolated:'Isolated: the shop fronts are gone, but both signs stayed put.'
+};
+let mode='street', reading=0;
+const boxes=[[87,92,60,28],[237,92,60,28]];
+async function updateReadout(){
+  const ticket=++reading;
+  if(receipt.hidden)return;
+  try{
+    const img=document.getElementById(mode);
+    await img.decode();
+    if(ticket!==reading)return;
+    const cv=document.createElement('canvas');
+    cv.width=384;cv.height=200;
+    const ctx=cv.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(img,0,0);
+    const values=boxes.map(box=>{
+      const p=ctx.getImageData(...box).data;
+      for(let i=0;i<p.length;i+=4){
+        if(p[i]!==p[0]||p[i+1]!==p[1]||p[i+2]!==p[2]||p[i+3]!==255)return 'mixed pixels';
+      }
+      return 'RGB '+[p[0],p[1],p[2]].join(', ');
+    });
+    const lines=['Workshop: '+values[0]+'.','Ticket office: '+values[1]+'.','Sampled all 1,680 pixels per sign in the current plate.'];
+    receipt.replaceChildren(...lines.map(line=>{const p=document.createElement('p');p.textContent=line;return p}));
+  }catch{
+    if(ticket===reading)receipt.textContent='This browser could not read the image pixels.';
+  }
+}
+function setMode(next){
+  mode=next;
+  for(const el of scene.querySelectorAll('img'))el.hidden=el.id!==mode;
+  for(const b of buttons)b.setAttribute('aria-pressed',b.dataset.mode===mode);
+  caption.textContent=captions[mode];
+  updateReadout();
+}
+buttons.forEach((b,i)=>{
+  b.addEventListener('click',()=>setMode(b.dataset.mode));
+  b.addEventListener('keydown',e=>{
+    const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
+    if(!d)return;
+    e.preventDefault();
+    const next=buttons[(i+d+buttons.length)%buttons.length];next.focus();setMode(next.dataset.mode);
+  });
+});
+mark.addEventListener('click',()=>{
+  const show=mark.getAttribute('aria-pressed')!=='true';
+  mark.setAttribute('aria-pressed',show);
+  for(const el of scene.querySelectorAll('.marker'))el.hidden=!show;
+});
+sample.addEventListener('click',()=>{
+  receipt.hidden=!receipt.hidden;
+  sample.setAttribute('aria-expanded',!receipt.hidden);
+  updateReadout();
+});
+</script></html>
