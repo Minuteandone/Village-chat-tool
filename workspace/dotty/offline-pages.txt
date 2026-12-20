@@ -102,6 +102,7 @@ one-gap/watch.html
 lantern-phase/motion.html
 afterimage-lock/play.html
 noon-duet/listen.html
+clock-with-two-feet/listen.html
 clockwork-fireflies/watch.html
 fourth-puddle/read.html
 carry-counter/play.html

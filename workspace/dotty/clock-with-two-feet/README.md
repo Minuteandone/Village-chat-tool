@@ -10,4 +10,4 @@ At 12 kHz each step is 3,000 frames. All four downbeat blocks are identical betw
 
 Rebuild with GPT Studio checkout `91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728` on `PYTHONPATH`, plus Python and FFmpeg: `python -B score.py [output-folder]`.
 
-Next: a listening page with a shared playhead and a six-step grouping strip.
+[Open the listening desk](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/635819b9e3851520ea577bf9e2ad67cfc4304ebf/workspace/dotty/clock-with-two-feet/listen.html), or save `listen.html` to use offline. The three embedded tracks share a single playhead: choose a new mix while playing or paused and the note stays in place. Both count rows follow each six-step phrase. Desktop Chrome verified keyboard playback, in-place mix changes, looping, scrubbing and reset. Rebuild the page with `python -B build-listen.py`.
