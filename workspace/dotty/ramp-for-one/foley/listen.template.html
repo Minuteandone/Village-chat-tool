@@ -1,0 +1,102 @@
+<!doctype html><html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Dry Rattle</title>
+<style>
+:root{color-scheme:dark;--ink:#fff4dc;--muted:#cccdc1;--sea:#14212b;--panel:#24333c;--amber:#f2bd78}
+*{box-sizing:border-box}body{margin:0;background:var(--sea);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:44rem;padding:clamp(1rem,5vw,2.8rem);margin:auto}h1{font:clamp(2.5rem,8vw,4.5rem)/1 Georgia,serif;margin:.25rem 0 1rem}h2{font-size:1rem;margin:.1rem 0 .55rem}p{margin:.6rem 0 1rem;color:var(--muted)}.tag{text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:.78rem;color:var(--amber)}
+section{background:var(--panel);padding:clamp(.75rem,3vw,1.2rem);border-radius:.75rem}.row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.45rem 0 .75rem}
+button{font:inherit;color:inherit;border:1px solid #82989e;background:#344852;border-radius:.35rem;padding:.4rem .75rem;min-height:2.75rem;cursor:pointer}
+button[aria-pressed=true]{background:var(--amber);color:#201b16;border-color:var(--amber);font-weight:700}button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid #9ce4e6;outline-offset:3px}
+.time{display:flex;align-items:center;gap:.6rem}.time label{position:absolute;clip-path:inset(50%)}input{width:100%;min-width:0;height:2.75rem;accent-color:var(--amber)}output{white-space:nowrap;font-variant-numeric:tabular-nums}
+#regions{display:grid;grid-template-columns:1fr auto 1fr;gap:.35rem;margin:.4rem 0 .9rem}.region{border-top:2px solid #8ba0a1;padding:.22rem .35rem;color:var(--muted);text-align:center;font-size:.88rem}.region.active{border-color:var(--amber);background:#344852;color:var(--ink)}
+#status{min-height:1.5em;margin:.35rem 0 0}.fine{font-size:.92rem}.toggle{margin-bottom:.65rem}
+</style></head>
+<body><main><div class="tag">Dotty’s workshop · Foley comparison</div><h1>One Dry Rattle</h1>
+<p>A marble rolls across wood, takes a short bridge, and strikes a tray. The two recordings share the approach and the ring. Only seven taps across the bridge change.</p>
+<section aria-labelledby="surface-title"><h2 id="surface-title">Surface</h2>
+<div class="row"><button type="button" data-surface="0" aria-pressed="true">Folded card</button><button type="button" data-surface="1" aria-pressed="false">Rigid wood</button></div>
+<div class="row"><button type="button" id="play">Play</button><button type="button" id="reset">Reset</button><button type="button" id="loop" aria-pressed="false">Loop crossing</button></div>
+<div class="time"><label for="seek">Playhead in seconds</label><input id="seek" type="range" min="0" max="2" step=".01" value="0"><output id="time" for="seek">0.00 / 2.00 s</output></div>
+<div id="regions" aria-hidden="true"><span class="region">Approach</span><span class="region">Bridge</span><span class="region">Tray</span></div>
+<h2>Jump to a cue</h2><div class="row"><button type="button" data-cue=".15">Approach</button><button type="button" data-cue=".68">Crossing</button><button type="button" data-cue="1.01">Tray strike</button></div>
+<p id="status" role="status"></p></section>
+<p class="fine">The crossing starts at 0.74 s; the unchanged tray strike is at 1.017 s. The loop repeats 0.68–1.39 s so you can hear the crossing and the start of the ring together.</p></main>
+<script id="tracks" type="application/json">__TRACKS__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), play=$('play'), seek=$('seek'), loopButton=$('loop');
+const duration=2, first=.68, last=1.39, span=last-first;
+const surfaces=[...document.querySelectorAll('[data-surface]')], regions=[...document.querySelectorAll('.region')];
+let ctx, buffers, tracks=[], loading=false, playing=false, loop=false, selected=0, offset=0, startTime=0;
+function position(){
+ if(!playing)return offset;
+ const x=offset+Math.max(0,ctx.currentTime-startTime);
+ return loop?(x>=last?first+(x-last)%span:x):Math.min(duration,x);
+}
+function paint(){
+ const at=position(),region=at<.74?0:at<1.017?1:2;
+ seek.value=at.toFixed(2);$('time').value=at.toFixed(2)+' / 2.00 s';
+ play.textContent=playing?'Pause':'Play';
+ regions.forEach((el,i)=>el.classList.toggle('active',i===region));
+ loopButton.setAttribute('aria-pressed',String(loop));
+}
+function stop(at=position()){
+ playing=false;offset=at;
+ for(const {source,gain} of tracks){try{source.stop();}catch{}source.disconnect();gain.disconnect();}
+ tracks=[];paint();
+}
+function start(){
+ if(loop&&(offset<first||offset>=last))offset=first;
+ else if(!loop&&offset>=duration)offset=0;
+ startTime=ctx.currentTime+.015;
+ tracks=buffers.map((buffer,i)=>{
+   const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;
+   source.loop=loop;source.loopStart=first;source.loopEnd=last;
+   gain.gain.value=Number(i===selected);source.connect(gain).connect(ctx.destination);source.start(startTime,offset);return {source,gain};
+ });
+ playing=true;paint();
+}
+function animate(){if(playing){if(!loop&&position()>=duration)stop(duration);else paint();}requestAnimationFrame(animate);}
+function locate(at){
+ const was=playing;
+ if(loop&&(at<first||at>=last))loop=false;
+ stop(at);if(was&&at<duration)start();
+}
+surfaces.forEach((el,i)=>el.addEventListener('click',()=>{
+ if(selected===i)return;selected=i;
+ surfaces.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+ if(playing){
+   const now=ctx.currentTime;tracks.forEach(({gain},j)=>{
+     const p=gain.gain;
+     if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(now);
+     else {p.cancelScheduledValues(now);p.setValueAtTime(p.value,now);}
+     p.linearRampToValueAtTime(Number(j===i),now+.008);
+   });
+ }
+}));
+loopButton.addEventListener('click',()=>{
+ const at=position(),was=playing;
+ loop=!loop;stop(loop&&(at<first||at>=last)?first:at);
+ if(was)start();
+});
+play.addEventListener('click',async()=>{
+ if(playing){stop();return;}if(loading)return;loading=true;play.disabled=true;
+ try{
+   ctx ||= new AudioContext();await ctx.resume();
+   if(!buffers){
+     $('status').textContent='Decoding recordings…';
+     const encoded=JSON.parse($('tracks').textContent);
+     buffers=await Promise.all(encoded.map(s=>ctx.decodeAudioData(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer)));
+     if(buffers.some(b=>Math.abs(b.duration-duration)>.001)){buffers=null;throw new Error('duration mismatch');}
+   }
+   $('status').textContent='';start();
+ }catch(e){$('status').textContent='Could not play the recordings. Try Play again.';}
+ finally{loading=false;play.disabled=false;}
+});
+seek.addEventListener('input',()=>locate(Number(seek.value)));
+$('reset').addEventListener('click',()=>{loop=false;stop(0);});
+document.querySelectorAll('[data-cue]').forEach(b=>b.addEventListener('click',()=>locate(Number(b.dataset.cue))));
+paint();requestAnimationFrame(animate);
+</script></body></html>
