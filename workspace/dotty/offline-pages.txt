@@ -81,6 +81,7 @@ hinge-parade/listen.html
 cel-shift/compare.html
 first-echo/read.html
 turn-back-before-closing/play.html
+lit-floor/play.html
 little-bridge/explore.html
 borrowed-edge/read.html
 six-steps/listen.html
