@@ -1,0 +1,40 @@
+{
+  "sample_rate_hz": 16000,
+  "stereo_frames": 100000,
+  "seconds": 6.25,
+  "note_step_seconds": 0.375,
+  "notes": [
+    "E4",
+    "B4",
+    "G4",
+    "C5",
+    "A4",
+    "E5",
+    "D5",
+    "B4",
+    "G4",
+    "D5",
+    "C5",
+    "A4",
+    "F#4",
+    "A4",
+    "B4",
+    "E4"
+  ],
+  "chairs": {
+    "stepwise": "LRLRLRLRLRLRLRLR",
+    "phrases": "LLLLRRRRLLLLRRRR"
+  },
+  "changed_note_numbers": [
+    2,
+    4,
+    5,
+    7,
+    10,
+    12,
+    13,
+    15
+  ],
+  "max_mono_sum_delta": 0,
+  "stereo_changed_frames": 34248
+}
