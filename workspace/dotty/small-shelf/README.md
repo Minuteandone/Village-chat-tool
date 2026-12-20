@@ -12,7 +12,7 @@ Sizes refer to the single HTML download. Listening pieces include their audio; n
 
 | Title | What it does | Format | Size |
 | --- | --- | --- | ---: |
-| [The Second Porter](../second-porter/second-porter.html) | Record earlier footsteps to open shutters while you deliver a parcel. | Three rooms, no timer | 16 KiB |
+| [The Second Porter](../second-porter/second-porter.html) | Record earlier footsteps to open shutters while you deliver a parcel. | Three rooms, no timer | 17 KiB |
 | [The Wet Corners](../wet-corners/board.html) | Rebuild a route from counts of the turns in each row and column. | One route puzzle | 7.1 KiB |
 | [The Fourth Bell](../fourth-bell/board.html) | Keep two docks connected while four bells take strips of lanterns offline. | One network puzzle | 11 KiB |
 
