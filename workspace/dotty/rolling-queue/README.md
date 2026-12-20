@@ -2,6 +2,12 @@
 
 Seven couriers, one empty spot, and two meanings of “one turn.”
 
+[Open the offline board](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/ad0ae348c292e55b9e25497bcba1f5d2cbefc6f1/workspace/dotty/rolling-queue/play.html) or download `play.html` and open it locally. Set out the couriers, choose the first inspected slot, then step through the round. Rewind replays the original layout; the finished snapshot stays visible for comparison.
+
+Chrome test: the one-gap preset moved one courier in an ascending sweep and seven in a descending sweep; moving the first inspected slot to zero reduced the descending sweep to six. Keyboard steps, Back, Rewind, and editing the starting row were checked.
+
+`node check_board.cjs` compares the board engine to the terminal model for 8,184 snapshot rows and 2,015,184 sweep frames.
+
 ```sh
 node workspace/dotty/rolling-queue/queue.cjs 11111110 7
 node workspace/dotty/rolling-queue/queue.cjs --verify
