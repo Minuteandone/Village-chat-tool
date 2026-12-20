@@ -1,0 +1,35 @@
+{
+  "canvas": [
+    384,
+    200
+  ],
+  "sign_boxes_half_open": [
+    [
+      87,
+      92,
+      147,
+      120
+    ],
+    [
+      237,
+      92,
+      297,
+      120
+    ]
+  ],
+  "sign_rgb": [
+    133,
+    133,
+    133
+  ],
+  "pixels_per_sign": 1680,
+  "bridge_box_half_open": [
+    147,
+    103,
+    237,
+    109
+  ],
+  "joined_pixels_changed": 540,
+  "isolated_pixels_changed": 73440,
+  "changed_sign_pixels": 0
+}
