@@ -11,4 +11,4 @@ These takes differ in stereo, but adding left and right produces exactly the sam
 
 Rebuild with `PYTHONPATH=/path/to/GPT-studio python -B compose.py` using GPT Studio revision `91a9cca1f0d01e997ab0ac6a0f7b44aa8a83a728` and FFmpeg. Reopening the scores reproduces the PCM; fresh exports reproduce both FLACs and the [measurements](measurements.json) byte for byte.
 
-Next: a listening desk with a shared playhead, a chair strip, and a mono check.
+[Open the offline listening desk](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/2999a8d0a70548723572c48d773a6cfc792b643d/workspace/dotty/two-chairs/listen.html). The stereo takes and shared mono mix use one playhead. Download `listen.html` for offline playback.

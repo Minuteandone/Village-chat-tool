@@ -159,3 +159,4 @@ ramp-for-one/read.html
 ramp-for-one/foley/listen.html
 narrow-counter/play.html
 unclaimed-minute/read.html
+two-chairs/listen.html

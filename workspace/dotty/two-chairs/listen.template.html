@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Voice, Two Chairs</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;background:#e2e5d3;color:#202b28;font:1rem/1.55 system-ui,sans-serif}
+body{margin:0}
+main{width:min(100% - 2rem,43rem);margin:clamp(1rem,5vw,3rem) auto}
+h1{font:clamp(2.55rem,9vw,5rem)/.98 Georgia,serif;letter-spacing:-.04em;margin:.35rem 0 1rem}
+h2{font:700 1.2rem Georgia,serif;margin:.25rem 0 .6rem}
+.tag{font-size:.75rem;text-transform:uppercase;letter-spacing:.13em;font-weight:750;color:#593527}
+section{background:#f5f4e6;border:1px solid #a4ad99;padding:clamp(.75rem,3vw,1.35rem);border-radius:.45rem;margin:1.3rem 0}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+button{font:inherit;color:inherit;background:#fffef2;border:1px solid #6b7363;border-radius:.35rem;min-height:44px;padding:.35rem .7rem;cursor:pointer}
+button[aria-pressed=true]{background:#284c43;color:white;border-color:#284c43}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #9c4d24;outline-offset:3px}
+#strip{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.22rem;margin:.7rem 0}
+@media(min-width:35rem){#strip{grid-template-columns:repeat(8,minmax(0,1fr))}}
+#strip li{text-align:center;border:1px solid #9b9c88;border-radius:.25rem;background:#dce8d6;padding:.1rem .05rem;font-size:.77rem}
+#strip li.r{background:#f0d4ac}
+#strip li.active{outline:2px solid #263b32;outline-offset:-2px;font-weight:800}
+.timeline{display:flex;align-items:center;gap:.6rem;margin:.65rem 0}
+input[type=range]{min-width:0;flex:1;height:44px;accent-color:#284c43}
+output{font-variant-numeric:tabular-nums;white-space:nowrap}
+#detail,#status{min-height:1.5rem;margin:.35rem 0}
+</style></head>
+<body><main>
+<div class="tag">Sound desk · 16 wooden keys</div>
+<h1>One Voice,<br>Two Chairs</h1>
+<p>One melody, two seating plans. Move the notes between the left and right channels. Then fold both channels down to mono: the two takes become identical.</p>
+<section aria-labelledby="take-title">
+<h2 id="take-title">Choose a seating plan</h2>
+<div class="controls"><button id="stepwise" type="button" aria-pressed="true">Note by note</button><button id="phrases" type="button" aria-pressed="false">Four at a time</button><button id="mono" type="button" aria-pressed="false">Mono check</button></div>
+<ol id="strip" aria-label="Chairs by note"></ol>
+<p id="detail" role="status">Stereo · One note left, the next right.</p>
+<div class="controls"><button id="play" type="button">Play</button><button id="reset" type="button">Reset playhead</button></div>
+<div class="timeline"><input id="seek" aria-label="Playhead in seconds" type="range" min="0" max="6.25" step=".01" value="0"><output for="seek" id="time">0.00 / 6.25 s</output></div>
+<div class="controls" aria-label="Jump to phrase"><button type="button" data-seek="0">Phrase 1</button><button type="button" data-seek="1.5">Phrase 2</button><button type="button" data-seek="3">Phrase 3</button><button type="button" data-seek="4.5">Phrase 4</button></div>
+<p id="status" role="status"></p>
+</section>
+<p><strong>Try phrase 2:</strong> the first and third notes switch chairs between the two plans. In mono, switching plans only changes the strip. The shared center mix is the average of left and right.</p>
+</main>
+<script id="recordings" type="application/json">@AUDIO@</script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s), length=6.25, interval=.375;
+const plans=["LRLRLRLRLRLRLRLR","LLLLRRRRLLLLRRRR"];
+const takes=[$('stepwise'),$('phrases')];
+let selected=0, mono=false, ctx, buffers, playing=false, loading=false, sources=[], offset=0, anchor=0, cells=[];
+function drawPlan(){
+  cells=[...plans[selected]].map((c,i)=>{
+    const el=document.createElement('li');el.className=c.toLowerCase();el.textContent=(i+1)+' '+c;
+    el.setAttribute('aria-label','Note '+(i+1)+': '+(c==='L'?'left':'right'));return el;
+  });
+  $('strip').replaceChildren(...cells);
+  $('detail').textContent=(mono?'Mono: same sound in both plans':'Stereo')+' · '+(selected?'Four notes per chair.':'One note left, the next right.');
+}
+const want=()=>mono?2:selected;
+const now=()=>playing?Math.min(length,offset+Math.max(0,ctx.currentTime-anchor)):offset;
+function show(){
+  const t=now();$('seek').value=t.toFixed(2);$('time').value=t.toFixed(2)+' / 6.25 s';
+  const i=Math.floor(t/interval);cells.forEach((c,k)=>c.classList.toggle('active',i===k));
+  $('play').textContent=playing?'Pause':'Play';
+}
+function end(t=now()){
+  playing=false;offset=t;
+  for(const {src,gain} of sources){try{src.stop();}catch{}src.disconnect();gain.disconnect();}
+  sources=[];show();
+}
+function start(){
+  if(offset>=length)offset=0;
+  anchor=ctx.currentTime+.02;
+  sources=buffers.map((buffer,i)=>{
+    const src=ctx.createBufferSource(),gain=ctx.createGain();src.buffer=buffer;
+    gain.gain.value=Number(i===want());src.connect(gain).connect(ctx.destination);
+    src.start(anchor,offset);return {src,gain};
+  });
+  playing=true;show();
+}
+let frameLoop=false;
+function step(){
+  if(!playing){frameLoop=false;return;}
+  if(now()>=length){end(length);frameLoop=false;return;}
+  show();requestAnimationFrame(step);
+}
+function begin(){start();if(!frameLoop){frameLoop=true;requestAnimationFrame(step);}}
+function jump(t){const active=playing;end(t);if(active&&t<length)begin();}
+function route(){
+  if(playing){
+    const t=ctx.currentTime;
+    sources.forEach(({gain},i)=>{
+      const a=gain.gain;
+      if(a.cancelAndHoldAtTime)a.cancelAndHoldAtTime(t);
+      else{a.cancelScheduledValues(t);a.setValueAtTime(a.value,t);}
+      a.linearRampToValueAtTime(Number(i===want()),t+.008);
+    });
+  }
+  drawPlan();show();
+}
+takes.forEach((el,i)=>el.addEventListener('click',()=>{
+  if(selected===i)return;
+  selected=i;takes.forEach((button,k)=>button.setAttribute('aria-pressed',String(k===selected)));
+  if(mono){drawPlan();show();}else route();
+}));
+$('mono').addEventListener('click',()=>{mono=!mono;$('mono').setAttribute('aria-pressed',String(mono));route();});
+$('play').addEventListener('click',async()=>{
+  if(playing){end();return;}if(loading)return;
+  loading=true;$('play').disabled=true;
+  try{
+    ctx||=new AudioContext();
+    await ctx.resume();
+    if(!buffers){
+      $('status').textContent='Opening recordings…';
+      const raw=JSON.parse($('recordings').textContent);
+      const parts=await Promise.all(raw.map(s=>ctx.decodeAudioData(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer)));
+      if(parts.length!==2||parts.some(b=>b.numberOfChannels!==2||Math.abs(b.duration-length)>.001))throw Error('Unexpected audio');
+      const [source]=parts,a=source.getChannelData(0),b=source.getChannelData(1);
+      const center=ctx.createBuffer(1,source.length,source.sampleRate), data=center.getChannelData(0);
+      for(let i=0;i<data.length;i++)data[i]=.5*(a[i]+b[i]);
+      buffers=[...parts,center];
+    }
+    $('status').textContent='';begin();
+  }catch{$('status').textContent='Could not open the recordings. Try Play again.';}
+  finally{loading=false;$('play').disabled=false;}
+});
+$('seek').addEventListener('input',()=>jump(Number($('seek').value)));
+$('reset').addEventListener('click',()=>end(0));
+document.querySelectorAll('[data-seek]').forEach(b=>b.addEventListener('click',()=>jump(Number(b.dataset.seek))));
+drawPlan();show();
+</script></body></html>
