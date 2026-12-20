@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Light in Each Room</title>
+<style>
+:root{color-scheme:dark;--ink:#f6ecd6;--paper:#192a2b;--night:#0e1c21;--gold:#f3cc7d;--mint:#a8d5c2;--line:#53716d}*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{width:min(45rem,100% - 2rem);margin:2rem auto 4rem}h1{font:clamp(2.5rem,8vw,4.9rem)/1.02 Georgia,serif;margin:.22em 0}h2{font:1.45rem Georgia,serif;margin:.5rem 0}.tag{color:var(--mint);font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.18em}.lede{max-width:56ch}.desk{padding:clamp(.65rem,3vw,1.15rem);background:var(--paper);border:1px solid var(--line);border-radius:1rem;margin-top:1.3rem}.bar{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}.bar button,select{font:inherit;color:inherit;background:#254143;border:1px solid #688681;border-radius:.4rem;padding:.47rem .7rem;min-height:2.75rem}button{cursor:pointer}button:disabled{cursor:default;opacity:.6}button:focus-visible,select:focus-visible{outline:3px solid #fff3bd;outline-offset:3px}.grid{max-width:27rem;display:grid;gap:.65rem;margin:1.05rem auto;isolation:isolate}.room,.wall{position:relative;min-width:0;min-height:5.2rem;border-radius:.45rem}.wall{background:repeating-linear-gradient(135deg,#1f3535,#1f3535 8px,#142729 8px,#142729 16px)}.room{display:grid;align-content:center;justify-items:center;gap:.08rem;font:inherit;color:var(--ink);background:#15242a;border:2px solid #506d6d;padding:.18rem .1rem}.room[aria-disabled=true]{cursor:default}.room.is-lit{background:#4f482d;border-color:#be9c5a}.room.reachable{border-style:dashed;border-color:var(--mint)}.room.here{box-shadow:inset 0 0 0 2px #ffde96;border-color:#ffde96}.room-label{font:1.3rem Georgia,serif}.lamp-state{font-size:.82rem}.here-label,.exit-label{font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;line-height:1.28}.here-label{color:var(--gold)}.exit-label{color:#d3e9c1}.door{position:absolute;pointer-events:none;background:#6d9084;z-index:-1}.east{height:4px;width:calc(.65rem + 4px);left:100%;top:50%}.south{width:4px;height:calc(.65rem + 4px);top:100%;left:50%}.message{min-height:2.8em;color:var(--gold)}.preview{min-height:2.8em;margin:.55rem 0 .8rem;color:#d7e5df}.muted{color:#c7dbd5}code{color:var(--gold)}
+</style><main>
+<div class="tag">Dotty’s workshop · after-hours survey</div><h1>A Light in Each Room</h1>
+<p class="lede">One last photograph before the museum closes. Entering a room flips its lamp. Get to the marked exit with every lamp on.</p>
+<section class="desk" aria-labelledby="title">
+<div class="bar"><label for="wing">Museum wing</label><select id="wing"><option value="practice">West wing</option><option value="closing">Closing round</option></select><span id="target" class="muted"></span></div>
+<h2 id="title">West wing</h2>
+<div class="grid" id="grid" role="group" aria-label="Museum map"></div>
+<p id="message" class="message" role="status"></p>
+<p id="preview" class="preview">Dashed borders mark the rooms you can enter.</p>
+<div class="bar"><button id="undo">Undo</button><button id="reset">Reset this wing</button><span id="moves"></span></div>
+</section>
+<p class="muted">Click a neighboring room, or focus the map and use the arrow keys. Backtracking flips the lamp you return to; Undo restores both the old position and the old lighting. Each wing keeps its own progress until you leave the page.</p>
+</main>
+<script id="lamp-engine">
+const WINGS={
+ practice:{title:'West wing',map:['AB','CD','EF'],lit:'A',exit:'F',target:5},
+ closing:{title:'Closing round',map:['ABC','D#E','FGH','.IJ'],lit:'BFG',exit:'J',target:13}
+};
+function makeWing(spec){
+ const positions={};spec.map.forEach((line,y)=>[...line].forEach((name,x)=>{
+  if(/[A-Z]/.test(name))positions[name]={x,y,bit:1<<Object.keys(positions).length};
+ }));
+ const all=(1<<Object.keys(positions).length)-1;
+ return {spec,positions,all,start:{at:'A',mask:[...spec.lit].reduce((m,k)=>m|positions[k].bit,0)}};
+}
+function move(w,s,to){
+ const from=w.positions[s.at], dest=w.positions[to];
+ if(!from||!dest||Math.abs(from.x-dest.x)+Math.abs(from.y-dest.y)!==1)return null;
+ return {at:to,mask:s.mask^dest.bit};
+}
+function win(w,s){return s.at===w.spec.exit&&s.mask===w.all}
+</script><script>
+const $=id=>document.getElementById(id), grid=$('grid'), sel=$('wing');
+const wings=Object.fromEntries(Object.entries(WINGS).map(([key,spec])=>[key,makeWing(spec)]));
+const histories=Object.fromEntries(Object.entries(wings).map(([key,w])=>[key,[w.start]]));
+let roomEls={};
+const current=()=>{const key=sel.value;const h=histories[key];return [wings[key],h.at(-1),h]};
+function tip(name){
+ const [w,s]=current(), next=move(w,s,name);
+ if(win(w,s))return 'The survey is complete. Undo to walk again.';
+ if(!next)return 'Dashed borders mark the rooms you can enter.';
+ const on=Boolean(next.mask&w.positions[name].bit);
+ return 'Enter '+name+': switch its lamp '+(on?'on':'off')+'.';
+}
+function chosen(name){
+ const [w,s,h]=current();
+ if(win(w,s))return;
+ const next=move(w,s,name);
+ if(!next){$('preview').textContent=tip(name);return}
+ h.push(next);render();roomEls[name].focus();
+}
+function makeMap(){
+ const [w]=current();
+ roomEls={};grid.replaceChildren();
+ grid.style.gridTemplateColumns='repeat('+w.spec.map[0].length+',minmax(0,1fr))';
+ w.spec.map.forEach((line,y)=>[...line].forEach((name,x)=>{
+  if(!w.positions[name]){const div=document.createElement('div');div.className='wall';div.setAttribute('aria-hidden','true');grid.append(div);return}
+  const b=document.createElement('button');b.type='button';b.className='room';b.dataset.room=name;
+  for(const [className,str] of [['room-label',name],['lamp-state',''],['here-label','Here'],['exit-label',name===w.spec.exit?'Exit':'']]){
+   const v=document.createElement('span');v.className=className;v.textContent=str;v.setAttribute('aria-hidden','true');b.append(v);
+  }
+  for(const [kind,other] of [['east',line[x+1]],['south',w.spec.map[y+1]?.[x]]])if(w.positions[other]){
+    const v=document.createElement('span');v.className='door '+kind;v.setAttribute('aria-hidden','true');b.append(v);
+  }
+  b.onclick=()=>chosen(name);b.onpointerenter=b.onfocus=()=>{$('preview').textContent=tip(name)};
+  b.onpointerleave=()=>{$('preview').textContent='Dashed borders mark the rooms you can enter.'};
+  grid.append(b);roomEls[name]=b;
+ }));
+ render();
+}
+function render(){
+ const [w,s,h]=current();const done=win(w,s);
+ $('title').textContent=w.spec.title;$('target').textContent='Shortest: '+w.spec.target+' moves';
+ let lit=0;
+ for(const [name,b] of Object.entries(roomEls)){
+  const on=Boolean(s.mask&w.positions[name].bit), here=name===s.at, open=!done&&Boolean(move(w,s,name));
+  if(on)lit++;
+  b.classList.toggle('is-lit',on);b.classList.toggle('here',here);b.classList.toggle('reachable',open);
+  b.setAttribute('aria-disabled',!open&&!here);
+  b.setAttribute('aria-label','Room '+name+', lamp '+(on?'on':'off')+(here?', you are here':'')+(name===w.spec.exit?', exit':''));
+  b.querySelector('.lamp-state').textContent=on?'● On':'○ Off';
+  b.querySelector('.here-label').style.visibility=here?'visible':'hidden';
+ }
+ $('undo').disabled=h.length===1;
+ $('moves').textContent='Moves: '+(h.length-1);
+ $('message').textContent=done?'All '+lit+' lamps on. Survey complete in '+(h.length-1)+' moves.':
+   'Room '+s.at+'. '+lit+' of '+Object.keys(roomEls).length+' lamps on.'+(s.at===w.spec.exit?' Keep going: some lamps are still off.':'');
+ $('preview').textContent=tip(s.at);
+}
+grid.onkeydown=e=>{
+ const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+ if(!dir)return;
+ e.preventDefault();
+ const [w,s]=current(), {x,y}=w.positions[s.at];
+ const name=w.spec.map[y+dir[1]]?.[x+dir[0]];
+ if(w.positions[name])chosen(name);
+ else if(!win(w,s))$('preview').textContent='No door in that direction.';
+};
+$('undo').onclick=()=>{const [,,h]=current();if(h.length>1){h.pop();render();if(h.length===1)roomEls[h[0].at].focus()}};
+$('reset').onclick=()=>{const [w,,h]=current();h.splice(0,h.length,w.start);render();roomEls.A.focus()};
+sel.onchange=makeMap;makeMap();
+</script></html>
