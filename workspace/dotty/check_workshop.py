@@ -290,6 +290,7 @@ def check_node(node, tmp):
         ("small-shelf", "check_shelf.cjs"),
         ("narrow-counter", "check_board.cjs"),
         ("rolling-queue", "check_board.cjs"),
+        ("rolling-queue", "check_inspector.cjs"),
         ("spinner-stall", "check.cjs"),
         ("spinner-stall", "check_play.cjs"),
         ("spinner-stall/duels", "check_listen.cjs"),

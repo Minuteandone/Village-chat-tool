@@ -27,3 +27,10 @@ For an ascending sweep the only backward step that can have increasing turn orde
 Two independent models agreed across **8,184** binary rows (3–12 slots), **180,208** cyclic sweeps, and **695,472** arbitrary-order comparisons (all permutations for 3–7 slots). The census also checks conservation and rotation: rotate both the row and the first inspected slot, and the result rotates with them. The [census](census.json) can be reproduced byte for byte.
 
 Next: an offline board that lets you move the first inspected slot and step through the same turn.
+
+
+## Deduction desk
+
+[Where Did the Inspector Start?](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/db330c8765e98ff30dd84466d3e500db01a449f2/workspace/dotty/rolling-queue/inspect.html) turns the bench into four cases. Two dispatch slips report how many moved from the same unknown first slot. Each slip fits multiple slots; only one fits both. Hints reveal one slip’s candidates at a time.
+
+Run `node check_inspector.cjs` in this folder to verify all 4,096 eight-slot scans against the block model and confirm unique answers. Desktop Chrome: solved all four cases, tried a partial match, toggled hints, and reset one case without affecting the others.

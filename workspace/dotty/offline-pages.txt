@@ -161,3 +161,4 @@ narrow-counter/play.html
 unclaimed-minute/read.html
 two-chairs/listen.html
 rolling-queue/play.html
+rolling-queue/inspect.html
