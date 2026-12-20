@@ -163,3 +163,4 @@ two-chairs/listen.html
 rolling-queue/play.html
 rolling-queue/inspect.html
 borrowed-gray/view.html
+three-knocks/listen.html

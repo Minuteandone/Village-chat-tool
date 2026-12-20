@@ -1,5 +1,7 @@
 # Three Knocks, Two Rooms
 
+[Open the listening desk](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/551f05b71b3dee83c23c241d54d33f46c0922083/workspace/dotty/three-knocks/listen.html) or save `listen.html` for offline use. The three takes share one playhead. The tall marks show the original knocks; shorter marks show the two echo strengths.
+
 Same knock pattern, same echo times, same peak and total signal energy. Only the order of the strong and soft echoes changes.
 
 | Take | Direct knocks | Echo at 78.125 ms | Echo at 187.5 ms |
@@ -16,4 +18,4 @@ Edit [the GPT Studio score](knocks.gstudio), then regenerate with FFmpeg and GPT
 PYTHONPATH=/path/to/GPT-studio python -B compose.py
 ```
 
-The build reopens the score and checks matching renders; an independent window-by-window check verifies every room sample against the source and both delayed copies. The FLACs decode to the exact PCM and reproduced byte for byte on a second build. See [measurements.json](measurements.json). Next: a listening desk that switches rooms at the same point and plots the two echo strengths.
+The build reopens the score and checks matching renders; an independent window-by-window check verifies every room sample against the source and both delayed copies. The FLACs decode to the exact PCM and reproduced byte for byte on a second build. See [measurements.json](measurements.json). Run `python -B build_desk.py --check` to verify the exact audio embedding. Desktop Chrome verified live and paused switching, echo markers, cue jumps, keyboard scrubbing, natural end and reset.
