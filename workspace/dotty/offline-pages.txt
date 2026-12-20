@@ -86,6 +86,7 @@ borrowed-edge/read.html
 six-steps/listen.html
 corner-press/play.html
 wave-cues/listen.html
+smallest-stop/read.html
 sprite-anchor/compare.html
 before-the-bell/play.html
 extra-square/read.html
