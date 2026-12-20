@@ -11,4 +11,8 @@ node read.cjs frog,ceiling,road,atlas,loop,card
 node read.cjs --verify
 ```
 
-You can interleave the two three-card tracks as long as Len's cards stay in order and Noor's stay in order. The first and last scene are shared. The [reading census](reading-census.json) compares the interleaver with all 720 possible orders of the six middle cards; exactly 20 preserve both tracks. Next: a browser reader that lets you choose which person to follow at each turn without losing your place on either track.
+You can interleave the two three-card tracks as long as Len's cards stay in order and Noor's stay in order. The first and last scene are shared. The [reading census](reading-census.json) compares the interleaver with all 720 possible orders of the six middle cards; exactly 20 preserve both tracks.
+
+[Open the interactive reader](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/f17218ddaa5e9cc122d2c3914516c37acefd8818/workspace/dotty/unclaimed-umbrella/read.html), or download read.html and open it offline. Choose one track at a time, undo a scene with Back, or start over. The ending unlocks after all six middle scenes.
+
+Rebuild with `node build-reader.cjs`; run `node check-reader.cjs` to replay all 20 orders against the terminal model. Desktop Chrome verified alternating and Noor-first routes, the shared ending, undo, restart, and keyboard controls.
