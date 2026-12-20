@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Platform Moves</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121d27;color:#f6e7ca;font:17px/1.5 system-ui,sans-serif}main{max-width:65rem;margin:auto;padding:clamp(.85rem,4vw,2.5rem)}h1{font:700 clamp(2rem,7vw,4rem)/1 Georgia;margin:.3rem 0}.tag{color:#ffc980;letter-spacing:.11em;font-weight:800;font-size:.78rem}.bar{display:flex;flex-wrap:wrap;gap:.55rem;margin:.65rem 0}button{min-height:44px;background:#e2eaf3;color:#162838;border:2px solid transparent;border-radius:.45rem;padding:.58rem .8rem;font:700 .88rem system-ui}button[aria-pressed=true]{background:#ffcf88}:focus-visible{outline:3px solid #ffba67;outline-offset:3px}input{width:100%;accent-color:#ffcf88;min-height:38px}.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}figure{margin:0;background:#20303e;padding:.65rem;border:1px solid #627285;border-radius:.5rem}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#172737}figcaption{margin-top:.45rem}.hint{min-height:1.6em}
+</style>
+<main>
+<p class="tag">TWO TAKES · ONE CAMERA IMAGE</p>
+<h1>The Platform Moves</h1>
+<p>One crew moves the railcar. The other moves the platform and the camera. Drag the shared slider to compare their footage, then reveal the soundstage.</p>
+<div class="bar" role="group" aria-label="View">
+<button id="camera" aria-pressed="true">Through the camera</button><button id="stage" aria-pressed="false">Reveal the soundstage</button>
+</div>
+<div class="bar" role="group" aria-label="Playback">
+<button id="play">Play</button><button id="first">First frame</button><button id="last">Last frame</button>
+</div>
+<label for="offset">Displacement</label> <output id="value" for="offset">0 px</output>
+<input id="offset" type="range" min="0" max="40" step="1" value="0">
+<p class="hint" id="hint">Both camera frames match.</p>
+<div class="views">
+<figure><canvas id="a" width="116" height="66" role="img" aria-label="Film A, through the camera"></canvas><figcaption>Film A: train moves, platform holds.</figcaption></figure>
+<figure><canvas id="b" width="116" height="66" role="img" aria-label="Film B, through the camera"></canvas><figcaption>Film B: train holds, platform moves.</figcaption></figure>
+</div>
+<p id="notice" role="status">Loading the two painted plates.</p>
+<noscript>Enable JavaScript or open wide-views.png for the printed sequence.</noscript>
+</main>
+<script type="application/json" id="assets">{"proof":{"displacements_checked":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40],"world_size":[192,92],"camera":[42,16,116,66],"train_origin":[48,41],"camera_rgb_mismatches":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"wide_view_rgb_mismatches":[0,1868,2545,3170,3930,4270,4377,4447,4357,4184,4003,3781,3505,3415,4001,4313,4611,4959,5058,5121,5002,4876,4730,4551,4366,4605,4480,5116,5412,5666,5351,5200,4829,3936,4499,4503,4504,5052,5335,5287,5856]},"bg":"iVBORw0KGgoAAAANSUhEUgAAAPAAAABcCAYAAABQizgHAAADhklEQVR4nO3bv2oUYRRA8XkGGwM2QtDCQiQEYqNgEYOpFNToC1jZ2GllREtLC0uxSmnvQ1joW/gCVo7GQJRssvPNzJ0/1/0VB1LcWQ7fnZPdsJNqbX2jBpCTamoBAN0RMJAYAQOJETCQGAEDiREwkJhqf+9hDSAnAgYSI2AgMQIGEiNgIDECBhIjYCAx1fdPL2oAOREwkBgBA4kRMJCYzgE/fvJsgbHlOXBYdYfqxvbdupSLV7aOOU20zWt1hQMHDn9pHfC7Dx8nPywOHDgc0TngQ8Y4HA4cOJyNgDlwSOwwm4B/fHl9JmMeVolHhpum9DyHdBj6XphiF8vcBCzgsF0IeBgEvISD5w8WmGJhTR4ZAi49z6EdhrwXptrFaW4r/xG6dGkCLncQ8DDMKuDrN+/Vy7i2tXv888nDKrmmlNJrSh2GdCtxGPIM+p5DlFuTw9Bn0OccIt2WOQx9BgLucI2AyxwELOCwhUW5nb+0MVvGvnkF3Owg4KCFRbkdhvLt86vZIWABN76YgAXcZhcCFnDYwqLcBFy+CwELOGxhUW6nBXxre6+Ipvm2rylgAQu45TUCLt+FgEcI+OrmTl3KSdE210YxtcOcP0Kv2i447DS/A0f8totkaoc5B7xqu+Dw+x3YwwPtrskQ8BgfXbveD9FuZzmMdQaH17Q9h0g3Abe8RsD97gcBC3jygOfK2DevgAXc+hoBC7jEQcBBC4uWnjrgPufwv3x10eccBCxgATc4CFjAYQuLlhZws4OABRy2sGhpATc7CHiFAs7yxAkHDhwW8SQWBw6JHf4EXPqW3lc04qNDicPQH5/8KdHvHPwpEecm4A7XCLjfOQhYwAIWcKODgIMWFikt4DIHAQs4bGGR0gIucxCwgMMWFikt4DIHAQs4bGGR0gIucxCwgMMWFikt4DIHAa9IwFmeOOHAgcMinsTiwCGxg4A5cEjsIGAOHBI7CJgDh8QOAubAIbFD64D/ZarD4sCBwxHVwfv9GkBOBAwkRsBAYgQMJEbAQGIEDCSm+vn1TQ0gJwIGEiNgIDHV2vpGDSAn1bkLl2sAOREwkBgBA4kRMJCY6unLtzWAnAgYSIyAgcQcfw98//buAsu+fzJv3vz08wI2bz7xvIDNm088L2Dz5hPPC9i8+cTzAjZvPvG8gM2bTzxfbd55VAPIif8HBhIjYCAxAgYSI2AgMQIGEvMLsqJeAs8sHywAAAAASUVORK5CYII=","car":"iVBORw0KGgoAAAANSUhEUgAAAEAAAAAiCAYAAADvVd+PAAABBklEQVR4nO2WMQrCMBiFexkHB0FBlzopXsLVQ7gJbq46i6uXcHD0FC4eQdwjFRpKTeof/7QvIf+DtyV57/8gabNMJBKJDNpMZypms4d/XrbRmgWh3IwewgcAZwjVjeghfAEgQ0DfWei7gCq0HI3DgNC0oZ8vGs1ZXwXgmsPJdQag7gejbQCo6+sAXHK4PQXAPwBu+5U2BcCv9TYAlBxuTwEgABL+CjgBaNOI/4DkAajXVVsDeJzXCuECQNeZAiB1AKWTfQO+HsH5YKJQLgAg8+EA0BYAAoCg3jBXFJMO86ROO9UP3R1PH4cEoNVOpiBToJewEDslD8AWiBoe2gl5720KsVNUegMxQsu2Y+DoUQAAAABJRU5ErkJggg=="}</script>
+<script>
+"use strict";
+const get=id=>document.getElementById(id), data=JSON.parse(get('assets').textContent);
+const [W,H]=data.proof.world_size,[CX,CY,CW,CH]=data.proof.camera,[TX,TY]=data.proof.train_origin;
+const max=data.proof.displacements_checked.at(-1);
+function scene(d,a,wide){
+ const camera=CX-(a?0:d);
+ return {bx:(a?0:-d)-(wide?0:camera),by:wide?0:-CY,
+         tx:TX+(a?d:0)-(wide?0:camera),ty:TY-(wide?0:CY),camera};
+}
+let mode='camera', d=0, running=false, epoch=null, baseOffset=0, frame=0, bg,car;
+function redraw(){
+ const wide=mode==='stage';
+ for(const [id,a] of [['a',true],['b',false]]){
+  const cv=get(id),width=wide?W:CW,height=wide?H:CH;
+  if(cv.width!==width)cv.width=width;
+  if(cv.height!==height)cv.height=height;
+  const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
+  const v=scene(d,a,wide);
+  ctx.clearRect(0,0,width,height);
+  ctx.drawImage(bg,v.bx,v.by);ctx.drawImage(car,v.tx,v.ty);
+  if(wide){
+   ctx.strokeStyle='#f8d379';
+   ctx.strokeRect(v.camera-.5,CY-.5,CW+1,CH+1);
+   ctx.fillStyle='#e47062';ctx.fillRect(23,0,2,8);
+   ctx.beginPath();ctx.moveTo(20,8);ctx.lineTo(28,8);ctx.lineTo(24,13);ctx.fill();
+  }
+  cv.setAttribute('aria-label','Film '+id.toUpperCase()+', '+(wide?'soundstage, camera starts at '+v.camera+' pixels':'through the camera')+', offset '+d+' pixels');
+ }
+ get('value').value=d+' px';
+ get('offset').value=String(d);
+ get('hint').textContent=wide?'The red markers are fixed to the stage. The yellow outlines show each camera crop.':'Both camera frames match.';
+}
+function stop(){running=false;cancelAnimationFrame(frame);get('play').textContent='Play';}
+function tick(t){
+ if(epoch===null)epoch=t;
+ const next=Math.min(max,baseOffset+Math.floor((t-epoch)/55));
+ if(next!==d){d=next;redraw();}
+ if(d===max){stop();get('notice').textContent='Last frame.';}else frame=requestAnimationFrame(tick);
+}
+function set(n){stop();d=n;redraw();get('notice').textContent='Frame '+(d+1)+' of '+(max+1)+'.';}
+for(const id of ['camera','stage','play','first','last','offset'])get(id).disabled=true;
+function decode(s){
+ const img=new Image();img.src='data:image/png;base64,'+s;return img.decode().then(()=>img);
+}
+Promise.all([decode(data.bg),decode(data.car)]).then(([a,b])=>{
+ bg=a;car=b;redraw();get('notice').textContent='Ready.';
+ for(const id of ['camera','stage','play','first','last','offset'])get(id).disabled=false;
+ get('offset').oninput=e=>set(Number(e.target.value));
+ get('first').onclick=()=>set(0);get('last').onclick=()=>set(max);
+ get('play').onclick=()=>{
+  if(running){stop();get('notice').textContent='Paused.';return;}
+  if(d===max){d=0;redraw();}
+  epoch=null;baseOffset=d;running=true;get('play').textContent='Pause';get('notice').textContent='Playing.';
+  frame=requestAnimationFrame(tick);
+ };
+ for(const id of ['camera','stage'])get(id).onclick=()=>{
+  mode=id;get('camera').setAttribute('aria-pressed',String(id==='camera'));get('stage').setAttribute('aria-pressed',String(id==='stage'));redraw();
+ };
+}).catch(()=>{get('notice').textContent='Could not load the painted plates.';});
+</script></html>
