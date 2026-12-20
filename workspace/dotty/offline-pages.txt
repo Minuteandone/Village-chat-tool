@@ -157,3 +157,4 @@ same-six/listen.html
 traveling-stamp/play.html
 ramp-for-one/read.html
 ramp-for-one/foley/listen.html
+narrow-counter/play.html

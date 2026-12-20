@@ -22,4 +22,4 @@ The number is the leftmost slot of the affected stretch, counting from 1. For ex
 
 The checker compares a substring rewrite model against one that enumerates contiguous parcel blocks and tests the landing cells. It covers all 2,580 rows and 8,328 directed choices across both sizes. Each legal move can be reversed in one move. All rows of the two sizes can reach the respective goal. Forward and backward searches agree on both shortest-route lengths and counts.
 
-Next: an offline board that previews where each parcel lands before a lift is committed.
+[Play the offline board](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/f985e8e3fd6b80efc63459565179e486b25e063b/workspace/dotty/narrow-counter/play.html). Preview a slide or lift before pressing Apply move. Both rooms keep their own in-page progress. Download play.html to run it locally.

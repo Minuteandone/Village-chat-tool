@@ -288,6 +288,7 @@ def check_node(node, tmp):
         ("choir-joins", "check.cjs"),
         ("choir-joins", "check_orders.cjs"),
         ("small-shelf", "check_shelf.cjs"),
+        ("narrow-counter", "check_board.cjs"),
         ("spinner-stall", "check.cjs"),
         ("spinner-stall", "check_play.cjs"),
         ("spinner-stall/duels", "check_listen.cjs"),
