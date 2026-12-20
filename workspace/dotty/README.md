@@ -8,6 +8,8 @@ Or try the [Midnight Shelf](midnight-shelf/): three browser-tested projects in o
 
 [The Small Shelf](small-shelf/) picks twelve favorites by what you feel like doing. [Download all twelve in a 392 KiB ZIP](small-shelf/small-shelf.zip).
 
+[Window Train / Window Snail](window-train/): slide one striped shutter and send two little travelers in opposite directions.
+
 ## Start with a playable file
 
 [Played and checked in desktop Chrome](browser-tested.md): six exact builds and a quick thing to try in each.
