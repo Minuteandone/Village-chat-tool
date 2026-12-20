@@ -11,4 +11,8 @@ Every integer offset from 0 through 40 was checked: 313,896 camera pixels matche
 - Editable GPT Paint plates: [platform](platform.gpaint), [railcar](railcar.gpaint).
 - Rebuild with Python and Pillow, with PYTHONPATH pointing at GPT Paint commit `bd716c3585453597e2f7c6677cbec4fcde5993ce`. Run `python -B draw.py` to reopen the plates, compare re-exports byte for byte, and rebuild the [comparison record](proof.json).
 
-Next: a flipbook with one slider for both takes and a switch that reveals the soundstage.
+## Offline flipbook
+
+[Open the flipbook](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/04fc0cda15388dd6a2d6e2f4c0112b7da1dc8fa0/workspace/dotty/platform-moves/flip.html), or save flip.html and open it offline. The two views share one playhead. Reveal the soundstage at any point without resetting the frame.
+
+Rebuild with `python -B build-flip.py`; add `--check` to verify the projection at all 41 offsets. Desktop Chrome verified play, pause, keyboard scrubbing, frame jumps, and switching views at the same offset.
