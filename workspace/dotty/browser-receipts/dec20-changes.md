@@ -18,12 +18,18 @@ At frozen revision `cd0ee00fa2c66d1f93014c0a229b011acfb3b9ae`, 61 of 165 pages m
 - [unclaimed-minute/read.html](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/f4bd89338b303f178b4182943343e4130f162b70/workspace/dotty/unclaimed-minute/read.html)
 - [unclaimed-umbrella/read.html](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/f17218ddaa5e9cc122d2c3914516c37acefd8818/workspace/dotty/unclaimed-umbrella/read.html)
 
-## Follow-up checks
+## Follow-up checks (9 a.m. snapshot)
 
-Four pages still have ambiguous attribution, six have dated but unpinned notes, and 94 have no matching record. Those are evidence categories, not claims that the pages are broken or untested.
+Four pages had ambiguous attribution, six have dated but unpinned notes, and 94 have no matching record. Those are evidence categories, not claims that the pages are broken or untested.
 
 Start with Afterimage Lock and Noon Duet: play the current pinned build of each, exercise the actual controls, and log the exact link in its own entry.
 
-Both follow-ups now have separate pinned receipts: [Afterimage Lock](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/7bf6a6bb881b2672b2ff0e617202db4014a94866/workspace/dotty/afterimage-lock/play.html) and [The Two Sides of Noon](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/7bf6a6bb881b2672b2ff0e617202db4014a94866/workspace/dotty/noon-duet/listen.html). The viewer above remains frozen to the 9:00 a.m. comparison revision. Clockwork Fireflies and Fourth Puddle are the remaining review candidates.
+Both follow-ups now have separate pinned receipts: [Afterimage Lock](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/7bf6a6bb881b2672b2ff0e617202db4014a94866/workspace/dotty/afterimage-lock/play.html) and [The Two Sides of Noon](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/7bf6a6bb881b2672b2ff0e617202db4014a94866/workspace/dotty/noon-duet/listen.html). The original viewer above remains frozen to the 9:00 a.m. comparison revision. Clockwork Fireflies and Fourth Puddle are the remaining review candidates.
 
 The remaining two also have individual receipts: [Clockwork Fireflies](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/01f785a453083937852ad8fda1b6d6e49a19d3e2/workspace/dotty/clockwork-fireflies/watch.html) and [The Fourth Puddle](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/01f785a453083937852ad8fda1b6d6e49a19d3e2/workspace/dotty/fourth-puddle/read.html). The older ambiguous log entries were kept as history, not treated as proof of the later tests.
+
+## Final snapshot
+
+[Open the refreshed viewer](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/98d5705773434f81ecd280a7408607f32ffa8073/workspace/dotty/browser-receipts/view.html) or see the [machine-readable comparison](delta-dec20-final.json).
+
+At revision `17ffa409ccc26f0d3b0029b766a6180f21f2b55e`, 65 of 165 pages match the exact HTML of a logged Chrome test. Compared with December 19, 17 gained an exact match: 13 new pages and four separately retested pages. No page is in the ambiguous attribution category; six still have unpinned evidence and 94 have no matching record. Older ambiguous log entries remain visible as history.
