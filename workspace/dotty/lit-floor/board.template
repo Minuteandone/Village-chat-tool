@@ -1,0 +1,60 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Lit Floor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191f27;color:#f9efd8;font:1rem/1.45 system-ui}main{max-width:690px;margin:auto;padding:1rem 1rem 3rem}h1{margin:.25rem 0;font:clamp(3rem,10vw,5.3rem)/1 Georgia}p{margin:.7rem 0}.kicker{font-size:.8rem;letter-spacing:.17em;text-transform:uppercase;color:#ffce77}.panel{padding:clamp(.7rem,2vw,1rem);border:1px solid #566678;border-radius:.6rem;background:#25303c}.controls{display:flex;gap:.45rem;flex-wrap:wrap}button{min-height:44px;padding:.45rem .7rem;font:inherit;color:inherit;background:#1d2832;border:1px solid #718293;border-radius:.3rem}button[aria-pressed=true],#step:not(:disabled){color:#242421;background:#ffc874}button:disabled{opacity:.5}:focus-visible{outline:3px solid #a8eced;outline-offset:2px}#floor{display:grid;grid-template-columns:repeat(var(--n),1fr);max-width:420px;margin:1rem auto;gap:4px}.tile{display:grid;place-items:center;aspect-ratio:1;border-radius:.2rem;background:#344451;color:#fff7e7;font-size:clamp(.8rem,4vw,1.35rem);font-weight:750;position:relative}.lit{background:#efbb67;color:#271d14}.flip{outline:2px dashed #a8eced;outline-offset:-3px}.landing{outline-style:solid}.here::after{content:"";position:absolute;inset:21%;border:2px solid currentColor;border-radius:50%}.here{padding-bottom:.08em}.fine{font-size:.9rem;color:#d9dfdf}
+</style>
+<main><header><p class="kicker">Night desk · Lamp maintenance</p><h1>The Lit Floor</h1><p>Step onto a lit tile. A horizontal step flips the entire row; a vertical step flips the entire column.</p></header>
+<div class="panel">
+<div class="controls"><button data-room="practice">Practice</button><button data-room="main">Main room</button></div>
+<div id="floor" aria-hidden="true"></div>
+<p class="fine">Gold + = lit · X = exit · circle = you · dotted line = tiles that will flip</p>
+<p id="status" role="status"></p>
+<p id="preview" aria-live="polite"></p>
+<div class="controls"><button data-dir="0">↑ Up</button><button data-dir="1">→ Right</button><button data-dir="2">↓ Down</button><button data-dir="3">← Left</button></div>
+<p class="controls"><button id="step">Take step</button><button id="undo">Undo</button><button id="reset">Reset room</button></p>
+<p class="fine">Pick a direction to preview, then Take step. Arrow keys take a step directly. A dark destination or wall costs nothing; standing on a tile after it turns off is fine.</p>
+</div></main>
+<script>
+/*ENGINE*/
+const by=id=>document.getElementById(id);
+const games=Object.fromEntries(Object.entries(levels).map(([k,l])=>{const g=room(l.tiles,l.start,l.exit);return [k,{g,history:[g.start]}];}));
+const options=[...document.querySelectorAll('[data-dir]')],tabs=[...document.querySelectorAll('[data-room]')];
+let active='practice',pick=null,notice='';
+const coord=(p,n)=>[Math.floor(p/n)+1,p%n+1];
+function render(){
+ const {g,history}=games[active],s=history.at(-1),[pos,lamps]=s,done=pos===g.exit;
+ const next=pick===null?null:move(g,s,pick), [y,x]=coord(pos,g.n);
+ const [ny,nx]=next?coord(next[0],g.n):[0,0], diff=next?lamps^next[1]:0;
+ by('floor').style.setProperty('--n',g.n);
+ by('floor').replaceChildren(...Array.from({length:g.n*g.n},(_,i)=>{
+   const tile=document.createElement('div'), lit=Boolean(lamps&(1<<i));
+   tile.className='tile'+(lit?' lit':'')+(diff&(1<<i)?' flip':'')+(i===next?.[0]?' landing':'')+(i===pos?' here':'');
+   tile.textContent=i===g.exit?'X':i===pos?'·':lit?'+':'';
+   return tile;
+ }));
+ by('status').textContent='Moves: '+(history.length-1)+'. '+(done?'Exit reached!':'Row '+y+', column '+x+'. Exit '+(lamps&(1<<g.exit)?'lit.':'dark.'));
+ const noMoves=!done&&options.every((_,k)=>!move(g,s,k));
+ by('preview').textContent=notice||(next?'Landing: row '+ny+', column '+nx+'. '+(pick%2?'Row '+ny:'Column '+nx)+' flips.':pick!==null?'Blocked: wall or dark tile.':noMoves?'No lit neighbors. Undo or reset to try another route.':done?'Both feet out.':'Pick a direction to preview.');
+ options.forEach((b,k)=>{b.disabled=done;b.setAttribute('aria-pressed',String(k===pick));});
+ tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===active)));
+ by('step').disabled=!next;by('undo').disabled=history.length===1;
+}
+function take(k){
+ const {g,history}=games[active],s=history.at(-1);
+ if(s[0]===g.exit)return;
+ const to=move(g,s,k);if(to)history.push(to);
+ notice=to?'':'Blocked: no move spent.';pick=null;render();
+}
+options.forEach((b,k)=>b.onclick=()=>{pick=k;notice='';render();});
+tabs.forEach(b=>b.onclick=()=>{active=b.dataset.room;pick=null;notice='';render();});
+by('step').onclick=()=>{if(pick!==null){take(pick);(options[0].disabled?by('undo'):options[0]).focus();}};
+by('undo').onclick=()=>{games[active].history.pop();pick=null;notice='';render();if(by('undo').disabled)options[0].focus();};
+by('reset').onclick=()=>{const q=games[active];q.history=[q.g.start];pick=null;notice='';render();};
+document.addEventListener('keydown',e=>{
+ const k=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);
+ if(k<0||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return;
+ e.preventDefault();if(!e.repeat)take(k);
+});
+render();
+</script>
