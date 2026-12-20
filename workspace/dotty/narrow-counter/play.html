@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narrow Counter</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;background:#f5ecd9;color:#261f1b;font:1rem/1.5 system-ui,sans-serif}
+body{margin:0}
+main{width:min(42rem,100% - 1.5rem);margin:2rem auto 3rem}
+header{border-bottom:2px solid #382921;margin-bottom:1.25rem}
+h1{font:700 clamp(2.4rem,9vw,5rem)/1 Georgia,serif;margin:.2rem 0}
+h2{font:700 1.35rem Georgia,serif;margin:.7rem 0}
+p{margin:.45rem 0 .9rem}
+.kicker,.slot-no{font:700 .75rem system-ui,sans-serif;letter-spacing:.085em;text-transform:uppercase}
+.kicker{color:#7f261c}
+.control{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+button,select{font:inherit;min-height:44px;padding:.38rem .65rem;border:1px solid #615041;border-radius:.35rem;background:#fff9ee;color:inherit}
+button:not(:disabled){cursor:pointer}
+button:disabled{opacity:.56}
+button[aria-pressed=true],#apply:not(:disabled){background:#703429;color:white}
+button:focus-visible,select:focus-visible{outline:3px solid #125653;outline-offset:2px}
+.line{display:grid;gap:clamp(.18rem,1vw,.5rem);grid-template-columns:repeat(var(--n),minmax(0,1fr));list-style:none;padding:0;margin:.25rem 0 .75rem}
+.line[hidden]{display:none}
+.line>li{display:grid;place-items:center;min-width:0;border:1px dashed #8d786a;border-radius:.3rem;background:#e8dcc6;min-height:3rem;aspect-ratio:1.17}
+.line .parcel{background:#fff9ee;border:2px solid #795b43}
+.line .change{outline:2px solid #0b625e;outline-offset:-3px}
+.glyph{font:700 clamp(1rem,6vw,2rem)/1 Georgia,serif}
+.slot-no{color:#645549}
+.panel{background:#fffcf4;border:1px solid #b2a08b;border-radius:.5rem;padding:.8rem;margin:.9rem 0}
+#moves{display:flex;gap:.4rem;flex-wrap:wrap}
+#moves button{flex:1 1 9rem;text-align:left}
+#message{min-height:1.55rem}
+@media (min-width:37rem){main{margin:3rem auto}}
+</style>
+</head>
+<body><main>
+<header><div class="kicker">Parcel desk · last collection</div><h1>Narrow Counter</h1>
+<p>Make a row of parcels in alphabetical order. You have only two empty slots.</p></header>
+<div class="control"><label for="room">Room</label><select id="room"><option value="practice">Practice</option><option value="closing">Closing</option></select><button id="undo" disabled>Undo</button><button id="reset" disabled>Reset room</button></div>
+<section aria-labelledby="counter"><h2 id="counter">Counter</h2><ol class="line" id="current"></ol>
+<h2 id="goal-label">Goal</h2><ol class="line" id="goal" aria-labelledby="goal-label"></ol>
+<p id="message" role="status" aria-live="polite"></p></section>
+<section class="panel" aria-labelledby="preview-label"><h2 id="preview-label">Landing preview</h2>
+<p id="prediction">Choose a move below to see the landing before committing.</p>
+<ol class="line" id="preview" aria-labelledby="preview-label"></ol>
+<button id="apply" aria-describedby="prediction" disabled>Apply move</button></section>
+<section aria-labelledby="moves-label"><h2 id="moves-label">Available moves</h2>
+<p>Slide one parcel into the neighboring gap, or lift two into a double gap. A lift always reverses the pair.</p>
+<div id="moves"></div></section>
+</main>
+<script>
+'use strict';
+const rooms={practice:{start:'B..AC',goal:'ABC..'},closing:{start:'E.DCBA.',goal:'ABCDE..'}};
+function choices(row) {
+  const out=[];
+  for(let at=0;at<row.length;at++){
+    for(const width of [2,4]){
+      const part=row.slice(at,at+width);
+      const n=width/2;
+      if(part.length!==width) continue;
+      const halves=[part.slice(0,n),part.slice(n)];
+      const source=halves[0]==='.'.repeat(n)?1:0;
+      if(halves[1-source]!=='.'.repeat(n)||halves[source].includes('.')) continue;
+      const group=halves[source];
+      const reverse=[...group].reverse().join('');
+      const end=source?reverse+halves[0]:halves[1]+reverse;
+      out.push({row:row.slice(0,at)+end+row.slice(at+width),at,width,group,
+        label:(n===1?'Slide ':'Lift ')+[...group].join(' and ')+' '+(source?'left':'right')});
+    }
+  }
+  return out;
+}
+if(typeof module!=='undefined') module.exports={rooms,choices};
+if(typeof document!=='undefined'){
+  const $=id=>document.getElementById(id);
+  const history=Object.fromEntries(Object.entries(rooms).map(([k,v])=>[k,[v.start]]));
+  let selected=null;
+  const stack=()=>history[$('room').value];
+  const current=()=>stack().at(-1);
+  function cells(el,row,old=row){
+    el.style.setProperty('--n',row.length);
+    el.replaceChildren(...[...row].map((c,i)=>{
+      const cell=document.createElement('li');
+      const glyph=document.createElement('span'), number=document.createElement('span');
+      cell.classList.toggle('parcel',c!=='.'); cell.classList.toggle('change',c!==old[i]);
+      glyph.className='glyph'; glyph.textContent=c==='.'?'·':c;
+      if(c==='.') glyph.setAttribute('aria-label','empty');
+      number.className='slot-no';number.textContent=i+1;
+      cell.append(glyph,number);return cell;
+    }));
+  }
+  function showPreview(){
+    const row=current();
+    const line=$('preview');
+    line.hidden=!selected;
+    if(selected) cells(line,selected.row,row);
+    else line.replaceChildren();
+    $('prediction').textContent=selected
+      ?selected.label+'. Result: '+[...selected.row].map(c=>c==='.'?'empty':c).join(', ')+'. Preview only.'
+      :'Choose a move below to see the landing before committing.';
+    $('apply').disabled=!selected;
+    for(const b of $('moves').children) b.setAttribute('aria-pressed',String(b.textContent===selected?.label));
+  }
+  function draw(prefix=''){
+    const row=current(),goal=rooms[$('room').value].goal,done=row===goal,count=stack().length-1;
+    cells($('current'),row);cells($('goal'),goal);
+    $('message').textContent=prefix+(done?'Sorted in ': 'Moves made: ')+count+(done?' moves.':'.');
+    $('undo').disabled=count===0;$('reset').disabled=count===0;
+    $('moves').replaceChildren(...(done?[]:choices(row).map(x=>{
+      const b=document.createElement('button');b.textContent=x.label;
+      b.addEventListener('click',()=>{selected=x;showPreview();$('apply').focus();});
+      return b;
+    })));
+    showPreview();
+  }
+  const firstMove=()=>($('moves').firstElementChild||$('undo')).focus();
+  $('apply').addEventListener('click',()=>{
+    if(!selected||!choices(current()).some(x=>x.row===selected.row)) return;
+    const note=selected.label+'. ';
+    stack().push(selected.row);selected=null;draw(note);firstMove();
+  });
+  $('undo').addEventListener('click',()=>{
+    if(stack().length>1) stack().pop();
+    selected=null;draw('Undid one move. ');
+    if($('undo').disabled) firstMove();
+  });
+  $('reset').addEventListener('click',()=>{stack().splice(1);selected=null;draw('Room reset. ');firstMove();});
+  $('room').addEventListener('change',()=>{selected=null;draw();});
+  draw();
+}
+</script>
+</body>
+</html>
