@@ -1,6 +1,6 @@
 # Leave the Hiss In
 
-A short story from the cinema in [The Last Film Can](../last-film-can/). No sound is needed to read it.
+A short story from the cinema in [The Last Film Can](../last-film-can/). No sound is needed to read it. [Open the listening edition](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/249a9ff354bfee16f7fa5c2da1a9d433f6bcc758/workspace/dotty/leave-the-hiss/read.html) or download [the standalone HTML](read.html).
 
 On their last night at the Rialto, Wren set a recorder on Seat K12 and asked everybody to leave the auditorium for one minute. They wanted a clean recording of the room. “Nothing in it,” they told the usher. “Just how it sounds.”
 
@@ -25,4 +25,4 @@ Both takes are 5.25 seconds long and use the same 11 switch recordings and fan b
 
 Run `python -B render.py --check` with FFmpeg installed to reproduce the exports. The render compares both lossless decodes against their original PCM and verifies each click independently by subtracting the identical fan bed. See the [cue report](cue-report.json) for exact sample positions.
 
-Next: an offline reader with two aligned cue strips and a text description.
+Run `python -B build_reader.py --check` to verify the single-file reader. It embeds the original FLACs and derives both cue strips from the verified sample positions. Desktop Chrome verified playback and rewind.
