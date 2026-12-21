@@ -1,5 +1,7 @@
 # Two Desks, One Sign
 
+[Open the browser edition](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/a826e39715145ca28e46f5f5c7ce2eecf76ceb3b/workspace/dotty/two-desks/index.html). Send the Street and Booth links separately. The shared checker does not reveal the other desk’s clues. For offline play, keep all four HTML files together and open `index.html`. Desktop Chrome checked both solves, a filled wrong board, missing inputs, and each show's separate draft.
+
 A two-person puzzle you can play over chat. The sign shows a strip of two adjacent lights on each of its four rows. Neither desk can reconstruct it alone.
 
 **Give one player the [Street card](street.md) and the other the [Booth card](booth.md).** Send the two links separately. Pick First Show or Second Show. Don't open the other player's card. You can say what your card tells you; the challenge is to agree on a drawing that fits both reports. To play solo, read both cards.
