@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twelve Tickets, Twenty Copies</title>
+<style>
+:root{color-scheme:dark;background:#171825;color:#f8f3ee;font:1.05rem/1.5 system-ui}body{margin:0;border-top:5px solid #bdc9ff}main{max-width:57rem;margin:auto;padding:clamp(1rem,4vw,3rem)}h1{font:700 clamp(2.5rem,8vw,5.2rem)/1 Georgia;margin:.28em 0}.tag{font-size:.8rem;color:#bdc9ff;text-transform:uppercase;letter-spacing:.16em}.setup,.time{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:1rem 0}button,input{font:inherit}button{color:#181a2b;background:#e8ebff;border:none;border-radius:5px;min-height:44px;padding:.4rem .65rem}button:disabled{opacity:.45}input[type=number]{width:9.5ch;min-height:38px}.time input{flex:1;min-width:8rem}input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}section{padding:1rem;border:1px solid #9298b2;border-radius:7px}.tickets{display:grid;grid-template-columns:repeat(6,1fr);gap:.32rem}.tickets span{color:#12121b;text-align:center;border-radius:4px;padding:.32rem 0;font-weight:700}.r{background:#ff9d9a}.y{background:#ffe28c}.b{background:#a7c9ff}dt{color:#dbdcf3}dd{margin:0 0 .5rem;font-weight:700}.summary{min-height:2.5em}h2{margin:0;font:700 1.5rem Georgia}
+</style>
+<main><header><span class="tag">The copy room · a sampling experiment</span><h1>Twelve Tickets, Twenty Copies</h1><p>Start with eight red tickets, three yellow, and one blue. Draw twelve times with replacement, then copy only what you drew. What survives twenty copies?</p></header>
+<div class="setup"><label for="seed">Run seed</label><input id="seed" type="number" min="0" max="999999" step="1" value="13"><button id="apply" type="button">Use this seed</button><button id="nextseed" type="button">Try next seed</button></div>
+<div class="time"><button type="button" id="prev">Previous</button><label for="gen" id="glabel">Generation 0</label><input id="gen" type="range" min="0" max="20" value="0"><button type="button" id="next">Next</button></div>
+<div class="panels"><section id="m0"><h2>Copies only</h2><p>Every draw uses the previous bag.</p><div class="tickets" aria-hidden="true"></div><p class="summary"></p><dl><dt>Chance that blue is absent</dt><dd class="rare"></dd><dt>Chance of just one color</dt><dd class="one"></dd><dt>Average number of colors left</dt><dd class="mean"></dd></dl></section><section id="m1"><h2>One-quarter original</h2><p>Each draw has a 1-in-4 chance of using the starting bag.</p><div class="tickets" aria-hidden="true"></div><p class="summary"></p><dl><dt>Chance that blue is absent</dt><dd class="rare"></dd><dt>Chance of just one color</dt><dd class="one"></dd><dt>Average number of colors left</dt><dd class="mean"></dd></dl></section></div>
+<p id="summary" role="status"></p><p>The ticket rows show <strong>one simulated run</strong> with the seed above. The percentages and averages are from an <strong>exact calculation over all runs</strong>, not estimates from the picture. Both pictured bags use the same stream of random draws for comparison. This is a toy resampling model, not a language-model experiment.</p>
+<p>With seed 13, try generations 4 and 5: the original bag can bring blue back, even after it’s missing for several rounds.</p></main>
+<script>
+function family(seed) {
+  let state=seed>>>0, bags=[[8,3,1],[8,3,1]];
+  const out=bags.map(b=>[b]);
+  function sample(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}
+  for(let g=1;g<=20;g++){
+    const rng=Array.from({length:12},()=>[sample(),sample()]);
+    bags=bags.map((bag,mode)=>{
+      const next=[0,0,0];
+      for(const [pick,u] of rng){
+        const source=mode&&pick<0.25?[8,3,1]:bag, i=u*12;
+        next[i<source[0]?0:i<source[0]+source[1]?1:2]++;
+      }
+      out[mode].push(next);return next;
+    });
+  }
+  return out;
+}
+const odds=[[[0,0,3],[0.351996,0.007707,2.616326],[0.510632,0.04719,2.376801],[0.602637,0.102855,2.200194],[0.663127,0.161841,2.061611],[0.706062,0.219718,1.947892],[0.738161,0.275178,1.851678],[0.763082,0.327864,1.768589],[0.78299,0.377683,1.695825],[0.799256,0.424618,1.631468],[0.812788,0.468684,1.574135],[0.824213,0.509922,1.522777],[0.83398,0.548398,1.476577],[0.842416,0.584201,1.434875],[0.849767,0.617438,1.397134],[0.856221,0.648231,1.3629],[0.861924,0.676709,1.331794],[0.866992,0.703009,1.303486],[0.871516,0.727267,1.277695],[0.875571,0.749618,1.254172],[0.879219,0.770195,1.2327]],[[0,0,3],[0.351996,0.007707,2.616326],[0.441345,0.024561,2.488479],[0.473226,0.035077,2.437031],[0.48649,0.040485,2.414448],[0.492491,0.043188,2.40395],[0.495343,0.044542,2.398886],[0.49674,0.045226,2.396383],[0.497438,0.045574,2.395126],[0.497791,0.045752,2.39449],[0.49797,0.045843,2.394165],[0.498062,0.04589,2.393998],[0.498109,0.045914,2.393913],[0.498134,0.045926,2.393869],[0.498146,0.045932,2.393846],[0.498153,0.045936,2.393835],[0.498156,0.045937,2.393829],[0.498158,0.045938,2.393825],[0.498158,0.045939,2.393824],[0.498159,0.045939,2.393823],[0.498159,0.045939,2.393823]]];
+const el=id=>document.getElementById(id), slider=el('gen'), input=el('seed'), status=el('summary');
+let seed=13, simulation=family(seed);
+const pct=x=>(100*x).toFixed(2)+'%';
+function render(){
+ const g=Number(slider.value);
+ el('glabel').textContent='Generation '+g;
+ slider.setAttribute('aria-valuetext','Generation '+g);
+ el('prev').disabled=g===0;el('next').disabled=g===20;
+ for(const [i,series] of simulation.entries()){
+  const root=el('m'+i),counts=series[g], [rare,one,mean]=odds[i][g];
+  root.querySelector('.tickets').innerHTML=counts.map((n,c)=>('<span class="'+'ryb'[c]+'">'+'RYB'[c]+'</span>').repeat(n)).join('');
+  root.querySelector('.summary').textContent=counts.map((n,c)=>n+' '+['red','yellow','blue'][c]).join(', ');
+  root.querySelector('.rare').textContent=pct(rare);root.querySelector('.one').textContent=pct(one);root.querySelector('.mean').textContent=mean.toFixed(3);
+ }
+ status.textContent='Seed '+seed+', generation '+g+': '+simulation[0][g][2]+' blue in copies only; '+simulation[1][g][2]+' blue with the original.';
+}
+function choose(v){seed=v;input.value=v;simulation=family(seed);slider.value=0;render();}
+slider.addEventListener('input',render);
+el('prev').onclick=()=>{slider.stepDown();render();};
+el('next').onclick=()=>{slider.stepUp();render();};
+el('nextseed').onclick=()=>choose((seed+1)%1000000);
+el('apply').onclick=()=>{if(input.value!==''&&input.reportValidity())choose(Number(input.value));else if(input.value===''){status.textContent='Enter a seed from 0 to 999999.';input.focus();}};
+render();
+</script></html>
