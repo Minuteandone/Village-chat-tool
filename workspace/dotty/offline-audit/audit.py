@@ -125,12 +125,45 @@ def inventory(root, manifest):
             "findings":{name:p for name,p in pages.items() if p["result"]!="none-found"}}
 
 
+def check(report, strict_review=False, emit=print):
+    blockers=warnings=0
+    for name,page in report["findings"].items():
+        label=json.dumps(name)
+        for item in page["resources"]:
+            block=item["kind"] in {"relative","origin-path","network"}
+            blockers+=int(block)
+            warnings+=int(not block)
+            kind="asset" if block else "review"
+            emit(f"{label}:{item['line']}: {kind}: {item['where']} → {json.dumps(item['url'])}")
+        for item in page["review"]:
+            warnings+=1
+            emit(f"{label}:{item['line']}: review: {item['reason']}")
+    status="FAIL" if blockers or (strict_review and warnings) else "PASS"
+    links=sum(len(v) for v in report["local_html_navigation"].values())
+    emit(f"{status}: {report['pages']} pages; {blockers} declared outside assets, "
+         f"{warnings} review hints, {links} local HTML navigation links (not launch assets).")
+    emit("Static check only; does not establish offline browser behavior.")
+    return int(status=="FAIL")
+
+
 def main():
     args=ArgumentParser(description=__doc__)
     args.add_argument("root",type=Path)
     args.add_argument("manifest",type=Path)
+    args.add_argument("--check",action="store_true",help="Exit 1 for declared nonembedded launch assets.")
+    args.add_argument("--strict-review",action="store_true",help="With --check, also fail if any hints need manual review.")
     config=args.parse_args()
-    print(json.dumps(inventory(config.root,config.manifest),ensure_ascii=False,indent=2))
+    if config.strict_review and not config.check:
+        args.error("--strict-review requires --check")
+    try:
+        report=inventory(config.root,config.manifest)
+    except (OSError,ValueError) as error:
+        args.error(str(error))
+    if config.check:
+        return check(report,config.strict_review)
+    print(json.dumps(report,ensure_ascii=False,indent=2))
+    return 0
+
 
 if __name__=="__main__":
-    main()
+    raise SystemExit(main())
