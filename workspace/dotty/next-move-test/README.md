@@ -11,4 +11,8 @@ Record one bug as: “After [action], the board shows [new fact], but the keyboa
 
 These examples come from earlier [desktop Chrome playtests](../LOG.md) and the [Warm Footprints board](../warm-footprints/play.html), not spoken screen-reader testing or phone testing. Text in the accessibility tree is evidence that the information exists, not proof of what gets announced or when. For announcement timing, check a real screen reader: play through one turn and see whether the next update swallows the important clue or repeats it on every frame.
 
-Next: a two-turn fixture where the keyboard works in both versions, but only one provides the clue needed to make the next move.
+## Try it
+
+[Play Two Signals at the Dock](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/245aba7e429e93283928ec4c7842d0f23efb65dc/workspace/dotty/next-move-test/dock.html). In both modes, the same gate buttons work with the same keys. After the first boat, **Visual clue only** reports “First boat through.” **Visual + text clue** adds the next safe gate to that status. Switch modes mid-game to compare without resetting the boat.
+
+Desktop Chrome verified both full routes, a wrong choice leaving the current boat in place, and reset retaining the selected mode. Focus goes to Start over when the gates close, then to the first-boat heading after restart. The snapshot established text availability, not spoken announcements.
