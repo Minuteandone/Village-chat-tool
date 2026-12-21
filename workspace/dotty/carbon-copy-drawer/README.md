@@ -1,5 +1,7 @@
 # The Carbon Copy Drawer
 
+[Play the standalone tray](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/8bd4f59d8a143a5e23dd6f50c37e00e5fcedf6f6/workspace/dotty/carbon-copy-drawer/play.html). It checks the row and marked slip together without revealing which part is wrong.
+
 At closing time the clerk left a button, a feather, a key, a marble, and a whistle in five numbered drawers. There is exactly one object in each drawer, numbered 1–5 from left to right.
 
 The clerk remembers two facts for sure:
@@ -36,4 +38,4 @@ To rule out any other wrong slip, the checker fixes the adjacent Key/Whistle pai
 
 </details>
 
-Run `node verify.cjs` for the case counts. Next: a browser tray with a private scratch row and no highlighting that accidentally gives away which slip is wrong.
+Run `node verify.cjs` for the written case counts and `node build.cjs --check` to verify all 720 playable submissions. Desktop Chrome verified the full solution, keyboard selection, invalid input feedback, and reset. A spoken screen reader and phone weren’t tested.
