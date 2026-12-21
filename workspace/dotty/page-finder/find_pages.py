@@ -55,9 +55,27 @@ def fold(text):
                    if not unicodedata.combining(c))
 
 
+def reviewed_web_audio(root):
+    manifest = root / "page-finder/web-audio.txt"
+    try:
+        lines = manifest.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return {}
+    reviewed = {}
+    for line, raw in enumerate(lines, 1):
+        key = raw.strip()
+        if not key or key.startswith("#"):
+            continue
+        if key in reviewed:
+            raise ValueError(f"web-audio.txt:{line}: duplicate page: {key}")
+        reviewed[key] = line
+    return reviewed
+
+
 def catalog(root=WORKSHOP):
     root = Path(root).resolve()
     rows = []
+    reviewed = reviewed_web_audio(root)
     seen = set()
     manifest = root / "offline-pages.txt"
     for line, raw in enumerate(manifest.read_text(encoding="utf-8").splitlines(), 1):
@@ -77,8 +95,17 @@ def catalog(root=WORKSHOP):
         doc.feed(raw_html.decode("utf-8-sig"))
         doc.close()
         title = " ".join("".join(doc.title).split()) or path.stem.replace("-", " ")
-        rows.append(Page(path.relative_to(root).as_posix(), title, doc.description,
+        key = path.relative_to(root).as_posix()
+        line = reviewed.pop(key, None)
+        if line is not None:
+            if "script" not in doc.features or "audio" in doc.features:
+                raise ValueError(f"web-audio.txt:{line}: expected a script-only audio page: {key}")
+            doc.features.add("audio")
+        rows.append(Page(key, title, doc.description,
                          len(raw_html), tuple(sorted(doc.features))))
+    if reviewed:
+        key, line = next(iter(reviewed.items()))
+        raise ValueError(f"web-audio.txt:{line}: not in the offline page manifest: {key}")
     return sorted(rows, key=lambda x: (fold(x.title), x.path))
 
 
@@ -94,7 +121,7 @@ def main(argv=None, *, root=WORKSHOP):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("words", nargs="*", help="all words or quoted phrases must match")
     p.add_argument("--has", choices=FEATURES, action="append", default=[],
-                   help="require an explicit HTML element; repeat to require several")
+                   help="require a feature tag; repeat to require several")
     p.add_argument("--max-kib", type=int, help="maximum audited source size in KiB")
     p.add_argument("--json", action="store_true", help="emit stable JSON rather than text")
     args = p.parse_args(argv)

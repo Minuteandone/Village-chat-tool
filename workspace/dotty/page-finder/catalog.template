@@ -24,10 +24,10 @@ li div{font-size:.85rem;color:var(--note)}code{font-size:.78rem}summary{cursor:p
 <div class="primary"><label class="query">Words in the title, path, or description<input type="search" id="q" placeholder="Try ferry or lantern"></label>
 <label>HTML file size<select id="size"><option value="">Any size</option><option value="25">At most 25 KiB</option><option value="100">At most 100 KiB</option><option value="150">At most 150 KiB</option><option value="250">At most 250 KiB</option></select></label>
 <label>Order<select id="sort"><option value="title">By title</option><option value="size">Smallest first</option></select></label></div>
-<fieldset><legend>Require these elements</legend><div class="tags">@@FILTERS@@</div></fieldset>
+<fieldset><legend>Require these features</legend><div class="tags">@@FILTERS@@</div></fieldset>
 <button id="reset" type="reset">Clear filters</button>
 </form>
-<details><summary>What do the labels mean?</summary><p class="note">These are elements present in the HTML, not what it does after loading. For example, “audio” means there is an audio element; it does not mean that sound is required. KiB is the size of each downloadable HTML file, not the entire project.</p></details>
+<details><summary>What do the labels mean?</summary><p class="note">Most tags describe elements in the HTML. “Audio” means the page has an audio element or is a reviewed Web Audio player; it does not mean sound is required or guaranteed to play. KiB is the size of each downloadable HTML file, not the entire project.</p></details>
 <p id="count" role="status">@@COUNT@@ pages</p>
 <ul id="results" aria-label="Offline workshop pages">
 @@ROWS@@

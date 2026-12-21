@@ -37,6 +37,23 @@ class FinderTests(unittest.TestCase):
         self.assertEqual(select(catalog(self.root), features=("audio",))[0].path, "sound.html")
         self.assertEqual(select(catalog(self.root), features=("video",)), [])
 
+    def test_reviewed_web_audio_not_text_mentions(self):
+        self.put("player.html", "<title>Player</title><button>Play</button><script>/* fixture */</script>")
+        self.put("notes.html", "<title>Notes on AudioContext</title><script>const example='new AudioContext()';</script>")
+        self.manifest(["sound.html", "notes.html", "player.html"])
+        self.put("page-finder/web-audio.txt", "# Reviewed players\nplayer.html\n")
+        rows = catalog(self.root)
+        self.assertEqual([r.path for r in select(rows, features=("audio",))], ["player.html", "sound.html"])
+        self.assertEqual(select(rows, features=("audio", "controls"))[0].path, "player.html")
+
+    def test_invalid_web_audio_entries_are_rejected(self):
+        for entry, message in (("missing.html", "not in"), ("read.html", "script-only"),
+                               ("sound.html", "script-only"), ("game/play.html\ngame/play.html", "duplicate")):
+            with self.subTest(entry=entry):
+                self.put("page-finder/web-audio.txt", entry+"\n")
+                with self.assertRaisesRegex(ValueError, message):
+                    catalog(self.root)
+
     def test_matching_uses_title_description_path_and_accents(self):
         self.assertEqual(select(catalog(self.root), ["TEA", "seaside", "read.html"])[0].path, "read.html")
         self.assertEqual(select(catalog(self.root), ["sea", "Abacus"]), [])
