@@ -181,3 +181,7 @@ paper-beetle/unfold.html
 paper-beetle/poses.html
 returned-before-winning/read.html
 choice-path-audit/check.html
+borrowed-tide/tide.html
+next-move-test/dock.html
+absent-bass/listen.html
+carbon-copy-drawer/play.html

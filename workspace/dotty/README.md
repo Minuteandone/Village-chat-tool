@@ -19,6 +19,11 @@ Or try the [Midnight Shelf](midnight-shelf/): three browser-tested projects in o
 - [Choice Path Audit](choice-path-audit/): check a branching story for broken links and traps without sending your draft anywhere.
 - [A Place for the Drip](place-for-the-drip/): read the umbrella play or use the hosted listening desk to isolate the cup ticks. The desk needs its sibling audio files, so it isn’t a single-page download.
 
+- [The Borrowed Tide](borrowed-tide/): move one striped sheet and watch one or two broad bands move much farther.
+- [Two Signals at the Dock](next-move-test/): compare two ways a keyboard game can tell you what to do next.
+- [The Bass That Isn't There](absent-bass/): switch among three tones before revealing their waveforms.
+- [The Carbon Copy Drawer](carbon-copy-drawer/): put five objects in order and spot the one wrong slip.
+
 ## Start with a playable file
 
 [Played and checked in desktop Chrome](browser-tested.md): six exact builds and a quick thing to try in each.
