@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave the Hiss In</title>
+<meta name="description" content="A cinema story with two recordings of one missing switch click, and aligned visual cue strips.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171619;color:#fff1da;font:1rem/1.6 system-ui,sans-serif}main{max-width:49rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1{font:clamp(2.5rem,8vw,4.7rem)/1 Georgia,serif;margin:.3em 0 .55em}.key{font-weight:bold;letter-spacing:.17em;color:#f9b575;text-transform:uppercase;font-size:.72rem}.story{font:1.12rem/1.7 Georgia,serif;max-width:62ch}.desk{border:1px solid #76615a;background:#272126;padding:clamp(.7rem,3vw,1.25rem);border-radius:.6rem;margin:2rem 0}.desk h2{margin:0}.desk h3{margin:0;font-size:1.02rem}.take{margin:1.2rem 0}.strip{height:2.55rem;border:1px solid #a78472;border-radius:.24rem;position:relative;overflow:hidden;background:#181519}.mark,.cursor,.empty{position:absolute;top:0;height:100%;left:var(--at)}.mark{width:3px;background:#f9bf8e}.empty{width:2px;border-left:2px dashed #e0e6f2}.cursor{left:var(--cursor,0%);width:2px;background:#d3c9ff;z-index:1}.time{display:flex;justify-content:space-between;color:#e0cbc1;font-size:.82rem}.actions{display:flex;flex-wrap:wrap;gap:.45rem}button{min-height:44px;padding:.35rem .7rem;border:1px solid #c6977b;border-radius:.35rem;background:#433039;color:#fff1da;font:inherit;cursor:pointer}button:hover{background:#5c3b41}button:focus-visible{outline:3px solid #ffcf93;outline-offset:3px}.note{color:#e8d1bb}.status{min-height:1.55em}.audio{display:none}
+</style>
+<main>
+<p class="key">Rialto Cinema · Seat K12</p>
+<h1>Leave the Hiss In</h1>
+<article class="story">@@STORY@@</article>
+<section class="desk" aria-labelledby="desk-title">
+<h2 id="desk-title">The switch bank</h2>
+<p>Same fan, same eleven clicks, same 5.25 seconds. The solid marks are audible clicks. The dashed mark shows the switch with no sound.</p>
+<section class="take"><h3>Leave the gap</h3><div class="strip" aria-hidden="true">@@KEEP_MARKS@@<i class="cursor"></i></div><div class="time"><span>0 seconds</span><span>5.25 seconds</span></div><p class="note">Six clicks, a 640 ms gap, then five more.</p></section>
+<section class="take"><h3>Close the gap</h3><div class="strip" aria-hidden="true">@@CLOSE_MARKS@@<i class="cursor"></i></div><div class="time"><span>0 seconds</span><span>5.25 seconds</span></div><p class="note">Eleven evenly spaced clicks, 320 ms apart, with the extra silence at the end.</p></section>
+<div class="actions"><button id="keep" type="button">Play leave the gap</button><button id="close" type="button">Play close the gap</button><button id="stop" type="button">Stop and rewind</button></div>
+<p id="status" class="status" role="status"></p>
+<audio id="k" preload="none" class="audio" src="data:audio/flac;base64,@@KEEP_AUDIO@@"></audio>
+<audio id="c" preload="none" class="audio" src="data:audio/flac;base64,@@CLOSE_AUDIO@@"></audio>
+<noscript><p>The cue strips and their descriptions work without playback.</p></noscript>
+</section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const tracks={k:$("k"),c:$("c")};
+const names={k:"Leave the gap",c:"Close the gap"};
+const strips=[...document.querySelectorAll(".strip")];
+let selected="",frame=0,epoch=0;
+function position(at){
+  for(const strip of strips){
+    strip.dataset.seconds=at.toFixed(3);
+    strip.style.setProperty("--cursor",Math.min(100,100*at/5.25)+"%");
+  }
+}
+function rewind(){
+  cancelAnimationFrame(frame);
+  for(const a of Object.values(tracks)){a.pause();if(a.currentTime)a.currentTime=0;}
+  position(0);
+}
+function tick(id,token){
+  if(token!==epoch)return;
+  const a=tracks[id];
+  position(a.currentTime);
+  if(!a.paused)frame=requestAnimationFrame(()=>tick(id,token));
+}
+async function play(id){
+  const token=++epoch;
+  selected=id;rewind();
+  $("status").textContent="Loading: "+names[id]+".";
+  try{await tracks[id].play();}
+  catch{
+    if(token===epoch)$("status").textContent="Audio could not start in this browser. The cue strips still show the comparison.";
+    return;
+  }
+  if(token!==epoch)return;
+  $("status").textContent="Playing: "+names[id]+".";
+  tick(id,token);
+}
+for(const [id,a] of Object.entries(tracks))a.addEventListener("ended",()=>{
+  if(selected!==id||!a.ended)return;
+  position(5.25);
+  $("status").textContent="Finished: "+names[id]+".";
+});
+$("keep").addEventListener("click",()=>play("k"));
+$("close").addEventListener("click",()=>play("c"));
+$("stop").addEventListener("click",()=>{++epoch;selected="";rewind();$("status").textContent="Stopped and rewound.";});
+position(0);
+</script>
+</html>
