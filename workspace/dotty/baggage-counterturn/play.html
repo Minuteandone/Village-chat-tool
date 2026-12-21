@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Baggage Counterturn</title>
+<style>
+:root{color-scheme:light;--ink:#1b2a30;--blue:#1d5366;--sand:#f7e9cc;--line:#6b7d81}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#d9e4e2;font:1rem/1.48 system-ui,sans-serif}
+main{max-width:45rem;margin:auto;padding:clamp(.75rem,4vw,2rem)}
+header p:first-child{font-size:.78rem;letter-spacing:.14em;margin:0;font-weight:700}
+h1{font:700 clamp(1.9rem,7vw,3.35rem)/1.1 Georgia,serif;margin:.2em 0 .42em}
+section{padding:clamp(.65rem,3vw,1.25rem);border:1px solid var(--line);background:#f9fcfb;border-radius:.5rem}
+.controls,.rooms{display:flex;flex-wrap:wrap;gap:.45rem;margin:.55rem 0}
+button{font:inherit;min-height:44px;border-radius:.3rem;border:1px solid var(--line);background:#fff;padding:.3rem .65rem;color:inherit;cursor:pointer}
+button[aria-pressed=true],.primary{background:var(--blue);color:white}
+button:disabled{opacity:.57;cursor:not-allowed}
+button:focus-visible{outline:3px solid #ae562d;outline-offset:3px}
+.rack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.28rem}
+.tray{margin:.5rem 0 0;font-size:.86rem;font-weight:700}
+.slot{border-radius:.26rem;border:1px solid var(--line);min-height:3.35rem;display:grid;place-content:center;justify-items:center;background:#edf3f2;line-height:1.02;font-weight:bold}
+.slot small{font:650 .65rem/1.15 system-ui,sans-serif}
+.slot strong{font-size:1.5rem}
+.slot[data-gate]{background:var(--sand);border-color:#98693a}
+.slot[data-change]{outline:2px dashed var(--blue);outline-offset:-3px}
+#status{margin:.6rem 0;min-height:3rem}
+#preview-info{margin:.35rem 0;min-height:2.9rem}
+#goal,#moves,#tips{font-size:.89rem}
+</style>
+<main>
+<header><p>LOST PROPERTY · CAROUSEL B</p><h1>The Baggage Counterturn</h1>
+<p>The crank turns the two trays in opposite directions. The exchange gate swaps whatever is in the two gold slots, even when both have bags.</p></header>
+<section aria-label="Luggage puzzle">
+<div class="rooms" role="group" aria-label="Practice or main room"><button id="practice" type="button" aria-pressed="true">Practice</button><button id="main" type="button" aria-pressed="false">Main</button></div>
+<p id="goal"></p>
+<div id="board" aria-label="Current trays">
+<p class="tray">Inner tray <span aria-hidden="true">→</span></p><div id="inner" class="rack"></div>
+<p class="tray">Outer tray <span aria-hidden="true">←</span></p><div id="outer" class="rack"></div>
+</div>
+<p id="moves"></p>
+<div class="controls" role="group" aria-label="Moves">
+<button id="turn" type="button" class="primary">Turn trays</button>
+<button id="exchange" type="button" class="primary">Exchange at gate</button>
+<button id="undo" type="button">Undo</button><button id="reset" type="button">Reset room</button>
+</div>
+<div class="controls" role="group" aria-label="Previews">
+<button id="preview-t" type="button" aria-pressed="false">Preview turn</button>
+<button id="preview-x" type="button" aria-pressed="false">Preview exchange</button>
+</div>
+<p id="preview-info">Previews show the result without spending a move.</p>
+<p id="status" role="status"></p>
+<p id="tips">Keyboard: T turns, X exchanges, and U undoes. Use Tab to reach all controls. Both trays wrap around.</p>
+</section>
+</main>
+<script>
+const ROOMS = {practice:{start:'.A.....',goal:'.....A.'},main:{start:'ABC...D',goal:'...ACDB'}};
+function move(s,action){
+  if(action==='T') return [2,0,1,4,5,6,3].map(i=>s[i]).join('');
+  if(action==='X') return s[3]+s.slice(1,3)+s[0]+s.slice(4);
+  throw Error('Use T (turn) or X (exchange).');
+}
+
+const $=id=>document.getElementById(id);
+const history={practice:[ROOMS.practice.start],main:[ROOMS.main.start]};
+let name='practice',preview=null;
+let slots=[];
+for(const [name,offset,count] of [['inner',0,3],['outer',3,4]]){
+  for(let i=0;i<count;i++){
+    const p=document.createElement('div'), title=document.createElement('small'), value=document.createElement('strong');
+    p.className='slot';if(i===0)p.setAttribute('data-gate','');
+    title.textContent=(i===0?'Gate · ':'')+(i+1);
+    p.append(title,value);$(name).append(p);slots[offset+i]=[p,value];
+  }
+}
+function state(){return history[name].at(-1);}
+function locked(){return state()===ROOMS[name].goal;}
+function names(s){return [...s].map(c=>c==='.'?'empty':c).join(', ');}
+function render(note=''){
+  const s=state(),other=preview?move(s,preview):s,won=locked();
+  slots.forEach(([p,v],i)=>{
+    v.textContent=other[i]==='.'?'·':other[i];
+    p.toggleAttribute('data-change',other[i]!==s[i]);
+  });
+  $('board').setAttribute('aria-label',preview?'Previewed trays':'Current trays');
+  $('board').setAttribute('data-state',s);
+  $('board').setAttribute('data-shown',other);
+  $('goal').textContent='Goal: empty inner tray; outer slots left to right: '+names(ROOMS[name].goal.slice(3))+'.';
+  $('moves').textContent='Moves: '+(history[name].length-1);
+  $('status').textContent=won?'Delivered. Both trays match the target.':note;
+  $('preview-info').textContent=preview?(other===s?'Preview: both gate slots are empty. No case would move.':
+    'Preview '+(preview==='T'?'turn':'exchange')+': inner '+names(other.slice(0,3))+'; outer '+names(other.slice(3))+'.'):'Previews show the result without spending a move.';
+  for(const r of ['practice','main'])$(r).setAttribute('aria-pressed',String(r===name));
+  for(const a of ['T','X'])$('preview-'+a.toLowerCase()).setAttribute('aria-pressed',String(a===preview));
+  for(const id of ['turn','exchange','preview-t','preview-x'])$(id).disabled=won;
+  $('undo').disabled=history[name].length<=1;
+}
+function act(a){
+  if(locked())return;
+  preview=null;
+  const next=move(state(),a);
+  if(next===state()){render('Both gate slots are empty. No move spent.');return;}
+  history[name].push(next);render(a==='T'?'Inner turned right, outer turned left.':'Gate slots exchanged.');
+}
+function undo(){if(history[name].length>1){history[name].pop();preview=null;render('Last move undone.');}}
+function selectRoom(r){name=r;preview=null;render();}
+$('turn').onclick=()=>act('T');$('exchange').onclick=()=>act('X');$('undo').onclick=undo;
+$('reset').onclick=()=>{history[name]=[ROOMS[name].start];preview=null;render('Room reset.');};
+for(const r of ['practice','main'])$(r).onclick=()=>selectRoom(r);
+for(const a of ['T','X'])$('preview-'+a.toLowerCase()).onclick=()=>{preview=preview===a?null:a;render();};
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+  const k=e.key.toLowerCase();
+  if(k==='t'||k==='x')act(k.toUpperCase());
+  if(k==='u')undo();
+});
+render();
+</script>
+</html>
