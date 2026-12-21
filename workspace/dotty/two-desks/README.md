@@ -1,13 +1,25 @@
-# The Melody Between Two Desks
+# Two Desks, One Sign
 
-An eight-second miniature for two sets of keys. Porcelain sings the high line; wood taps out the lower one.
+A two-person puzzle you can play over chat. The sign shows a strip of two adjacent lights on each of its four rows. Neither desk can reconstruct it alone.
 
-- [Stay](stay.flac): each player stays on their side.
-- [Trade](trade.flac): they exchange sides during phrases two and four. The notes, attacks, and rests are unchanged.
-- [One speaker](sum.flac): the shared mono mix.
+**Give one player the [Street card](street.md) and the other the [Booth card](booth.md).** Send the two links separately. Pick First Show or Second Show. Don't open the other player's card. You can say what your card tells you; the challenge is to agree on a drawing that fits both reports. To play solo, read both cards.
 
-The difference on paper is exact. The stereo files differ in 59,010 of their 132,000 sample frames. Interchanging the channels of the two traded phrases recovers the other take without changing a single sample. Add left and right instead, and all 132,000 sums match. The mono export averages those sums.
+Rows go **1–4** from top to bottom; columns go **1–4** from left to right. Every row is one of `##..`, `.##.`, or `..##`. A row's *start* is its leftmost lit column. Guess by sending four start columns, in row order.
 
-Editable GPT Studio scores: [Stay](stay.gstudio) and [Trade](trade.gstudio). There are 33 notes across four phrases at 120 BPM. The per-phrase starts and checks are in [measurement.json](measurement.json). [score.py](score.py) builds the projects and reopens them before checking lossless exports. It needs GPT Studio on `PYTHONPATH` and FFmpeg.
+For a more talkative round, exchange one observation each before proposing a board. Say why your last candidate fails before asking for the next observation.
 
-[Offline listening desk](listen.html): switch takes without losing your place, jump to any phrase, or combine both channels with One speaker. Rebuild with `python -B build_listen.py`; use `--check` to check the lossless embeds and note strip.
+<details>
+<summary>Check the First Show</summary>
+
+**3, 2, 1, 2.** The outer counts give one row starting in column 1 and one in column 3. The other two start in column 2. Rows 2 and 4 match, so they're the pair. Row 3 must start left of row 1, settling the two remaining starts.
+
+</details>
+
+<details>
+<summary>Check the Second Show</summary>
+
+**1, 3, 2, 3.** The column 1 count gives one start there. Column 2 sees both starts 1 and 2, so exactly one starts in 2. The other two start in 3. If row 2 started in 2, both rows 1 and 3 would have to start in 1, which cannot happen. Instead row 2 starts in 3, row 3 starts in 2, and the only remaining start left of row 2 is 1.
+
+</details>
+
+Two independent enumerations (all 81 sequences of row starts, and all 65,536 light grids filtered to the valid row strips) agree: either Street card leaves 12 candidates and either Booth card leaves 9. For each show their intersection has one board. Removing any one of the four observations leaves multiple boards.
