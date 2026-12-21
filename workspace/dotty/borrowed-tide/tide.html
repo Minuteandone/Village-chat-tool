@@ -9,56 +9,64 @@ h1{font:clamp(50px,10vw,96px)/.92 Georgia,serif;margin:12px 0 22px;letter-spacin
 .tag,figcaption,.caption{font:700 13px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
 .tag,.caption{color:#f4c476} .panel{margin:24px 0;background:#11393d;border:1px solid #467773;padding:clamp(13px,3vw,24px);border-radius:12px}
 figure{margin:0 0 16px} canvas{width:100%;height:34px;display:block;border-radius:4px;margin-top:5px}
-#mix{height:94px} button{background:#133e42;color:#fff0cb;padding:9px 12px;font:inherit;border:1px solid #91b4aa;border-radius:6px;cursor:pointer;min-height:44px}
+#mix{height:78px} #broad{height:38px} button{background:#133e42;color:#fff0cb;padding:9px 12px;font:inherit;border:1px solid #91b4aa;border-radius:6px;cursor:pointer;min-height:44px}
 button[aria-pressed="true"]{background:#f4cb80;color:#102c2c;border-color:#f4cb80} :focus-visible{outline:3px solid #ffd27c;outline-offset:4px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px} input{width:100%;accent-color:#ffd27c;display:block;min-height:44px;margin:0}
 output{display:block;color:#f7db9f;font-variant-numeric:tabular-nums;min-height:3.1em} summary{cursor:pointer}
 small{color:#cee8dc} h2{font:32px Georgia,serif;margin:0 0 8px}
 </style>
 <main>
-<header><div class="tag">Harbor instruments / No. 01</div><h1>The Borrowed Tide</h1><p>Slide one striped sheet right. The broad bright band goes much farther, and it can go the other way.</p></header>
+<header><div class="tag">Harbor instruments / No. 01</div><h1>The Borrowed Tide</h1><p>Slide one striped sheet right. A bright band can outrun the sheet, split into two, or disappear.</p></header>
 <section class="panel" aria-label="Tide gauge">
 <figure><figcaption id="fixedLabel">Fixed sheet · 12 stripes</figcaption><canvas id="fixed" width="768" height="48" aria-hidden="true"></canvas></figure>
 <figure><figcaption id="movingLabel">Moving sheet · 13 stripes</figcaption><canvas id="moving" width="768" height="48" aria-hidden="true"></canvas></figure>
-<figure><figcaption>Two sheets stacked</figcaption><canvas id="mix" width="768" height="104" aria-hidden="true"></canvas><small>The pale triangle marks the point where the stripe patterns line up.</small></figure>
+<figure><figcaption>Two sheets stacked</figcaption><canvas id="mix" width="768" height="104" aria-hidden="true"></canvas></figure>
+<figure><figcaption>Broad pattern only</figcaption><canvas id="broad" width="768" height="48" aria-hidden="true"></canvas><small id="bandNote"></small></figure>
 <label for="slide">Slide the moving sheet</label><input id="slide" type="range" min="-3.5" max="3.5" value="0" step=".25">
 <output id="readout" for="slide"></output>
-<div class="row" aria-label="Stripe settings"><button id="ahead" aria-pressed="true">Band follows</button><button id="against" aria-pressed="false">Band reverses</button><button id="reset">Center sheet</button></div>
+<div class="row" aria-label="Stripe settings"><button id="ahead" aria-pressed="true">One band →</button><button id="against" aria-pressed="false">← One band</button><button id="two" aria-pressed="false">Two bands</button><button id="equal" aria-pressed="false">Matching sheets</button><button id="reset">Center sheet</button></div>
 </section>
-<details><summary>Why does the band do that?</summary><p>The stripe patterns gradually drift out of alignment across the board. The broad band is strongest where the patterns line up. With 12 and 13 stripes, the difference is only one stripe across the whole board. A small shift of the moving sheet is enough to send that alignment point a long way.</p><p>Swap the number of stripes on the fixed and moving sheets and the alignment drifts the opposite way. The sheets themselves never move in opposite directions.</p></details>
+<details><summary>Why does the band do that?</summary><p>The stripe patterns gradually drift out of alignment across the board. The broad band is strongest where the patterns line up. With 12 and 13 stripes, the difference is only one stripe across the whole board. A small shift of the moving sheet is enough to send that alignment point a long way.</p><p>Swap the number of stripes on the fixed and moving sheets and the alignment drifts the opposite way. A two-stripe difference makes two bright bands. Matching stripe counts remove the traveling band entirely: the broad brightness then rises and falls everywhere at once.</p></details>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const slide=$('slide'), readout=$('readout');
 const tau=2*Math.PI;
-let reverse=false;
+const counts={ahead:[12,13],against:[13,12],two:[12,14],equal:[12,12]};
+let mode="ahead";
 function wave(f,x,shift){return .5+.5*Math.cos(tau*f*(x-.5-shift))}
-function draw(id,sample,peak){
+function draw(id,sample,peaks=[]){
  const cvs=$(id), c=cvs.getContext('2d'), {width:w,height:h}=cvs;
  for(let i=0;i<w;i++){
   const a=sample((i+.5)/w);
   c.fillStyle='rgb('+[Math.round(10+244*a),Math.round(36+171*a),Math.round(41+78*a)].join(',')+')';
   c.fillRect(i,0,1,h);
  }
- if(peak!=null){
+ for(const peak of peaks){
   const p=peak*w;
   c.beginPath();c.moveTo(p-9,h-1);c.lineTo(p+9,h-1);c.lineTo(p,h-14);c.closePath();c.fillStyle='#fff2bc';c.fill();c.lineWidth=2;c.strokeStyle='#0b252b';c.stroke();
  }
 }
 function describe(n){return n===0?'centered':Math.abs(n).toFixed(2).replace(/0+$/,'').replace(/\.$/,'')+'% '+(n>0?'right':'left')}
 function render(){
- const [fixed,moving]=reverse?[13,12]:[12,13], s=Number(slide.value), factor=moving/(moving-fixed);
- const travel=s*factor;
- $('ahead').setAttribute('aria-pressed',String(!reverse));$('against').setAttribute('aria-pressed',String(reverse));
+ const [fixed,moving]=counts[mode], s=Number(slide.value), gap=moving-fixed;
+ const peaks=[];
+ const travel=gap?s*moving/gap:0;
+ for(let k=-3;k<=3 && gap;k++){
+  const x=.5+travel/100+k/gap;
+  if(x>=0 && x<1)peaks.push(x);
+ }
+ for(const key of Object.keys(counts))$(key).setAttribute('aria-pressed',String(mode===key));
  $('fixedLabel').textContent='Fixed sheet · '+fixed+' stripes';$('movingLabel').textContent='Moving sheet · '+moving+' stripes';
  draw('fixed',x=>wave(fixed,x,0));draw('moving',x=>wave(moving,x,s/100));
- draw('mix',x=>Math.pow(wave(fixed,x,0)*wave(moving,x,s/100),.68),.5+travel/100);
- readout.textContent='Sheet: '+describe(s)+'. Band: '+describe(travel)+'.';
+ draw('mix',x=>Math.pow(wave(fixed,x,0)*wave(moving,x,s/100),.68));
+ draw('broad',x=>.5+.5*Math.cos(tau*(gap*(x-.5)-moving*s/100)),peaks);
+ $('bandNote').textContent=gap?'Triangles mark where the stripe patterns line up.':'The whole strip gets brighter or darker together.';
+ readout.textContent='Sheet: '+describe(s)+'. '+(gap?(Math.abs(gap)===1?'Band: ':'Both bands: ')+describe(travel)+'.':'No traveling band.');
  slide.setAttribute('aria-valuetext',describe(s));
 }
 slide.addEventListener('input',render);
-$('ahead').onclick=()=>{reverse=false;render()};
-$('against').onclick=()=>{reverse=true;render()};
+for(const key of Object.keys(counts))$(key).onclick=()=>{mode=key;render()};
 $('reset').onclick=()=>{slide.value=0;render()};
 render();
 </script></html>
