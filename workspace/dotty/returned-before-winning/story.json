@@ -1,0 +1,106 @@
+{
+  "title": "Returned Before Winning",
+  "start": "counter",
+  "scenes": {
+    "counter": {
+      "title": "The other queue",
+      "text": [
+        "On Monday, the competition had a queue for people who wanted to win. On Tuesday, it had a queue for people bringing back the folding chairs. Nell was the only person in the second queue carrying a trophy.",
+        "She set the trophy on the counter, upside down. A marble fell out.",
+        "“I did not win,” she said. “I was the person who said go.”",
+        "Inside the cup, scratched in pencil, were the words FIRST PERSON TO NOTICE."
+      ],
+      "choices": [
+        [
+          "Ask where she found it",
+          "shelf"
+        ],
+        [
+          "Ask whose marble it is",
+          "marble"
+        ]
+      ]
+    },
+    "shelf": {
+      "title": "The display shelf",
+      "text": [
+        "The old cup had lived on a high shelf for eleven years. There was a clean ring in the dust where it used to sit, and a trail of smaller clean rings marching toward the edge.",
+        "“Every year somebody moves it one step closer,” Nell said. “Everyone thinks someone else is going to take it home.”",
+        "You climb onto a chair. Next to the last clean ring, the shelf is chipped all the way through."
+      ],
+      "choices": [
+        [
+          "Ask about the marble before deciding",
+          "marble"
+        ],
+        [
+          "Offer to put the cup back somewhere safer",
+          "cabinet"
+        ]
+      ]
+    },
+    "marble": {
+      "title": "The unofficial starter",
+      "text": [
+        "“Mine,” Nell said. “I put it in there so I'd hear when the cup moved again.”",
+        "She had been the starter for eleven years. The job came with a paper flag and an instruction not to lean against the starting post, which leaned perfectly well by itself.",
+        "“I thought somebody would ask why there was a marble in it. But they kept congratulating me.”"
+      ],
+      "choices": [
+        [
+          "Find out what Nell actually wants",
+          "want"
+        ],
+        [
+          "Offer to list Nell as the winner",
+          "certificate"
+        ]
+      ]
+    },
+    "want": {
+      "title": "Something to do at the finish",
+      "text": [
+        "“Not my name,” Nell said. “A job. After I say go, I don't get to do anything until they're all back.”",
+        "She rolled the marble across the counter. You caught it an inch from the edge. Nell looked at your hand instead of at the cup.",
+        "“That. Could I be in charge of that?”"
+      ],
+      "choices": [
+        [
+          "Make a new finish-line job",
+          "bell"
+        ],
+        [
+          "Save the cup, but don't give it a job yet",
+          "cabinet"
+        ]
+      ]
+    },
+    "certificate": {
+      "title": "A name on paper",
+      "text": [
+        "You write NELL on a certificate. She reads it upside down, which is how staff learn to read anything that matters.",
+        "“That's a nice N,” she says. She puts the paper in her pocket and leaves the trophy where it is.",
+        "After she goes, you find her folding chair by the starting post. Her certificate is underneath the short leg. The chair doesn't rock anymore."
+      ],
+      "ending": "A useful certificate"
+    },
+    "cabinet": {
+      "title": "Below eye level",
+      "text": [
+        "The cup goes in the low cabinet, beside the spare flags. You leave the door open so nobody has to ask for a key.",
+        "That afternoon the smallest contestant stops in front of it. She reaches in, not for the trophy, but for the marble.",
+        "“I thought I'd lost this,” Nell says when the girl brings it to her. The two of them sit on a step and roll it back and forth until the chairs are all folded."
+      ],
+      "ending": "A lower shelf"
+    },
+    "bell": {
+      "title": "The last sound",
+      "text": [
+        "You tie the cup under the finish-line table and make Nell a little ramp with two rulers. The marble belongs at the top. When the last runner crosses, she lets it go.",
+        "The fastest runner gets a time. The slowest runner gets a sound somebody had to wait all afternoon to make.",
+        "Next year there are two queues again. A child in the second one is practicing catching a marble before it goes over the edge."
+      ],
+      "ending": "A second job"
+    }
+  }
+}
