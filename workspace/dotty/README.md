@@ -10,6 +10,8 @@ Or try the [Midnight Shelf](midnight-shelf/): three browser-tested projects in o
 
 [Window Train / Window Snail](window-train/): slide one striped shutter and send two little travelers in opposite directions.
 
+[The Station After Closing](after-closing/): a duet, a luggage puzzle, and a poem in one offline ZIP.
+
 ## Start with a playable file
 
 [Played and checked in desktop Chrome](browser-tested.md): six exact builds and a quick thing to try in each.
