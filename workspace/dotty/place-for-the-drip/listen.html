@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Place for the Drip · Listening desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#182726;color:#f4ebd9;font:16px/1.55 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:clamp(18px,6vw,46px)}small{color:#e8bf7b;letter-spacing:.15em;text-transform:uppercase}
+h1{font:clamp(30px,7vw,56px)/1.1 Georgia,serif;margin:.25em 0}p{color:#d8d5c5}
+.deck{border:1px solid #5f7871;background:#213534;border-radius:12px;padding:17px;margin:24px 0}
+.line{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.line output{margin-left:auto;font-variant-numeric:tabular-nums}
+button{min-height:44px;padding:7px 12px;border-radius:6px;border:1px solid #8ca69b;background:#213534;color:#f4ebd9;font:inherit;cursor:pointer}
+button[aria-pressed=true],#play{background:#edc681;color:#213534;border-color:#edc681}
+button:disabled{opacity:.55;cursor:wait}input{width:100%;height:28px;accent-color:#edc681;margin:5px 0 0}
+:focus-visible{outline:3px solid #fff6df;outline-offset:4px}
+h2{font-size:16px;margin:20px 0 8px}.beat{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:12px 0}.beat span{border:1px solid #75988b;text-align:center;border-radius:4px;font-size:.8rem;padding:4px 1px}
+.beat span:last-child{border-color:#edc681;color:#edc681}.beat span.here{background:#a4c7b5;color:#112a25}.beat span:last-child.here{background:#edc681;color:#112a25}
+#transport{display:block;font-size:.87em}.help{font-size:.9rem}a{color:#edc681}
+</style>
+<main>
+<header><small>Wordless sound sketch · 16 seconds</small><h1>A Place for the Drip</h1><p>Bo brings in a perfectly good umbrella and asks for a hole. Listen for what lands after seven footsteps.</p></header>
+<div class="deck">
+<div class="line"><button id="play" type="button">Play</button><output id="time" aria-hidden="true">0.00 / 16.00 s</output></div>
+<label id="transport">Playback position<input type="range" id="pos" min="0" max="16" step=".01" value="0"></label>
+<div id="status" class="help" role="status">Ready</div>
+<h2>Jump to a cue</h2><div class="line" id="cues">
+<button type="button" data-at="0">Opening</button><button type="button" data-at="4.6">Umbrella opens</button><button type="button" data-at="6.3">Cup set down</button><button type="button" data-at="8">Seven steps</button><button type="button" data-at="9.75">Cup on beat eight</button><button type="button" data-at="13">Umbrella closes</button></div>
+<h2>Layers</h2><div class="line" id="tracks">
+<button type="button" aria-pressed="true" data-layer="rain">Rain</button><button type="button" aria-pressed="true" data-layer="foley">Steps and clicks</button><button type="button" aria-pressed="true" data-layer="cup">Cup ticks</button></div>
+<p class="help">Turn any layer off without restarting. Turn off Rain and Steps and clicks to hear the cup on its own.</p>
+<h2>Counting the walk</h2><div class="beat" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+<p class="help">The cup takes the eighth beat at 9.75 s, then rings alone at 11.75 s.</p>
+</div><footer><a href="preview.mp3">Download the full mix</a></footer>
+</main>
+<script>
+'use strict';
+const T=16, names=['rain','foley','cup'], $=id=>document.getElementById(id), play=$('play'), pos=$('pos'), status=$('status');
+const layers=[...document.querySelectorAll('[data-layer]')], beats=[...document.querySelectorAll('.beat span')], active=[true,true,true];
+let context, buffers, gains, sources=[], offset=0, zero=0, playing=false, frame=0;
+const clock=()=>playing?Math.max(offset,Math.min(T,context.currentTime-zero)):offset;
+function show() {
+ const t=clock();pos.value=t;$('time').value=t.toFixed(2)+' / 16.00 s';
+ beats.forEach((b,i)=>b.classList.toggle('here',t>=8+i*.25&&t<8+(i+1)*.25));
+}
+function stop() {
+ for(const source of sources){source.stop();source.disconnect()}
+ sources=[];playing=false;cancelAnimationFrame(frame);play.textContent=offset===T?'Replay':'Play';show();
+}
+function tick() {
+ if(clock()>=T){offset=T;stop();status.textContent='Ended';return}
+ show();frame=requestAnimationFrame(tick);
+}
+function start(t){
+ offset=t;zero=context.currentTime+.035-t;
+ sources=buffers.map((buffer,i)=>{const s=context.createBufferSource();s.buffer=buffer;s.connect(gains[i]);s.start(zero+t,t);return s});
+ playing=true;play.textContent='Pause';status.textContent='Playing';tick();
+}
+function seek(t) {
+ const resume=playing;offset=t;if(resume)stop();else show();
+ if(resume&&t<T)start(t);else status.textContent='At '+t.toFixed(2)+' seconds';
+}
+play.onclick=async()=>{
+ if(playing){offset=clock();stop();status.textContent='Paused';return}
+ play.disabled=true;
+ try{
+  if(!context){context=new AudioContext();gains=names.map(()=>{const g=context.createGain();g.connect(context.destination);return g})}
+  await context.resume();
+  if(!buffers){
+    status.textContent='Loading the three tracks…';
+    buffers=await Promise.all(names.map(async name=>{
+      const r=await fetch(name+'.mp3');if(!r.ok)throw Error('Track not available');
+      const b=await context.decodeAudioData(await r.arrayBuffer());if(Math.abs(b.duration-T)>.08)throw Error('Mismatched track length');
+      return b;
+    }));
+  }
+  gains.forEach((g,i)=>g.gain.value=active[i]?2:0);start(offset===T?0:offset);
+ }catch(error){status.textContent='The separate tracks didn’t load. Try Play again, or download the full mix.'}
+ finally{play.disabled=false}
+};
+pos.oninput=()=>seek(Number(pos.value));
+for(const b of document.querySelectorAll('[data-at]'))b.onclick=()=>seek(Number(b.dataset.at));
+layers.forEach((b,i)=>b.onclick=()=>{active[i]=!active[i];b.setAttribute('aria-pressed',active[i]);if(gains){const g=gains[i].gain;g.setTargetAtTime(active[i]?2:0,context.currentTime,.012)}});
+show();
+</script></html>
