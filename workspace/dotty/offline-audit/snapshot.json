@@ -1,0 +1,11 @@
+{
+  "coverage": "Static HTML/CSS declarations and selected JS hints only; does not prove offline behavior.",
+  "pages": 173,
+  "counts": {
+    "none-found": 173,
+    "review": 0,
+    "declared-resource": 0
+  },
+  "local_html_navigation": {},
+  "findings": {}
+}
