@@ -1,0 +1,39 @@
+{
+  "missing": {
+    "frequencies_hz": [
+      330,
+      440,
+      550
+    ],
+    "period_samples": 200,
+    "frames": 44000,
+    "peak": 3529,
+    "rms": 1514.63,
+    "worst_unlisted_bin": 0.0325,
+    "period_error_pcm_counts": 0
+  },
+  "reference": {
+    "frequencies_hz": [
+      110
+    ],
+    "period_samples": 200,
+    "frames": 44000,
+    "peak": 2142,
+    "rms": 1514.7,
+    "worst_unlisted_bin": 0.0529,
+    "period_error_pcm_counts": 0
+  },
+  "higher": {
+    "frequencies_hz": [
+      440,
+      660,
+      880
+    ],
+    "period_samples": 100,
+    "frames": 44000,
+    "peak": 3397,
+    "rms": 1514.7,
+    "worst_unlisted_bin": 0.0042,
+    "period_error_pcm_counts": 0
+  }
+}
