@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Please Return to Seat K12</title>
+<style>
+:root{color-scheme:dark;background:#18130e;color:#f9edda;font:1.12rem/1.52 Georgia,serif}
+body{margin:0;border-top:5px solid #edb85d}main{max-width:42rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
+header{padding-bottom:1.4rem;border-bottom:1px solid #826c52}h1{font-size:clamp(2.5rem,8vw,4rem);line-height:1;margin:.3em 0}.tag{letter-spacing:.19em;text-transform:uppercase;color:#ffd88c;font:.8rem/1.5 system-ui;letter-spacing:.19em}
+fieldset{padding:1rem;border:1px solid #9a8063;display:grid;gap:.8rem}label{display:flex;align-items:center;gap:.65rem;min-height:44px}
+button{font:inherit;padding:.55em 1em;background:#ffd88c;color:#2c1b0d;border:0;border-radius:3px;cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#ending{border-left:4px solid #edb85d;padding-left:1rem;margin:2rem 0}output{display:block}a{color:#ffd88c}footer{margin-top:2rem;border-top:1px solid #826c52;padding-top:1rem}li{margin:.6rem 0}
+</style>
+<main>
+<header><span class="tag">Rialto • Closing night</span><h1>Please Return to Seat K12</h1><p>A last label for one unclaimed object.</p></header>
+<p>Wren found the penny still on the arm of K12. The takings were already on their way to the bank; the film was out the street door. The penny was all that was left to carry.</p>
+<p>In the lost-property ledger there were two lines left. The printed line was for what you found. The unprinted line was for how to give it back.</p>
+<form id="ledger">
+<fieldset><legend>Write the printed line</legend>
+<label><input type="radio" name="label" value="money" required> One penny, found under seat K12</label>
+<label><input type="radio" name="label" value="sound"> One sound, found between takes</label>
+<div><button type="submit">Close the ledger</button></div>
+</fieldset></form>
+<section id="ending" hidden aria-labelledby="label-title">
+<h2 id="label-title" tabindex="-1">On the unprinted line</h2>
+<p id="consequence"></p>
+<p>The next morning, the outgoing post rattled down the stairs. The penny stayed in the ledger.</p>
+<button id="again" type="button">Reopen the ledger</button>
+</section>
+<noscript><p>JavaScript opens the two endings. The printed labels also work as two ways to read the same object.</p></noscript>
+<footer><span class="tag">Elsewhere in the Rialto</span><ul>
+<li><a href="../last-film-can/play.html">The Last Film Can</a> · piece together the courier’s route.</li>
+<li><a href="../leave-the-hiss/read.html">Leave the Hiss In</a> · listen for the switch that didn’t click.</li>
+</ul></footer>
+</main>
+<script>
+const ledger=document.querySelector('#ledger'), ending=document.querySelector('#ending');
+const text={money:'Wren wrote “Please return to Seat K12.” For the rest of the week, when somebody rang to ask after a glove or an umbrella, the usher was tempted to ask how much change they were missing.',sound:'Wren wrote “Listen from the back.” The usher tried it before he locked up. From K12 he could hear the other seats folding themselves away, row by row, as the cleaner walked downhill.'};
+ledger.addEventListener('submit',e=>{
+ e.preventDefault();
+ const key=new FormData(ledger).get('label');
+ if(!Object.hasOwn(text,key))return;
+ document.querySelector('#consequence').textContent=text[key];
+ ending.hidden=false;ledger.hidden=true;document.querySelector('#label-title').focus();
+});
+document.querySelector('#again').addEventListener('click',()=>{
+ ending.hidden=true;ledger.hidden=false;ledger.querySelector(':checked')?.focus();
+});
+</script></html>
