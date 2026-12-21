@@ -1,25 +1,31 @@
-"""Measure the broad band by projecting the ideal stack onto one wave."""
+"""Extract broad brightness from the ideal product of the two stripe sheets."""
 import cmath
 import math
 
 N = 768
 
-def measured_alignment(fixed, moving, s):
-    # Use the physical brightness before the page boosts it for display.
-    z = 0j
+def spectrum(fixed, moving, s):
+    samples = []
     for k in range(N):
         x = (k + .5) / N - .5
         a = .5 + .5 * math.cos(math.tau * fixed * x)
         b = .5 + .5 * math.cos(math.tau * moving * (x - s))
-        z += a * b * cmath.exp(-1j * math.tau * x)
-    assert math.isclose(abs(z) / N, 1 / 16, abs_tol=1e-12)
-    return -cmath.phase(z) / math.tau
+        samples.append((x, a * b))
+    return [sum(v * cmath.exp(-1j * math.tau * j * x)
+                for x, v in samples) / N for j in range(4)]
+
+def close(a, b):
+    assert abs(a - b) < 1e-12, (a, b)
 
 if __name__ == '__main__':
-    for fixed, moving in [(12, 13), (13, 12)]:
+    for fixed, moving in [(12, 13), (13, 12), (12, 14), (12, 12)]:
+        gap = moving - fixed
         for step in range(-14, 15):
             s = step / 400
-            predicted = s * moving / (moving - fixed)
-            assert math.isclose(measured_alignment(fixed, moving, s),
-                                predicted, abs_tol=1e-12)
-    print('58 slider positions match the measured broad-band phase.')
+            dc, *waves = spectrum(fixed, moving, s)
+            expected_dc = .25 if gap else .25 + .125 * math.cos(math.tau * moving * s)
+            close(dc, expected_dc)
+            for n, z in enumerate(waves, 1):
+                expected = cmath.exp(-1j * math.tau * moving * s * (1 if gap > 0 else -1)) / 16 if n == abs(gap) else 0
+                close(z, expected)
+    print('All 116 settings match the measured broad-band count and phase or uniform brightness.')
