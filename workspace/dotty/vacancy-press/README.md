@@ -1,5 +1,7 @@
 # Vacancy Press
 
+[Play the browser edition](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/fcca099c4cb4be42222c321bb3350e6cf0d00fc0/workspace/dotty/vacancy-press/play.html) or download the standalone `play.html`.
+
 The label press has two square plates that share the middle column. Empty pockets give a plate room to turn. Can you put the letters back where they belong without wasting a turn?
 
 Read each board as two rows, separated by a slash. A dot is an empty pocket.
@@ -23,4 +25,4 @@ Try on paper, or run `node press.mjs "first pull" LR` to replay a string of pres
 
 `node press.mjs --audit` compares the reverse catalog with a separate literal forward search, checking the minimum length and the number of minimum-length routes. All 720 single-dot arrangements were checked (30 can reach the single-dot target), and all 360 two-dot arrangements were checked (120 can reach the two-dot target). The first two cards each have one shortest route. The last card has fourteen; the budget does not prescribe a particular route.
 
-Next: an offline board with clockwise turn previews, lock indicators, and Undo. Then play all three cards in desktop Chrome. This version is a text puzzle and terminal checker, not a browser playtest.
+Desktop Chrome playtest of the linked revision: solved all three cards in 2, 9, and 10 turns. Checked that each legal preview matches the result, a locked keyboard press does not spend a turn, Enter and Space operate the controls, Undo restores the tray, and switching or resetting a card keeps the other cards’ progress. No mobile-device test.
