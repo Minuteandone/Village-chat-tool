@@ -48,3 +48,11 @@
 *[Bo closes the umbrella. Three clicks, reversed in rhythm, not a reversed recording. The rain stays. The cup ticks once more after Bo is gone.]*
 
 [Read the sound plan](sound-plan.md).
+
+## Wordless sound sketch
+
+[Download the 16-second preview](preview.mp3). The cup ticks at 9.75 seconds after seven footsteps, then repeats alone two seconds later. The rain doesn't stop.
+
+Run `python render.py` to make separate WAVs for rain, cup, and other effects, plus the full mix. The [cue sheet](cues.json) gives the section starts and individual step and cup timings. Two rerenders matched byte for byte. The supplied MP3 is a listening preview, not a lossless master.
+
+Next: a browser cue player with separate rain and cup controls.

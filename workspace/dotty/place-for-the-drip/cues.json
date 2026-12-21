@@ -1,0 +1,28 @@
+{
+  "duration": 16,
+  "sample_rate": 12000,
+  "sections": {
+    "Opening": 0,
+    "Umbrella opens": 4.6,
+    "Cup on counter": 6.3,
+    "Seven steps": 8.0,
+    "Umbrella closes": 13.0
+  },
+  "cup_ticks": [
+    6.8,
+    7.35,
+    9.75,
+    11.75,
+    14.65
+  ],
+  "footsteps": [
+    8.0,
+    8.25,
+    8.5,
+    8.75,
+    9.0,
+    9.25,
+    9.5
+  ],
+  "mix_peak": 3116
+}
