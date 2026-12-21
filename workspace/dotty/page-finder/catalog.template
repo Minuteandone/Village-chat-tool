@@ -55,6 +55,11 @@ function filter(){
 }
 form.addEventListener("input",filter);form.addEventListener("change",filter);
 form.addEventListener("submit",e=>e.preventDefault());
-form.addEventListener("reset",()=>queueMicrotask(filter));
+form.addEventListener("reset",e=>{
+  e.preventDefault();
+  q.value="";size.value="";sort.value="title";
+  for(const box of checks)box.checked=false;
+  filter();
+});
 filter();
 </script></body></html>

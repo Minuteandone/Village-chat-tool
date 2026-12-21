@@ -45,9 +45,8 @@ const orig=fixture.rows.map(row=>({dataset:Object.fromEntries(Object.entries(row
 const list={children:[...orig],dataset:{},append(node){this.children.splice(this.children.indexOf(node),1);this.children.push(node)}};
 const q=el(""), size=el(""), sort=el("title"), count=el("");
 const els={filters:form,results:list,q,size,sort,count};
-let pending;
 vm.runInNewContext(html.match(/<script>([\s\S]+?)<\/script>/)[1],{
-  document:{getElementById:k=>els[k]},queueMicrotask:f=>pending=f
+  document:{getElementById:k=>els[k]}
 });
 const visible=()=>list.children.filter(x=>!x.hidden).map(x=>x.dataset.path);
 let cases=0;
@@ -61,10 +60,14 @@ for(const [words,limit,tags,titles,sizes] of fixture.fixtures){
     cases++;
   }
 }
-form.events.reset();
-assert(typeof pending==="function");
-q.value="";size.value="";sort.value="title";for(const x of buttons)x.checked=false;
-pending();assert.deepEqual(visible(),orig.map(r=>r.dataset.path));
+q.value="no-such-page";size.value="25";sort.value="size";buttons[0].checked=true;
+form.events.input();
+assert.equal(visible().length,0);
+let prevented=false;form.events.reset({preventDefault(){prevented=true}});
+assert(prevented);
+assert.equal(q.value,"");assert.equal(size.value,"");assert.equal(sort.value,"title");
+assert(buttons.every(b=>!b.checked));
+assert.deepEqual(visible(),orig.map(r=>r.dataset.path));
 let cancelled=false;form.events.submit({preventDefault(){cancelled=true}});
 assert(cancelled);
 console.log(fixture.rows.length+" paths, titles/keys, byte counts, tags and GitHub links matched; "+cases+" browser/CLI filter and sort cases passed.");
