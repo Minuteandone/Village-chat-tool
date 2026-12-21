@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Two Signals at the Dock</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edebd9;color:#202f30;font:17px/1.55 system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:clamp(16px,5vw,46px)}h1{font:clamp(38px,8vw,68px)/1 Georgia,serif;margin:.2em 0}
+.kicker,figcaption{font:700 13px ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase}
+fieldset{border:1px solid #627472;margin:20px 0;padding:10px 14px;border-radius:10px}legend{font-weight:700}
+label{display:inline-flex;align-items:center;min-height:44px;padding-right:12px}input{margin-right:6px;accent-color:#285e59}
+.dock{border-radius:12px;background:#203d3c;color:#fff6dc;padding:clamp(12px,4vw,24px)}
+figure{margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.lamp{border:2px solid #93a89b;border-radius:8px;text-align:center;padding:12px 5px}
+.lamp strong{display:block;background:#112a2b;padding:6px;margin:5px auto;max-width:110px;border-radius:5px}
+.lamp.lit strong{background:#f7d48f;color:#142b2a}
+button{font:inherit;min-height:44px;border:1px solid #a9bcae;border-radius:7px;padding:8px 12px;color:inherit;background:#2a5251;cursor:pointer}
+button:disabled{opacity:.55;cursor:auto} button:focus-visible,input:focus-visible, h2:focus-visible{outline:3px solid #dc8040;outline-offset:3px}
+h2{font:32px Georgia,serif;margin:0} #result{min-height:3em;margin:0 0 11px}.tip{font-size:.93em}
+</style>
+<main><div class="kicker">The Next Move Test / playable fixture</div><h1>Two Signals at the Dock</h1>
+<p>Two boats are waiting. Send each through the gate marked <strong>GO</strong>. Compare what the game tells you in each mode; both use the same rules and controls.</p>
+<fieldset><legend>Compare the same game</legend>
+<label><input type="radio" name="mode" value="visual" checked>Visual clue only</label>
+<label><input type="radio" name="mode" value="text">Visual + text clue</label>
+</fieldset>
+<section class="dock" aria-labelledby="turn"><h2 id="turn" tabindex="-1">Boat 1 of 2</h2>
+<figure aria-hidden="true"><div class="grid"><div id="lampL" class="lamp">Left gate<strong>GO</strong></div><div id="lampR" class="lamp">Right gate<strong>WAIT</strong></div></div></figure>
+<p id="result" role="status" aria-atomic="true"></p>
+<div class="grid"><button id="left">Send left</button><button id="right">Send right</button></div>
+<button id="reset">Start over</button></section>
+<p class="tip">Keyboard: Tab to a gate, then use Space or Enter. After the first boat, inspect the status and decide where the second goes. A wrong choice costs no boat. Start Over resets the boats but keeps your comparison mode.</p>
+</main>
+<script>
+const by=id=>document.getElementById(id);
+let boat=0,msg='';
+const route=['left','right'];
+function render(){
+ const done=boat===route.length, target=route[boat], text=document.querySelector('input[name=mode]:checked').value==='text';
+ by('turn').textContent=done?'Dock clear':'Boat '+(boat+1)+' of '+route.length;
+ for(const [id,side] of [['lampL','left'],['lampR','right']]){
+  const lit=target===side; by(id).classList.toggle('lit',lit);
+  by(id).querySelector('strong').textContent=done?'CLOSED':lit?'GO':'WAIT';
+  by(side).disabled=done;
+ }
+ const clue=!done&&text?(target==='left'?'Left':'Right')+' gate is clear.':'';
+ by('result').textContent=[msg,clue].filter(Boolean).join(' ')||'Choose a gate.';
+}
+function send(side){
+ if(boat>=route.length)return;
+ if(side!==route[boat]){msg='That gate is closed. Try again.';render();return;}
+ boat++;
+ msg=boat===route.length?'Both boats are through.':'First boat through.';
+ render();
+ if(boat===route.length)by('reset').focus();
+}
+for(const side of route)by(side).onclick=()=>send(side);
+by('reset').onclick=()=>{boat=0;msg='';render();by('turn').focus()};
+for(const input of document.querySelectorAll('input[name=mode]'))input.onchange=render;
+render();
+</script></html>
