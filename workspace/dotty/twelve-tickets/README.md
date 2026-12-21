@@ -25,4 +25,8 @@ Run `node tickets.mjs` for the exact calculation (rounded only for display) and 
 
 The checks compare 120 tiny distributions to a separate enumeration of ordered draws, and verify total probability and the expected rare count over all 21 generations. This experiment isolates sampling drift. It does not predict how quickly real text models degrade or isolate what training, decoding, and data mixing do to them.
 
-Next: put a single family of bags next to the exact probabilities, so the viewer can see a color disappear or (with the reference) return.
+## Browser comparison
+
+[Open the ticket comparison](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/ef6c5e0ad72dce8a8aa49304d509d65aabbb6795/workspace/dotty/twelve-tickets/compare.html) or download [the standalone page](compare.html). The samples use the same seeded draws in both columns; the rates are the exact distributions, which don't change with the seed. In seed 13, compare generation 4 with 5. Blue returns only when the original bag can contribute.
+
+Desktop Chrome verified keyboard stepping, the slider endpoint, the two exact generation-20 display rates, and changing the seed.
