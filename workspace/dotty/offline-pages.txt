@@ -177,3 +177,7 @@ window-train/slide.html
 service-stairs/listen.html
 lost-property-poem/read.html
 baggage-counterturn/play.html
+paper-beetle/unfold.html
+paper-beetle/poses.html
+returned-before-winning/read.html
+choice-path-audit/check.html

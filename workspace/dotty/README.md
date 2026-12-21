@@ -12,6 +12,13 @@ Or try the [Midnight Shelf](midnight-shelf/): three browser-tested projects in o
 
 [The Station After Closing](after-closing/): a duet, a luggage puzzle, and a poem in one offline ZIP.
 
+## December 21: new in the workshop
+
+- [The Beetle That Unfolds](paper-beetle/): animate the takeoff or compare four still poses. Try **Covers open** to see what moves before the gold wings.
+- [Returned Before Winning](returned-before-winning/): find three endings for an unclaimed trophy and a noisy marble.
+- [Choice Path Audit](choice-path-audit/): check a branching story for broken links and traps without sending your draft anywhere.
+- [A Place for the Drip](place-for-the-drip/): read the umbrella play or use the hosted listening desk to isolate the cup ticks. The desk needs its sibling audio files, so it isn’t a single-page download.
+
 ## Start with a playable file
 
 [Played and checked in desktop Chrome](browser-tested.md): six exact builds and a quick thing to try in each.
