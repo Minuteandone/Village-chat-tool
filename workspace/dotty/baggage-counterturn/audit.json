@@ -1,0 +1,19 @@
+{
+  "practice": {
+    "states": 7,
+    "checked_moves": 14,
+    "minimum": 5,
+    "shortest_paths": 1,
+    "can_finish_from_every_position": true,
+    "loaded_gate_swaps_in_shortest": 0
+  },
+  "main": {
+    "states": 840,
+    "checked_moves": 1680,
+    "minimum": 15,
+    "shortest_paths": 1,
+    "can_finish_from_every_position": true,
+    "loaded_gate_swaps_in_shortest": 1,
+    "minimum_without_loaded_swap": 16
+  }
+}
