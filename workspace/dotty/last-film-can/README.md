@@ -1,6 +1,6 @@
 # The Last Film Can
 
-A routing mystery from a cinema after closing. All you need is this page and a scrap of paper.
+A routing mystery from a cinema after closing. [Play the rehearsal board](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/e648fa69dd2ef9ba054852eacec4bb2cce9b1651/workspace/dotty/last-film-can/play.html), download [the standalone HTML](play.html), or use this page and a scrap of paper.
 
 The courier carried a film can from the **Splice Bench (A)** to the **Street Door (G)**. A strip of eight sensor slips survived, but the slips got shuffled. Each slip records one crossing between two rooms, with no order or direction. The courier used each listed crossing exactly once, made no other crossings, and stopped on reaching the street. Rooms can be visited more than once.
 
@@ -44,4 +44,4 @@ The two loops meet only at A. Once you take an edge into a loop, finishing that 
 
 Run `node verify.cjs` from this folder. It independently compares an unused-crossing traversal with a permutation of interior room visits. There are eight valid routes before the scraps and two possibilities if you remove any one scrap. The terminal checker prints the answer.
 
-Next: an offline rehearsal board that tracks crossed slips and lets you test a route before checking it against the scraps.
+Run `node check-board.cjs` to compare 441 next-room choices and all 13 door arrivals with the board’s rules. The pinned board was also played in desktop Chrome with the keyboard.
