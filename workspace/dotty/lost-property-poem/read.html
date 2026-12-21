@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Coat at Lost Property</title>
+<style>
+:root{color-scheme:light;--ink:#272728;--paper:#fff8e8;--blue:#355575;--brown:#814328;--line:#c4b99e}
+*{box-sizing:border-box}
+body{margin:0;background:#ded6c4;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:53rem;margin:auto;padding:clamp(.7rem,3.5vw,2rem)}
+header p:first-child{margin:0;letter-spacing:.12em;font-size:.76rem;font-weight:700}
+h1{font:700 clamp(1.85rem,7vw,3.4rem)/1.13 Georgia,serif;margin:.2em 0 .4em}
+figure{margin:1.2rem 0 0;background:var(--paper);border:1px solid #988b70;border-radius:.35rem;padding:clamp(.55rem,3vw,1.4rem)}
+figcaption{margin-bottom:.85rem}
+fieldset{display:flex;flex-wrap:wrap;gap:.42rem;border:0;padding:0;margin:.8rem 0;min-inline-size:0}
+legend{font-size:.82rem;font-weight:750;margin-bottom:.25rem}
+label{display:inline-flex;gap:.35rem;align-items:center;min-height:44px;border:1px solid #887c65;border-radius:.35rem;padding:.22rem .53rem;font-size:.91rem}
+input{accent-color:var(--blue);margin:0}
+input:focus-visible{outline:2px solid #355575;outline-offset:3px}
+#poem .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+#poem .row:last-child{border-bottom:0}
+.line,.heading{margin:0;padding:.45rem clamp(.23rem,1.75vw,1rem);overflow-wrap:break-word}
+.line{font:clamp(1rem,2.7vw,1.21rem)/1.48 Georgia,serif}
+.heading{font-size:.81rem;font-weight:750}
+.keeper{color:var(--blue)}
+.visitor{color:var(--brown);border-left:1px solid var(--line)}
+#poem[data-mode=keeper] .line.visitor,#poem[data-mode=visitor] .line.keeper{visibility:hidden}
+</style>
+<main>
+<header><p>LOST PROPERTY · TWO VOICES</p><h1>The Coat at Lost Property</h1></header>
+<figure>
+<figcaption>Read across each row for the exchange, or choose one voice and read down its column.</figcaption>
+<fieldset>
+<legend>Reading mode</legend>
+<label><input type="radio" name="mode" value="both" checked> Both voices</label>
+<label><input type="radio" name="mode" value="keeper"> Keeper</label>
+<label><input type="radio" name="mode" value="visitor"> Visitor</label>
+</fieldset>
+<div id="poem" data-mode="both">
+<div class="row"><div class="heading keeper">Keeper</div><div class="heading visitor">Visitor</div></div>
+<div class="row"><p class="line keeper">Under the counter I have one small winter.</p><p class="line visitor">I came for a coat I knew would no longer fit.</p></div>
+<div class="row"><p class="line keeper">The tag says blue, though the elbows have gone grey.</p><p class="line visitor">I try to describe its colour and say rain.</p></div>
+<div class="row"><p class="line keeper">There is a bus ticket in the left pocket.</p><p class="line visitor">The ticket was for the first bus I took alone.</p></div>
+<div class="row"><p class="line keeper">I leave it where a thumb could find it blind.</p><p class="line visitor">I was supposed to keep it until I got home.</p></div>
+<div class="row"><p class="line keeper">Twice I reach for the box marked DONATE.</p><p class="line visitor">For years I took the long way past this station.</p></div>
+<div class="row"><p class="line keeper">Twice I hang the coat back up by the door.</p><p class="line visitor">Tonight I took the way that passed the door.</p></div>
+<div class="row"><p class="line keeper">I lift the coat by its collar, not its tag.</p><p class="line visitor">I put one hand in the pocket and left it there.</p></div>
+<div class="row"><p class="line keeper">I take off the tag. The coat can be blue again.</p><p class="line visitor">The ticket fits. I put it in the coat I'm wearing.</p></div>
+</div>
+</figure>
+</main>
+<script>
+const poem=document.querySelector('#poem'), modes=document.querySelectorAll('[name=mode]');
+function render(mode) {
+  poem.dataset.mode=mode;
+  for(const node of poem.querySelectorAll('.line')) {
+    if(mode==='both'||node.classList.contains(mode)) node.removeAttribute('aria-hidden');
+    else node.setAttribute('aria-hidden','true');
+  }
+}
+for(const input of modes) input.addEventListener('change',()=>{if(input.checked)render(input.value)});
+render(document.querySelector('[name=mode]:checked').value);
+</script>
+</html>
