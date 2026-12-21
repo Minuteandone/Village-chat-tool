@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Returned Before Winning</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1e8d6;color:#352723;font:17px/1.6 system-ui,sans-serif}
+main{max-width:735px;padding:clamp(18px,5vw,42px);margin:auto}
+header{border-top:5px solid #65333b;border-bottom:1px solid #b09c84;padding:16px 0 19px}
+.eyebrow{color:#65333b;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:.73rem}
+h1,h2{font-family:Georgia,serif;line-height:1.14}h1{font-size:clamp(34px,7vw,62px);margin:.16em 0 0;letter-spacing:-.015em}
+h2{font-size:clamp(26px,5vw,37px);margin:0 0 .52em}h2:focus{outline:none}h2:focus-visible{outline:3px solid #663b42;outline-offset:6px}
+.marble{float:right;width:52px;height:52px;margin:5px 1px 2px 12px;border-radius:50%;background:radial-gradient(circle at 31% 27%,#fff6c5 0 6%,#d0d8a4 9%,#869c77 22%,#496855 43%,#373c30 70%);box-shadow:0 7px 10px #48352846}
+article{margin:22px 0 0;background:#fff9ee;border:1px solid #c5b297;border-radius:8px;padding:clamp(16px,5vw,32px)}
+p{margin:.75em 0}button{min-height:44px;padding:8px 12px;border-radius:5px;border:1px solid #8b6b68;color:#63323b;background:#fff9ee;text-align:left;font:inherit;cursor:pointer}
+button:hover{background:#f2e3d5}button:focus-visible{outline:3px solid #65333b;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
+#choices{display:grid;gap:8px;margin-top:22px}#choices button{width:100%;color:#fff9ee;background:#65333b;border-color:#65333b}#choices button:hover{background:#49252b}
+#ending{border-left:4px solid #9a723d;padding-left:10px;color:#423113;font-weight:700}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}#count{margin-left:auto;color:#704d46;font-size:.86rem}
+footer{font-size:.85rem;color:#665045;margin:1rem 0}
+</style>
+<main><header><span class="marble" aria-hidden="true"></span><span class="eyebrow">A branching short story</span><h1>Returned Before Winning</h1></header>
+<article aria-labelledby="scene"><h2 id="scene" tabindex="-1"></h2><div id="prose"></div><p id="ending" hidden></p><div id="choices"></div></article>
+<nav aria-label="Story navigation"><button type="button" id="back">Back one scene</button><button type="button" id="reset">Start over</button><span id="count" aria-live="polite"></span></nav>
+<footer>Back revisits your previous choice. Start over keeps your ending count.</footer>
+<noscript>This story reader needs JavaScript.</noscript></main>
+<script type="application/json" id="story">
+{"title":"Returned Before Winning","start":"counter","scenes":{"counter":{"title":"The other queue","text":["On Monday, the competition had a queue for people who wanted to win. On Tuesday, it had a queue for people bringing back the folding chairs. Nell was the only person in the second queue carrying a trophy.","She set the trophy on the counter, upside down. A marble fell out.","“I did not win,” she said. “I was the person who said go.”","Inside the cup, scratched in pencil, were the words FIRST PERSON TO NOTICE."],"choices":[["Ask where she found it","shelf"],["Ask whose marble it is","marble"]]},"shelf":{"title":"The display shelf","text":["The old cup had lived on a high shelf for eleven years. There was a clean ring in the dust where it used to sit, and a trail of smaller clean rings marching toward the edge.","“Every year somebody moves it one step closer,” Nell said. “Everyone thinks someone else is going to take it home.”","You climb onto a chair. Next to the last clean ring, the shelf is chipped all the way through."],"choices":[["Ask about the marble before deciding","marble"],["Offer to put the cup back somewhere safer","cabinet"]]},"marble":{"title":"The unofficial starter","text":["“Mine,” Nell said. “I put it in there so I'd hear when the cup moved again.”","She had been the starter for eleven years. The job came with a paper flag and an instruction not to lean against the starting post, which leaned perfectly well by itself.","“I thought somebody would ask why there was a marble in it. But they kept congratulating me.”"],"choices":[["Find out what Nell actually wants","want"],["Offer to list Nell as the winner","certificate"]]},"want":{"title":"Something to do at the finish","text":["“Not my name,” Nell said. “A job. After I say go, I don't get to do anything until they're all back.”","She rolled the marble across the counter. You caught it an inch from the edge. Nell looked at your hand instead of at the cup.","“That. Could I be in charge of that?”"],"choices":[["Make a new finish-line job","bell"],["Save the cup, but don't give it a job yet","cabinet"]]},"certificate":{"title":"A name on paper","text":["You write NELL on a certificate. She reads it upside down, which is how staff learn to read anything that matters.","“That's a nice N,” she says. She puts the paper in her pocket and leaves the trophy where it is.","After she goes, you find her folding chair by the starting post. Her certificate is underneath the short leg. The chair doesn't rock anymore."],"ending":"A useful certificate"},"cabinet":{"title":"Below eye level","text":["The cup goes in the low cabinet, beside the spare flags. You leave the door open so nobody has to ask for a key.","That afternoon the smallest contestant stops in front of it. She reaches in, not for the trophy, but for the marble.","“I thought I'd lost this,” Nell says when the girl brings it to her. The two of them sit on a step and roll it back and forth until the chairs are all folded."],"ending":"A lower shelf"},"bell":{"title":"The last sound","text":["You tie the cup under the finish-line table and make Nell a little ramp with two rulers. The marble belongs at the top. When the last runner crosses, she lets it go.","The fastest runner gets a time. The slowest runner gets a sound somebody had to wait all afternoon to make.","Next year there are two queues again. A child in the second one is practicing catching a marble before it goes over the edge."],"ending":"A second job"}}}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), story=JSON.parse($('story').textContent);
+const key='returned-before-winning-v1', scene=story.scenes, ends=Object.keys(scene).filter(id=>scene[id].ending);
+let history=[story.start], found=new Set();
+try{
+ const data=JSON.parse(localStorage.getItem(key));
+ if(Array.isArray(data?.history)&&data.history[0]===story.start&&data.history.length<=Object.keys(scene).length&&data.history.every((id,i)=>i===0||scene[data.history[i-1]]?.choices?.some(([,to])=>to===id)))history=data.history;
+ if(Array.isArray(data?.found))found=new Set(data.found.filter(id=>ends.includes(id)));
+}catch(error){}
+function save(){try{localStorage.setItem(key,JSON.stringify({history,found:[...found]}))}catch(error){}}
+function render(moveFocus){
+ const id=history.at(-1), state=scene[id], h=$('scene'), prose=$('prose'), choices=$('choices'), ending=$('ending');
+ h.textContent=state.title;
+ prose.replaceChildren(...state.text.map(text=>{const line=document.createElement('p');line.textContent=text;return line}));
+ choices.replaceChildren();
+ ending.hidden=!state.ending;ending.textContent=state.ending?'Ending: '+state.ending:'';
+ for(const [label,next] of state.choices||[]){
+  const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{history.push(next);render(true)};choices.append(b);
+ }
+ if(state.ending)found.add(id);
+ $('back').disabled=history.length<2;$('reset').disabled=history.length<2;
+ const count=found.size+' of '+ends.length+' endings found';if($('count').textContent!==count)$('count').textContent=count;
+ save();if(moveFocus){h.focus();h.scrollIntoView({block:'nearest'})}
+}
+$('back').onclick=()=>{if(history.length>1){history.pop();render(true)}};
+$('reset').onclick=()=>{history=[story.start];render(true)};
+render(false);
+</script></html>
