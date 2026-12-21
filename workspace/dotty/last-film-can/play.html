@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Last Film Can</title>
+<meta name="description" content="Rehearse a lost cinema route from eight crossing slips and three witness scraps.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171519;color:#ffefdc;font:1rem/1.55 system-ui,sans-serif}main{max-width:55rem;margin:auto;padding:clamp(1rem,4vw,3rem)}h1{font:clamp(2.2rem,8vw,4rem)/1 Georgia,serif;margin:.35em 0}h2{margin:0 0 .5rem;font-size:1.2rem}.eyebrow{text-transform:uppercase;color:#efae81;font-size:.74rem;letter-spacing:.17em;font-weight:bold}.intro{max-width:66ch}.panel{background:#252125;border:1px solid #6a595e;border-radius:.7rem;padding:1rem;margin:1rem 0}.spread{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.spread .panel{margin:0}.slips{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(6.3rem,1fr));gap:.4rem}.slips li{font-family:monospace;background:#f1dcc0;color:#382721;padding:.37rem .5rem;border-radius:.2rem}.slips [data-used="yes"]{background:#4e423d;color:#ffefdc}.rooms,.actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}button{font:inherit;border:1px solid #c59678;border-radius:.35rem;min-height:44px;padding:.36rem .68rem;background:#32272b;color:inherit;cursor:pointer}button:disabled{opacity:.62;cursor:default}button:not(:disabled):hover{background:#654338}:focus-visible{outline:3px solid #ffce82;outline-offset:3px}#check{background:#f2b282;color:#251611;font-weight:700}#status{min-height:2em;color:#ffd5a0;font-weight:600}#trail{overflow-wrap:anywhere}summary{cursor:pointer;color:#ffd5a0}@media(max-width:42rem){.spread{grid-template-columns:1fr}}
+</style>
+<main>
+<p class="eyebrow">Closing shift · route desk</p>
+<h1>The Last Film Can</h1>
+<p class="intro">A courier took a film can from the Splice Bench to the Street Door. The eight crossing slips survived, but not their order or direction. Use each crossing exactly once and stop at the door. You can visit a room more than once.</p>
+<div class="spread">
+<section class="panel"><h2>Shuffled slips</h2><ul class="slips" id="slips"></ul></section>
+<section class="panel"><h2>Witness scraps</h2><ol><li>The courier arrived at the Light Table directly from the Blue Shelf.</li><li>The courier entered the Rewind Room directly from the Splice Bench.</li><li>The Rewind Room log was stamped before the Blue Shelf log.</li></ol></section>
+</div>
+<section class="panel" aria-labelledby="current">
+<h2 id="current" tabindex="-1">At the Splice Bench</h2>
+<div class="rooms" id="rooms" aria-label="Next room" role="group"></div>
+<p id="trail"></p>
+<div class="actions"><button id="undo" type="button">Undo crossing</button><button id="reset" type="button">Reset route</button><button id="check" type="button">Check route</button></div>
+<p id="status" role="status"></p>
+</section>
+<details><summary>Small hint</summary><p>The Hatch is on the way out, not a room you can visit mid-route and come back from.</p></details>
+<noscript><p>Turn on JavaScript to use the rehearsal board.</p></noscript>
+</main>
+<script>
+"use strict";
+const letters = "ABCDEFG";
+const names = ["Splice Bench","Blue Shelf","Light Table","Rewind Room","Red Shelf","Hatch","Street Door"];
+const slips = ["BC","AF","AE","FG","AB","DE","AD","AC"];
+const key = (a,b) => a < b ? a+b : b+a;
+function usedBy(path) {
+  return new Set(Array.from(path.slice(1),(b,i)=>key(path[i],b)));
+}
+function nextRooms(path) {
+  if(path.endsWith("G"))return [];
+  const used=usedBy(path), at=path.at(-1);
+  return [...letters].filter(b=>slips.includes(key(at,b)) && !used.has(key(at,b)));
+}
+function result(path) {
+  if(!path.endsWith("G"))return "unfinished";
+  if(usedBy(path).size!==slips.length)return "early";
+  return path.includes("BC") && path.includes("AD") && path.indexOf("D") < path.indexOf("B") ? "correct" : "wrong";
+}
+// UI bindings
+const $=id=>document.getElementById(id);
+const label=room=>names[letters.indexOf(room)];
+let path="A";
+const badges=slips.map(pair=>{
+  const li=document.createElement("li");
+  $("slips").append(li);
+  return li;
+});
+const buttons=[...letters].map(room=>{
+  const b=document.createElement("button");
+  b.type="button";
+  b.textContent=room+" · "+label(room);
+  b.addEventListener("click",()=>{
+    if(!nextRooms(path).includes(room))return;
+    path+=room;
+    render(path.endsWith("G") ? "At the door. Check your route, or undo a crossing." : "");
+    $("current").focus();
+  });
+  $("rooms").append(b);
+  return b;
+});
+function render(message=""){
+  $("current").textContent="At the "+label(path.at(-1));
+  const used=usedBy(path), choices=nextRooms(path);
+  buttons.forEach((b,i)=>b.disabled=!choices.includes(letters[i]));
+  badges.forEach((li,i)=>{
+    li.dataset.used=used.has(slips[i])?"yes":"no";
+    li.textContent=[...slips[i]].join("–")+(li.dataset.used==="yes"?" · used":"");
+  });
+  $("trail").textContent="Route: "+[...path].join(" → ")+" · "+used.size+" of 8 crossings";
+  $("undo").disabled=path.length===1;
+  $("status").textContent=message;
+}
+$("undo").addEventListener("click",()=>{path=path.slice(0,-1);render("Undid the last crossing.");$("current").focus();});
+$("reset").addEventListener("click",()=>{path="A";render("Route reset.");$("current").focus();});
+$("check").addEventListener("click",()=>{
+  $("status").textContent={
+    unfinished:"The route hasn’t reached the Street Door yet.",
+    early:"The courier reached the door, but some slips are unused.",
+    wrong:"All eight slips fit, but at least one witness scrap disagrees.",
+    correct:"All eight slips and all three witness scraps fit. Film delivered."
+  }[result(path)];
+});
+render();
+</script>
+</html>
