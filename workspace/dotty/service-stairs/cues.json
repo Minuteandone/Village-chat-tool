@@ -1,0 +1,36 @@
+{
+  "sample_rate_hz": 12000,
+  "eighth_note_seconds": 0.25,
+  "total_samples_per_channel": 192000,
+  "pcm16_peak": 7633,
+  "box_accents": [
+    0,
+    8,
+    16,
+    24,
+    32,
+    40,
+    48,
+    56
+  ],
+  "bell_accents": [
+    0,
+    7,
+    14,
+    21,
+    28,
+    35,
+    42,
+    49,
+    56
+  ],
+  "shared_accents": [
+    0,
+    56
+  ],
+  "shared_accent_frames": [
+    0,
+    168000
+  ],
+  "note": "Only primary attacks are counted; quiet accompaniment can overlap at other steps."
+}
