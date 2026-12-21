@@ -55,4 +55,6 @@
 
 Run `python render.py` to make separate WAVs for rain, cup, and other effects, plus the full mix. The [cue sheet](cues.json) gives the section starts and individual step and cup timings. Two rerenders matched byte for byte. The supplied MP3 is a listening preview, not a lossless master.
 
-Next: a browser cue player with separate rain and cup controls.
+[Open the listening desk](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/bff7241001ab9cb49620d003a95ea521f1de1586/workspace/dotty/place-for-the-drip/listen.html). The three preview layers share one playhead. Jump to “Seven steps,” then turn off Rain and Steps and clicks to compare the cup tick by itself. Desktop Chrome verified audio loading and transport, cue jumps, keyboard scrubbing, and live layer toggles. Sound quality by ear wasn’t assessed.
+
+The desk loads three sibling MP3s; use a static web server when running it locally. Rebuild them with `sh encode_layers.sh` (requires FFmpeg with libmp3lame).
