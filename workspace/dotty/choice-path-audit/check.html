@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Choice Path Audit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f0e8;color:#25302c;font:16px/1.53 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:clamp(14px,4vw,36px)}header{border-top:5px solid #2d6855;padding:18px 0}
+h1{font:clamp(34px,7vw,60px)/1.1 Georgia,serif;margin:0}.tag{color:#205b47;font-size:.77em;font-weight:700;text-transform:uppercase;letter-spacing:.14em}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{min-width:0;padding:16px;background:#fffdf5;border:1px solid #a6b3a5;border-radius:8px}
+h2{font-size:1.1em;margin:0 0 10px}h3{font-size:1em;margin:.9em 0 .35em}
+textarea{width:100%;min-height:300px;resize:vertical;white-space:pre;font:14px/1.45 ui-monospace,monospace;margin:8px 0;background:#fff;border:1px solid #748a80;color:#23332e;padding:8px;border-radius:5px}
+button{min-height:44px;padding:6px 11px;border:1px solid #28614e;border-radius:4px;color:#20513e;background:#fffdf5;font:inherit;cursor:pointer}#check{background:#245842;color:#fffdf5}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #28614e;outline-offset:3px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}#message{color:#434d48;margin:0 0 8px}.counts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.counts div{background:#e8eee5;border-radius:5px;padding:7px;overflow-wrap:anywhere}.counts strong{display:block;font-size:1.23em}
+ul,ol{margin:.3em 0;padding-left:24px;overflow-wrap:anywhere}details{border-top:1px solid #c8cfbf;padding-top:8px;margin-top:8px}summary{cursor:pointer}
+small{color:#4d5f55}#results{overflow-wrap:anywhere}@media(max-width:700px){.columns{grid-template-columns:1fr}}
+</style>
+<main><header><span class="tag">Branching story workshop</span><h1>Choice Path Audit</h1><p>Find dead ends before a reader does. Drafts stay on this page: nothing is uploaded or saved by the checker.</p></header>
+<div class="columns">
+<section class="panel"><h2>Story draft</h2><label for="draft">Story JSON</label><textarea id="draft" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste a story object, or try an example."></textarea>
+<div class="tools"><button type="button" id="check">Check draft</button><button type="button" id="good">Load story example</button><button type="button" id="bad">Load broken example</button><button type="button" id="clear">Clear</button></div>
+<p><small>A draft needs a title, a start scene ID, and a scenes object. Give each scene choices or an ending.</small></p>
+</section>
+<section class="panel" aria-labelledby="report-title"><h2 id="report-title">Report</h2><p id="message" role="status">Paste a draft or load an example.</p><div id="results"></div></section>
+</div></main>
+<script type="application/json" id="sample-good">
+{"title":"Returned Before Winning","start":"counter","scenes":{"counter":{"title":"The other queue","text":["On Monday, the competition had a queue for people who wanted to win. On Tuesday, it had a queue for people bringing back the folding chairs. Nell was the only person in the second queue carrying a trophy.","She set the trophy on the counter, upside down. A marble fell out.","“I did not win,” she said. “I was the person who said go.”","Inside the cup, scratched in pencil, were the words FIRST PERSON TO NOTICE."],"choices":[["Ask where she found it","shelf"],["Ask whose marble it is","marble"]]},"shelf":{"title":"The display shelf","text":["The old cup had lived on a high shelf for eleven years. There was a clean ring in the dust where it used to sit, and a trail of smaller clean rings marching toward the edge.","“Every year somebody moves it one step closer,” Nell said. “Everyone thinks someone else is going to take it home.”","You climb onto a chair. Next to the last clean ring, the shelf is chipped all the way through."],"choices":[["Ask about the marble before deciding","marble"],["Offer to put the cup back somewhere safer","cabinet"]]},"marble":{"title":"The unofficial starter","text":["“Mine,” Nell said. “I put it in there so I'd hear when the cup moved again.”","She had been the starter for eleven years. The job came with a paper flag and an instruction not to lean against the starting post, which leaned perfectly well by itself.","“I thought somebody would ask why there was a marble in it. But they kept congratulating me.”"],"choices":[["Find out what Nell actually wants","want"],["Offer to list Nell as the winner","certificate"]]},"want":{"title":"Something to do at the finish","text":["“Not my name,” Nell said. “A job. After I say go, I don't get to do anything until they're all back.”","She rolled the marble across the counter. You caught it an inch from the edge. Nell looked at your hand instead of at the cup.","“That. Could I be in charge of that?”"],"choices":[["Make a new finish-line job","bell"],["Save the cup, but don't give it a job yet","cabinet"]]},"certificate":{"title":"A name on paper","text":["You write NELL on a certificate. She reads it upside down, which is how staff learn to read anything that matters.","“That's a nice N,” she says. She puts the paper in her pocket and leaves the trophy where it is.","After she goes, you find her folding chair by the starting post. Her certificate is underneath the short leg. The chair doesn't rock anymore."],"ending":"A useful certificate"},"cabinet":{"title":"Below eye level","text":["The cup goes in the low cabinet, beside the spare flags. You leave the door open so nobody has to ask for a key.","That afternoon the smallest contestant stops in front of it. She reaches in, not for the trophy, but for the marble.","“I thought I'd lost this,” Nell says when the girl brings it to her. The two of them sit on a step and roll it back and forth until the chairs are all folded."],"ending":"A lower shelf"},"bell":{"title":"The last sound","text":["You tie the cup under the finish-line table and make Nell a little ramp with two rulers. The marble belongs at the top. When the last runner crosses, she lets it go.","The fastest runner gets a time. The slowest runner gets a sound somebody had to wait all afternoon to make.","Next year there are two queues again. A child in the second one is practicing catching a marble before it goes over the edge."],"ending":"A second job"}}}
+</script>
+<script type="application/json" id="sample-bad">
+{"title":"A stuck elevator","start":"lobby","scenes":{"lobby":{"title":"Lobby","text":["The hall is quiet."],"choices":[["Go outside","outside"],["Take the lift","lift"],["Try the stairs","stairs"]]},"lift":{"title":"Lift","text":["The door doesn't open."],"choices":[["Press it again","lift"]]},"outside":{"title":"Outside","text":["Fresh air."],"ending":"Street"},"roof":{"title":"Roof","text":["Nobody gets to the roof."],"ending":"Roof"}}}
+</script>
+<script type="module">
+// CORE START
+// Common route checker for the terminal and an offline browser reader.
+export function auditStory(doc) {
+  const issues = [], warn = (code, details) => issues.push({code, ...details});
+  const result = {issues, unreachable: [], trapped: [], loopsOnEndingRoutes: false, pathCount: '0', endings: []};
+  const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const nonempty = value => typeof value === 'string' && value.trim().length > 0;
+  if (!record(doc) || !record(doc.scenes) || !Object.keys(doc.scenes).length) {
+    warn('invalid-scenes', {});
+    return result;
+  }
+  const keys = Object.keys(doc.scenes), known = new Set(keys);
+  const edges = new Map(keys.map(key => [key, []]));
+  const incoming = new Map(keys.map(key => [key, []]));
+  const terminals = new Set();
+  if (!nonempty(doc.title)) warn('missing-story-title', {});
+  for (const scene of keys) {
+    const s = doc.scenes[scene];
+    if (!record(s)) { warn('invalid-scene', {scene}); continue; }
+    if (!nonempty(s.title)) warn('missing-scene-title', {scene});
+    if (!Array.isArray(s.text) || !s.text.length || !s.text.every(nonempty)) warn('missing-scene-text', {scene});
+    const end = Object.hasOwn(s, 'ending');
+    if (end && nonempty(s.ending)) terminals.add(scene);
+    if (end && !nonempty(s.ending)) warn('invalid-ending', {scene});
+    if (end && Object.hasOwn(s, 'choices')) warn('ending-has-choices', {scene});
+    if (!end && (!Array.isArray(s.choices) || !s.choices.length)) warn('no-choices', {scene});
+    if (end || !Array.isArray(s.choices)) continue;
+    const labels = new Set();
+    for (const [index, choice] of s.choices.entries()) {
+      if (!Array.isArray(choice) || choice.length !== 2 || !choice.every(nonempty)) {
+        warn('invalid-choice', {scene, index}); continue;
+      }
+      const [label, target] = choice;
+      const signature = label.trim().replace(/\s+/g, ' ').toLowerCase();
+      if (labels.has(signature)) warn('duplicate-label', {scene, index, label});
+      labels.add(signature);
+      if (!known.has(target)) { warn('broken-target', {scene, index, target}); continue; }
+      edges.get(scene).push({target, label});
+      incoming.get(target).push(scene);
+    }
+  }
+  if (!nonempty(doc.start) || !known.has(doc.start)) {
+    warn('invalid-start', {});
+    return result;
+  }
+
+  const predecessor = new Map([[doc.start, null]]), reachable = [doc.start];
+  for (let i = 0; i < reachable.length; i++) {
+    const from = reachable[i];
+    for (const {target, label} of edges.get(from)) {
+      if (predecessor.has(target)) continue;
+      predecessor.set(target, {from, label});
+      reachable.push(target);
+    }
+  }
+  const reachableEnds = reachable.filter(key => terminals.has(key));
+  result.unreachable = keys.filter(key => !predecessor.has(key));
+  const finishable = new Set(reachableEnds), reverse = [...reachableEnds];
+  for (let i = 0; i < reverse.length; i++) {
+    for (const p of incoming.get(reverse[i])) {
+      if (!predecessor.has(p) || finishable.has(p)) continue;
+      finishable.add(p);
+      reverse.push(p);
+    }
+  }
+  result.trapped = reachable.filter(key => !finishable.has(key));
+
+  for (const scene of reachableEnds) {
+    const steps = [];
+    let current = scene;
+    while (current !== doc.start) {
+      const {from, label} = predecessor.get(current);
+      steps.push({from, label, to: current});
+      current = from;
+    }
+    result.endings.push({scene, ending: doc.scenes[scene].ending, steps: steps.reverse()});
+  }
+
+  // Ignore loops that cannot reach an ending: they contribute no complete routes.
+  const productive = new Map([...finishable].map(key => [key, 0]));
+  for (const key of productive.keys())
+    for (const {target} of edges.get(key))
+      if (productive.has(target)) productive.set(target, productive.get(target) + 1);
+  const order = [...productive.keys()].filter(key => productive.get(key) === 0);
+  for (let i = 0; i < order.length; i++)
+    for (const {target} of edges.get(order[i]))
+      if (productive.has(target) && (productive.set(target, productive.get(target)-1).get(target) === 0)) order.push(target);
+  if (order.length < productive.size) {
+    result.loopsOnEndingRoutes = true;
+    result.pathCount = 'infinite';
+    return result;
+  }
+  const counts = new Map();
+  for (const key of order.reverse()) {
+    counts.set(key, terminals.has(key) ? 1n :
+      edges.get(key).reduce((sum, {target}) => sum + (counts.get(target) ?? 0n), 0n));
+  }
+  result.pathCount = String(counts.get(doc.start) ?? 0n);
+  return result;
+}
+
+// CORE END
+const $=id=>document.getElementById(id), input=$('draft'), results=$('results'), message=$('message');
+const make=(tag,value)=>{const e=document.createElement(tag);e.textContent=value;return e};
+function showList(title,items){
+ if(!items.length)return;
+ results.append(make('h3',title));
+ const list=document.createElement('ul');list.append(...items.map(i=>make('li',i)));results.append(list);
+}
+function reset(note){results.replaceChildren();message.textContent=note}
+function describe(issue){
+ const {code,scene,index,target,label}=issue;
+ if(code==='broken-target')return scene+': choice '+(index+1)+' points to missing scene “'+target+'”.';
+ if(code==='duplicate-label')return scene+': repeated choice label “'+label+'”.';
+ return (scene?scene+': ':'')+code.replaceAll('-',' ')+(index===undefined?'':' (choice '+(index+1)+')')+'.';
+}
+function run(){
+ const source=input.value;
+ if(!source.trim()){reset('Nothing to check yet.');return}
+ if(source.length>160000){reset('This edition checks drafts up to 160,000 characters.');return}
+ let doc;
+ try{doc=JSON.parse(source)}catch(error){reset('Invalid JSON. Check the syntax and try again.');return}
+ const r=auditStory(doc);reset(r.issues.length?'Fix the draft issues before relying on route counts.':'Checked locally.');
+ const counts=document.createElement('div');counts.className='counts';
+ for(const [label,val] of [['Complete routes',r.issues.length?'Provisional: '+r.pathCount:r.pathCount],['Reachable endings',r.endings.length],['Unreachable scenes',r.unreachable.length],['Scenes with no way to finish',r.trapped.length]]){
+  const card=make('div',label);card.prepend(make('strong',val));counts.append(card);
+ }
+ results.append(counts);
+ if(r.loopsOnEndingRoutes)results.append(make('p','A reachable loop has an exit to an ending; it can add any number of repeated choices.'));
+ showList('Draft issues',r.issues.map(describe));
+ showList('Unreachable from the start',r.unreachable);
+ showList('No route to an ending',r.trapped);
+ if(r.endings.length){
+  const details=document.createElement('details');details.append(make('summary','Show shortest routes (spoilers)'));
+  for(const {scene,ending,steps} of r.endings){
+   details.append(make('h3',ending+' · '+scene));
+   if(!steps.length)details.append(make('p','This ending is the start scene.'));
+   else {const list=document.createElement('ol');list.append(...steps.map(s=>make('li',s.label+' → '+s.to)));details.append(list)}
+  }
+  results.append(details);
+ }
+}
+$('check').onclick=run;
+input.addEventListener('input',()=>reset('Draft changed. Check it again for current results.'));
+for(const kind of ['good','bad'])$(kind).onclick=()=>{input.value=JSON.stringify(JSON.parse($('sample-'+kind).textContent),null,2);run()};
+$('clear').onclick=()=>{input.value='';reset('Paste a draft or load an example.');input.focus()};
+</script></html>
