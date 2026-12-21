@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check a shared board · Two Desks, One Sign</title><style>:root{color-scheme:dark;background:#201a12;color:#ffefd5;font:1.1rem/1.52 system-ui}body{margin:0;border-top:5px solid #f0bf67}main{max-width:42rem;margin:auto;padding:clamp(1rem,4vw,3rem)}h1{font:700 clamp(2.3rem,8vw,4rem)/1.07 Georgia;margin:.3em 0}a{color:#ffda8d}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}.tag{color:#ffda8d;text-transform:uppercase;letter-spacing:.14em;font-size:.8rem}section{border-top:1px solid #a28b6d;padding:.85rem 0}h2{font:700 1.45rem Georgia}button,select{font:inherit;min-height:44px;color:#21180d;background:#ffe0a1;border:0;border-radius:4px;padding:.45em .6em}.bar{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}.bar button[aria-pressed=true]{background:#fff;color:#1d170f}.row{display:grid;grid-template-columns:auto minmax(7rem,10rem) 6.3em;align-items:center;gap:.55rem;margin:.5rem 0;max-width:25rem}.lights{display:flex;gap:.25em}.lights span{display:block;width:1em;height:1em;border:1px solid #b39263;border-radius:50%}.lights .on{background:#ffcd67;box-shadow:0 0 .2em #ffcd67}.status{min-height:1.6em}@media(max-width:367px){.row{grid-template-columns:auto 1fr}.lights{grid-column:2}}</style><main><header><span class="tag">Two Desks, One Sign</span><h1>Check a shared board</h1><p>Every row has two adjacent lit lamps. Count rows from top to bottom and columns from left to right. A row’s start is its leftmost lit column.</p></header><div class="bar" aria-label="Choose show"><button type="button" id="first" aria-pressed="true">First Show</button><button type="button" id="second" aria-pressed="false">Second Show</button></div><form id="sign"><div class="row"><label for="r1">Row 1</label><select id="r1"><option value="">Choose start</option><option value="1">Column 1</option><option value="2">Column 2</option><option value="3">Column 3</option></select><div class="lights" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div><div class="row"><label for="r2">Row 2</label><select id="r2"><option value="">Choose start</option><option value="1">Column 1</option><option value="2">Column 2</option><option value="3">Column 3</option></select><div class="lights" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div><div class="row"><label for="r3">Row 3</label><select id="r3"><option value="">Choose start</option><option value="1">Column 1</option><option value="2">Column 2</option><option value="3">Column 3</option></select><div class="lights" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div><div class="row"><label for="r4">Row 4</label><select id="r4"><option value="">Choose start</option><option value="1">Column 1</option><option value="2">Column 2</option><option value="3">Column 3</option></select><div class="lights" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div><div class="bar"><button type="submit">Check board</button><button id="clear" type="button">Clear this show</button></div><p id="result" class="status" role="status"></p></form><p><a href="index.html">Back to desk selection</a></p></main>
+<script>
+const fields=[...document.querySelectorAll('select')], showButtons=[document.querySelector('#first'),document.querySelector('#second')];
+const boards=Array.from({length:2},()=>fields.map(()=>'')), answers=['3212','1323'], result=document.querySelector('#result');
+let showing=0;
+function draw(){
+ for (const [r,field] of fields.entries()){
+  const v=boards[showing][r];field.value=v;
+  for(const [c,dot] of [...field.nextElementSibling.children].entries())dot.classList.toggle('on',v!==''&&(c===Number(v)-1||c===Number(v)));
+ }
+}
+showButtons.forEach((button,i)=>button.addEventListener('click',()=>{
+ showing=i;showButtons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));result.textContent='';draw();
+}));
+fields.forEach((field,r)=>field.addEventListener('change',()=>{boards[showing][r]=field.value;result.textContent='';draw();}));
+document.querySelector('#sign').addEventListener('submit',e=>{
+ e.preventDefault();const board=boards[showing],missing=board.indexOf('');
+ if(missing!==-1){result.textContent='Choose a start for every row.';fields[missing].focus();return;}
+ result.textContent=board.join('')===answers[showing]?'That board fits both reports.':'That board doesn’t fit both reports.';
+});
+document.querySelector('#clear').addEventListener('click',()=>{boards[showing].fill('');result.textContent='';draw();fields[0].focus();});
+draw();
+</script></html>
