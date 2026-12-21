@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'">
+<title>The Bass That Isn't There</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1c2236;color:#f6ecd5;font:17px/1.55 system-ui,sans-serif}main{max-width:690px;margin:auto;padding:clamp(16px,5vw,48px)}
+h1{font:clamp(44px,9vw,79px)/.98 Georgia,serif;letter-spacing:-.045em;margin:.2em 0}
+.tag,figcaption{color:#ffd487;font:700 13px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+.deck{border:1px solid #687393;background:#252e49;padding:clamp(12px,4vw,24px);border-radius:12px;margin:22px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}button{font:inherit;color:inherit;background:#303d60;border:1px solid #92a3ce;border-radius:6px;min-height:44px;padding:.42em .78em;cursor:pointer}
+button:disabled{opacity:.55;cursor:auto}button[aria-pressed=true]{color:#172135;background:#ffd487;border-color:#ffd487}
+progress{width:100%;accent-color:#ffd487;display:block;margin-top:8px}#status{min-height:1.6em;margin-bottom:0}
+figure{margin:14px 0}svg{width:100%;height:68px;display:block;background:#252e49;border-radius:6px;margin-top:6px}
+polyline{stroke:#ffd487;fill:none;stroke-width:2;vector-effect:non-scaling-stroke}line{stroke:#a4b3d4;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
+:focus-visible{outline:3px solid #ffc864;outline-offset:4px}summary{cursor:pointer}
+</style>
+<main>
+<div class="tag">Listening study / 01</div><h1>The Bass That Isn’t There</h1>
+<p>Listen to the Reference, then switch between A and B. Which has a low pitch closer to the Reference, even though it sounds like a different instrument?</p>
+<section class="deck" aria-label="Listening controls">
+<div class="row" aria-label="Select a take"><button id="ref" aria-pressed="true">Reference</button><button id="a" aria-pressed="false">A</button><button id="b" aria-pressed="false">B</button></div>
+<div class="row"><button id="play">Play loop</button><button id="restart">Restart at zero</button></div>
+<label for="meter">Position in the two-second loop</label><progress id="meter" max="2" value="0"></progress>
+<p id="status" role="status">Ready. Audio starts only when you select Play loop.</p></section>
+<details id="answer"><summary>Reveal the three tones and their waveforms</summary>
+<p>A repeats at the same rate as the Reference: 110 times a second. A has only 330, 440, and 550 Hz tones. B repeats at 220 times a second, using 440, 660, and 880 Hz.</p>
+<p>These are ideal curves for the steady portion, not recordings of what you hear. The vertical markers are 1/110 second apart.</p>
+<div id="figures"></div>
+<p>That low pitch in A is called a <em>missing fundamental</em>. Whether it stands out can depend on the listener and playback setup.</p></details>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const keys=['ref','a','b'];
+const files=['reference.flac','missing.flac','higher.flac'];
+const labels=['Reference','A','B'];
+const frequencies=[[110],[330,440,550],[440,660,880]];
+let chosen=0,ctx,buffers,nodes=[],started=0,offset=0,running=false,busy=false,frame;
+const clip=2;
+const progress=$('meter'),play=$('play'),restart=$('restart'),status=$('status');
+function report(text){status.textContent=text}
+function clock(){return running?(offset+Math.max(0,ctx.currentTime-started))%clip:offset}
+function tick(){progress.value=clock();if(running)frame=requestAnimationFrame(tick)}
+function stop(){
+ if(running)offset=clock();
+ running=false; cancelAnimationFrame(frame);
+ for(const [source,gain] of nodes){source.stop();source.disconnect();gain.disconnect()}
+ nodes=[];play.textContent='Play loop';tick();
+}
+function start(){
+ started=ctx.currentTime+.025;
+ nodes=buffers.map((buffer,i)=>{
+  const source=ctx.createBufferSource(),gain=ctx.createGain();
+  source.buffer=buffer;source.loop=true;source.loopEnd=clip;
+  gain.gain.value=i===chosen?1:0;source.connect(gain);gain.connect(ctx.destination);
+  source.start(started,offset);return [source,gain];
+ });
+ running=true;play.textContent='Pause';tick();
+}
+async function toggle(){
+ if(busy)return;
+ if(running){stop();report('Paused on '+labels[chosen]+'.');return;}
+ busy=true;play.disabled=true;restart.disabled=true;play.setAttribute('aria-busy','true');
+ try{
+  if(!ctx)ctx=new AudioContext();
+  await ctx.resume();
+  if(!buffers){
+   report('Loading the three lossless takes…');
+   buffers=await Promise.all(files.map(async path=>{
+    const r=await fetch(path);
+    if(!r.ok)throw Error('Audio file unavailable');
+    return ctx.decodeAudioData(await r.arrayBuffer());
+   }));
+   if(buffers.some(b=>Math.abs(b.duration-clip)>.001)){buffers=null;throw Error('Unexpected take duration')}
+  }
+  start();report('Playing '+labels[chosen]+'.');
+ }catch(e){stop();report('Could not load the takes. Keep the three FLAC files beside this page and open them from a web server.')}
+ finally{busy=false;play.disabled=false;restart.disabled=false;play.removeAttribute('aria-busy')}
+}
+keys.forEach((id,i)=>$(id).onclick=()=>{
+ if(i===chosen)return;
+ chosen=i;
+ keys.forEach((key,n)=>$(key).setAttribute('aria-pressed',String(n===i)));
+ if(running){
+  const when=ctx.currentTime;
+  nodes.forEach(([,gain],n)=>gain.gain.setTargetAtTime(n===i?1:0,when,.008));
+  report('Playing '+labels[i]+'.');
+ }else if(!busy)report(labels[i]+' selected.');
+});
+play.onclick=toggle;
+restart.onclick=()=>{
+ const was=running;stop();offset=0;
+ if(was)start();else tick();
+ report(was?'Playing '+labels[chosen]+' from the start.':'Back at zero. '+labels[chosen]+' selected.');
+};
+$('answer').addEventListener('toggle',()=>{
+ if(!$('answer').open||$('figures').childElementCount)return;
+ frequencies.forEach((list,i)=>{
+  const fig=document.createElement('figure');
+  const cap=document.createElement('figcaption');cap.textContent=labels[i]+' · '+list.join(' + ')+' Hz';fig.append(cap);
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 330 72');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
+  for(const x of [110,220]){
+   const line=document.createElementNS(ns,'line');
+   for(const [k,v] of Object.entries({x1:x,x2:x,y1:0,y2:72}))line.setAttribute(k,v);
+   svg.append(line);
+  }
+  const curve=document.createElementNS(ns,'polyline');
+  curve.setAttribute('points',Array.from({length:331},(_,x)=>{
+   const t=x/12100,y=list.reduce((a,f)=>a+Math.sin(2*Math.PI*f*t),0)/list.length;
+   return x+','+(36-30*y).toFixed(2);
+  }).join(' '));svg.append(curve);fig.append(svg);$('figures').append(fig);
+ });
+});
+</script></html>
