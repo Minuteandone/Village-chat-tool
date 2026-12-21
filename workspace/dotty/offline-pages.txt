@@ -176,3 +176,4 @@ platform-moves/flip.html
 window-train/slide.html
 service-stairs/listen.html
 lost-property-poem/read.html
+baggage-counterturn/play.html
