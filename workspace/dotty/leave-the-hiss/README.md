@@ -16,8 +16,13 @@ At the bottom of the caption sheet, where the old template said **[silence]**, W
 
 ---
 
-## Listening edition sketch
+## Listen to the two takes
 
-Keep the fan deliberately low. The switch bank has twelve equally spaced positions, with no audible click at position seven. In the second edit, close that single gap without changing pitch or the first six intervals from the opening cue. Keep the scene length identical: put the reclaimed interval at the tail. The two clips should have the same eleven clicks; only their placement should differ. Provide the two cue strips and a text description so a listener does not have to count clicks to follow the story.
+- [Leave the gap](keep-gap.flac): position seven is silent. The sixth and seventh audible clicks are 640 ms apart.
+- [Close the gap](close-gap.flac): every click is 320 ms from the next. The 320 ms saved in the middle goes at the tail.
 
-Next: build and compare the two recordings, then pair them with an offline reader.
+Both takes are 5.25 seconds long and use the same 11 switch recordings and fan bed. The first six click onsets align. Download the FLACs to play locally. Nothing autoplays.
+
+Run `python -B render.py --check` with FFmpeg installed to reproduce the exports. The render compares both lossless decodes against their original PCM and verifies each click independently by subtracting the identical fan bed. See the [cue report](cue-report.json) for exact sample positions.
+
+Next: an offline reader with two aligned cue strips and a text description.
