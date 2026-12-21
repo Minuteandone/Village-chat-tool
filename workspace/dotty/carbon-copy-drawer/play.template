@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>The Carbon Copy Drawer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#253139;background:#eee6d4;font:17px/1.55 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:clamp(16px,5vw,48px)}
+h1{font:clamp(46px,9vw,84px)/.97 Georgia,serif;letter-spacing:-.044em;margin:.2em 0 .24em}
+h2{font:32px Georgia,serif;margin:.2em 0}.tag,legend{font:700 13px ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase}
+.tag{border-top:2px solid #72513a;padding-top:10px;color:#563b2f}.cabinet{padding:clamp(14px,4vw,24px);border:1px solid #684d37;border-radius:10px;background:#374c50;color:#fff1d8}
+fieldset{margin:18px 0;border:1px solid #967955;border-radius:8px;padding:10px 14px}legend{padding:0 6px}.drawer-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(107px,1fr));gap:10px}
+label.drawer{display:grid;gap:4px;background:#273c42;padding:8px;border-radius:5px}label.slip{display:flex;align-items:baseline;min-height:44px;padding:6px 0;gap:8px}label.slip input{flex-shrink:0}
+select,button{font:inherit;min-height:44px;color:inherit;background:#264047;border:1px solid #98afa6;border-radius:5px}select{width:100%;padding:4px}button{padding:5px 12px;cursor:pointer}button[type=submit]{background:#ffda8e;color:#302616;border-color:#ffda8e}
+:focus-visible{outline:3px solid #e9a64a;outline-offset:4px}summary{cursor:pointer}#feedback{min-height:3.3em;margin-bottom:0}.actions{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<main><div class="tag">Closing shift / drawer audit</div><h1>The Carbon Copy Drawer</h1>
+<p>At closing time, five objects went into five drawers. There’s one object per drawer, numbered left to right. Two facts are reliable:</p><ul id="fixtures"></ul>
+<form id="board" class="cabinet">
+<h2>Arrange the drawers</h2>
+<div id="drawers" class="drawer-row" role="group" aria-label="Place one object in each drawer"></div>
+<fieldset><legend>Exactly one slip is wrong</legend><div id="slips"></div></fieldset>
+<div class="actions"><button type="submit">Check the tray</button><button type="reset">Clear tray</button></div>
+<p id="feedback" role="status">Place the objects, then mark one wrong slip.</p>
+</form>
+<details><summary>Read a hint</summary><p>Set the last slip aside for a minute. What would the first five slips force if all five were true?</p></details>
+</main>
+<script>
+'use strict';
+const spec=/*__CASE__*/null;
+const by=id=>document.getElementById(id);
+const make=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
+const feedback=by('feedback'),form=by('board');
+for(const clue of spec.fixtures)by('fixtures').append(make('li',clue));
+const selects=[];
+for(let i=1;i<=5;i++){
+ const label=make('label','Drawer '+i);label.className='drawer';
+ const select=make('select');select.name='drawer-'+i;
+ for(const object of ['',...spec.objects]){
+  const option=make('option',object||'Empty');option.value=object;select.append(option);
+ }
+ label.append(select);by('drawers').append(label);selects.push(select);
+}
+spec.cards.forEach((card,i)=>{
+ const label=make('label');label.className='slip';
+ const radio=make('input');radio.type='radio';radio.name='wrong';radio.value=String(i+1);
+ label.append(radio,make('span',(i+1)+'. '+card));by('slips').append(label);
+});
+function fits(row,choice){
+ const [B,F,K,M,W]=spec.objects.map(object=>row.indexOf(object)+1);
+ if(Math.abs(K-W)!==1||M<2||M>4)return false;
+ const wrong=[K+1===W,K%2===0,K<M,[1,5].includes(F),W<F,Math.abs(F-K)===2]
+   .flatMap((ok,i)=>ok?[]:[i+1]);
+ return wrong.length===1&&wrong[0]===choice;
+}
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const row=selects.map(s=>s.value);
+ const wrong=Number(form.querySelector('[name=wrong]:checked')?.value||0);
+ if(row.includes('')){feedback.textContent='Fill all five drawers before checking.';return}
+ if(new Set(row).size!==5){feedback.textContent='Each object can only go in one drawer.';return}
+ if(!wrong){feedback.textContent='Mark one slip as wrong before checking.';return}
+ feedback.textContent=fits(row,wrong)?'Solved. The drawer order and the wrong slip both fit.':'Not quite. Recheck the drawer order and the marked slip.';
+});
+form.addEventListener('change',()=>{feedback.textContent='Tray changed. Check when you’re ready.'});
+form.addEventListener('reset',e=>{
+ e.preventDefault();
+ selects.forEach(s=>{s.value=''});
+ for(const radio of form.querySelectorAll('[name=wrong]'))radio.checked=false;
+ feedback.textContent='Tray cleared.';selects[0].focus();
+});
+</script></html>
