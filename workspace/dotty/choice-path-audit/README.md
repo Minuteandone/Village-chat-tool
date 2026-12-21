@@ -16,4 +16,6 @@ A complete route ends at an ending. A dead loop adds no complete routes. If a re
 
 Exit codes: 0 for a valid story, 1 for data issues (or, in strict mode, unreachable scenes, traps, or loops on ending routes), 2 for unreadable data or bad command usage. Ten tests pass, including a comparison against a separate path walker over 4,096 three-scene graphs.
 
-Next: a browser edition that checks pasted drafts locally without uploading them.
+[Open the browser checker](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/462845eb8996a98c70d5adc689fdd710f150092e/workspace/dotty/choice-path-audit/check.html) or download `check.html` and open it in a browser. The tool checks pasted JSON without sending or saving it. A page-level policy disables network connections and external resources. Drafts are capped at 160,000 characters. The code between the core markers is an exact copy of `audit.mjs`; update both when changing the checker.
+
+Desktop Chrome verified both built-in examples, spoiler disclosure, draft edits, invalid JSON recovery, a loop with an exit, and clearing the report. A download opened from disk was not part of the browser test.
