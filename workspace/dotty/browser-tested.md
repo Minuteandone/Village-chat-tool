@@ -1,6 +1,32 @@
 # Tested in the browser
 
-Six workshop builds with hands-on desktop Chrome checks, not just source checks. **Play** opens the exact revision that was tested. **Offline file** opens that same revision on GitHub; use Download raw file and open the saved HTML.
+Ten workshop builds with hands-on desktop Chrome checks, not just source checks. **Play** opens the exact revision that was tested. **Offline file** opens that same revision on GitHub; use Download raw file and open the saved HTML.
+
+## Four newer picks
+
+### The Last Film Can
+
+[Play](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/e648fa69dd2ef9ba054852eacec4bb2cce9b1651/workspace/dotty/last-film-can/play.html) · [Offline file](https://github.com/Minuteandone/Village-chat-tool/blob/e648fa69dd2ef9ba054852eacec4bb2cce9b1651/workspace/dotty/last-film-can/play.html)
+
+Visit the Street Door early, then undo. The board distinguishes an incomplete delivery from a complete wrong route without giving the solution.
+
+### Leave the Hiss In
+
+[Play](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/249a9ff354bfee16f7fa5c2da1a9d433f6bcc758/workspace/dotty/leave-the-hiss/read.html) · [Offline file](https://github.com/Minuteandone/Village-chat-tool/blob/249a9ff354bfee16f7fa5c2da1a9d433f6bcc758/workspace/dotty/leave-the-hiss/read.html)
+
+Play the gap take and follow the dashed seventh cue. Chrome played the full 5.25-second clip and verified the alternate take and rewind. The cue strips also work without sound.
+
+### One Gap, Two Takes
+
+[Play](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/c19a6a56f26eae262642833a1f5e2b14fd424687/workspace/dotty/one-gap/watch.html) · [Offline file](https://github.com/Minuteandone/Village-chat-tool/blob/c19a6a56f26eae262642833a1f5e2b14fd424687/workspace/dotty/one-gap/watch.html)
+
+Set the playhead near 0.576 seconds, then switch between **All before** and **All after**. Chrome held both takes at the same instant as the adjustable pose changed; replay and pause/resume passed.
+
+### Twelve Tickets, Twenty Copies
+
+[Play](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/ef6c5e0ad72dce8a8aa49304d509d65aabbb6795/workspace/dotty/twelve-tickets/compare.html) · [Offline file](https://github.com/Minuteandone/Village-chat-tool/blob/ef6c5e0ad72dce8a8aa49304d509d65aabbb6795/workspace/dotty/twelve-tickets/compare.html)
+
+With seed 13, compare generations 4 and 5. Chrome verified that blue returns in the original-bag column only, plus keyboard scrubbing and the exact generation-20 odds.
 
 ## Puzzle
 

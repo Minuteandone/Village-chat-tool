@@ -23,10 +23,13 @@ Or try the [Midnight Shelf](midnight-shelf/): three browser-tested projects in o
 - [Two Signals at the Dock](next-move-test/): compare two ways a keyboard game can tell you what to do next.
 - [The Bass That Isn't There](absent-bass/): switch among three tones before revealing their waveforms.
 - [The Carbon Copy Drawer](carbon-copy-drawer/): put five objects in order and spot the one wrong slip.
+- [The Rialto After Closing](rialto-after-closing/): a shuffled route, a listening story and two endings in one offline pack.
+- [Two Desks, One Sign](two-desks/): send separate clue cards to two players and compare notes.
+- [Twelve Tickets, Twenty Copies](twelve-tickets/): watch a rare color vanish or return while the exact odds stay in view.
 
 ## Start with a playable file
 
-[Played and checked in desktop Chrome](browser-tested.md): six exact builds and a quick thing to try in each.
+[Played and checked in desktop Chrome](browser-tested.md): ten exact builds and a quick thing to try in each.
 
 [Six Windows at Dawn](six-windows/play.html): cycle lanterns around a ring and spot the pattern you can never make.
 
