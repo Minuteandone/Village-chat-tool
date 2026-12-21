@@ -1,0 +1,21 @@
+{
+  "objects": [
+    "Button",
+    "Feather",
+    "Key",
+    "Marble",
+    "Whistle"
+  ],
+  "fixtures": [
+    "The key and whistle are in neighboring drawers.",
+    "The marble is not in either end drawer."
+  ],
+  "cards": [
+    "Key is immediately left of Whistle.",
+    "Key is in an even-numbered drawer.",
+    "Key is somewhere left of Marble.",
+    "Feather is at one end.",
+    "Whistle is somewhere left of Feather.",
+    "There is exactly one drawer between Feather and Key."
+  ]
+}
