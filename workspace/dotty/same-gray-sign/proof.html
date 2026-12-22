@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Same Gray, Different Sign</title>
+<style>
+:root{color-scheme:light;--paper:#f5efe4;--ink:#1c2630;--line:#8c8a81;--card:#fffcf5}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.53 system-ui,sans-serif}main{width:min(100%,56rem);padding:clamp(.9rem,4vw,2.5rem);margin:auto}header{border-top:.3rem solid #1c2630;padding-top:1rem}h1{font:clamp(2.7rem,8.6vw,5.4rem)/.96 Georgia,serif;letter-spacing:-.045em;margin:.28em 0 .25em}h2,.micro{color:#29455a;font-size:.82rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase}h2{margin:.2rem 0 .6rem}p{margin:.4rem 0 1.15rem}.deck{font-size:1.1rem;max-width:35rem}.plates,.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.card{background:var(--card);border:1px solid var(--line);padding:clamp(.55rem,2.5vw,1rem);border-radius:.32rem;min-width:0}.stage{display:block;width:100%;aspect-ratio:15 / 9;cursor:crosshair;touch-action:manipulation;border:1px solid var(--line)}.stage rect:not(.focus){shape-rendering:crispEdges}.ruler{margin:1.5rem 0 1rem;border-block:1px solid var(--line);padding:1rem 0}.row{display:flex;flex-wrap:wrap;gap:.48rem;align-items:center}button{font:inherit;cursor:pointer;min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:.25rem;padding:.4rem .7rem}button:hover{background:#e8f5f4}button:focus-visible,input:focus-visible{outline:3px solid #175178;outline-offset:3px}input[type=range]{width:100%;height:2.2rem;accent-color:#225777;display:block;margin:.35rem 0}.axes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-block:.65rem}.readout div{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.chip{width:1.2rem;height:1.2rem;display:inline-block;border:1px solid #2a3a46}.detail{margin-top:.9rem;color:#304658}.method{font-size:.89rem;max-width:45rem;margin-top:1.2rem}output,code{font-variant-numeric:tabular-nums}.focus{pointer-events:none;stroke-width:.12;fill:none}.focus2{stroke-dasharray:.18 .18}
+</style>
+<main><header><div class="micro">Station sign · Printer proof</div><h1>Same Gray,<br>Different Sign</h1><p class="deck">Two inks, one gray. See what changes when the printer loses its color.</p></header>
+<div class="plates">
+ <section class="card"><h2>Color alone</h2><svg class="stage" id="plain" viewBox="0 0 15 9" role="img" aria-label="Color-only arrow"></svg></section>
+ <section class="card"><h2>With outline</h2><svg class="stage" id="marked" viewBox="0 0 15 9" role="img" aria-label="Outlined arrow"></svg></section>
+</div>
+<div class="ruler"><label for="desat">Convert to gray: <output id="pct" for="desat">0%</output></label><input type="range" id="desat" min="0" max="100" value="0" step="1">
+<div class="row"><button id="zero">Full color</button><button id="hundred">Gray proof</button><button id="marker" aria-pressed="true">Pixel marker</button></div>
+<p class="detail" id="colors"></p></div>
+<section class="card"><h2>Inspect the same pocket on both signs</h2><p>Tap a sign, move the column and row controls, or use a sample.</p>
+<div class="row"><button id="arrow">Arrow fill</button><button id="field">Field</button><button id="edge">Outline edge</button></div>
+<div class="axes"><label for="x">Column <output id="cx"></output><input id="x" type="range" min="1" max="15" value="7"></label><label for="y">Row <output id="cy"></output><input id="y" type="range" min="1" max="9" value="5"></label></div>
+<div class="readout" id="sample" role="status"><div><span class="chip" id="chip1"></span><span>Plain <code id="read1"></code></span></div><div><span class="chip" id="chip2"></span><span>Outlined <code id="read2"></code></span></div></div>
+</section>
+<p class="method">The endpoint computes linear-light luminance and rounds it to one sRGB gray byte. The slider blends from the original RGB to that endpoint. This is one grayscale conversion, not a printer or color-vision simulation.</p>
+</main>
+<script>
+// Same Gray, Different Sign: deterministic pixel plates.
+const field=[218,117,40], ink=[22,160,158], edge=[23,30,40];
+const arrow=[
+ "...............",
+ ".........#.....",
+ ".........##....",
+ "..##########...",
+ "..###########..",
+ "..##########...",
+ ".........##....",
+ ".........#.....",
+ "..............."
+];
+const h=arrow.length,w=arrow[0].length;
+function y(rgb){
+ const linear=x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4};
+ return rgb.reduce((s,c,i)=>s+[.2126,.7152,.0722][i]*linear(c),0);
+}
+function gray(rgb){
+ const n=y(rgb), k=Math.round(255*(n<=.0031308?12.92*n:1.055*n**(1/2.4)-.055));
+ return [k,k,k];
+}
+function plate({marked=false,mono=false}={}){
+ const isInk=(x,y)=>arrow[y]?.[x]==="#";
+ return arrow.map((r,y)=>Array.from(r,(c,x)=>{
+   const stroke=marked&&c==="."&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>isInk(x+dx,y+dy));
+   const rgb=stroke?edge:c==="#"?ink:field;
+   return mono?gray(rgb):rgb;
+ }));
+}
+
+const Q=id=>document.getElementById(id), ns="http://www.w3.org/2000/svg";
+const orig=[plate(),plate({marked:true})], mono=[plate({mono:true}),plate({marked:true,mono:true})];
+const hex=rgb=>"#"+rgb.map(c=>c.toString(16).padStart(2,"0")).join("");
+const rect=(x,y,v)=>{const e=document.createElementNS(ns,"rect");for(const [k,n] of Object.entries({x,y,width:1,height:1,...v}))e.setAttribute(k,n);return e};
+let px=6,py=4,show=true;
+const handles=["plain","marked"].map(id=>{
+ const el=Q(id), cells=arrow.map((row,y)=>[...row].map((_,x)=>{const r=rect(x,y,{});el.append(r);return r}));
+ const a=rect(px,py,{class:"focus",stroke:"#202934"}), b=rect(px,py,{class:"focus focus2",stroke:"#fff"});
+ el.append(a,b);el.addEventListener("click",e=>{const r=el.getBoundingClientRect();
+ const x=Math.floor((e.clientX-r.left-1)*15/(r.width-2)),y=Math.floor((e.clientY-r.top-1)*9/(r.height-2));
+ sample(Math.max(0,Math.min(14,x)),Math.max(0,Math.min(8,y)))});
+ return {el,cells,a,b};
+});
+function sample(x,y){px=x;py=y;paint()}
+function paint(){
+ const amt=Number(Q("desat").value);Q("pct").textContent=amt+"%";
+ Q("x").value=Q("cx").textContent=px+1;Q("y").value=Q("cy").textContent=py+1;Q("marker").setAttribute("aria-pressed",String(show));
+ const counts=handles.map(({el,cells,a,b},i)=>{
+  const palette=new Set();
+  cells.forEach((row,y)=>row.forEach((r,x)=>{
+   const c=hex(orig[i][y][x].map((k,j)=>Math.round((k*(100-amt)+mono[i][y][x][j]*amt)/100)));
+   r.setAttribute("fill",c);palette.add(c);
+   if(x===px&&y===py){Q("read"+(i+1)).textContent=c;Q("chip"+(i+1)).style.backgroundColor=c}
+  }));
+  [a,b].forEach(r=>{r.setAttribute("x",px);r.setAttribute("y",py);r.style.display=show?"":"none"});
+  el.setAttribute("aria-label",(!i?"Color-only sign":"Outlined sign")+", "+palette.size+" pixel "+(palette.size===1?"color":"colors"));
+  return palette.size;
+ });
+ Q("colors").textContent="Pixel colors: "+counts[0]+" plain · "+counts[1]+" outlined. "+(amt===100?"The plain plate has no arrow contrast.":"");
+}
+Q("desat").oninput=paint;
+[["zero",0],["hundred",100]].forEach(([id,n])=>Q(id).onclick=()=>{Q("desat").value=n;paint()});
+Q("marker").onclick=()=>{show=!show;paint()};
+["x","y"].forEach(id=>Q(id).oninput=()=>sample(Number(Q("x").value)-1,Number(Q("y").value)-1));
+[["arrow",6,4],["field",0,0],["edge",6,2]].forEach(([id,x,y])=>Q(id).onclick=()=>sample(x,y));
+paint();
+</script></html>
