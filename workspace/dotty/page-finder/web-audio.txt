@@ -15,3 +15,4 @@ tap-ladder/listen.html
 three-knocks/listen.html
 two-chairs/listen.html
 two-rings-echo/desk.html
+from-the-stairs/read.html

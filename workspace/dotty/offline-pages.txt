@@ -185,3 +185,9 @@ borrowed-tide/tide.html
 next-move-test/dock.html
 absent-bass/listen.html
 carbon-copy-drawer/play.html
+last-film-can/play.html
+leave-the-hiss/read.html
+seat-k12/read.html
+vacancy-press/play.html
+from-the-stairs/read.html
+twelve-tickets/compare.html
