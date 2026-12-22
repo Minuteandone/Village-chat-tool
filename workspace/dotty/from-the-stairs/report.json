@@ -1,0 +1,24 @@
+{
+  "rateHz": 16000,
+  "framesPerTake": 96000,
+  "seconds": 6,
+  "sourceEvents": 20,
+  "peakDbfs": {
+    "stairs": -5.7,
+    "hall": -4.2
+  },
+  "isolatedCues": {
+    "chair": {
+      "sec": 3.14,
+      "hallMinusStairsDb": -36.5
+    },
+    "last": {
+      "sec": 4.24,
+      "hallMinusStairsDb": 41.4
+    },
+    "latch": {
+      "sec": 5.24,
+      "hallMinusStairsDb": -13.7
+    }
+  }
+}
