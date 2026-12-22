@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spring Clock</title>
+<style>
+:root{color-scheme:dark;--paper:#151a24;--panel:#232a38;--ink:#faf1df;--muted:#d8cdbb;--line:#687386;--exact:#aaccff;--small:#8ee3bf;--big:#ffae8a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.53 system-ui,sans-serif}main{width:min(100%,50rem);padding:clamp(.85rem,4vw,2.5rem);margin:auto}header{border-top:.3rem solid var(--small);padding-top:.9rem}h1{font:clamp(3rem,9vw,6.2rem)/.96 Georgia,serif;letter-spacing:-.055em;margin:.24em 0 .16em}p{margin:.4rem 0 1rem}.micro,h2{color:var(--small);font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;font-weight:750}h2{margin:.12rem 0 .6rem}.muted{color:var(--muted)}button,input{font:inherit}button{border:1px solid #9babbf;border-radius:.3rem;min-height:44px;padding:.45rem .65rem;background:#303b4e;color:var(--ink);cursor:pointer}button[aria-disabled=true]{opacity:.64;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #9feefa;outline-offset:3px}.controls{margin:1.2rem 0}.buttons{display:flex;gap:.5rem;flex-wrap:wrap}input[type=range]{width:100%;height:36px;accent-color:var(--small);display:block}.card{background:var(--panel);margin:.55rem 0;padding:.65rem .9rem;border:1px solid var(--line);border-radius:.35rem}.exact{--row:var(--exact)}.small{--row:var(--small)}.big{--row:var(--big)}.meter{width:100%;height:auto;display:block}.rail{stroke:var(--line);stroke-width:1}.center{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4}.spring{stroke:var(--row);fill:none;stroke-width:1.5}.mass{fill:var(--row)}.vals{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .9rem;font-variant-numeric:tabular-nums}.vals strong{color:var(--row)}section{margin-block:1.35rem}#plot{width:100%;height:auto;display:block}details{border-top:1px solid var(--line);padding-top:.8rem;margin-top:1.25rem}summary{cursor:pointer;min-height:44px}
+</style>
+<main><header><div class="micro">Numerical bench · Unit spring</div><h1>Spring Clock</h1><p>Five small steps and one large step can cover the same time. Watch what each method gives the spring.</p></header>
+<div class="controls"><label for="frame">Shared frame</label><input id="frame" type="range" min="0" max="14" step="1" value="0"><p id="time" role="status"></p>
+<div class="buttons"><button id="start">Start</button><button id="prev">Previous frame</button><button id="next">Next frame</button><button id="jump">Jump to frame 3</button></div></div>
+<div id="lanes"></div>
+<p class="muted">All three tracks use the same position scale, from −2 to +2. A triangle means the mass is off-scale; the number still shows its position.</p>
+<section aria-label="Energy chart"><h2>Energy across frames</h2><svg id="plot" viewBox="0 0 600 130" role="img" aria-label="Logarithmic energy plot"></svg><p class="muted">Log scale: equal vertical gaps represent equal energy ratios.</p></section>
+<details><summary>What stays the same?</summary><p>The initial state, oscillator, elapsed time, and update rule. The two numerical runs differ only in step size. The exact spring has energy 0.5. This demonstration does not model any particular game or real spring.</p></details></main>
+<script>
+const series=[{"frame":0,"t":0,"small":{"x":1,"v":0,"energy":0.5},"big":{"x":1,"v":0,"energy":0.5},"exact":{"x":1,"v":0,"energy":0.5}},{"frame":1,"t":2.25,"small":{"x":-0.8199935809375978,"v":-0.7858721868925781,"energy":0.644992283455094},"big":{"x":-4.0625,"v":-2.25,"energy":10.783203125},"exact":{"x":-0.6281736227227391,"v":-0.7780731968879212,"energy":0.5}},{"frame":2,"t":4.5,"small":{"x":0.054794378647541386,"v":1.0109025050195168,"energy":0.5124631492930523},"big":{"x":11.44140625,"v":6.890625,"energy":89.19324493408203},"exact":{"x":-0.2107957994307797,"v":0.977530117665097,"energy":0.49999999999999994}},{"frame":3,"t":6.75,"small":{"x":0.7495091235924248,"v":-0.5144968701872119,"energy":0.41323547789036075},"big":{"x":-30.976806640625,"v":-18.8525390625,"energy":657.4903893768787},"exact":{"x":0.8930063446890767,"v":-0.4500440737806176,"energy":0.5}},{"frame":4,"t":9,"small":{"x":-1.018921450723364,"v":-0.3490821943230552,"energy":0.580029650568802},"big":{"x":83.42506408691406,"v":50.84527587890625,"energy":4772.491698553902},"exact":{"x":-0.9111302618846769,"v":-0.4121184852417566,"energy":0.49999999999999994}},{"frame":5,"t":11.25,"small":{"x":0.5611750616148639,"v":0.9635368929601809,"energy":0.6216603969369027},"big":{"x":-224.51245212554932,"v":-136.8611183166504,"energy":34568.403433155625},"exact":{"x":0.2516896500717544,"v":0.9678079975112615,"energy":0.5}},{"frame":6,"t":13.5,"small":{"x":0.2970568969158481,"v":-0.890358359774722,"energy":0.440490404413003},"big":{"x":604.1443205475807,"v":368.29189896583557,"energy":250314.6414468796},"exact":{"x":0.594920663309892,"v":-0.803784426551621,"energy":0.5}},{"frame":7,"t":15.75,"small":{"x":-0.9432926199584867,"v":0.18177084444720726,"energy":0.4614208033795984},"big":{"x":-1625.6795295514166,"v":-991.032822266221,"energy":1812489.993805733},"exact":{"x":-0.999116586679734,"v":0.04202435271884079,"energy":0.5}},{"frame":8,"t":18,"small":{"x":0.9163425443508051,"v":0.6565384014456557,"energy":0.635363165580062},"big":{"x":4374.499238703633,"v":2666.7461192244664,"energy":13123889.226908706},"exact":{"x":0.6603167082440802,"v":0.750987246771676,"energy":0.5}},{"frame":9,"t":20.25,"small":{"x":-0.2354397349846314,"v":-1.0263055229007711,"energy":0.5543674475731293},"big":{"x":-11771.224388978459,"v":-7175.877167858707,"energy":95027468.3719386},"exact":{"x":0.16952950915565845,"v":-0.9855251115651197,"energy":0.5}},{"frame":10,"t":22.5,"small":{"x":-0.613485894316913,"v":0.6636442457073364,"energy":0.40839431369314105},"big":{"x":31674.875452542896,"v":19309.377707342825,"energy":688074901.1894662},"exact":{"x":-0.8733046400935156,"v":0.4871745124605095,"energy":0.5}},{"frame":11,"t":24.75,"small":{"x":1.02459405002833,"v":0.1726302795001068,"energy":0.5397970903768704},"big":{"x":-85233.08168443418,"v":-51959.0920608787,"energy":4982212730.608149},"exact":{"x":0.9276443698605846,"v":0.3734647547841147,"energy":0.5}},{"frame":12,"t":27,"small":{"x":-0.7044952088154605,"v":-0.8857062869648564,"energy":0.6403945630065059},"big":{"x":229351.4372060368,"v":139815.3417290982,"energy":36075205765.649574},"exact":{"x":-0.2921388087338362,"v":-0.956375928404503,"energy":0.5}},{"frame":13,"t":29.25,"small":{"x":-0.11837038765160701,"v":0.966693288807696,"energy":0.47425373164931567},"big":{"x":-617155.6947590536,"v":-376225.3919844846,"energy":261213348573.70465},"exact":{"x":-0.5606165822201061,"v":0.8280755084772445,"energy":0.5}},{"frame":14,"t":31.5,"small":{"x":0.8567603269770955,"v":-0.35779448013231807,"energy":0.43102757394752766},"big":{"x":1660687.8779935655,"v":1012374.9212233862,"energy":1891393604618.4146},"exact":{"x":0.9964679075571249,"v":-0.08397445569174683,"energy":0.49999999999999994}}];
+const specs=[["exact","Exact reference","Analytic solution","var(--exact)"],["small","Five small steps","0.45 seconds per step","var(--small)"],["big","One large step","2.25 seconds per step","var(--big)"]];
+const q=id=>document.getElementById(id), svg="http://www.w3.org/2000/svg";
+function elt(tag,attr,text){
+ const e=document.createElementNS(svg,tag);for(const [k,v] of Object.entries(attr))e.setAttribute(k,v);
+ if(text!==undefined)e.textContent=text;return e;
+}
+const lanes=specs.map(([key,title,subtitle])=>{
+ const d=document.createElement("div");d.className="card "+key;
+ d.innerHTML='<div class="vals"><strong>'+title+'</strong><span class="muted">'+subtitle+'</span></div><svg viewBox="0 0 600 48" class="meter" aria-hidden="true"><path class="rail" d="M20 24H580 M20 16V32 M580 16V32"/><path class="center" d="M300 7V41"/><path class="spring"/><circle class="mass" r="10" cy="24"/><path class="mass pointer"/></svg><div class="vals"><span class="where"></span><span class="energy"></span></div>';
+ d.id="lane-"+key;q("lanes").append(d);
+ return {key,d,spring:d.querySelector(".spring"),mass:d.querySelector("circle"),pointer:d.querySelector(".pointer"),where:d.querySelector(".where"),energy:d.querySelector(".energy")};
+});
+let index=0;
+const fmt=x=>Math.abs(x)>=10000?x.toExponential(2):x.toFixed(3);
+const X=x=>300+140*x;
+const plot=q("plot");
+const highest=Math.ceil(Math.max(...series.map(x=>Math.log10(x.big.energy))));
+const gx=i=>72+i*36;
+const gy=e=>111-97*(Math.log10(e)+1)/(highest+1);
+for(const tick of [-1,0,4,8,12].filter(v=>v<=highest)){
+ const y=gy(10**tick);
+ plot.append(elt("path",{d:"M72 "+y+"H576",stroke:"#687386","stroke-width":1}),elt("text",{x:54,y:y+4,"text-anchor":"end",fill:"#d8cdbb","font-size":13},tick===0?"1":"10^"+tick));
+}
+for(const [key,title,sub,c] of specs)plot.append(elt("polyline",{points:series.map((r,i)=>gx(i)+","+gy(r[key].energy)).join(" "),fill:"none",stroke:c,"stroke-width":key==="big"?3:2.4,"stroke-dasharray":key==="exact"?"6 4":"none"}));
+const cursor=elt("line",{y1:10,y2:114,stroke:"#fff3df","stroke-width":2});plot.append(cursor);
+function render(){
+ const f=series[index];q("frame").value=index;q("frame").setAttribute("aria-valuetext","Frame "+index+", "+f.t.toFixed(2)+" seconds");
+ q("time").textContent="Frame "+index+" of 14 · "+f.t.toFixed(2)+" seconds";
+ q("prev").setAttribute("aria-disabled",String(index===0));q("next").setAttribute("aria-disabled",String(index===14));
+ cursor.setAttribute("x1",gx(index));cursor.setAttribute("x2",gx(index));
+ for(const {key,d,spring,mass,pointer,where,energy} of lanes){
+   const r=f[key], off=r.x < -2?"left":r.x>2?"right":"";
+   const x=X(Math.max(-2,Math.min(2,r.x)));d.dataset.off=off;
+   mass.setAttribute("cx",x);mass.style.display=off?"none":"";
+   pointer.setAttribute("d",off==="left"?"M12 24L32 12V36Z":off==="right"?"M588 24L568 12V36Z":"");
+   const path=["M"+(x<40?8:20)+" 24"];
+   for(let k=1;k<14;k++){const z=(x<40?8:20)+(x-(x<40?8:20))*k/14;path.push("L"+z+" "+(k%2?18:30))}
+   path.push("L"+x+" 24");spring.setAttribute("d",path.join(""));
+   where.textContent="Position "+fmt(r.x)+(off?" · off-scale "+off:"");
+   energy.textContent="Energy "+fmt(r.energy);
+ }
+}
+function go(i){index=Math.min(14,Math.max(0,i));render()}
+q("frame").oninput=e=>go(+e.target.value);
+q("start").onclick=()=>go(0);q("prev").onclick=()=>go(index-1);q("next").onclick=()=>go(index+1);q("jump").onclick=()=>go(3);render();
+</script></html>
