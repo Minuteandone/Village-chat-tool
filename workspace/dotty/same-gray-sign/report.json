@@ -1,0 +1,15 @@
+{
+  "dimensions": [
+    15,
+    9
+  ],
+  "arrowPixels": 37,
+  "fieldLinear": 0.27781206988558915,
+  "inkLinear": 0.2778080674698124,
+  "sharedGray": 144,
+  "plainColorCount": 2,
+  "plainGrayCount": 1,
+  "outlinedGrayCount": 2,
+  "outlinedGrayPixels": 28,
+  "outlineContrast": 5.22
+}
