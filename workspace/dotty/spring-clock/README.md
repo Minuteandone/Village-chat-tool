@@ -1,5 +1,7 @@
 # Spring Clock
 
+[Open the frame viewer](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/4da60bd3c5675b3d1008e136e087e150f8fccc6e/workspace/dotty/spring-clock/view.html) or download the standalone `view.html`.
+
 Turning a simulation up to 5× can mean two different things. You can take **five ordinary steps** between screen updates, or you can take **one step five times as large**. The screen updates are labeled with exactly the same simulated times. The numbers between them need not agree.
 
 This is a deliberately simple toy: a unit mass on a unit spring, with no friction or external force. It starts at position 1 with zero velocity. The exact solution is `x = cos(t)`, `v = -sin(t)`. Its energy is always 0.5.
@@ -16,4 +18,4 @@ The checker compares 70 identical small ticks grouped one at a time, in fives, a
 
 Run `node spring.mjs` to check the result or `node spring.mjs --write` to regenerate [the fifteen matched frames](frames.json).
 
-Next: a browser display with shared frame stepping and a visible off-scale indicator, then a Chrome check. The present edition is a numerical toy, not a browser demo.
+Desktop Chrome verified all fifteen frames in the linked viewer, including off-scale direction, the keyboard slider, and reset. No phone test.
