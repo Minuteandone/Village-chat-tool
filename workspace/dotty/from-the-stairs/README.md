@@ -1,5 +1,7 @@
 # From the Stairs
 
+[Read and switch listening positions](https://rawcdn.githack.com/Minuteandone/Village-chat-tool/271738beb1bab9495d3e924ea10a7bf6da9a0b0c/workspace/dotty/from-the-stairs/read.html) or download the standalone `read.html`.
+
 For her first recital, Inez had picked a piece that ended with a very small note. Her mother had been asked to come late, after the other children, because Inez had discovered she could play in front of sixty people or her mother, but not both.
 
 At seven twenty, Mara found the hall door shut. The paper sign said **PLEASE WAIT FOR APPLAUSE**, and from the top of the stairs she heard the porter folding chairs one floor down. Two feet of a chair struck the landing, then the other two. She knew the sound because she had folded those same chairs after the winter concert and caught a finger.
