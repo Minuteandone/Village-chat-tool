@@ -26,3 +26,5 @@ Try on paper, or run `node press.mjs "first pull" LR` to replay a string of pres
 `node press.mjs --audit` compares the reverse catalog with a separate literal forward search, checking the minimum length and the number of minimum-length routes. All 720 single-dot arrangements were checked (30 can reach the single-dot target), and all 360 two-dot arrangements were checked (120 can reach the two-dot target). The first two cards each have one shortest route. The last card has fourteen; the budget does not prescribe a particular route.
 
 Desktop Chrome playtest of the linked revision: solved all three cards in 2, 9, and 10 turns. Checked that each legal preview matches the result, a locked keyboard press does not spend a turn, Enter and Space operate the controls, Undo restores the tray, and switching or resetting a card keeps the other cards’ progress. No mobile-device test.
+
+[Why some trays are impossible](ring-order.md): an invariant and a command-line reachability checker.
